@@ -67,3 +67,15 @@ All 128 tracked files were scanned for bearer tokens, `api_key` assignments, hex
 ## What the owner does next
 
 `docs/owner-steps.md`, steps 1 to 7.
+
+## First live run, 2026-11-30 (T3463)
+
+- Cloudflare: wrangler already signed in. D1 `sunset-watch` created (region APAC), 1 migration set applied by the deploy script. `APP_SECRET` generated here and piped straight to Cloudflare: never shown, never written to a file.
+- Cron triggers: wrangler has no command listing the account's. Among this computer's projects only this one declares a schedule. Cloudflare accepted the `*/5 * * * *` trigger, which it would refuse over the account limit.
+- Deployed with `scripts/deploy.ps1`: 8 of 8 GET checks passed on the workers.dev address, then 8 of 8 on https://watch.scriptsold.com (custom domain, no earlier DNS record).
+- Pages: 28 of 28 answered 200 (one 522 once while the address was switching on, then 10 of 10 retries 200). There is no sitemap file by design.
+- Paste check (headless browser, 390 px): clearbit-logo, bing-search and google-custom-search ticked; nothing was sent while checking; the pasted code never left the browser.
+- Sign-up (hello@scriptsold.com): 202. A cross-origin POST answered 403.
+- BUG on first run: the sign-up came before the first scheduled run, so the service list was not yet in D1 and the confirm mail was marked failed for good. Fixed in `src/lib/outbox.js` (it now waits and retries) with `tests/outbox-before-sync.test.js`. Verified live: queued as transient, then queued as not_configured once the list was copied. The one failed test row was set back to queued.
+- First scheduled run came at 14:10 UTC, some minutes after the first deploy.
+- CPU per scheduled run from `wrangler tail`: 19 ms (first sync), 8 ms, 10 ms, 20 ms (re-check), 10 ms (re-check). All outcomes ok. The free plan states 10 ms, so two of five were over it. Watch Workers & Pages, sunset-watch, Metrics for "exceeded CPU" errors.

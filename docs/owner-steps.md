@@ -1,13 +1,80 @@
-﻿# Owner steps
+# Owner steps
 
-Everything the code can do on its own computer is done and tested. These steps need your Cloudflare and AWS accounts, so they are yours. Nothing here has been run yet. Do them in this order. After step 3 the Worker is live at a `workers.dev` address and sends no email, which is safe: without the SES secrets every email stays in the queue.
+The Worker is live and sends no email yet. What is left for you is under "Tomorrow".
 
-## 1. Cloudflare login and the cron check (once)
+## Done on 2026-11-30 (T3463)
+
+Steps 1 to 4 and the checks of step 7 that need no email are done: database created, `APP_SECRET` set (generated on this computer, never shown or saved), Worker deployed, https://watch.scriptsold.com attached. Email sending is OFF: every email waits in the queue until the two SES secrets exist. There is no copy of `APP_SECRET` anywhere but Cloudflare. Do not replace it once real email has gone out: old links would stop working.
+
+## Tomorrow: your clicks, one action per line
+
+### A. Make the send-only key
+
+1. Open https://us-east-2.console.aws.amazon.com/ses/home?region=us-east-2#/account
+2. Note whether it says the account is in the sandbox (in the sandbox, mail goes only to verified addresses).
+3. Copy your 12-digit account ID from the menu at the top right.
+4. Open https://us-east-1.console.aws.amazon.com/iam/home#/users/create
+5. Type the user name `sunset-watch-send`.
+6. Leave "Provide user access to the AWS Management Console" unticked.
+7. Press Next, then Next again with no permissions, then Create user.
+8. Open https://us-east-1.console.aws.amazon.com/iam/home#/users/details/sunset-watch-send?section=permissions
+9. Press Add permissions, then Create inline policy.
+10. Press JSON and paste the policy shown under "The policy" below, with your account ID in place of ACCOUNT_ID.
+11. Press Next, type the name `sunset-watch-send-only`, press Create policy.
+12. Open the Security credentials tab and press Create access key.
+13. Choose "Application running outside AWS", press Next, then Create access key. Keep that page open.
+
+### B. Bounces and complaints
+
+14. Open https://us-east-2.console.aws.amazon.com/ses/home?region=us-east-2#/configuration-sets
+15. Press Create set, name it `sunset-watch`, press Create set.
+16. Open the set, open Event destinations, press Add destination.
+17. Tick Hard bounces and Complaints, press Next.
+18. Choose Amazon SNS, type the destination name `sunset-watch-events`.
+19. Create a new topic there named `sunset-watch-events`, press Next, then Add destination.
+20. Open https://us-east-2.console.aws.amazon.com/sns/v3/home?region=us-east-2#/topics
+21. Open `sunset-watch-events` and copy its ARN (it starts with arn:aws:sns:).
+22. Send that ARN to Claude, who puts it in `wrangler.toml` and deploys.
+23. After Claude says it is deployed, press Create subscription on that topic.
+24. Choose protocol HTTPS, endpoint `https://watch.scriptsold.com/ses/events`, press Create subscription. The Worker confirms it by itself.
+
+### C. Switch sending on
+
+Do this after B. As soon as both secrets exist, waiting email is sent. Today that is one test sign-up addressed to hello@scriptsold.com.
+
+25. Open PowerShell.
+26. Run `cd C:\Users\ritekit\sunset-watch`
+27. Run `$env:PATH = "C:\Users\ritekit\nodejs22;$env:PATH"`
+28. Run `npx wrangler secret put SES_ACCESS_KEY_ID`, then paste the access key ID at the prompt.
+29. Run `npx wrangler secret put SES_SECRET_ACCESS_KEY`, then paste the secret access key at the prompt.
+30. Close the AWS page that shows the key. Do not paste either value into a chat or a file.
+31. Open https://watch.scriptsold.com and sign up with your own address, then open the link in the email.
+
+### The policy
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["ses:SendEmail", "ses:SendRawEmail"],
+    "Resource": [
+      "arn:aws:ses:us-east-2:ACCOUNT_ID:identity/scriptsold.com",
+      "arn:aws:ses:us-east-2:ACCOUNT_ID:configuration-set/sunset-watch"
+    ],
+    "Condition": { "StringEquals": { "ses:FromAddress": "hello@scriptsold.com" } }
+  }]
+}
+```
+
+## The original steps (kept for reference)
+
+### 1. Cloudflare login and the cron check (once)
 
 1. In the Cloudflare dashboard open Workers & Pages. For each Worker open Settings, then Triggers, and count the Cron Triggers on the account. The free plan allows 5 across the account. Sunset Watch needs 1 (`*/5 * * * *`). The local scan found 1 other Worker with a schedule (`geo-study-heartbeat`, 2 expressions), so there should be room. Look before you deploy.
 2. In your own terminal, in `C:\Users\ritekit\sunset-watch`: `npx wrangler login`. A browser opens; click Allow. The scripts never log in for you.
 
-## 2. Create the database
+### 2. Create the database
 
 ```
 npx wrangler d1 create sunset-watch
@@ -15,7 +82,7 @@ npx wrangler d1 create sunset-watch
 
 Copy the `database_id` it prints into `wrangler.toml`, replacing the all-zero placeholder. `scripts/deploy.ps1` refuses to run while the placeholder is there.
 
-## 3. First deploy (no email can be sent yet)
+### 3. First deploy (no email can be sent yet)
 
 ```
 npm run deploy
@@ -33,11 +100,11 @@ npx wrangler secret put SES_SECRET_ACCESS_KEY
 
 Until `SES_ACCESS_KEY_ID` and `SES_SECRET_ACCESS_KEY` are set, the cron tick leaves every email queued with the reason `not_configured`.
 
-## 4. Attach the domain
+### 4. Attach the domain
 
 In the dashboard: Workers & Pages, `sunset-watch`, Settings, Domains & Routes, Add, Custom domain, `watch.scriptsold.com`. Cloudflare creates the DNS record because `scriptsold.com` is already on your account. Do not send real email before this is done: every link in an email uses `https://watch.scriptsold.com`.
 
-## 5. Amazon SES: a send-only credential
+### 5. Amazon SES: a send-only credential
 
 Region `us-east-2`. Your DKIM, custom MAIL FROM (`bounce.scriptsold.com`) and DMARC are already set. Check in the SES console whether the account is still in the sandbox. In the sandbox SES delivers only to verified addresses, so only your own address will work until you ask for production access. The daily cap in `wrangler.toml` (`DAILY_SEND_CAP`, 150) stays either way.
 
@@ -60,7 +127,7 @@ Create an IAM user with no console access, one access key, and this policy. Repl
 
 Put the key id and secret into the two secrets of step 3. Do not paste them into a chat or a file.
 
-## 6. Bounces and complaints (SNS)
+### 6. Bounces and complaints (SNS)
 
 Without this, SES still suppresses addresses that bounce hard, but Sunset Watch does not hear about them and keeps its own record. With a mailbox that has cleaned itself out the cost is one wasted attempt per day at most.
 
@@ -68,7 +135,7 @@ Without this, SES still suppresses addresses that bounce hard, but Sunset Watch 
 2. SNS console: on that topic create a subscription with protocol HTTPS and endpoint `https://watch.scriptsold.com/ses/events`. The Worker confirms it by itself once `SNS_TOPIC_ARN` is set (next step).
 3. In `wrangler.toml` set `SNS_TOPIC_ARN` to the topic's ARN and `SES_CONFIG_SET = "sunset-watch"`, then `npm run deploy` again. If the subscription was created before the deploy, press "Request confirmation" on it in the SNS console.
 
-## 7. First live checks
+### 7. First live checks
 
 None of these has been run. Each one answers a question the tests cannot.
 
@@ -80,7 +147,7 @@ None of these has been run. Each one answers a question the tests cannot.
 6. The monthly re-check, by hand once: `npx wrangler d1 execute sunset-watch --remote --command "UPDATE jobs SET next_due_at = '2020-01-01T00:00:00.000Z' WHERE name = 'recheck'"`. The next ticks check one source each (22 sources, about two hours). Then read the digest email.
 7. The send cap: it is not worth testing live. A test covers it.
 
-## What the tests cannot tell you
+### What the tests cannot tell you
 
 - Real SES behaviour: sandbox rules, header acceptance, throttling answers.
 - Real Cloudflare limits: CPU per invocation and the 50-query limit per invocation are respected by the code (a test counts queries per tick), but only the dashboard shows the real figures.

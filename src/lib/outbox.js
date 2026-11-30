@@ -57,7 +57,9 @@ async function loadServices(ctx, ids) {
   const r = await ctx.db.prepare(`SELECT * FROM services WHERE id IN (${placeholders(ids.length)})`).bind(...ids).all();
   const byId = new Map(r.results.map((s) => [s.id, s]));
   return ids.map((id) => {
-    if (!byId.has(id)) throw Object.assign(new Error('service missing'), { render: true });
+    // The list is copied into the database by the cron (jobs/sync.js), so right after a deploy a chosen service may not
+    // be there yet. That is a wait, not a broken email.
+    if (!byId.has(id)) throw Object.assign(new Error('service missing'), { render: true, notSynced: true });
     return byId.get(id);
   });
 }
@@ -136,6 +138,11 @@ export async function sendRow(ctx, row) {
     await finish(ctx, row, { status: 'failed', attempts, error_class: r.class, error_text: r.errorText });
     return { status: 'failed', class: r.class };
   } catch (e) {
+    if (e && e.notSynced && row.attempts + 1 < MAX_ATTEMPTS) {
+      const attempts = row.attempts + 1;
+      await finish(ctx, row, { status: 'queued', attempts, next_attempt_at: plusMinutes(ctx, BACKOFF_MINUTES[attempts - 1]), error_class: 'transient', error_text: 'waiting for the service list to be copied into the database' }).catch(() => {});
+      return { status: 'queued', class: 'transient' };
+    }
     // only the error's own name is stored, never its message (it could hold data)
     await finish(ctx, row, { status: 'failed', attempts: row.attempts + 1, error_class: 'render', error_text: e && e.render ? 'the email could not be built: a service or event is missing' : 'the email could not be built' }).catch(() => {});
     return { status: 'failed', class: 'render' };
