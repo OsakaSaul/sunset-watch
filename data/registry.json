@@ -61,6 +61,14 @@
         "from\\s+['\"]proxycurl",
         "import\\s+.*['\"]proxycurl"
       ],
+      "packages": {
+        "npm": [
+          "proxycurl"
+        ],
+        "pypi": [
+          "proxycurl"
+        ]
+      },
       "endpoints": [
         {
           "id": "person_profile",
@@ -660,6 +668,14 @@
         "require\\(['\"]clearbit['\"]\\)",
         "from\\s+['\"]clearbit['\"]"
       ],
+      "packages": {
+        "npm": [
+          "clearbit"
+        ],
+        "pypi": [
+          "clearbit"
+        ]
+      },
       "endpoints": [
         {
           "id": "company_find",

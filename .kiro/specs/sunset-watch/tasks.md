@@ -17,7 +17,7 @@ Two implementation notes that change the design's wording, not its behaviour (al
   - `data/registry.json`: the copy of scriptsold/data/registry.json at commit 744da3d with the added `copied` key (`from`, `on`, `baseline_ids`, `sha256` of the original file). Copy `detect.js` unchanged to `public/engine/detect.js` with its original sha256 recorded.
   - Tests: the adapter (batch rolls back on error, `undefined` throws, numbered results), the clock, the fakes; the registry copy equals the recorded hash; `detect.js` equals the recorded hash.
   - _Requirements: 7.1, 14.1_
-- [ ] S2. Database schema, registry module, integrity rules, sync diff
+- [x] S2. Database schema, registry module, integrity rules, sync diff
   - `migrations/0001_init.sql` with the tables and indexes of the design (without `unsub_hash`; `tokens` without a hash column).
   - `src/lib/registry.js`: `registryRev`, `stateOf`, `replacementState`, `toServiceRow`, `validateRegistry`, `diffRegistry` (new, update, source_moved), `daysLeft`, `coverageCounts`. `scripts/build-site.mjs` first part: writes `src/generated/registry.js` (the registry as a JS module with its rev) and `public/registry.json` (entries without `mapping`, the fields detection and the page need).
   - Tests: every integrity rule (each fails on a broken copy of an entry: missing source, http source, impossible date, ended without date, moved with a date, duplicate id, a non-baseline entry without a quote, a `packages` name no pattern spells); `replacementState` for the 22 (6 mapped, 1 unverified, 15 none); `diffRegistry` cases; the first sync makes no events; generated module is current; coverage counts are 15, 2, 5.
