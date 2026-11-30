@@ -22,8 +22,12 @@ test('the registry records where it was copied from, when, and the 22 baseline i
 });
 
 test('the starting data is the 22 entries: 15 ended, 2 scheduled, 5 moved', () => {
+  // An entry the maintainer later updated keeps its starting status as the first item of its history.
   const counts = {};
-  for (const a of registry.apis.filter((x) => registry.copied.baseline_ids.includes(x.id))) counts[a.status] = (counts[a.status] || 0) + 1;
+  for (const a of registry.apis.filter((x) => registry.copied.baseline_ids.includes(x.id))) {
+    const first = a.history && a.history.length ? a.history[0].status : a.status;
+    counts[first] = (counts[first] || 0) + 1;
+  }
   assert.deepEqual(counts, { ended: 15, scheduled: 2, moved: 5 });
 });
 

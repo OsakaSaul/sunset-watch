@@ -264,3 +264,9 @@ Two details changed while turning the design into code. Neither changes what a v
 - The privacy page is built from the `STORED` table in `scripts/site-pages.mjs`. A test compares its table names with `migrations/*.sql`, so a new table cannot ship without a sentence about what it holds.
 - Page scripts export `init(document, window)` and run it only in a browser, so tests run them in a fake DOM with a fake `fetch` that records every request. `fetch` is called only in `public/lib/api.js`; only `public/paste.js` reads the paste box.
 - Source wording: pages say "the source below says it ended", not "its own notice", because one baseline entry (Alexa) rests on a news report and not a vendor page.
+
+### S11 implementation notes
+
+- `scripts/entry.mjs` takes command-line flags (see the top of the file) instead of asking questions, and its pure core is `scripts/entry-core.mjs`. A source that cannot be read, or a page that does not contain the quote, is refused unless `--override "reason"` is given; the reason is stored in `source.override_reason`. An `update` always needs a new source address, read date and quote, and appends the old state to `history`.
+- A baseline entry that is later updated keeps its starting status as the first item of its `history`; `tests/registry-copy.test.js` counts the 22 starting statuses that way.
+- `scripts/deploy.ps1` makes only GET requests after the deploy, and a test lists the only wrangler calls it may contain (`whoami`, `d1 migrations apply`, `deploy`). On this computer it was run once with the placeholder database id and stopped with exit code 2 before contacting anything.
