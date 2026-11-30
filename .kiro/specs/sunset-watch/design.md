@@ -249,3 +249,9 @@ Two details changed while turning the design into code. Neither changes what a v
 - The digest mail (`recheck_digest`) lists only results that are not `unchanged`. A run where everything is unchanged sends nothing. Scheduled dates that have passed and sources not checked for 45 days are in the daily check mail, not repeated in the digest. This differs slightly from the task text, to avoid sending the same line twice.
 - The re-check job is last in the job order. While a run is going it is due every tick, so the daily jobs (01:00 to 01:20) and the digest come first. One run of 22 sources takes about 2 hours of ticks.
 - A redirect target must be https; a redirect to plain http is stored as `unreachable`.
+
+### S8 implementation notes
+
+- The SNS certificate address must be https on `sns.<region>.amazonaws.com`, where the region is the one in `SNS_TOPIC_ARN`, with no port or credentials and a path ending in `.pem`. The certificate chain is not validated; trust rests on the https connection to that host and on the signature. The tests build a key and a minimal certificate structure on the spot, so they prove the key-reading and signature code, not AWS's real certificate. That is a live check.
+- Without `SNS_TOPIC_ARN` the endpoint answers 404. Both the legacy field names (`notificationType`) and event-publishing names (`eventType`) are read.
+- After a Permanent bounce or a complaint the subscriber row is set to `bounced` or `complained`, with its list, tokens and sessions deleted at once. The clean-up job deletes the row 24 hours later like an unsubscribed one. The suppression hash stays.

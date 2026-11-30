@@ -46,7 +46,7 @@ Two implementation notes that change the design's wording, not its behaviour (al
   - `src/lib/classify.js` (the classes of scriptsold's link checker, re-tested), `src/lib/text.js` (readable-text reduction, hash, quote search), `src/jobs/recheck.js` and the digest: one source per tick, manual redirects (at most 3), 200 KB body cap, 10 s timeout, fixed User-Agent, a 429 or `Retry-After` skips the source, resume after interruption, results stored, digest of everything not unchanged plus passed scheduled dates and stale sources, and a "run did not finish" notice.
   - Tests with fake pages for each class; the re-check never changes a status, a date or creates an alert event; the quote check; bounded subrequests per tick; resume; digest content.
   - _Requirements: 7.4, 7.6, 9.1 to 9.6_
-- [ ] S8. Bounce and complaint webhook
+- [x] S8. Bounce and complaint webhook
   - `src/lib/sns.js` (signature check, certificate URL check, DER key extraction, WebCrypto verify, topic allowlist) and `src/api/ses-events.js` (`SubscriptionConfirmation`, Permanent bounce, complaint).
   - Tests with a locally generated RSA key and a minimal hand-built certificate structure (stated plainly: this tests the key-extraction and verification code, not AWS's real certificate, which is a live check): valid signature accepted; changed message, wrong topic, non-AWS or non-https certificate URL and an unknown type rejected; a Permanent bounce and a complaint suppress and cancel queued mail; a Transient bounce does nothing.
   - _Requirements: 6.5, 10.6_

@@ -1,5 +1,5 @@
 // Daily 01:15 UTC. Keeps only what is needed (requirement 11.2): expired tokens and sessions, unconfirmed sign-ups after
-// 7 days, and (once the 24 hours to undo have passed) an unsubscribed person's list and row, since the keyed hash on the
+// 7 days, and (once the 24 hours to undo have passed; the same for a bounced or complained address) an unsubscribed person's list and row, since the keyed hash on the
 // suppression list is what keeps them from being mailed. One batch, so one query.
 import { minusHours, nextDailyAt, nowIso } from '../lib/time.js';
 
@@ -10,14 +10,14 @@ export const cleanupJob = {
     const iso = nowIso(ctx);
     const dayAgo = minusHours(ctx, 24);
     const pending = "SELECT id FROM subscribers WHERE status = 'pending' AND pending_until < ?";
-    const gone = "SELECT id FROM subscribers WHERE status = 'unsubscribed' AND unsubscribed_at < ?";
+    const gone = "SELECT id FROM subscribers WHERE status IN ('unsubscribed', 'bounced', 'complained') AND unsubscribed_at < ?";
     const sweep = (table, col, sub, p) => ctx.db.prepare(`DELETE FROM ${table} WHERE ${col} IN (${sub})`).bind(p);
     const results = await ctx.db.batch([
       ctx.db.prepare('DELETE FROM tokens WHERE expires_at < ?').bind(dayAgo),
       ctx.db.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(iso),
       ...[['watches', 'subscriber_id'], ['tokens', 'subscriber_id'], ['outbox', 'subscriber_id'], ['delivered_events', 'subscriber_id'], ['sessions', 'subscriber_id']].flatMap(([t, c]) => [sweep(t, c, pending, iso), sweep(t, c, gone, dayAgo)]),
       ctx.db.prepare("DELETE FROM subscribers WHERE status = 'pending' AND pending_until < ?").bind(iso),
-      ctx.db.prepare("DELETE FROM subscribers WHERE status = 'unsubscribed' AND unsubscribed_at < ?").bind(dayAgo),
+      ctx.db.prepare("DELETE FROM subscribers WHERE status IN ('unsubscribed', 'bounced', 'complained') AND unsubscribed_at < ?").bind(dayAgo),
     ]);
     return { deleted: results.reduce((n, r) => n + (r.meta.changes || 0), 0) };
   },
