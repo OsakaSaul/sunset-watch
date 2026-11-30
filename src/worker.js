@@ -1,6 +1,6 @@
 // The Worker: fetch() routes /api, /u and /ses, everything else is a static asset; scheduled() runs one tick.
 // Nothing here logs a request, a header, a body, an address or a token. A failure answers with a fixed message.
-import { REGISTRY } from './generated/registry.js';
+import { REGISTRY, REGISTRY_REV } from './generated/registry.js';
 import { confirm, changeWatches, createSessionFromLink, deleteAccount, logout, me, requestService } from './api/account.js';
 import { signin, subscribe } from './api/links.js';
 import { handleUnsubscribe } from './api/unsubscribe.js';
@@ -9,7 +9,7 @@ import { formLimiter } from './lib/limits.js';
 import { runTick } from './jobs/tick.js';
 
 export function makeCtx(env, execCtx) {
-  return { db: env.DB, env, fetch: (url, init) => fetch(url, init), now: () => Date.now(), waitUntil: (p) => execCtx.waitUntil(p), registry: REGISTRY, limiter: formLimiter };
+  return { db: env.DB, env, fetch: (url, init) => fetch(url, init), now: () => Date.now(), waitUntil: (p) => execCtx.waitUntil(p), registry: REGISTRY, registryRev: REGISTRY_REV, limiter: formLimiter };
 }
 
 const routes = {

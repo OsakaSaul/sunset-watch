@@ -6,7 +6,7 @@ import { alertEmail, stopUrlFor, unsubUrlFor } from '../emails/alert.js';
 import { confirmEmail } from '../emails/confirm.js';
 import { maintainerEmail } from '../emails/maintainer.js';
 import { signinEmail, signinLink } from '../emails/signin.js';
-import { isSuppressed } from './email-address.js';
+import { BLOCKS_EVERYTHING, suppressionKey } from './email-address.js';
 import { sendEmail } from './ses.js';
 import { mintToken } from './tokens.js';
 import { isoDate, minusHours, nowIso, plusMinutes } from './time.js';
@@ -27,7 +27,8 @@ export async function acceptedInLast24h(ctx) {
 
 // How many more emails of this kind may be sent now. Alerts stop ALERT_RESERVE short of the cap.
 export async function remainingBudget(ctx, kind) {
-  const used = await acceptedInLast24h(ctx);
+  // the cron drain counts once at the start of a tick and keeps ctx.sentToday up to date, to save a query per email
+  const used = ctx.sentToday !== undefined ? ctx.sentToday : await acceptedInLast24h(ctx);
   const limit = kind === 'alert' ? dailyCap(ctx.env) - ALERT_RESERVE : dailyCap(ctx.env);
   return Math.max(0, limit - used);
 }
@@ -45,10 +46,8 @@ export async function queueEmail(ctx, message) {
 
 // Takes a due row for sending. Returns the row, or null if someone else has it or it is not due.
 export async function claimRow(ctx, id) {
-  const iso = nowIso(ctx);
-  const r = await ctx.db.prepare("UPDATE outbox SET status = 'sending', lease_until = ? WHERE id = ? AND status = 'queued' AND next_attempt_at <= ?").bind(plusMinutes(ctx, 2), id, iso).run();
-  if (r.meta.changes !== 1) return null;
-  return ctx.db.prepare('SELECT * FROM outbox WHERE id = ?').bind(id).first();
+  const r = await ctx.db.prepare("UPDATE outbox SET status = 'sending', lease_until = ? WHERE id = ? AND status = 'queued' AND next_attempt_at <= ? RETURNING *").bind(plusMinutes(ctx, 2), id, nowIso(ctx)).all();
+  return r.results[0] || null;
 }
 
 const placeholders = (n) => Array.from({ length: n }, () => '?').join(',');
@@ -103,21 +102,26 @@ async function finish(ctx, row, fields) {
 export async function sendRow(ctx, row) {
   try {
     if (row.subscriber_id !== null) {
-      const sub = await ctx.db.prepare('SELECT status FROM subscribers WHERE id = ?').bind(row.subscriber_id).first();
+      // one query: the subscriber's state and any suppression of the address. A confirmation may go to an address that
+      // merely unsubscribed (a new explicit request); anything else is blocked by any suppression.
+      const key = await suppressionKey(ctx, row.to_email);
+      const e = await ctx.db.prepare('SELECT s.status AS status, (SELECT reason FROM suppressions WHERE email_hmac = ?) AS reason FROM subscribers s WHERE s.id = ?').bind(key, row.subscriber_id).first();
       const wanted = row.kind === 'confirm' ? 'pending' : 'confirmed';
-      if (!sub || sub.status !== wanted || await isSuppressed(ctx, row.to_email)) {
+      const blocked = e && e.reason && (row.kind !== 'confirm' || BLOCKS_EVERYTHING.includes(e.reason));
+      if (!e || e.status !== wanted || blocked) {
         await finish(ctx, row, { status: 'cancelled', error_class: 'not_eligible', error_text: 'the subscriber is gone, suppressed or in the wrong state' });
         return { status: 'cancelled' };
       }
     }
     if ((await remainingBudget(ctx, row.kind)) < 1) {
-      await finish(ctx, row, { status: 'queued', next_attempt_at: plusMinutes(ctx, 60) });
+      await finish(ctx, row, { status: 'queued', next_attempt_at: plusMinutes(ctx, 60), error_class: 'cap', error_text: 'the daily send cap was reached' });
       return { status: 'queued', class: 'cap' };
     }
     const mail = await renderRow(ctx, row);
     const r = await sendEmail(ctx, { to: row.to_email, subject: mail.subject, text: mail.text, html: mail.html, headers: mail.headers });
     if (r.ok) {
       await finish(ctx, row, { status: 'accepted', attempts: row.attempts + 1, ses_message_id: r.messageId, sent_at: nowIso(ctx), error_class: null, error_text: null });
+      if (ctx.sentToday !== undefined) ctx.sentToday += 1;
       return { status: 'accepted' };
     }
     if (r.class === 'not_configured') {

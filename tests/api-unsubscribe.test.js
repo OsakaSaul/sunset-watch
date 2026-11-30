@@ -75,17 +75,44 @@ test('Undo within 24 hours restores the list and lifts the suppression; after 24
   assert.equal(await isSuppressed(t.ctx, EMAIL), true);
 });
 
-test('an unsubscribed address cannot be signed up again without a new double opt-in, and gets no mail meanwhile', async () => {
+test('an unsubscribed address gets no alerts and no sign-in link; signing up again sends one confirmation, and only a new double opt-in restores it', async () => {
   const t = await makeTestCtx();
-  const { unsub } = await confirmed(t);
+  const { unsub, id } = await confirmed(t);
   await get(t, `/u/${unsub}`);
   await t.flush();
   const before = t.ses.count;
-  const res = await handle(t.ctx, req('/api/subscribe', { body: { email: EMAIL, services: ['proxycurl'] } }));
-  assert.equal(res.status, 202);
   await handle(t.ctx, req('/api/signin', { body: { email: EMAIL } }));
   await t.flush();
-  assert.equal(t.ses.count, before, 'suppression wins');
+  assert.equal(t.ses.count, before, 'no sign-in link for an unsubscribed address');
+  assert.equal(await isSuppressed(t.ctx, EMAIL), true);
+
+  // an explicit new request: one confirmation, nothing watched until it is used
+  const res = await handle(t.ctx, req('/api/subscribe', { body: { email: EMAIL, services: ['bing-search'] } }));
+  assert.equal(res.status, 202);
+  await t.flush();
+  assert.equal(t.ses.count, before + 1);
+  assert.match(t.ses.last().body.Content.Simple.Subject.Data, /Confirm your Sunset Watch list/);
+  assert.equal(status(t).status, 'pending');
+  assert.deepEqual(t.db.rows('SELECT service_id FROM watches WHERE subscriber_id = ?', id).map((r) => r.service_id), ['bing-search']);
+  const token = tokenFromText(t.ses.last().body.Content.Simple.Body.Text.Data, '/confirm');
+  assert.equal((await handle(t.ctx, req('/api/confirm', { body: { token } }))).status, 200);
+  assert.equal(status(t).status, 'confirmed');
+  assert.equal(await isSuppressed(t.ctx, EMAIL), false, 'the suppression is lifted by the new confirmation');
+});
+
+test('"this was not me" is final: the address is never mailed again, not even by signing up', async () => {
+  const t = await makeTestCtx();
+  await handle(t.ctx, req('/api/subscribe', { body: { email: EMAIL, services: ['proxycurl'] } }));
+  await t.flush();
+  const id = t.db.row('SELECT id FROM subscribers').id;
+  await get(t, `/u/${await mintToken(t.ctx.env.APP_SECRET, 'unsub', id)}`);
+  const before = t.ses.count;
+  for (let i = 0; i < 2; i += 1) {
+    const res = await handle(t.ctx, req('/api/subscribe', { body: { email: EMAIL, services: ['proxycurl'] } }));
+    assert.equal(res.status, 202);
+  }
+  await t.flush();
+  assert.equal(t.ses.count, before);
   assert.equal(status(t).status, 'unsubscribed');
 });
 

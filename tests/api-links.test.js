@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { handle } from '../src/worker.js';
 import { NEUTRAL } from '../src/api/links.js';
 import { sha256Hex } from '../src/lib/crypto.js';
+import { suppress } from '../src/lib/email-address.js';
 import { createLimiter } from '../src/lib/limits.js';
 import { answers } from './helpers/fake-ses.js';
 import { spyConsole } from './helpers/console-spy.js';
@@ -125,7 +126,7 @@ test('the limit per network address: the third request in the window passes, the
   assert.equal((await subscribe(t, { email: 'p9@example.com', services: SERVICES }, { ip: '198.51.100.9' })).status, 202, 'another address is not limited');
 });
 
-test('the answer is the same for a new, a known, a suppressed and an unsubscribed address; only the mail differs', async () => {
+test('the answer is the same for a new, a known and a bounced address; only the mail differs', async () => {
   const t = await makeTestCtx();
   const cookie = await confirmedSession(t, 'known@example.com');
   assert.ok(cookie);
@@ -134,11 +135,12 @@ test('the answer is the same for a new, a known, a suppressed and an unsubscribe
   const asked = async (email) => { const r = await subscribe(t, { email, services: SERVICES }); await t.flush(); return [r.status, await r.json()]; };
   const known = await asked('known@example.com');
   const fresh = await asked('fresh@example.com');
-  await t.db.prepare("INSERT INTO subscribers (email, status, created_at) VALUES ('gone@example.com', 'unsubscribed', 'x')").run();
+  await t.db.prepare("INSERT INTO subscribers (email, status, created_at) VALUES ('gone@example.com', 'bounced', 'x')").run();
+  await suppress(t.ctx, 'gone@example.com', 'bounce');
   const gone = await asked('gone@example.com');
   assert.deepEqual(known, fresh);
   assert.deepEqual(known, gone);
-  assert.equal(t.ses.count - before, 2, 'a sign-in link for the known address and a confirmation for the new one; nothing for the unsubscribed');
+  assert.equal(t.ses.count - before, 2, 'a sign-in link for the known address and a confirmation for the new one; nothing for the bounced');
   assert.ok(t.ses.requests.slice(before).some((r) => /sign-in link/.test(r.body.Content.Simple.Subject.Data)), 'a known address gets a sign-in link');
 });
 

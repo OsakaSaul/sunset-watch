@@ -22,17 +22,28 @@ export function normalizeEmail(input) {
 
 export const suppressionKey = (ctx, email) => hmacHex(ctx.env.APP_SECRET, `suppress:${email}`);
 
-export async function isSuppressed(ctx, email) {
+// Reasons: unsubscribe (no alerts or sign-in; a new explicit sign-up may start again with a new double opt-in),
+// not_me (the confirmation's "this was not me"), bounce, complaint. The last three block every email.
+export const BLOCKS_EVERYTHING = ['not_me', 'bounce', 'complaint'];
+
+export async function suppressionReason(ctx, email) {
   const key = await suppressionKey(ctx, email);
-  return (await ctx.db.prepare('SELECT 1 AS x FROM suppressions WHERE email_hmac = ?').bind(key).first()) !== null;
+  const r = await ctx.db.prepare('SELECT reason FROM suppressions WHERE email_hmac = ?').bind(key).first();
+  return r ? r.reason : null;
 }
 
+export async function isSuppressed(ctx, email) {
+  return (await suppressionReason(ctx, email)) !== null;
+}
+
+// A stricter reason replaces a milder one; a milder one never replaces a stricter one.
 export async function suppress(ctx, email, reason) {
   const key = await suppressionKey(ctx, email);
-  await ctx.db.prepare('INSERT OR IGNORE INTO suppressions (email_hmac, reason, created_at) VALUES (?, ?, ?)').bind(key, reason, new Date(ctx.now()).toISOString()).run();
+  await ctx.db.prepare("INSERT INTO suppressions (email_hmac, reason, created_at) VALUES (?, ?, ?) ON CONFLICT(email_hmac) DO UPDATE SET reason = CASE WHEN excluded.reason IN ('bounce', 'complaint', 'not_me') THEN excluded.reason ELSE suppressions.reason END").bind(key, reason, new Date(ctx.now()).toISOString()).run();
 }
 
+// Lifts an unsubscribe or a "not me" (when the person confirms again, or presses Undo). Never a bounce or a complaint.
 export async function unsuppress(ctx, email) {
   const key = await suppressionKey(ctx, email);
-  await ctx.db.prepare('DELETE FROM suppressions WHERE email_hmac = ?').bind(key).run();
+  await ctx.db.prepare("DELETE FROM suppressions WHERE email_hmac = ? AND reason IN ('unsubscribe', 'not_me')").bind(key).run();
 }

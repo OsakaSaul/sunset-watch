@@ -2,7 +2,7 @@
 // whether or not the address is known, so the forms cannot be used to find out who is subscribed.
 // The answer says "sending", never "sent": the email is queued, and the cron retries if the first try fails.
 import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
-import { isSuppressed, normalizeEmail } from '../lib/email-address.js';
+import { BLOCKS_EVERYTHING, isSuppressed, normalizeEmail, suppressionReason } from '../lib/email-address.js';
 import { attemptNow, queueStatement } from '../lib/outbox.js';
 import { formLimiter } from '../lib/limits.js';
 import { nowIso, plusDays, plusHours, plusMinutes, minusHours } from '../lib/time.js';
@@ -46,20 +46,22 @@ export async function subscribe(ctx, request) {
   const serviceIds = [...new Set(ids)];
   if (serviceIds.some((id) => typeof id !== 'string' || !known.has(id))) return apiError(400, 'One of those services is not on the list. Reload the page and choose again.');
 
-  if (await isSuppressed(ctx, email)) return accepted(ctx, null);
+  // An address that unsubscribed may sign up again (a new, explicit request, with a new double opt-in).
+  // One that said "this was not me", bounced or complained is never mailed.
+  if (BLOCKS_EVERYTHING.includes(await suppressionReason(ctx, email))) return accepted(ctx, null);
   if ((await linkEmailsLast24h(ctx, email)) >= LINKS_PER_DAY) return accepted(ctx, null);
 
   const iso = nowIso(ctx);
   let sub = await ctx.db.prepare('SELECT * FROM subscribers WHERE email = ?').bind(email).first();
   if (sub && sub.status === 'confirmed') return signinLink(ctx, sub);
-  if (sub && sub.status !== 'pending') return accepted(ctx, null); // unsubscribed, bounced or complained
+  if (sub && !['pending', 'unsubscribed'].includes(sub.status)) return accepted(ctx, null); // bounced or complained
   if (!sub) {
     const r = await ctx.db.prepare("INSERT INTO subscribers (email, status, created_at, pending_until) VALUES (?, 'pending', ?, ?) RETURNING id").bind(email, iso, plusDays(ctx, 7)).all();
     sub = { id: r.results[0].id };
   }
   const tokenId = await newToken(ctx, sub.id, 'confirm', plusHours(ctx, 48));
   const batch = [
-    ctx.db.prepare('UPDATE subscribers SET pending_until = ? WHERE id = ?').bind(plusDays(ctx, 7), sub.id),
+    ctx.db.prepare("UPDATE subscribers SET status = 'pending', prev_status = NULL, unsubscribed_at = NULL, pending_until = ? WHERE id = ?").bind(plusDays(ctx, 7), sub.id),
     ctx.db.prepare('DELETE FROM watches WHERE subscriber_id = ?').bind(sub.id),
     ...serviceIds.map((id) => ctx.db.prepare('INSERT INTO watches (subscriber_id, service_id, created_at) VALUES (?, ?, ?)').bind(sub.id, id, iso)),
     queueStatement(ctx, { subscriberId: sub.id, to: email, kind: 'confirm', payload: { tokenId, serviceIds } }),

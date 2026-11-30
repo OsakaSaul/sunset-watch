@@ -4,8 +4,9 @@ import { createD1 } from './d1.js';
 import { createClock } from './clock.js';
 import { createFakeSes } from './fake-ses.js';
 import { createLimiter } from '../../src/lib/limits.js';
-import { REGISTRY } from '../../src/generated/registry.js';
-import { toServiceRow } from '../../src/lib/registry.js';
+import { REGISTRY, REGISTRY_REV } from '../../src/generated/registry.js';
+import { registryRev as computeRev, toServiceRow } from '../../src/lib/registry.js';
+import { sha256Hex } from '../../src/lib/crypto.js';
 import { upsertServiceStatement } from '../../src/lib/services-db.js';
 
 export const ORIGIN = 'https://watch.scriptsold.com';
@@ -41,6 +42,7 @@ export async function makeTestCtx({ env = {}, sesScript, start, registry = REGIS
     now: clock.now,
     waitUntil: (p) => pending.push(p),
     registry,
+    registryRev: registry === REGISTRY ? REGISTRY_REV : await computeRev(registry),
     limiter: limiter || createLimiter({ max: 1000, windowMs: 3600 * 1000 }),
   };
   if (seed) await seedServices(ctx);
@@ -69,4 +71,37 @@ export function cookieFrom(res) {
 export function tokenFromText(text, path) {
   const m = new RegExp(`${path.replace('/', '\\/')}#(\\d+\\.[A-Za-z0-9_-]{43})`).exec(text);
   return m ? m[1] : null;
+}
+
+// ---- direct database helpers for the job tests ----
+let counter = 0;
+
+export async function addSubscriber(t, email, { status = 'confirmed', services = [], watchedAt } = {}) {
+  const iso = t.clock.iso();
+  const r = await t.db.prepare('INSERT INTO subscribers (email, status, created_at, confirmed_at) VALUES (?, ?, ?, ?) RETURNING id').bind(email, status, iso, status === 'confirmed' ? iso : null).all();
+  const id = r.results[0].id;
+  for (const s of services) await t.db.prepare('INSERT INTO watches (subscriber_id, service_id, created_at) VALUES (?, ?, ?)').bind(id, s, watchedAt || iso).run();
+  return id;
+}
+
+export const stateOfService = (t, id, over = {}) => {
+  const s = t.db.row('SELECT * FROM services WHERE id = ?', id);
+  return { name: s.name, status: s.status, date: s.date, summary: s.summary, source_url: s.source_url, source_read_on: s.source_read_on, quote: s.quote, ...over };
+};
+
+export async function addEvent(t, serviceId, kind = 'update', { old, nw, at } = {}) {
+  counter += 1;
+  const newState = nw || stateOfService(t, serviceId, { date: '2027-03-01', status: 'scheduled' });
+  const oldState = kind === 'new' ? null : old || stateOfService(t, serviceId);
+  const r = await t.db.prepare('INSERT INTO service_events (service_id, kind, old_json, new_json, new_hash, created_at) VALUES (?, ?, ?, ?, ?, ?) RETURNING id').bind(serviceId, kind, oldState ? JSON.stringify(oldState) : null, JSON.stringify(newState), await sha256Hex(`${serviceId}:${counter}`), at || t.clock.iso()).all();
+  return r.results[0].id;
+}
+
+// Moves the clock to just after the given UTC time of day on the next day.
+export function toNextUtc(t, hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  const d = new Date(t.clock.now());
+  let at = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h, m, 30);
+  if (at <= t.clock.now()) at += 86400000;
+  t.clock.set(at);
 }

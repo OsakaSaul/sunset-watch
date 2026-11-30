@@ -29,7 +29,7 @@ export async function unsubscribeAll(ctx, sub) {
     ctx.db.prepare("UPDATE subscribers SET prev_status = status, status = 'unsubscribed', unsubscribed_at = ? WHERE id = ?").bind(iso, sub.id),
     ctx.db.prepare("UPDATE outbox SET status = 'cancelled', error_class = 'unsubscribed', lease_until = NULL WHERE subscriber_id = ? AND status IN ('queued', 'sending')").bind(sub.id),
   ]);
-  await suppress(ctx, sub.email, 'unsubscribe');
+  await suppress(ctx, sub.email, sub.status === 'pending' ? 'not_me' : 'unsubscribe');
   return 'unsubscribed';
 }
 

@@ -3,6 +3,7 @@ import { apiError, clearSessionCookie, json, readJson, sameOrigin, sessionCookie
 import { headline } from '../emails/alert.js';
 import { formPrelude } from './links.js';
 import { createSession, destroySession, sessionSubscriber } from '../lib/session.js';
+import { unsuppress } from '../lib/email-address.js';
 import { parseToken, verifyToken } from '../lib/tokens.js';
 import { minusHours, nowIso } from '../lib/time.js';
 
@@ -50,6 +51,7 @@ export async function confirm(ctx, request) {
   if (!sub || !['pending', 'confirmed'].includes(sub.status)) return apiError(400, BAD_LINK);
   if (sub.status === 'pending') {
     await ctx.db.prepare("UPDATE subscribers SET status = 'confirmed', confirmed_at = ?, pending_until = NULL WHERE id = ? AND status = 'pending'").bind(nowIso(ctx), sub.id).run();
+    await unsuppress(ctx, sub.email); // a person who unsubscribed and now confirmed again asked for this twice
   }
   return startSession(ctx, sub, { watches: await watchList(ctx, sub.id) });
 }
