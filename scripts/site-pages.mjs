@@ -289,6 +289,21 @@ export function buildPages(reg) {
     '404.html': notFoundPage(),
   };
   for (const a of reg.apis) out[`service/${a.id}/index.html`] = servicePage(a);
+  // every page meant to be found names its own address
+  for (const file of publicFiles(reg)) out[file] = out[file].replace(/<meta name="description"[^>]*>/, (tag) => `${tag}<link rel="canonical" href="${SITE_ORIGIN}${addressOf(file)}">`);
   return out;
 }
+
+// ---- what search engines are told about (T3484) ----
+export const SITE_ORIGIN = 'https://watch.scriptsold.com';
+// IndexNow: the key is public by design (the file proves we run the host). The same public key our other sites serve.
+export const INDEXNOW_KEY = '0efdb37f20753eb2c669c88f6ac4ffe4';
+// The pages meant to be found. Pages reached from an emailed link, and the 404 page, are not among them.
+export const publicFiles = (reg) => ['index.html', 'about.html', 'privacy.html', ...reg.apis.map((a) => `service/${a.id}/index.html`)];
+// The address a static file is served at: /, /about, /service/<id>/
+export const addressOf = (file) => `/${file.replace(/index\.html$/, '').replace(/\.html$/, '')}`;
+export const sitemapXml = (reg) => `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${publicFiles(reg).map((f) => `  <url><loc>${SITE_ORIGIN}${addressOf(f)}</loc></url>\n`).join('')}</urlset>
+`;
 export const counts = (registry) => coverageCounts(registry);

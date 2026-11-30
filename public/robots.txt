@@ -4,3 +4,5 @@ Disallow: /u/
 Disallow: /manage
 Disallow: /confirm
 Disallow: /signin
+
+Sitemap: https://watch.scriptsold.com/sitemap.xml

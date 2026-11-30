@@ -203,3 +203,22 @@ test('stylesheet: light theme by system setting, visible focus, reduced motion, 
   assert.match(css, /@media \(max-width: 480px\)/);
   assert.ok(!/url\(\s*['"]?https?:/.test(css), 'no remote resource in the stylesheet');
 });
+
+test('T3484: every page meant to be found names its own address and is in the sitemap; the others are in neither', async () => {
+  const { buildPages, publicFiles, addressOf, sitemapXml, SITE_ORIGIN, INDEXNOW_KEY } = await import('../scripts/site-pages.mjs');
+  const reg = JSON.parse(read('public', 'registry.json'));
+  const pages = buildPages(reg);
+  const listed = [...sitemapXml(reg).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(listed.length, publicFiles(reg).length);
+  for (const [file, html] of Object.entries(pages)) {
+    const canon = [...html.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map((m) => m[1]);
+    if (publicFiles(reg).includes(file)) {
+      assert.deepEqual(canon, [SITE_ORIGIN + addressOf(file)], file);
+      assert.ok(listed.includes(canon[0]), file);
+    } else assert.deepEqual(canon, [], file);
+  }
+  for (const hidden of ['/confirm', '/signin', '/manage', '/404']) assert.ok(!listed.includes(SITE_ORIGIN + hidden), hidden);
+  assert.equal(read('public', 'sitemap.xml'), sitemapXml(reg));
+  assert.equal(read('public', `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
+  assert.match(read('public', 'robots.txt'), /^Sitemap: https:\/\/watch\.scriptsold\.com\/sitemap\.xml$/m);
+});

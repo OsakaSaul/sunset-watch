@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonicalJson, coverageCounts, replacementState } from '../src/lib/registry.js';
-import { buildPages } from './site-pages.mjs';
+import { buildPages, sitemapXml, INDEXNOW_KEY } from './site-pages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
@@ -54,6 +54,8 @@ export function build() {
   const browser = browserRegistry(registry);
   write('public/registry.json', JSON.stringify(browser, null, 1) + '\n');
   for (const [file, html] of Object.entries(buildPages(browser))) write(`public/${file}`, html);
+  write('public/sitemap.xml', sitemapXml(browser));
+  write(`public/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
