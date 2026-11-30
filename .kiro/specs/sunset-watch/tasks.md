@@ -42,7 +42,7 @@ Two implementation notes that change the design's wording, not its behaviour (al
   - `src/jobs/*` and `src/jobs/tick.js`: drain with batch of 4, retry schedule, daily cap and reserve, priority; sync in chunks; reminders; alerts with `delivered_events`; clean-up; daily check; job leases and next-due calculation; one extra job per tick; each step isolated in try/catch.
   - Tests with a seeded generator: no (subscriber, event) pair is delivered twice across repeated and interrupted runs; the suppression list always wins; no alert without an event; reminders at 30 and 7, none for a past date, new ones for a changed date; events older than a watch are not sent; one email per subscriber per run; the cap and the reserve; retries and `failed`; a crash between two steps leaves nothing half-sent; `not_configured` leaves rows queued.
   - _Requirements: 4.1 to 4.6, 7.5, 8.6, 10.3, 10.4, 11.2_
-- [ ] S7. The monthly re-check
+- [x] S7. The monthly re-check
   - `src/lib/classify.js` (the classes of scriptsold's link checker, re-tested), `src/lib/text.js` (readable-text reduction, hash, quote search), `src/jobs/recheck.js` and the digest: one source per tick, manual redirects (at most 3), 200 KB body cap, 10 s timeout, fixed User-Agent, a 429 or `Retry-After` skips the source, resume after interruption, results stored, digest of everything not unchanged plus passed scheduled dates and stale sources, and a "run did not finish" notice.
   - Tests with fake pages for each class; the re-check never changes a status, a date or creates an alert event; the quote check; bounded subrequests per tick; resume; digest content.
   - _Requirements: 7.4, 7.6, 9.1 to 9.6_

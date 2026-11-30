@@ -5,12 +5,13 @@ import { alertsJob } from './alerts.js';
 import { cleanupJob } from './cleanup.js';
 import { dailyCheckJob } from './daily-check.js';
 import { drainOutbox } from './outbox.js';
+import { recheckDigestJob, recheckJob } from './recheck.js';
 import { remindersJob } from './reminders.js';
 import { syncJob } from './sync.js';
 import { nowIso, plusMinutes } from '../lib/time.js';
 
-// In priority order. Later tasks add the re-check jobs here.
-export const JOBS = [syncJob, remindersJob, alertsJob, cleanupJob, dailyCheckJob];
+// In priority order. The re-check is last: while a run is going it is due every tick, and the daily jobs go first.
+export const JOBS = [syncJob, remindersJob, alertsJob, cleanupJob, dailyCheckJob, recheckDigestJob, recheckJob];
 export const LEASE_MINUTES = 10;
 
 export async function loadJobs(ctx) {
