@@ -1,0 +1,87 @@
+// POST /api/subscribe and POST /api/signin: both end in an email with a link, and both answer the same way
+// whether or not the address is known, so the forms cannot be used to find out who is subscribed.
+// The answer says "sending", never "sent": the email is queued, and the cron retries if the first try fails.
+import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
+import { isSuppressed, normalizeEmail } from '../lib/email-address.js';
+import { attemptNow, queueStatement } from '../lib/outbox.js';
+import { formLimiter } from '../lib/limits.js';
+import { nowIso, plusDays, plusHours, plusMinutes, minusHours } from '../lib/time.js';
+
+export const NEUTRAL = 'If that address can receive email, we are sending a link now. It can take a few minutes to arrive. You can ask for up to 3 links a day.';
+export const LINKS_PER_DAY = 3;
+
+// Checks every form request the same way: same origin, then the per-network limit, then a JSON body.
+export async function formPrelude(ctx, request) {
+  if (!sameOrigin(request)) return { response: apiError(403, 'This request did not come from the Sunset Watch site.') };
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  if (!(ctx.limiter || formLimiter).hit(ip, ctx.now())) return { response: apiError(429, 'Too many requests from this network. Try again in an hour.', { 'retry-after': '3600' }) };
+  const body = await readJson(request);
+  if (body.response) return { response: body.response };
+  return { body: body.value };
+}
+
+async function linkEmailsLast24h(ctx, email) {
+  return Number(await ctx.db.prepare("SELECT count(*) AS n FROM outbox WHERE to_email = ? AND kind IN ('confirm', 'signin') AND created_at > ?").bind(email, minusHours(ctx, 24)).first('n'));
+}
+
+async function newToken(ctx, subscriberId, purpose, expiresAt) {
+  const r = await ctx.db.prepare('INSERT INTO tokens (subscriber_id, purpose, expires_at) VALUES (?, ?, ?) RETURNING id').bind(subscriberId, purpose, expiresAt).all();
+  return r.results[0].id;
+}
+
+function accepted(ctx, outboxId) {
+  if (outboxId) ctx.waitUntil(attemptNow(ctx, outboxId));
+  return json({ ok: true, message: NEUTRAL }, 202);
+}
+
+export async function subscribe(ctx, request) {
+  const pre = await formPrelude(ctx, request);
+  if (pre.response) return pre.response;
+  const email = normalizeEmail(pre.body.email);
+  if (!email) return apiError(400, 'Enter a valid email address, for example name@example.com.');
+  const ids = pre.body.services;
+  if (!Array.isArray(ids) || ids.length < 1) return apiError(400, 'Choose at least one service to watch.');
+  if (ids.length > 100) return apiError(400, 'Choose at most 100 services.');
+  const known = new Set(ctx.registry.apis.map((a) => a.id));
+  const serviceIds = [...new Set(ids)];
+  if (serviceIds.some((id) => typeof id !== 'string' || !known.has(id))) return apiError(400, 'One of those services is not on the list. Reload the page and choose again.');
+
+  if (await isSuppressed(ctx, email)) return accepted(ctx, null);
+  if ((await linkEmailsLast24h(ctx, email)) >= LINKS_PER_DAY) return accepted(ctx, null);
+
+  const iso = nowIso(ctx);
+  let sub = await ctx.db.prepare('SELECT * FROM subscribers WHERE email = ?').bind(email).first();
+  if (sub && sub.status === 'confirmed') return signinLink(ctx, sub);
+  if (sub && sub.status !== 'pending') return accepted(ctx, null); // unsubscribed, bounced or complained
+  if (!sub) {
+    const r = await ctx.db.prepare("INSERT INTO subscribers (email, status, created_at, pending_until) VALUES (?, 'pending', ?, ?) RETURNING id").bind(email, iso, plusDays(ctx, 7)).all();
+    sub = { id: r.results[0].id };
+  }
+  const tokenId = await newToken(ctx, sub.id, 'confirm', plusHours(ctx, 48));
+  const batch = [
+    ctx.db.prepare('UPDATE subscribers SET pending_until = ? WHERE id = ?').bind(plusDays(ctx, 7), sub.id),
+    ctx.db.prepare('DELETE FROM watches WHERE subscriber_id = ?').bind(sub.id),
+    ...serviceIds.map((id) => ctx.db.prepare('INSERT INTO watches (subscriber_id, service_id, created_at) VALUES (?, ?, ?)').bind(sub.id, id, iso)),
+    queueStatement(ctx, { subscriberId: sub.id, to: email, kind: 'confirm', payload: { tokenId, serviceIds } }),
+  ];
+  const out = await ctx.db.batch(batch);
+  return accepted(ctx, out[out.length - 1].meta.last_row_id);
+}
+
+async function signinLink(ctx, sub) {
+  const tokenId = await newToken(ctx, sub.id, 'signin', plusMinutes(ctx, 15));
+  const id = await ctx.db.prepare("INSERT INTO outbox (subscriber_id, to_email, kind, payload_json, status, attempts, next_attempt_at, created_at) VALUES (?, ?, 'signin', ?, 'queued', 0, ?, ?)").bind(sub.id, sub.email, JSON.stringify({ tokenId }), nowIso(ctx), nowIso(ctx)).run();
+  return accepted(ctx, id.meta.last_row_id);
+}
+
+export async function signin(ctx, request) {
+  const pre = await formPrelude(ctx, request);
+  if (pre.response) return pre.response;
+  const email = normalizeEmail(pre.body.email);
+  if (!email) return apiError(400, 'Enter a valid email address, for example name@example.com.');
+  if (await isSuppressed(ctx, email)) return accepted(ctx, null);
+  if ((await linkEmailsLast24h(ctx, email)) >= LINKS_PER_DAY) return accepted(ctx, null);
+  const sub = await ctx.db.prepare("SELECT * FROM subscribers WHERE email = ? AND status = 'confirmed'").bind(email).first();
+  if (!sub) return accepted(ctx, null);
+  return signinLink(ctx, sub);
+}

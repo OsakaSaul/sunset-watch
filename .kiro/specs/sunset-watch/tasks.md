@@ -34,7 +34,7 @@ Two implementation notes that change the design's wording, not its behaviour (al
 
 ## Part 2: The Worker
 
-- [ ] S5. API handlers, routing and security
+- [x] S5. API handlers, routing and security
   - `src/worker.js` (router, `ASSETS` fallthrough, `fetch` and `scheduled`), `src/api/*`: subscribe, confirm, signin, session, me, watch, delete account, service request, unsubscribe (GET, one-click POST, undo, per-service, discard), the in-memory limiter, JSON helpers (`no-store`, body limit, origin and content-type checks), cookie handling.
   - Tests: double opt-in end to end against the fake D1 and fake SES; neutral answers for known, unknown, suppressed and confirmed addresses; token single use, expiry and tampering; session cookie flags; origin check; 3 emails per address per day; account deletion; unsubscribe by GET and by one-click POST, Undo inside and outside 24 hours, per-service removal, suppression wins; the form answer never says "sent".
   - _Requirements: 3.1 to 3.6, 6.1 to 6.4, 11.1, 11.3_

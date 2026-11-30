@@ -1,0 +1,145 @@
+// The outbox: every email is a row, rendered when it is sent, so no token or body is stored.
+//   queued -> sending -> accepted | failed | cancelled   ("accepted" means SES accepted it, not that it was delivered)
+// This file holds the steps for one row (queue, claim, render, send, record). The cron's drain loop, which picks
+// rows and stops at the daily cap, is src/jobs/outbox.js.
+import { alertEmail, stopUrlFor, unsubUrlFor } from '../emails/alert.js';
+import { confirmEmail } from '../emails/confirm.js';
+import { maintainerEmail } from '../emails/maintainer.js';
+import { signinEmail, signinLink } from '../emails/signin.js';
+import { isSuppressed } from './email-address.js';
+import { sendEmail } from './ses.js';
+import { mintToken } from './tokens.js';
+import { isoDate, minusHours, nowIso, plusMinutes } from './time.js';
+
+export const ALERT_RESERVE = 30; // the last 30 sends of a day are kept for confirmation, sign-in and maintainer mail
+export const MAX_ATTEMPTS = 5;
+export const BACKOFF_MINUTES = [5, 30, 180, 1440];
+export const KINDS = ['confirm', 'signin', 'alert', 'maintainer'];
+
+export function dailyCap(env) {
+  const n = Math.floor(Number(env.DAILY_SEND_CAP));
+  return Number.isFinite(n) && n > 0 ? n : 150;
+}
+
+export async function acceptedInLast24h(ctx) {
+  return Number(await ctx.db.prepare("SELECT count(*) AS n FROM outbox WHERE status = 'accepted' AND sent_at > ?").bind(minusHours(ctx, 24)).first('n'));
+}
+
+// How many more emails of this kind may be sent now. Alerts stop ALERT_RESERVE short of the cap.
+export async function remainingBudget(ctx, kind) {
+  const used = await acceptedInLast24h(ctx);
+  const limit = kind === 'alert' ? dailyCap(ctx.env) - ALERT_RESERVE : dailyCap(ctx.env);
+  return Math.max(0, limit - used);
+}
+
+export function queueStatement(ctx, { subscriberId = null, to, kind, payload }) {
+  const iso = nowIso(ctx);
+  return ctx.db.prepare("INSERT INTO outbox (subscriber_id, to_email, kind, payload_json, status, attempts, next_attempt_at, created_at) VALUES (?, ?, ?, ?, 'queued', 0, ?, ?)")
+    .bind(subscriberId, to, kind, JSON.stringify(payload), iso, iso);
+}
+
+export async function queueEmail(ctx, message) {
+  const r = await queueStatement(ctx, message).run();
+  return r.meta.last_row_id;
+}
+
+// Takes a due row for sending. Returns the row, or null if someone else has it or it is not due.
+export async function claimRow(ctx, id) {
+  const iso = nowIso(ctx);
+  const r = await ctx.db.prepare("UPDATE outbox SET status = 'sending', lease_until = ? WHERE id = ? AND status = 'queued' AND next_attempt_at <= ?").bind(plusMinutes(ctx, 2), id, iso).run();
+  if (r.meta.changes !== 1) return null;
+  return ctx.db.prepare('SELECT * FROM outbox WHERE id = ?').bind(id).first();
+}
+
+const placeholders = (n) => Array.from({ length: n }, () => '?').join(',');
+
+async function loadServices(ctx, ids) {
+  if (!ids.length) return [];
+  const r = await ctx.db.prepare(`SELECT * FROM services WHERE id IN (${placeholders(ids.length)})`).bind(...ids).all();
+  const byId = new Map(r.results.map((s) => [s.id, s]));
+  return ids.map((id) => {
+    if (!byId.has(id)) throw Object.assign(new Error('service missing'), { render: true });
+    return byId.get(id);
+  });
+}
+
+// Builds { subject, text, html, headers } for a row. Tokens are made here from APP_SECRET, so nothing was stored.
+export async function renderRow(ctx, row) {
+  const { env } = ctx;
+  const origin = env.PUBLIC_ORIGIN;
+  const secret = env.APP_SECRET;
+  const p = JSON.parse(row.payload_json);
+  const today = isoDate(ctx);
+  if (row.kind === 'maintainer') return { ...maintainerEmail({ subject: p.subject, intro: p.intro, lines: p.lines }), headers: {} };
+  const unsubToken = await mintToken(secret, 'unsub', row.subscriber_id);
+  const unsubUrl = unsubUrlFor(origin, unsubToken);
+  if (row.kind === 'confirm') {
+    const services = await loadServices(ctx, p.serviceIds);
+    const token = await mintToken(secret, 'confirm', p.tokenId, row.subscriber_id);
+    return { ...confirmEmail({ origin, today, services, confirmUrl: `${origin}/confirm#${token}`, notMeUrl: unsubUrl }), headers: {} };
+  }
+  if (row.kind === 'signin') {
+    const token = await mintToken(secret, 'signin', p.tokenId, row.subscriber_id);
+    return { ...signinEmail({ origin, signinUrl: signinLink(origin, token), discardUrl: `${origin}/u/${unsubToken}/discard` }), headers: {} };
+  }
+  if (row.kind === 'alert') {
+    const ev = await ctx.db.prepare(`SELECT * FROM service_events WHERE id IN (${placeholders(p.eventIds.length)}) ORDER BY id`).bind(...p.eventIds).all();
+    if (ev.results.length !== p.eventIds.length) throw Object.assign(new Error('event missing'), { render: true });
+    const services = await loadServices(ctx, [...new Set(ev.results.map((e) => e.service_id))]);
+    const byId = new Map(services.map((s) => [s.id, s]));
+    const items = ev.results.map((e) => ({ service: byId.get(e.service_id), event: { id: e.id, kind: e.kind, old: e.old_json ? JSON.parse(e.old_json) : null, new: JSON.parse(e.new_json) } }));
+    const mail = alertEmail({ origin, today, items, unsubUrl, stopUrl: stopUrlFor(origin, unsubToken) });
+    return { ...mail, headers: { 'List-Unsubscribe': `<${unsubUrl}>, <mailto:hello@scriptsold.com?subject=unsubscribe>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
+  }
+  throw Object.assign(new Error('unknown kind'), { render: true });
+}
+
+async function finish(ctx, row, fields) {
+  const sets = Object.keys(fields).map((k) => `${k} = ?`).join(', ');
+  await ctx.db.prepare(`UPDATE outbox SET ${sets}, lease_until = NULL WHERE id = ?`).bind(...Object.values(fields), row.id).run();
+}
+
+// Sends one claimed row and records what happened. Returns { status, class? } and never throws.
+export async function sendRow(ctx, row) {
+  try {
+    if (row.subscriber_id !== null) {
+      const sub = await ctx.db.prepare('SELECT status FROM subscribers WHERE id = ?').bind(row.subscriber_id).first();
+      const wanted = row.kind === 'confirm' ? 'pending' : 'confirmed';
+      if (!sub || sub.status !== wanted || await isSuppressed(ctx, row.to_email)) {
+        await finish(ctx, row, { status: 'cancelled', error_class: 'not_eligible', error_text: 'the subscriber is gone, suppressed or in the wrong state' });
+        return { status: 'cancelled' };
+      }
+    }
+    if ((await remainingBudget(ctx, row.kind)) < 1) {
+      await finish(ctx, row, { status: 'queued', next_attempt_at: plusMinutes(ctx, 60) });
+      return { status: 'queued', class: 'cap' };
+    }
+    const mail = await renderRow(ctx, row);
+    const r = await sendEmail(ctx, { to: row.to_email, subject: mail.subject, text: mail.text, html: mail.html, headers: mail.headers });
+    if (r.ok) {
+      await finish(ctx, row, { status: 'accepted', attempts: row.attempts + 1, ses_message_id: r.messageId, sent_at: nowIso(ctx), error_class: null, error_text: null });
+      return { status: 'accepted' };
+    }
+    if (r.class === 'not_configured') {
+      await finish(ctx, row, { status: 'queued', next_attempt_at: plusMinutes(ctx, 15), error_class: 'not_configured', error_text: r.errorText });
+      return { status: 'queued', class: 'not_configured' };
+    }
+    const attempts = row.attempts + 1;
+    if (r.class === 'transient' && attempts < MAX_ATTEMPTS) {
+      await finish(ctx, row, { status: 'queued', attempts, next_attempt_at: plusMinutes(ctx, BACKOFF_MINUTES[attempts - 1]), error_class: r.class, error_text: r.errorText });
+      return { status: 'queued', class: 'transient' };
+    }
+    await finish(ctx, row, { status: 'failed', attempts, error_class: r.class, error_text: r.errorText });
+    return { status: 'failed', class: r.class };
+  } catch (e) {
+    // only the error's own name is stored, never its message (it could hold data)
+    await finish(ctx, row, { status: 'failed', attempts: row.attempts + 1, error_class: 'render', error_text: e && e.render ? 'the email could not be built: a service or event is missing' : 'the email could not be built' }).catch(() => {});
+    return { status: 'failed', class: 'render' };
+  }
+}
+
+// Claims and sends one row now (used for confirmation and sign-in mail, right after the request).
+export async function attemptNow(ctx, id) {
+  const row = await claimRow(ctx, id);
+  return row ? sendRow(ctx, row) : { status: 'skipped' };
+}

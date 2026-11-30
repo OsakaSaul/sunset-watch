@@ -1,0 +1,134 @@
+// Using a link, the account page's data, changing the list, deleting the account, and the "request a service" form.
+import { apiError, clearSessionCookie, json, readJson, sameOrigin, sessionCookie } from '../lib/http.js';
+import { headline } from '../emails/alert.js';
+import { formPrelude } from './links.js';
+import { createSession, destroySession, sessionSubscriber } from '../lib/session.js';
+import { parseToken, verifyToken } from '../lib/tokens.js';
+import { minusHours, nowIso } from '../lib/time.js';
+
+const BAD_LINK = 'This link has expired or was already used. Ask for a new one.';
+
+// Uses a confirm or sign-in token once. The row is marked used in the same statement that checks it is
+// unused and unexpired, so two requests with the same token cannot both succeed.
+async function consume(ctx, purpose, token) {
+  const p = parseToken(token);
+  if (!p) return null;
+  const row = await ctx.db.prepare('SELECT * FROM tokens WHERE id = ? AND purpose = ?').bind(p.id, purpose).first();
+  if (!row || !(await verifyToken(ctx.env.APP_SECRET, purpose, token, row.subscriber_id))) return null;
+  const iso = nowIso(ctx);
+  const r = await ctx.db.prepare('UPDATE tokens SET used_at = ? WHERE id = ? AND used_at IS NULL AND expires_at > ?').bind(iso, row.id, iso).run();
+  if (r.meta.changes !== 1) return null;
+  return ctx.db.prepare('SELECT * FROM subscribers WHERE id = ?').bind(row.subscriber_id).first();
+}
+
+async function watchList(ctx, subscriberId) {
+  const r = await ctx.db.prepare('SELECT s.id, s.name, s.status, s.date, s.source_url, s.source_read_on, w.created_at AS added FROM watches w JOIN services s ON s.id = w.service_id WHERE w.subscriber_id = ? ORDER BY s.name').bind(subscriberId).all();
+  return r.results;
+}
+
+async function sentList(ctx, subscriberId) {
+  const rows = (await ctx.db.prepare("SELECT payload_json, sent_at FROM outbox WHERE subscriber_id = ? AND kind = 'alert' AND status = 'accepted' ORDER BY id DESC LIMIT 20").bind(subscriberId).all()).results;
+  const out = [];
+  for (const row of rows) {
+    const ids = JSON.parse(row.payload_json).eventIds || [];
+    if (!ids.length) continue;
+    const ev = (await ctx.db.prepare(`SELECT e.*, s.name FROM service_events e JOIN services s ON s.id = e.service_id WHERE e.id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results;
+    out.push({ sent_at: row.sent_at, items: ev.map((e) => ({ service: e.name, change: headline({ kind: e.kind, old: e.old_json ? JSON.parse(e.old_json) : null, new: JSON.parse(e.new_json) }) })) });
+  }
+  return out;
+}
+
+async function startSession(ctx, subscriber, extra) {
+  const value = await createSession(ctx, subscriber.id);
+  return json({ ok: true, ...extra }, 200, { 'set-cookie': sessionCookie(value) });
+}
+
+export async function confirm(ctx, request) {
+  const pre = await formPrelude(ctx, request);
+  if (pre.response) return pre.response;
+  const sub = await consume(ctx, 'confirm', pre.body.token);
+  if (!sub || !['pending', 'confirmed'].includes(sub.status)) return apiError(400, BAD_LINK);
+  if (sub.status === 'pending') {
+    await ctx.db.prepare("UPDATE subscribers SET status = 'confirmed', confirmed_at = ?, pending_until = NULL WHERE id = ? AND status = 'pending'").bind(nowIso(ctx), sub.id).run();
+  }
+  return startSession(ctx, sub, { watches: await watchList(ctx, sub.id) });
+}
+
+export async function createSessionFromLink(ctx, request) {
+  const pre = await formPrelude(ctx, request);
+  if (pre.response) return pre.response;
+  const sub = await consume(ctx, 'signin', pre.body.token);
+  if (!sub || sub.status !== 'confirmed') return apiError(400, BAD_LINK);
+  return startSession(ctx, sub, {});
+}
+
+async function requireSession(ctx, request) {
+  const sub = await sessionSubscriber(ctx, request);
+  return sub ? { sub } : { response: apiError(401, 'Sign in to see your list.') };
+}
+
+export async function me(ctx, request) {
+  const s = await requireSession(ctx, request);
+  if (s.response) return s.response;
+  return json({ email: s.sub.email, watches: await watchList(ctx, s.sub.id), sent: await sentList(ctx, s.sub.id) });
+}
+
+export async function changeWatches(ctx, request) {
+  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Sunset Watch site.');
+  const s = await requireSession(ctx, request);
+  if (s.response) return s.response;
+  const body = await readJson(request);
+  if (body.response) return body.response;
+  const known = new Set(ctx.registry.apis.map((a) => a.id));
+  const list = (v) => (Array.isArray(v) ? [...new Set(v)] : []);
+  const add = list(body.value.add);
+  const remove = list(body.value.remove);
+  if ([...add, ...remove].some((id) => typeof id !== 'string' || !known.has(id)) || add.length + remove.length > 100) return apiError(400, 'One of those services is not on the list. Reload the page and try again.');
+  const iso = nowIso(ctx);
+  await ctx.db.batch([
+    ...add.map((id) => ctx.db.prepare('INSERT OR IGNORE INTO watches (subscriber_id, service_id, created_at) VALUES (?, ?, ?)').bind(s.sub.id, id, iso)),
+    ...remove.map((id) => ctx.db.prepare('DELETE FROM watches WHERE subscriber_id = ? AND service_id = ?').bind(s.sub.id, id)),
+  ]);
+  return json({ ok: true, watches: await watchList(ctx, s.sub.id) });
+}
+
+export async function deleteAccount(ctx, request) {
+  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Sunset Watch site.');
+  const s = await requireSession(ctx, request);
+  if (s.response) return s.response;
+  const body = await readJson(request);
+  if (body.response) return body.response;
+  if (body.value.confirm !== true) return apiError(400, 'Confirm that you want to delete the account and everything stored with it.');
+  const id = s.sub.id;
+  await ctx.db.batch([
+    ctx.db.prepare('DELETE FROM sessions WHERE subscriber_id = ?').bind(id),
+    ctx.db.prepare('DELETE FROM tokens WHERE subscriber_id = ?').bind(id),
+    ctx.db.prepare('DELETE FROM watches WHERE subscriber_id = ?').bind(id),
+    ctx.db.prepare('DELETE FROM delivered_events WHERE subscriber_id = ?').bind(id),
+    ctx.db.prepare('DELETE FROM outbox WHERE subscriber_id = ?').bind(id),
+    ctx.db.prepare('DELETE FROM subscribers WHERE id = ?').bind(id),
+  ]);
+  return json({ ok: true }, 200, { 'set-cookie': clearSessionCookie() });
+}
+
+export async function logout(ctx, request) {
+  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Sunset Watch site.');
+  await destroySession(ctx, request);
+  return json({ ok: true }, 200, { 'set-cookie': clearSessionCookie() });
+}
+
+// The "request a service" form: a name and an optional https address, no email, at most 50 a day in all.
+export async function requestService(ctx, request) {
+  const pre = await formPrelude(ctx, request);
+  if (pre.response) return pre.response;
+  const name = typeof pre.body.name === 'string' ? pre.body.name.trim() : '';
+  if (name.length < 2 || name.length > 100 || /[\u0000-\u001f\u007f]/.test(name)) return apiError(400, 'Enter the name of the service, 2 to 100 characters.');
+  let url = null;
+  if (pre.body.url !== undefined && pre.body.url !== null && pre.body.url !== '') {
+    try { const u = new URL(String(pre.body.url)); if (u.protocol !== 'https:' || String(pre.body.url).length > 200) throw new Error('x'); url = u.toString(); } catch { return apiError(400, 'If you add an address, it must be an https address of at most 200 characters.'); }
+  }
+  const today = Number(await ctx.db.prepare('SELECT count(*) AS n FROM service_requests WHERE created_at > ?').bind(minusHours(ctx, 24)).first('n'));
+  if (today >= 50) return apiError(429, 'Too many requests today. Try again tomorrow.');
+  await ctx.db.prepare('INSERT INTO service_requests (name, url, created_at) VALUES (?, ?, ?)').bind(name, url, nowIso(ctx)).run();
+  return json({ ok: true, message: 'Thank you. The maintainer will look at it.' }, 202);
+}

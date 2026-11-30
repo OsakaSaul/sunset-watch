@@ -1,0 +1,58 @@
+// The Worker: fetch() routes /api, /u and /ses, everything else is a static asset; scheduled() runs one tick.
+// Nothing here logs a request, a header, a body, an address or a token. A failure answers with a fixed message.
+import { REGISTRY } from './generated/registry.js';
+import { confirm, changeWatches, createSessionFromLink, deleteAccount, logout, me, requestService } from './api/account.js';
+import { signin, subscribe } from './api/links.js';
+import { handleUnsubscribe } from './api/unsubscribe.js';
+import { apiError, json } from './lib/http.js';
+import { formLimiter } from './lib/limits.js';
+import { runTick } from './jobs/tick.js';
+
+export function makeCtx(env, execCtx) {
+  return { db: env.DB, env, fetch: (url, init) => fetch(url, init), now: () => Date.now(), waitUntil: (p) => execCtx.waitUntil(p), registry: REGISTRY, limiter: formLimiter };
+}
+
+const routes = {
+  'POST /api/subscribe': subscribe,
+  'POST /api/signin': signin,
+  'POST /api/confirm': confirm,
+  'POST /api/session': createSessionFromLink,
+  'GET /api/me': me,
+  'DELETE /api/me': deleteAccount,
+  'POST /api/watch': changeWatches,
+  'POST /api/logout': logout,
+  'POST /api/requests': requestService,
+};
+
+export async function handle(ctx, request) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  try {
+    if (path === '/api/health' && request.method === 'GET') return json({ ok: true });
+    const fn = routes[`${request.method} ${path}`];
+    if (fn) return await fn(ctx, request);
+    if (path.startsWith('/api/')) return apiError(404, 'There is no such address.');
+    const u = /^\/u\/([^/]+)(?:\/(.+))?$/.exec(path);
+    if (u) {
+      if (!['GET', 'POST'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, POST', 'cache-control': 'no-store' } });
+      return await handleUnsubscribe(ctx, request, decodeURIComponent(u[1]), u[2] || null);
+    }
+    if (path === '/ses/events' && request.method === 'POST') {
+      const { handleSesEvents } = await import('./api/ses-events.js');
+      return await handleSesEvents(ctx, request);
+    }
+    if (ctx.env.ASSETS) return await ctx.env.ASSETS.fetch(request);
+    return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+  } catch {
+    return apiError(500, 'Something went wrong on our side. Nothing was lost; try again in a minute.');
+  }
+}
+
+export default {
+  async fetch(request, env, execCtx) {
+    return handle(makeCtx(env, execCtx), request);
+  },
+  async scheduled(event, env, execCtx) {
+    await runTick(makeCtx(env, execCtx));
+  },
+};
