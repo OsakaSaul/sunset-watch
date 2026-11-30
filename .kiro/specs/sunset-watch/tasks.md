@@ -67,7 +67,7 @@ Two implementation notes that change the design's wording, not its behaviour (al
   - `scripts/entry.mjs` (`add`, `update`, `check`) with a pure core that tests drive through a fake fetch; `scripts/deploy.ps1` (login check, tests, build, migrations, deploy, post-deploy checks including an unknown path answering 404; never logs in, creates tokens, attaches the domain or touches DNS); `README.md`; `docs/owner-steps.md`: the Cloudflare dashboard cron check, D1 creation, the three secrets, attaching watch.scriptsold.com, the SES identity policy, the SNS topic and configuration set, the first live checks.
   - Tests: the entry core refuses a missing source, quote or read date, a non-2xx source without an override, and writes the canonical format; `update` appends history; the deploy script has the checks and none of the forbidden steps.
   - _Requirements: 8.1 to 8.6, 13.3 to 13.5_
-- [ ] S12. Whole-project check and run log
+- [x] S12. Whole-project check and run log
   - Run the full suite and the build, check the repository for secrets with the shapes of the hooks' list, write `docs/run-log.md` (test counts per task, failures met on the way, measurements, what was not run live), update the README status, and report. **The run stops here.** Everything up to this point is local and offline.
   - _Requirements: 14.4, 14.5_
 

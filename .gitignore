@@ -1,0 +1,7 @@
+# Secrets and local state. Never commit keys. (.kiro is deliberately NOT ignored.)
+.dev.vars
+.env
+.env.*
+.wrangler/
+node_modules/
+*.log

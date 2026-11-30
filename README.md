@@ -7,7 +7,7 @@ Not affiliated with, endorsed by or sponsored by the services named here.
 ## Status
 
 <!-- deploy-status:start -->
-Status: built and tested on the maintainer's computer; not deployed. Nothing has been run against real Amazon SES or real Cloudflare. The steps that need the owner's accounts are in [docs/owner-steps.md](docs/owner-steps.md).
+Status: all code, pages and tests are written and pass on the maintainer's computer (384 tests); not deployed. Nothing has been run against real Amazon SES or real Cloudflare. The steps that need the owner's accounts are in [docs/owner-steps.md](docs/owner-steps.md); what was measured and what was not run is in [docs/run-log.md](docs/run-log.md).
 <!-- deploy-status:end -->
 
 ## What is in it
