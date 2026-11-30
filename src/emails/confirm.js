@@ -1,0 +1,27 @@
+// The confirmation email (double opt-in). It lists what was chosen, with each service's current status and its
+// dated source, so the person knows before confirming. Nothing is watched until the link is used.
+import { daysLeft } from '../lib/registry.js';
+import { footerBlocks, oneLine, render, statusPhrase, url } from './common.js';
+
+export function confirmEmail({ origin, today, services, confirmUrl, notMeUrl }) {
+  const list = services.map((s) => {
+    const parts = [`${s.name}: ${statusPhrase(s)}. `, { href: s.source_url, label: 'Notice' }, ` (read ${s.source_read_on}).`];
+    if (s.status === 'scheduled' && s.date >= today) parts.push(` ${daysLeft(s.date, today)} days left, counted in UTC.`);
+    return parts;
+  });
+  const blocks = [
+    { h: 'Confirm your Sunset Watch list' },
+    { p: `Someone, hopefully you, asked Sunset Watch to tell this address when ${services.length === 1 ? 'this service' : 'any of these services'} announces a shutdown or a change of date.` },
+    { ul: list },
+    { p: ['Nothing is watched until you confirm. ', { href: confirmUrl, label: 'Confirm my list' }, ' (the link opens a page with one button; it works once and expires in 48 hours).'] },
+    ...footerBlocks({
+      origin,
+      why: 'You are getting this because this address was entered on a form at watch.scriptsold.com.',
+      notMe: ['This was not me: ', { href: notMeUrl, label: 'do not email this address again' }, '.'],
+    }),
+  ];
+  const { text, html } = render({ title: 'Confirm your Sunset Watch list', blocks });
+  return { subject: oneLine('Confirm your Sunset Watch list'), text, html };
+}
+
+export const confirmLinks = (origin, token) => ({ confirmUrl: `${url(origin, '/confirm')}#${token}` });

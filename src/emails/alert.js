@@ -1,0 +1,85 @@
+// The alert and reminder email. Everything in it comes from a recorded event and the service row: the change,
+// the status and date, the dated source link and the quote. Nothing is generated and nothing is guessed.
+// items: [{ service: <services row>, event: { id, kind, old, new } }], old and new being the parsed event states.
+import { daysLeft } from '../lib/registry.js';
+import { FOXAPIS_KEY_URL, footerBlocks, oneLine, render, statusPhrase, url } from './common.js';
+
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// A short sentence about what changed, built only from the event's own old and new values.
+export function headline(event) {
+  const { kind, old, new: nw } = event;
+  if (kind === 'reminder') return `ends in ${nw.days} ${nw.days === 1 ? 'day' : 'days'} (${nw.date})`;
+  if (kind === 'source_moved') return 'the notice moved to a new address';
+  if (kind === 'new') {
+    if (nw.status === 'scheduled') return `end date announced: ${nw.date}`;
+    if (nw.status === 'ended') return `already ended ${nw.date}`;
+    return 'moved into another product, no end date published';
+  }
+  const parts = [];
+  if (old.status !== nw.status) parts.push(`status changed from ${old.status} to ${nw.status}`);
+  if (old.date !== nw.date) {
+    if (old.date && nw.date) parts.push(`end date changed from ${old.date} to ${nw.date}`);
+    else if (nw.date) parts.push(`end date announced: ${nw.date}`);
+    else parts.push(`end date removed (was ${old.date})`);
+  }
+  return parts.join('; ') || 'updated';
+}
+
+function replacementBlock(s) {
+  const pageUrl = `https://scriptsold.com/dead/${s.id}/`;
+  if (s.replacement_state === 'mapped' && s.has_page) {
+    return [
+      { p: ['FoxAPIs has a matching endpoint for this service. ', { href: pageUrl, label: pageUrl }, ' shows what comes back and what does not.'] },
+      { p: ['Get a free FoxAPIs key: ', { href: FOXAPIS_KEY_URL, label: FOXAPIS_KEY_URL }] },
+    ];
+  }
+  if (s.replacement_state === 'mapped') {
+    return [{ p: ['A replacement is recorded for this service: ', { href: s.replacement_url, label: s.replacement_url }, s.replacement_note ? ` ${s.replacement_note}` : ''] }];
+  }
+  if (s.replacement_state === 'unverified') {
+    return [{ p: [`A FoxAPIs replacement is listed but not confirmed (${s.unverified_note}). `, { href: pageUrl, label: 'See what is known' }, '.'] }];
+  }
+  return [{ p: 'No FoxAPIs equivalent is known.' }];
+}
+
+function itemBlocks({ service: s, event }, { today, stopUrl }) {
+  const nw = event.new;
+  const state = event.kind === 'reminder' ? s : { ...s, ...nw };
+  const sourceUrl = (event.kind === 'reminder' ? s.source_url : nw.source_url) || s.source_url;
+  const readOn = (event.kind === 'reminder' ? s.source_read_on : nw.source_read_on) || s.source_read_on;
+  const quote = (event.kind === 'reminder' ? s.quote : nw.quote) ?? s.quote;
+  const blocks = [
+    { h: s.name },
+    { p: `${cap(headline(event))}.` },
+    { p: `Status: ${statusPhrase(state)}.` },
+    { p: ['Source: ', { href: sourceUrl, label: sourceUrl }, ` (notice read ${readOn}).`] },
+  ];
+  blocks.push(quote ? { quote } : { p: 'No quote from the notice is recorded for this service.' });
+  if (state.status === 'scheduled' && state.date >= today) {
+    const n = daysLeft(state.date, today);
+    blocks.push({ p: n === 0 ? 'It ends today (UTC).' : `${n} ${n === 1 ? 'day' : 'days'} left, counted in whole UTC calendar days.` });
+  }
+  blocks.push(...replacementBlock(s));
+  blocks.push({ small: [{ href: stopUrl(s.id), label: 'Stop watching this service' }, '.'] });
+  return blocks;
+}
+
+export function alertSubject(items) {
+  if (items.length === 1) return oneLine(`${items[0].service.name}: ${headline(items[0].event)}`).slice(0, 150);
+  return `Sunset Watch: ${items.length} updates on services you watch`;
+}
+
+export function alertEmail({ origin, today, items, unsubUrl, stopUrl }) {
+  const blocks = [
+    { p: items.length === 1 ? 'A service on your watch list has news.' : `${items.length} updates on services on your watch list.` },
+    ...items.flatMap((it) => itemBlocks(it, { today, stopUrl })),
+    ...footerBlocks({ origin, why: 'You are getting this because you asked to be told about the services you chose.', unsubUrl }),
+  ];
+  const subject = alertSubject(items);
+  const { text, html } = render({ title: subject, blocks });
+  return { subject, text, html };
+}
+
+export const unsubUrlFor = (origin, token) => url(origin, `/u/${token}`);
+export const stopUrlFor = (origin, token) => (serviceId) => url(origin, `/u/${token}/s/${encodeURIComponent(serviceId)}`);

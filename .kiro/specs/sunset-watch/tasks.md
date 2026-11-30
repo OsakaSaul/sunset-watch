@@ -27,7 +27,7 @@ Two implementation notes that change the design's wording, not its behaviour (al
   - `src/lib/crypto.js` (random bytes, base64url, SHA-256, HMAC, constant-time compare), `src/lib/tokens.js` (`mintToken`, `parseToken`, `verifyToken`), `src/lib/sigv4.js`, `src/lib/ses.js` (`sendEmail` with the error classes of the design: `sandbox`, `permanent`, `auth`, `transient`, `not_configured`).
   - Tests: SigV4 against AWS's published `get-vanilla` example (canonical request hash and final signature); a signed SES request has the headers and body of the design; every error class from fake responses; the secret and the request headers appear in no thrown error, no stored error text and no `console` call; `not_configured` when the secrets are missing.
   - _Requirements: 3.4, 10.1, 10.2, 10.5_
-- [ ] S4. Email templates
+- [x] S4. Email templates
   - `src/emails/{confirm,signin,alert,maintainer}.js` returning `{ subject, text, html }` from one data object. Footer with sender, reason, unsubscribe link, privacy link, disclaimer and the postal address. Alert body per design (what changed, status, source link with read date, quote or "no quote recorded", days left, replacement block for mapped, unverified and none, stop-watching links). HTML escapes everything dynamic; no remote images; text and HTML carry the same words.
   - Tests: every alert field for each event kind; the three replacement blocks (and no FoxAPIs link for `none`); the unverified note; no endpoint path, price or performance figure appears; the signup link is exactly https://foxapis.com/signup?from=scriptsold; hostile service text is escaped; text and HTML contain the same links.
   - _Requirements: 4.3, 4.7, 4.8, 5.1 to 5.4, 10.7, 11.4_
