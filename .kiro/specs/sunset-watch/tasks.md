@@ -23,7 +23,7 @@ Two implementation notes that change the design's wording, not its behaviour (al
   - Tests: every integrity rule (each fails on a broken copy of an entry: missing source, http source, impossible date, ended without date, moved with a date, duplicate id, a non-baseline entry without a quote, a `packages` name no pattern spells); `replacementState` for the 22 (6 mapped, 1 unverified, 15 none); `diffRegistry` cases; the first sync makes no events; generated module is current; coverage counts are 15, 2, 5.
   - Append "Implementation notes" to design.md (the two notes above).
   - _Requirements: 1.3, 1.4, 5.1 to 5.3, 7.1 to 7.5_
-- [ ] S3. Crypto, tokens, SigV4 and the SES client
+- [x] S3. Crypto, tokens, SigV4 and the SES client
   - `src/lib/crypto.js` (random bytes, base64url, SHA-256, HMAC, constant-time compare), `src/lib/tokens.js` (`mintToken`, `parseToken`, `verifyToken`), `src/lib/sigv4.js`, `src/lib/ses.js` (`sendEmail` with the error classes of the design: `sandbox`, `permanent`, `auth`, `transient`, `not_configured`).
   - Tests: SigV4 against AWS's published `get-vanilla` example (canonical request hash and final signature); a signed SES request has the headers and body of the design; every error class from fake responses; the secret and the request headers appear in no thrown error, no stored error text and no `console` call; `not_configured` when the secrets are missing.
   - _Requirements: 3.4, 10.1, 10.2, 10.5_
