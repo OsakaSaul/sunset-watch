@@ -3,6 +3,7 @@
 import { REGISTRY, REGISTRY_REV } from './generated/registry.js';
 import { confirm, changeWatches, createSessionFromLink, deleteAccount, logout, me, requestService } from './api/account.js';
 import { signin, subscribe } from './api/links.js';
+import { rechecks } from './api/rechecks.js';
 import { handleUnsubscribe } from './api/unsubscribe.js';
 import { apiError, json } from './lib/http.js';
 import { formLimiter } from './lib/limits.js';
@@ -18,6 +19,7 @@ const routes = {
   'POST /api/confirm': confirm,
   'POST /api/session': createSessionFromLink,
   'GET /api/me': me,
+  'GET /api/rechecks': rechecks,
   'DELETE /api/me': deleteAccount,
   'POST /api/watch': changeWatches,
   'POST /api/logout': logout,

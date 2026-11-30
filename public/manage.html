@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your list | Sunset Watch</title>
+<meta name="description" content="See and change the services you watch.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="top">
+<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a> <span>by Scriptsold</span></p>
+<nav aria-label="Main"><ul><li><a href="/" title="Choose the services to watch" aria-label="Home: Choose the services to watch">Home</a></li><li><a href="/manage" title="See and change the services you watch" aria-label="Your list: See and change the services you watch">Your list</a></li><li><a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a></li><li><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a></li></ul></nav>
+</header>
+<main id="main-content">
+<h1>Your list</h1>
+<p id="manage-loading">Loading your list.</p>
+<section id="manage-signedout" hidden>
+<p>You are not signed in. <a href="/signin" title="Ask for a link by email that signs you in" aria-label="Get a sign-in link: Ask for a link by email that signs you in">Get a sign-in link</a> to see and change your list.</p>
+</section>
+<div id="manage-signedin" hidden>
+<p>Signed in as <strong id="manage-email"></strong>.</p>
+<section aria-labelledby="mw-h"><h2 id="mw-h">Services you watch</h2>
+<ul id="watch-list" class="plain"></ul>
+<p id="watch-empty" hidden>You are not watching any service.</p>
+<div class="field"><label for="add-select">Add a service</label>
+<select id="add-select" title="Choose a service to add to your list" aria-label="Add a service: choose a service to add to your list"></select></div>
+<p><button type="button" id="add-btn" title="Watch the service chosen above" aria-label="Add to my list: Watch the service chosen above">Add to my list</button></p>
+<p class="error" id="manage-error" role="alert" hidden></p>
+</section>
+<section aria-labelledby="ms-h"><h2 id="ms-h">What we sent you</h2>
+<ul id="sent-list" class="plain"></ul>
+<p id="sent-empty" hidden>No alert has been sent to you yet.</p>
+</section>
+<section aria-labelledby="mo-h"><h2 id="mo-h">Sign out or delete</h2>
+<p><button type="button" id="logout-btn" title="End this sign-in on this device" aria-label="Sign out: End this sign-in on this device">Sign out</button></p>
+<p>Deleting your account removes your address, your list, your sign-in links and the record of what we sent you. It cannot be undone.</p>
+<div class="field"><input type="checkbox" id="delete-ok" title="Tick to confirm that you want to delete your account" aria-label="I want to delete my account and everything stored with it: tick to confirm">
+<label for="delete-ok">I want to delete my account and everything stored with it</label></div>
+<p><button type="button" id="delete-btn" title="Delete your account and everything stored with it" aria-label="Delete my account: Delete your account and everything stored with it">Delete my account</button></p>
+</section>
+</div>
+<div id="manage-result" aria-live="polite" tabindex="-1"></div>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+<p>Sunset Watch by Scriptsold. Questions: <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a>.</p>
+<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a></p>
+</footer>
+<script type="module" src="/manage.js"></script>
+</body>
+</html>

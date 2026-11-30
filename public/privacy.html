@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy | Sunset Watch</title>
+<meta name="description" content="What Sunset Watch stores about you and for how long.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="top">
+<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a> <span>by Scriptsold</span></p>
+<nav aria-label="Main"><ul><li><a href="/" title="Choose the services to watch" aria-label="Home: Choose the services to watch">Home</a></li><li><a href="/manage" title="See and change the services you watch" aria-label="Your list: See and change the services you watch">Your list</a></li><li><a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a></li><li><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a></li></ul></nav>
+</header>
+<main id="main-content">
+<h1>Privacy</h1>
+<p>This page says what Sunset Watch stores about you and what it does not. It is the same list as the database tables, one line each.</p>
+<h2>What is stored</h2>
+<ul class="plain" id="stored">
+<li><code>subscribers</code>: Your email address, when you asked to join, when you confirmed, and whether you are pending, confirmed or have left. Kept until you delete your account. If you unsubscribe, the row and your list are deleted after 24 hours (the time you have to press Undo). A sign-up you never confirm is deleted after 7 days.</li>
+<li><code>watches</code>: The services you chose to watch and the date you chose them. Deleted with your account.</li>
+<li><code>tokens</code>: A row for each confirmation or sign-in link: which account it belongs to, when it expires and whether it was used. The link itself is not stored. Deleted when it has expired, or with your account.</li>
+<li><code>sessions</code>: When you sign in, one random value is placed in your browser, and only a one-way hash of it is stored here, with its expiry. It lasts 30 days.</li>
+<li><code>outbox</code>: Every email we send or tried to send: the address, the kind of email, the services and changes it was about, and the time. This is the record shown as &quot;What we sent you&quot;. Deleted with your account.</li>
+<li><code>delivered_events</code>: A note of which change was already emailed to you, so that no change is emailed twice. Deleted with your account.</li>
+<li><code>suppressions</code>: If you unsubscribe, or an email to you bounces or you mark it as spam, a keyed one-way hash of your address is kept so that we do not email you again. It cannot be turned back into your address.</li>
+<li><code>service_requests</code>: The service name and address you type into the &quot;Is a service missing?&quot; form. No email address is asked for or stored.</li>
+<li><code>services</code>: The list of watched services and their status, taken from public notices. Nothing about you.</li>
+<li><code>service_events</code>: The recorded changes to those services. Nothing about you.</li>
+<li><code>source_checks</code>: The monthly check of each public notice page. Nothing about you.</li>
+<li><code>jobs</code>: When the scheduled work last ran. Nothing about you.</li>
+</ul>
+<h2>What is not stored</h2>
+<ul class="plain">
+<li>The code or files you paste. The check runs in your browser and the text is never sent.</li>
+<li>IP addresses and browser details. The limit on how often a form can be used counts requests in short-lived memory and writes no log of addresses.</li>
+<li>Passwords. There are none.</li>
+</ul>
+<h2>Cookies, scripts and other sites</h2>
+<p>One cookie is set, only when you sign in: it keeps you signed in for 30 days and cannot be read by scripts. There is no analytics script, and no page asks another site for anything.</p>
+<h2>Who handles your email address</h2>
+<p>The site is hosted by Cloudflare. Emails are sent through Amazon SES in the US East (Ohio) region. Both handle your address only to do that work.</p>
+<h2>Leaving</h2>
+<p>Every alert has an unsubscribe link that works in one click without signing in. <a href="/manage" title="Sign in to delete your account and everything stored with it" aria-label="Your list: Sign in to delete your account and everything stored with it">Your list</a> lets you delete your account and everything stored with it.</p>
+<h2>Who runs this</h2>
+<p>Sunset Watch is run by Scriptsold, Naka-ku Hatta Kita-cho 10-31-16-410, Sakai City, Osaka 599-8262, JAPAN. Write to <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a>.</p>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+<p>Sunset Watch by Scriptsold. Questions: <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a>.</p>
+<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a></p>
+</footer>
+</body>
+</html>

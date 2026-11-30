@@ -1,0 +1,14 @@
+# Applied by Workers static assets. Static pages carry the same policy as the Worker's own pages (src/lib/http.js CSP).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+/confirm
+  Cache-Control: no-store
+/signin
+  Cache-Control: no-store
+/manage
+  Cache-Control: no-store
+/registry.json
+  Cache-Control: public, max-age=300

@@ -1,12 +1,14 @@
 // Writes the files generated from data/registry.json:
 //   src/generated/registry.js   the registry as a JS module with its revision (the Worker imports this)
 //   public/registry.json        the browser's copy: entries without `mapping`, plus the derived replacement state
-// Later tasks add the per-service pages. Run by `npm test` and `npm run build`.
+//   public/*.html, public/service/<id>/index.html   every page, from scripts/site-pages.mjs
+// Run by `npm test` and `npm run build`.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonicalJson, coverageCounts, replacementState } from '../src/lib/registry.js';
+import { buildPages } from './site-pages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
@@ -49,7 +51,9 @@ export function browserRegistry(registry) {
 export function build() {
   const registry = JSON.parse(read('data', 'registry.json'));
   write('src/generated/registry.js', generatedRegistryModule(registry));
-  write('public/registry.json', JSON.stringify(browserRegistry(registry), null, 1) + '\n');
+  const browser = browserRegistry(registry);
+  write('public/registry.json', JSON.stringify(browser, null, 1) + '\n');
+  for (const [file, html] of Object.entries(buildPages(browser))) write(`public/${file}`, html);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
