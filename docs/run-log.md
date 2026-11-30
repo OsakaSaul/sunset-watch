@@ -79,3 +79,15 @@ All 128 tracked files were scanned for bearer tokens, `api_key` assignments, hex
 - BUG on first run: the sign-up came before the first scheduled run, so the service list was not yet in D1 and the confirm mail was marked failed for good. Fixed in `src/lib/outbox.js` (it now waits and retries) with `tests/outbox-before-sync.test.js`. Verified live: queued as transient, then queued as not_configured once the list was copied. The one failed test row was set back to queued.
 - First scheduled run came at 14:10 UTC, some minutes after the first deploy.
 - CPU per scheduled run from `wrangler tail`: 19 ms (first sync), 8 ms, 10 ms, 20 ms (re-check), 10 ms (re-check). All outcomes ok. The free plan states 10 ms, so two of five were over it. Watch Workers & Pages, sunset-watch, Metrics for "exceeded CPU" errors.
+
+## First monthly re-check, 2026-11-30 (T3463, second half, read at about 16:25 UTC)
+
+- Forced due at 14:13 UTC; one source per scheduled run. All 22 were checked once between 14:25 and 16:10 UTC (D1 `source_checks`: 22 rows, 22 different services, one run id). The digest job ran at 16:20 UTC.
+- Result: 21 "unchanged", 1 skipped (`pinterest-v3-v4`: HTTP 429, the site asked to slow down; left until the next run). None moved, dead, blocked or unreachable.
+- What "unchanged" means here: this was the first run and no entry in the list carries a quote, so there was nothing to compare against. It shows the page answered at the same address. This run stored the first text fingerprints.
+- The next scheduled re-check is 2026-12-01 03:00 UTC. It is the first that can report "changed". Pages with moving content may show as changed without any real change to the notice: read the page before acting.
+- Mail held, nothing sent: 2 rows in `outbox`, both `queued` / `not_configured` (1 sign-up confirm, 1 maintainer digest: "1 of 22 sources need a look").
+- Counts: subscribers 1 (the test sign-up), source_checks 22, outbox 2, jobs 7. No job holds an error.
+- One more scheduled run watched with `wrangler tail`: CPU 6 ms, outcome ok, no exceptions. With the five earlier ones (19, 8, 10, 20, 10 ms), 2 of 6 were over the free plan's 10 ms: the first sync (19 ms) and one re-check run (20 ms).
+- Live at the same time: `/api/health` ok, `/api/rechecks` and the home page 200.
+- `docs/owner-steps.md` corrected: IAM user name `sunset-watch-sender`; no sandbox step (production access confirmed in T3451); two emails now wait.

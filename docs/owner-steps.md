@@ -10,14 +10,16 @@ Steps 1 to 4 and the checks of step 7 that need no email are done: database crea
 
 ### A. Make the send-only key
 
+Checked on 2026-11-30 (T3451): SES in us-east-2 already has production access (not the sandbox), and scriptsold.com is verified for sending. No sandbox step is needed.
+
 1. Open https://us-east-2.console.aws.amazon.com/ses/home?region=us-east-2#/account
-2. Note whether it says the account is in the sandbox (in the sandbox, mail goes only to verified addresses).
+2. Confirm the region shown is US East (Ohio).
 3. Copy your 12-digit account ID from the menu at the top right.
 4. Open https://us-east-1.console.aws.amazon.com/iam/home#/users/create
-5. Type the user name `sunset-watch-send`.
+5. Type the user name `sunset-watch-sender`.
 6. Leave "Provide user access to the AWS Management Console" unticked.
 7. Press Next, then Next again with no permissions, then Create user.
-8. Open https://us-east-1.console.aws.amazon.com/iam/home#/users/details/sunset-watch-send?section=permissions
+8. Open https://us-east-1.console.aws.amazon.com/iam/home#/users/details/sunset-watch-sender?section=permissions
 9. Press Add permissions, then Create inline policy.
 10. Press JSON and paste the policy shown under "The policy" below, with your account ID in place of ACCOUNT_ID.
 11. Press Next, type the name `sunset-watch-send-only`, press Create policy.
@@ -40,7 +42,7 @@ Steps 1 to 4 and the checks of step 7 that need no email are done: database crea
 
 ### C. Switch sending on
 
-Do this after B. As soon as both secrets exist, waiting email is sent. Today that is one test sign-up addressed to hello@scriptsold.com.
+Do this after B. As soon as both secrets exist, waiting email is sent. On 2026-11-30 that is two emails, both to hello@scriptsold.com: one test sign-up and the summary of the first source re-check. More can be waiting by the time you do this.
 
 25. Open PowerShell.
 26. Run `cd C:\Users\ritekit\sunset-watch`
@@ -106,9 +108,9 @@ In the dashboard: Workers & Pages, `sunset-watch`, Settings, Domains & Routes, A
 
 ### 5. Amazon SES: a send-only credential
 
-Region `us-east-2`. Your DKIM, custom MAIL FROM (`bounce.scriptsold.com`) and DMARC are already set. Check in the SES console whether the account is still in the sandbox. In the sandbox SES delivers only to verified addresses, so only your own address will work until you ask for production access. The daily cap in `wrangler.toml` (`DAILY_SEND_CAP`, 150) stays either way.
+Region `us-east-2`. Your DKIM, custom MAIL FROM (`bounce.scriptsold.com`) and DMARC are already set. The account already has production access (checked 2026-11-30). The daily cap in `wrangler.toml` (`DAILY_SEND_CAP`, 150) stays either way.
 
-Create an IAM user with no console access, one access key, and this policy. Replace `ACCOUNT_ID`; add the configuration-set line only after step 6:
+Create the IAM user `sunset-watch-sender` with no console access, one access key, and this policy. Replace `ACCOUNT_ID`; add the configuration-set line only after step 6:
 
 ```json
 {
