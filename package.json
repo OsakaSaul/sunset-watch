@@ -1,0 +1,16 @@
+{
+  "name": "sunset-watch",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sunset Watch by Scriptsold: email alerts when an API you use announces its shutdown.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": { "type": "git", "url": "git+https://github.com/OsakaSaul/sunset-watch.git" },
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "test": "node scripts/run-tests.mjs",
+    "build": "node scripts/build-site.mjs",
+    "entry": "node scripts/entry.mjs",
+    "deploy": "powershell -ExecutionPolicy Bypass -File scripts/deploy.ps1"
+  }
+}

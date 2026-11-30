@@ -1,0 +1,33 @@
+# Sunset Watch by Scriptsold: one Worker with static assets, one D1 database, one Cron Trigger.
+# No routes and no custom domain here: attaching watch.scriptsold.com changes DNS and is the owner's step
+# (docs/owner-steps.md). Secrets are never in this file: SES_ACCESS_KEY_ID, SES_SECRET_ACCESS_KEY, APP_SECRET.
+name = "sunset-watch"
+main = "src/worker.js"
+compatibility_date = "2026-11-30"
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*", "/u/*", "/ses/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sunset-watch"
+# Placeholder until the database is created (task S13). scripts/deploy.ps1 refuses to deploy with it.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+PUBLIC_ORIGIN = "https://watch.scriptsold.com"
+SES_REGION = "us-east-2"
+MAIL_FROM = "Sunset Watch <hello@scriptsold.com>"
+MAINTAINER_EMAIL = "hello@scriptsold.com"
+DAILY_SEND_CAP = "150"
+DRAIN_BATCH = "4"
+# Set when the SES configuration set and the SNS topic exist (docs/owner-steps.md). Empty means: no webhook yet.
+SES_CONFIG_SET = ""
+SNS_TOPIC_ARN = ""
