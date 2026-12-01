@@ -182,6 +182,7 @@ export function validateRegistry(registry, { today = new Date().toISOString().sl
       if (e[k] === undefined) continue;
       if (!Array.isArray(e[k]) || !e[k].length || e[k].some((s) => typeof s !== 'string' || s.trim().length < 10 || s.length > 500)) bad(id, `${k} must be a list of sentences of 10 to 500 characters`);
     }
+    if (e.status_note !== undefined && (typeof e.status_note !== 'string' || e.status_note.trim().length < 10 || e.status_note.length > 300)) bad(id, 'status_note must be a sentence of 10 to 300 characters');
     if (e.aliases !== undefined && (!Array.isArray(e.aliases) || e.aliases.some((s) => typeof s !== 'string' || s.trim().length < 8))) bad(id, 'aliases must be strings of 8 or more characters');
     if (e.successor !== undefined) {
       const s = e.successor;

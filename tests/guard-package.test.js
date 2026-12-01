@@ -44,19 +44,20 @@ test('the package has no dependencies, one bin that exists, the files the guard 
 test('the README opens with the pitch and gives install steps for Claude Code, Cursor, Kiro and VS Code in each tool\'s own format', () => {
   assert.match(readme, /^# dead-api-guard\n\n\*\*Stop your AI from writing code against dead APIs\.\*\*/);
   for (const h of ['### Claude Code', '### Cursor', '### Kiro', '### VS Code']) assert.ok(readme.includes(h), h);
-  assert.ok(readme.includes('claude mcp add dead-api-guard -- npx -y dead-api-guard mcp'));
+  assert.ok(readme.includes('claude mcp add dead-api-guard -- npx -y github:OsakaSaul/sunset-watch mcp'));
   const blocks = [...readme.matchAll(/### (Cursor|Kiro|VS Code)[\s\S]*?```json\n([\s\S]*?)```/g)].map((m) => [m[1], JSON.parse(m[2])]);
   assert.deepEqual(blocks.map((b) => b[0]), ['Cursor', 'Kiro', 'VS Code']);
   for (const [tool, json] of blocks) {
     const server = (tool === 'VS Code' ? json.servers : json.mcpServers)['dead-api-guard'];
     assert.equal(server.command, 'npx', tool);
-    assert.deepEqual(server.args, ['-y', 'dead-api-guard', 'mcp'], tool);
+    assert.deepEqual(server.args, ['-y', 'github:OsakaSaul/sunset-watch', 'mcp'], tool);
     if (tool === 'VS Code') assert.equal(server.type, 'stdio');
   }
   assert.match(readme, /\.cursor\/mcp\.json/);
   assert.match(readme, /\.kiro\/settings\/mcp\.json/);
   assert.match(readme, /\.vscode\/mcp\.json/);
-  assert.match(readme, /npx dead-api-guard init --strict/);
+  assert.match(readme, /npx -y github:OsakaSaul\/sunset-watch init --strict/);
+  assert.ok(!/npm publish|npm login|npx -y dead-api-guard|npx dead-api-guard/.test(readme), 'no step needs npm: it installs from GitHub');
 });
 
 test('README copy: sourced from official notices, no model or data-vendor names, no performance claims, no emoji', () => {

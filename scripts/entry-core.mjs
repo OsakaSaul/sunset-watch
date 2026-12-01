@@ -4,7 +4,7 @@
 import { validateRegistry, isRealDate } from '../src/lib/registry.js';
 import { fetchSource } from '../src/jobs/recheck.js';
 import { containsQuote, readableText } from '../src/lib/text.js';
-export const KEY_ORDER = ['id', 'name', 'status', 'date', 'effective', 'summary', 'source', 'quote', 'breaks', 'steps', 'successor', 'aliases', 'hosts', 'requirePath', 'hostPathHint', 'authHeaders', 'sdk', 'packages', 'replacement_url', 'replacement_note', 'ambiguous', 'endpoints', 'history'];
+export const KEY_ORDER = ['id', 'name', 'status', 'date', 'effective', 'summary', 'status_note', 'source', 'quote', 'breaks', 'steps', 'successor', 'aliases', 'hosts', 'requirePath', 'hostPathHint', 'authHeaders', 'sdk', 'packages', 'replacement_url', 'replacement_note', 'ambiguous', 'endpoints', 'history'];
 // Fields a new entry may carry besides the required ones (what detection and the calendar pages use).
 const EXTRA = ['breaks', 'steps', 'successor', 'aliases', 'hostPathHint', 'authHeaders', 'sdk', 'ambiguous'];
 export class EntryError extends Error {

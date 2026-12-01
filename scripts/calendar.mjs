@@ -71,6 +71,7 @@ export function shutdownPage(a) {
     ['Shutdown date', timeTag(a.date)],
     [noticeLabel(a), link(a.source.url, new URL(a.source.url).host, `${noticeLabel(a)} for ${a.name}`, 'rel="noopener"')],
     ['Notice read on', timeTag(a.source.read_on)],
+    ...(a.status_note ? [['Status note', esc(a.status_note)]] : []),
   ];
   const parts = [`<p id="countdown" class="countdown" data-date="${a.date}" aria-live="polite"></p>`, `<dl class="facts">\n${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('\n')}\n</dl>`];
   parts.push(`<h2>Summary</h2>\n<p>${rich(a.summary)}</p>`);

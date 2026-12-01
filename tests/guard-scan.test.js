@@ -117,7 +117,7 @@ test('init installs a hook that runs on commit: warn-only lets the commit throug
     assert.equal(res.status, 0, res.stderr);
     const hook = join(r.dir, '.git', 'hooks', 'pre-commit');
     assert.ok(existsSync(hook));
-    assert.match(readFileSync(hook, 'utf8'), new RegExp(`${MARKER}[\\s\\S]*scan --staged${strict ? ' --strict' : '\\n'}`));
+    assert.match(readFileSync(hook, 'utf8'), new RegExp(`${MARKER}[\\s\\S]*scan --staged${strict ? ' --strict\\n' : ' \\|\\| true\\n'}`));
     r.git('add', '.');
     const commit = spawnSync('git', ['commit', '-m', 'add enrich'], { cwd: r.dir, encoding: 'utf8' });
     assert.match(commit.stderr, /Proxycurl: DEAD/, 'the hook printed the finding');
@@ -139,7 +139,7 @@ test('init never overwrites a hook it did not write, replaces its own, and honou
   const refused = installHook({ cwd: r.dir });
   assert.equal(refused.ok, false);
   assert.match(refused.message, /was not written by dead-api-guard, so it was left alone/);
-  assert.match(refused.message, /npx --yes dead-api-guard scan --staged/);
+  assert.match(refused.message, /npx --yes github:OsakaSaul\/sunset-watch scan --staged \|\| true/);
   assert.equal(readFileSync(mine, 'utf8'), '#!/bin/sh\necho "someone else"\n');
   const other = repo();
   assert.equal(installHook({ cwd: other.dir }).ok, true);
@@ -151,4 +151,39 @@ test('init never overwrites a hook it did not write, replaces its own, and honou
   assert.ok(existsSync(join(hp.dir, '.githooks', 'pre-commit')), res.message);
   assert.equal(installHook({ cwd: mkdtempSync(join(tmpdir(), 'dag-none-')) }).ok, false);
   assert.match(hookText({ strict: true }), /^#!\/bin\/sh\n# dead-api-guard hook/);
+});
+
+test('the default hook command installs from GitHub, warn-only never blocks (|| true), strict blocks on the scan', () => {
+  const warn = hookText();
+  assert.match(warn, /\nnpx --yes github:OsakaSaul\/sunset-watch scan --staged \|\| true\n$/);
+  const strict = hookText({ strict: true });
+  assert.match(strict, /\nnpx --yes github:OsakaSaul\/sunset-watch scan --staged --strict\n$/);
+  assert.ok(!strict.includes('|| true'));
+});
+
+test('the root package exposes the guard as its bin, so npx github:OsakaSaul/sunset-watch runs it', () => {
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  assert.deepEqual(pkg.bin, { 'dead-api-guard': 'guard/cli.js' });
+  assert.match(readFileSync(join(root, 'guard', 'cli.js'), 'utf8'), /^#!\/usr\/bin\/env node\n/);
+  assert.equal(pkg.dependencies, undefined);
+  assert.equal(pkg.scripts && (pkg.scripts.install || pkg.scripts.preinstall || pkg.scripts.postinstall || pkg.scripts.prepare), undefined, 'nothing runs when it is installed');
+});
+
+test('.deadapiguardignore: folders, files, * and ** patterns, comments; the staged scan and a file scan skip what it lists', async () => {
+  const { makeIgnore } = await import('../guard/lib/scan-core.js');
+  const ig = makeIgnore('# comment\n\ntests/fixtures/\ndocs\n*.md\n/only-root.txt\nsrc/**/legacy/\n');
+  for (const p of ['tests/fixtures/a.py', 'tests/fixtures/deep/b.py', 'docs/x.html', 'README.md', 'a/b/NOTES.md', 'only-root.txt', 'src/a/b/legacy/c.js']) assert.ok(ig(p), p);
+  for (const p of ['tests/real.py', 'src/app.js', 'sub/only-root.txt', 'docsx/a.js', 'src/legacy-not/c.js', 'fixtures/a.py']) assert.ok(!ig(p), p);
+  assert.equal(makeIgnore('')('anything'), false);
+  const r = repo();
+  r.write('tests/fixtures/old.py', DEAD_PY);
+  r.write('src/new.py', DEAD_PY);
+  r.write('.deadapiguardignore', 'tests/fixtures/\n');
+  r.git('add', '.');
+  const out = scanStaged({ cwd: r.dir, data, today: TODAY });
+  assert.deepEqual(out.findings.map((f) => f.file), ['src/new.py']);
+  const noIgnore = repo();
+  noIgnore.write('tests/fixtures/old.py', DEAD_PY);
+  noIgnore.git('add', '.');
+  assert.equal(scanStaged({ cwd: noIgnore.dir, data, today: TODAY }).findings.length, 1);
 });

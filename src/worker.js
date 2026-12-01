@@ -4,6 +4,7 @@ import { REGISTRY, REGISTRY_REV } from './generated/registry.js';
 import { confirm, changeWatches, createSessionFromLink, deleteAccount, logout, me, requestService } from './api/account.js';
 import { signin, subscribe } from './api/links.js';
 import { rechecks } from './api/rechecks.js';
+import { handleBadge } from './api/badge.js';
 import { handleUnsubscribe } from './api/unsubscribe.js';
 import { apiError, json } from './lib/http.js';
 import { formLimiter } from './lib/limits.js';
@@ -35,6 +36,8 @@ export async function handle(ctx, request) {
     const fn = routes[`${request.method} ${path}`];
     if (fn) return await fn(ctx, request);
     if (path.startsWith('/api/')) return apiError(404, 'There is no such address.');
+    const b = /^\/badge\/([^/]+)\/([^/]+)\.svg$/.exec(path);
+    if (b && (request.method === 'GET' || request.method === 'HEAD')) return await handleBadge(ctx, request, decodeURIComponent(b[1]), decodeURIComponent(b[2]));
     const u = /^\/u\/([^/]+)(?:\/(.+))?$/.exec(path);
     if (u) {
       if (!['GET', 'POST'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, POST', 'cache-control': 'no-store' } });

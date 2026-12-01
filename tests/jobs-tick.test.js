@@ -140,3 +140,15 @@ test('every tick of a busy day stays within 50 database queries', async () => {
   }
   assert.ok(worst <= 50, `worst tick used ${worst}`);
 });
+
+test('a scheduled date that has passed is reported daily, unless the entry carries a status note; the note is shown by the guard', async () => {
+  const { REGISTRY } = await import('../src/generated/registry.js');
+  const { baselineOf } = await import('./helpers/baseline.js');
+  const reg = structuredClone(baselineOf(REGISTRY));
+  const lusha = reg.apis.find((a) => a.id === 'lusha-person-v2');
+  assert.equal(lusha.status_note, 'retirement date 2026-11-30 passed; no shutdown confirmed by vendor');
+  const t = await makeTestCtx({ registry: reg });
+  assert.ok(!(await maintainerLines(t.ctx, [])).some((l) => l.includes('Lusha')), 'noted: not nagged about');
+  delete lusha.status_note;
+  assert.ok((await maintainerLines(t.ctx, [])).some((l) => l.includes('Lusha') && l.includes('has passed')), 'without the note it is reported');
+});

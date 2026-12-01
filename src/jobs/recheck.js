@@ -74,6 +74,11 @@ export async function checkOne(ctx, service, runId) {
   const prior = (await ctx.db.prepare('SELECT result, text_hash FROM source_checks WHERE service_id = ? AND run_id != ? ORDER BY id DESC LIMIT 5').bind(service.id, runId).all()).results;
   const previousResult = prior.length ? prior[0].result : null;
   const previousHash = (prior.find((p) => p.text_hash) || {}).text_hash || null;
+  // An entry added with a stored override (its page text is built by script, so the quote was read from a rendered copy)
+  // is not judged by the scripted page: neither the quote nor a hash of the page shell is compared, because the shell
+  // changes with every build of the vendor's site. The page going dead, moving, refusing or not answering is still reported.
+  const entry = (ctx.registry && ctx.registry.apis || []).find((x) => x.id === service.id);
+  const override = Boolean(entry && entry.source && entry.source.override_reason);
   const got = await fetchSource(ctx, service.source_url);
   let row = { http: null, finalUrl: null, hash: null, quoteFound: null, result: 'unreachable', note: '' };
   if (got.skipped) {
@@ -84,10 +89,10 @@ export async function checkOne(ctx, service, runId) {
     const challenge = got.status >= 200 && got.status < 300 && looksLikeChallenge(got.body, got.headers);
     const ok = got.status >= 200 && got.status < 300 && !challenge;
     const text = ok ? readableText(got.body) : '';
-    const hash = ok ? await textHash(text) : null;
-    const quoteFound = ok && service.quote ? containsQuote(text, service.quote) : null;
+    const hash = ok && !override ? await textHash(text) : null;
+    const quoteFound = ok && !override && service.quote ? containsQuote(text, service.quote) : null;
     const result = challenge ? 'blocked' : classifyCheck({ status: got.status, requestedUrl: service.source_url, finalUrl: got.finalUrl, hash, previousHash, quoteFound });
-    row = { http: got.status, finalUrl: got.finalUrl, hash, quoteFound, result, note: challenge ? 'the site showed a challenge page' : '' };
+    row = { http: got.status, finalUrl: got.finalUrl, hash, quoteFound, result, note: challenge ? 'the site showed a challenge page' : override && ok ? 'stored override: the page text is built by script, so its content was not compared' : '' };
   }
   const note = [row.note, previousResult ? `was: ${previousResult}` : ''].filter(Boolean).join('; ');
   await ctx.db.prepare('INSERT INTO source_checks (service_id, run_id, checked_at, http_status, final_url, text_hash, quote_found, result, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(service.id, runId, iso, row.http, row.finalUrl, row.hash, row.quoteFound === null ? null : row.quoteFound ? 1 : 0, row.result, note || null).run();

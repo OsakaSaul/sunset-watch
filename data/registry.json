@@ -1092,7 +1092,8 @@
             }
           }
         }
-      ]
+      ],
+      "status_note": "retirement date 2026-11-30 passed; no shutdown confirmed by vendor"
     },
     {
       "id": "google-custom-search",

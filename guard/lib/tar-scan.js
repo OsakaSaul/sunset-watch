@@ -1,0 +1,108 @@
+// Scans a gzipped tarball of a repository (what GitHub serves for a repository) for calls to dead or deprecated APIs,
+// without writing anything to disk: the bytes are decompressed as they arrive, tar headers are read by hand, and each
+// text file is handed to scanText. It stops at fixed limits and says so (partial), because a result from half a
+// repository must never read as "0 dead APIs". No Node-only import: it runs in the Worker.
+import { IGNORE_FILE, makeIgnore, MAX_FILE_BYTES, scanText, shouldSkip } from './scan-core.js';
+export const LIMITS = { entries: 6000, decompressedBytes: 40 * 1024 * 1024, scannedBytes: 6 * 1024 * 1024 };
+class Limit extends Error {}
+class Source {
+  constructor(stream) { this.reader = stream.getReader(); this.chunks = []; this.len = 0; this.ended = false; this.total = 0; }
+  async fill(n) {
+    while (this.len < n && !this.ended) {
+      const { value, done } = await this.reader.read();
+      if (done) { this.ended = true; break; }
+      this.chunks.push(value);
+      this.len += value.length;
+      this.total += value.length;
+      if (this.total > LIMITS.decompressedBytes) throw new Limit('decompressed');
+    }
+    return this.len >= n;
+  }
+  take(n) {
+    const out = new Uint8Array(n);
+    let o = 0;
+    while (o < n) {
+      const c = this.chunks[0];
+      const need = n - o;
+      if (c.length <= need) { out.set(c, o); o += c.length; this.chunks.shift(); } else { out.set(c.subarray(0, need), o); this.chunks[0] = c.subarray(need); o += need; }
+    }
+    this.len -= n;
+    return out;
+  }
+  async skip(n) {
+    while (n > 0) {
+      if (this.len === 0 && !(await this.fill(1))) return false;
+      const k = Math.min(n, this.len);
+      let left = k;
+      while (left > 0) { const c = this.chunks[0]; if (c.length <= left) { left -= c.length; this.chunks.shift(); } else { this.chunks[0] = c.subarray(left); left = 0; } }
+      this.len -= k;
+      n -= k;
+    }
+    return true;
+  }
+  cancel() { return this.reader.cancel().catch(() => {}); }
+}
+const text8 = new TextDecoder('utf-8', { fatal: false });
+const cstr = (b) => { const z = b.indexOf(0); return text8.decode(z < 0 ? b : b.subarray(0, z)); };
+const octal = (b) => parseInt(cstr(b).trim() || '0', 8) || 0;
+function paxPath(bytes) {
+  const s = text8.decode(bytes);
+  for (const rec of s.split('\n')) { const m = /^\d+ path=(.*)$/.exec(rec); if (m) return m[1]; }
+  return null;
+}
+// -> { findings, dead, deprecated, scannedFiles, scannedBytes, partial, reason }
+export async function scanTarball(body, data, { today, ignoreText = null } = {}) {
+  const stream = body.pipeThrough(new DecompressionStream('gzip'));
+  const src = new Source(stream);
+  const findings = [];
+  let scannedFiles = 0;
+  let scannedBytes = 0;
+  let entries = 0;
+  let partial = false;
+  let reason = null;
+  let ignoreFile = ignoreText;
+  let nextPath = null;
+  try {
+    for (;;) {
+      if (!(await src.fill(512))) break; // a tarball that ends early is read as far as it goes
+      const header = src.take(512);
+      if (header.every((x) => x === 0)) break;
+      entries += 1;
+      if (entries > LIMITS.entries) throw new Limit('entries');
+      const type = String.fromCharCode(header[156] || 48);
+      const size = octal(header.subarray(124, 136));
+      const padded = Math.ceil(size / 512) * 512;
+      const prefix = cstr(header.subarray(345, 500));
+      let path = (cstr(header.subarray(257, 262)) === 'ustar' && prefix ? `${prefix}/` : '') + cstr(header.subarray(0, 100));
+      if (type === 'x' || type === 'L') {
+        if (size > 65536 || !(await src.fill(padded))) throw new Limit('header');
+        const content = src.take(padded).subarray(0, size);
+        nextPath = type === 'x' ? paxPath(content) : cstr(content);
+        continue;
+      }
+      if (type === 'g') { if (!(await src.skip(padded))) break; continue; }
+      if (nextPath) { path = nextPath; nextPath = null; }
+      if (type !== '0' && type !== '\u0000' && type !== '7') { if (!(await src.skip(padded))) break; continue; }
+      const rel = path.replace(/^[^/]*\//, '');
+      const wanted = rel === IGNORE_FILE || (size > 0 && size <= MAX_FILE_BYTES && !shouldSkip(rel));
+      if (!wanted) { if (!(await src.skip(padded))) break; continue; }
+      if (!(await src.fill(padded))) break;
+      const bytes = src.take(padded).subarray(0, size);
+      if (rel === IGNORE_FILE) { if (ignoreFile === null) ignoreFile = text8.decode(bytes); continue; }
+      scannedBytes += size;
+      if (scannedBytes > LIMITS.scannedBytes) throw new Limit('scanned');
+      scannedFiles += 1;
+      findings.push(...scanText(rel, text8.decode(bytes), data, today));
+    }
+  } catch (e) {
+    if (!(e instanceof Limit)) throw e;
+    partial = true;
+    reason = e.message;
+  } finally {
+    await src.cancel();
+  }
+  const ignored = makeIgnore(ignoreFile || '');
+  const kept = findings.filter((f) => !ignored(f.file));
+  const ids = (status) => new Set(kept.filter((f) => f.status === status).map((f) => f.id));
+  return { findings: kept, dead: ids('dead').size, deprecated: ids('deprecated').size, scannedFiles, scannedBytes, partial, reason };
+}

@@ -21,6 +21,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [
     {
      "replaces": "/proxycurl/api/v2/linkedin",
@@ -207,6 +208,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -246,6 +248,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [
     {
      "replaces": "/v2/companies/find",
@@ -319,6 +322,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -361,6 +365,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -401,6 +406,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -440,6 +446,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -479,6 +486,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -534,6 +542,7 @@
    "aliases": [
     "GET /v2/person"
    ],
+   "status_note": "retirement date 2026-11-30 passed; no shutdown confirmed by vendor",
    "foxapis": [
     {
      "replaces": "/v2/person",
@@ -595,6 +604,7 @@
    "aliases": [
     "customsearch/v1"
    ],
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -634,6 +644,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -673,6 +684,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -713,6 +725,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -752,6 +765,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -792,6 +806,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -831,6 +846,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -869,6 +885,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [
     {
      "replaces": "/v3.1/organizations/{permalink}",
@@ -914,6 +931,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -953,6 +971,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [
     {
      "replaces": "/api",
@@ -999,6 +1018,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [
     {
      "replaces": "/v2/company/lookup",
@@ -1047,6 +1067,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [
     {
      "replaces": "/v1/people/~",
@@ -1092,6 +1113,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "status_note": null,
    "foxapis": [],
    "quote": null,
    "hosts": [
@@ -1145,6 +1167,7 @@
    "aliases": [
     "graphql-unstable"
    ],
+   "status_note": null,
    "foxapis": [],
    "quote": "The CircleCI GraphQL Unstable API (https://circleci.com/graphql-unstable) will reach end of life on January 1, 2027",
    "hosts": [
@@ -1198,6 +1221,7 @@
     "bigquery_storage_v1beta1",
     "Storage API v1beta1"
    ],
+   "status_note": null,
    "foxapis": [],
    "quote": "The BigQuery Storage API v1beta1 is deprecated and will be shut down on August 31, 2027.",
    "hosts": [],
@@ -1246,6 +1270,7 @@
     "scriptTagCreate",
     "scriptTagUpdate"
    ],
+   "status_note": null,
    "foxapis": [],
    "quote": "On March 1, 2027, Shopify will stop injecting script tags into storefronts.",
    "hosts": [
@@ -1302,6 +1327,7 @@
    "aliases": [
     "static api access token"
    ],
+   "status_note": null,
    "foxapis": [],
    "quote": "Static API Access Tokens are being retired on January 31, 2027. After that date they will stop working.",
    "hosts": [],
@@ -1344,6 +1370,7 @@
     "deployments.json",
     "changeTrackingCreateEvent"
    ],
+   "status_note": null,
    "foxapis": [],
    "quote": "reach end of life on July 31, 2027. After that date, they won't be available.",
    "hosts": [],
@@ -1387,6 +1414,7 @@
     "legacy Backstory API",
     "legacy Ingestion API"
    ],
+   "status_note": null,
    "foxapis": [],
    "quote": "The legacy APIs shut down. Existing instances must complete migration before this date.",
    "hosts": [],

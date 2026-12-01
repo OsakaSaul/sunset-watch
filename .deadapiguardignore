@@ -1,0 +1,14 @@
+﻿# Sunset Watch names dead APIs on purpose: it lists them. These are the files that do, and nothing else.
+# The registry (data/registry.json) is skipped by the scanner itself.
+# generated pages and feeds built from the registry
+public/
+# tests and fixtures that call dead APIs to prove the scanner finds them
+tests/
+# documentation and specs
+docs/
+.kiro/
+README.md
+guard/README.md
+# these two only contain the address of this site's own calendar page for one notice
+scripts/deploy.ps1
+scripts/layout-harness.mjs

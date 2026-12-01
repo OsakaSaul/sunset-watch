@@ -20,7 +20,8 @@ export async function maintainerLines(ctx, rows) {
   const waiting = Number(await ctx.db.prepare("SELECT count(*) AS n FROM outbox WHERE status = 'queued' AND error_class = 'not_configured'").first('n'));
   if (waiting) lines.push(`${waiting} email(s) are waiting because the SES credentials are not set.`);
   const passed = (await ctx.db.prepare("SELECT id, name, date FROM services WHERE status = 'scheduled' AND date < ? ORDER BY date").bind(today).all()).results;
-  for (const p of passed) lines.push(`${p.name} (${p.id}) was scheduled to end on ${p.date}, which has passed. Read its notice and update the entry; its status was not changed.`);
+  const noted = new Set(ctx.registry.apis.filter((a) => a.status_note).map((a) => a.id));
+  for (const p of passed.filter((x) => !noted.has(x.id))) lines.push(`${p.name} (${p.id}) was scheduled to end on ${p.date}, which has passed. Read its notice and update the entry; its status was not changed.`);
   const sync = rows.find((r) => r.name === 'sync');
   const firstAt = sync ? JSON.parse(sync.state_json).first_at : null;
   if (firstAt) {

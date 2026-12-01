@@ -8,6 +8,8 @@ Every entry is sourced from official notices, with the link and the date it was 
 
 No dependencies. No network requests. Nothing you type is stored or logged.
 
+[![checked by Sunset Watch](https://watch.scriptsold.com/badge/OsakaSaul/sunset-watch.svg)](https://watch.scriptsold.com/calendar/)
+
 ## What `check_api` returns
 
 ```
@@ -31,12 +33,12 @@ DEAD: Proxycurl is dead: it ended on 2025-07-04.
 
 ## Install
 
-The server runs with `npx`, on Node 20 or later.
+It installs straight from GitHub with `npx`. You need Node 20 or later and `git`. There is nothing to publish and no account to create. The first run downloads the repository (a few seconds); later runs use npm's cache.
 
 ### Claude Code
 
 ```
-claude mcp add dead-api-guard -- npx -y dead-api-guard mcp
+claude mcp add dead-api-guard -- npx -y github:OsakaSaul/sunset-watch mcp
 ```
 
 ### Cursor
@@ -46,7 +48,7 @@ Add to `.cursor/mcp.json` in your project, or `~/.cursor/mcp.json` for every pro
 ```json
 {
   "mcpServers": {
-    "dead-api-guard": { "command": "npx", "args": ["-y", "dead-api-guard", "mcp"] }
+    "dead-api-guard": { "command": "npx", "args": ["-y", "github:OsakaSaul/sunset-watch", "mcp"] }
   }
 }
 ```
@@ -58,7 +60,7 @@ Add to `.kiro/settings/mcp.json` in your workspace, or `~/.kiro/settings/mcp.jso
 ```json
 {
   "mcpServers": {
-    "dead-api-guard": { "command": "npx", "args": ["-y", "dead-api-guard", "mcp"] }
+    "dead-api-guard": { "command": "npx", "args": ["-y", "github:OsakaSaul/sunset-watch", "mcp"] }
   }
 }
 ```
@@ -70,7 +72,7 @@ Add to `.vscode/mcp.json` in your workspace:
 ```json
 {
   "servers": {
-    "dead-api-guard": { "type": "stdio", "command": "npx", "args": ["-y", "dead-api-guard", "mcp"] }
+    "dead-api-guard": { "type": "stdio", "command": "npx", "args": ["-y", "github:OsakaSaul/sunset-watch", "mcp"] }
   }
 }
 ```
@@ -86,8 +88,8 @@ Before writing code that calls a third-party API, call check_api with the URL or
 ## The pre-commit hook
 
 ```
-npx dead-api-guard init            # warn only
-npx dead-api-guard init --strict   # block the commit
+npx -y github:OsakaSaul/sunset-watch init            # warn only
+npx -y github:OsakaSaul/sunset-watch init --strict   # block the commit
 ```
 
 The hook scans the staged content of each staged file for calls to dead or deprecated APIs, SDK imports, and dependency entries in `package.json` and `requirements.txt`. For each finding it prints the file and line, the service, the status and date, the notice, and the fix.
@@ -105,23 +107,38 @@ src/enrich.py:4  Proxycurl: DEAD (ended 2025-07-04)
 Warning only; the commit goes ahead. Use --strict to block commits that contain these calls, or add "dead-api-guard-ignore" to a line you have checked.
 ```
 
-By default it only warns and the commit goes ahead. With `--strict` it exits with status 1 and the commit is blocked. A line that contains `dead-api-guard-ignore` is skipped. `init` never overwrites a pre-commit hook it did not write; it prints the line to add by hand.
+By default it only warns and the commit goes ahead, even when `npx` itself cannot run (offline, say). With `--strict` it exits with status 1 and the commit is blocked. `init` never overwrites a pre-commit hook it did not write; it prints the line to add by hand.
+
+To skip a line, put `dead-api-guard-ignore` on it. To skip whole files that name dead APIs on purpose (tests, fixtures, documentation), list them in `.deadapiguardignore` at the top of the repository, one pattern per line:
+
+```
+# a folder, a file, or a pattern; * stays inside one folder name, ** crosses folders
+tests/fixtures/
+docs/
+*.md
+```
 
 Other commands:
 
 ```
-npx dead-api-guard check "pip install proxycurl"
-npx dead-api-guard scan src/app.py src/old.py
+npx -y github:OsakaSaul/sunset-watch check "pip install proxycurl"
+npx -y github:OsakaSaul/sunset-watch scan src/app.py src/old.py
 ```
+
+## The badge
+
+Put this in your README to show that your repository was checked:
+
+```
+[![checked by Sunset Watch](https://watch.scriptsold.com/badge/OWNER/REPO.svg)](https://watch.scriptsold.com/calendar/)
+```
+
+Replace `OWNER/REPO` with your public GitHub repository. The badge reads `0 dead APIs` and `checked by Sunset Watch` when the scan finds no call to an API the registry lists as dead, `N dead APIs` when it does, and `not checked` when it could not look (the repository is private or missing, or too large). Deprecated APIs are shown too, for example `0 dead, 2 deprecated`. The scan reads the repository's default branch, honours `.deadapiguardignore` and `dead-api-guard-ignore`, and is repeated at most once an hour per repository. It only knows the services in the registry.
 
 ## Where the data comes from
 
-One registry, the Sunset Watch registry (`data/registry.json` in the Sunset Watch repository). This package carries a copy made when it is built, never a second maintained list. The same registry drives the shutdown calendar at https://watch.scriptsold.com/calendar/.
+One registry, the Sunset Watch registry (`data/registry.json` in the Sunset Watch repository). Everything here reads that file; there is no second list. The same registry drives the shutdown calendar at https://watch.scriptsold.com/calendar/.
 
 Each entry has a source link and the date it was read. An entry marked official points to the vendor's own page. A moved service is never called shut down. The FoxAPIs links come from a list that was checked for HTTP 200 on the date recorded in it.
 
 Not affiliated with, endorsed by or sponsored by the services named here.
-
-## Status
-
-Pre-release (0.1.0). It runs from a packed tarball: `npx -y --package=./dead-api-guard-0.1.0.tgz dead-api-guard mcp`. Publishing to npm is the maintainer's step; until then, in the commands above, use `npx -y --package=<path to the tarball> dead-api-guard` where they say `npx -y dead-api-guard`.

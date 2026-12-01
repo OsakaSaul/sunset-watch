@@ -1093,7 +1093,8 @@ export const REGISTRY = {
             }
           }
         }
-      ]
+      ],
+      "status_note": "retirement date 2026-11-30 passed; no shutdown confirmed by vendor"
     },
     {
       "id": "google-custom-search",
@@ -1893,4 +1894,4 @@ export const REGISTRY = {
     }
   ]
 };
-export const REGISTRY_REV = "735442587be9b44b036f822e2201b427c7a0f22ccecc4f73fe61a722fec09607";
+export const REGISTRY_REV = "6e057d95607cbb78d5d33fdf25bc720ffe9e56dbef4ad6ca18b4de1fb6c86c84";

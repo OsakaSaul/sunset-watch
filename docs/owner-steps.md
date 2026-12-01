@@ -1,6 +1,6 @@
 # Owner steps
 
-The Worker is live and sends no email yet. What is left for you is under "Tomorrow".
+The Worker is live and sends no email yet. What is left for you is under "Tomorrow". The Dead-API Guard installs from GitHub and the calendar and badge are live, so they need no steps from you.
 
 ## Done on 2026-11-30 (T3463)
 
@@ -68,27 +68,6 @@ Do this after B. As soon as both secrets exist, waiting email is sent. On 2026-1
   }]
 }
 ```
-
-## Steps added on 2026-12-01: Dead-API Guard and the calendar
-The calendar is live at https://watch.scriptsold.com/calendar/ (8 shutdown pages, an iCal feed, an RSS feed) and IndexNow was pinged for 41 addresses. Steps 1 to 7 are the original list below and steps 1 to 31 are the list above, so these continue at 32. Each is one action.
-### D. Publish the guard so `npx dead-api-guard` works
-32. Open PowerShell and run `cd C:\Users\ritekit\sunset-watch`
-33. Run `$env:PATH = "C:\Users\ritekit\nodejs22;$env:PATH"`
-34. Run `npm view dead-api-guard version`. If it prints "404 Not Found", the name is free. If it prints a version number, the name is taken: tell Claude, who renames the package in `guard/package.json` and the README.
-35. Run `npm run pack:guard`. It writes `dist/dead-api-guard-0.1.0.tgz` and the folder `dist/dead-api-guard`.
-36. Run `npm login`. A browser opens; sign in to your npm account (create one at https://www.npmjs.com/signup if you have none).
-37. Run `npm publish ./dist/dead-api-guard --access public`. npm asks for your one-time code if you use two-factor sign-in. This is the step that makes the install commands in `guard/README.md` true.
-38. Run `npx -y dead-api-guard check proxycurl` in any folder. It must print "DEAD: Proxycurl is dead".
-### E. Tell search engines about the site (optional, your accounts)
-39. Open https://www.bing.com/webmasters and add https://watch.scriptsold.com (sign in with a Microsoft account).
-40. In Bing Webmaster Tools open Sitemaps and submit https://watch.scriptsold.com/sitemap.xml
-41. Open https://search.google.com/search-console and add https://watch.scriptsold.com as a URL-prefix property. Choose the DNS or HTML-tag check it offers.
-42. In Search Console open Sitemaps and submit sitemap.xml
-### F. Decisions only you can make
-43. Lusha's V2 API was due to retire on 2026-11-30, which has passed. Open https://docs.lusha.com/tutorials/v3-migration-guide and tell Claude whether the notice now says V2 is retired. Claude then updates the entry with `npm run entry -- update lusha-person-v2`, which needs the new source and a quote. Until then the calendar still lists it as announced.
-44. Decide whether the repository should be public. The guard's README links to https://watch.scriptsold.com/calendar/ and not to the repository, so nothing breaks if it stays private. Making it public is a GitHub setting: Settings, General, Danger Zone, Change visibility.
-45. Watch the monthly re-check mail. The pages of SheerID and New Relic are built by script, so the re-check cannot see their quote and will report "changed" every month for those two. That is not a change in the notice. If you want it quiet, tell Claude to add a "no quote check" flag to those entries.
-46. After step 31 (sending on), the re-check digest and sync mails go to hello@scriptsold.com. The first sync of the six new calendar entries made no alert, because nobody watches them yet.
 
 ## The original steps (kept for reference)
 

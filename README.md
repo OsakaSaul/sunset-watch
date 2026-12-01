@@ -4,10 +4,12 @@ Email alerts when an API you use announces its shutdown, a new end date or a mov
 
 Not affiliated with, endorsed by or sponsored by the services named here.
 
+[![checked by Sunset Watch](https://watch.scriptsold.com/badge/OsakaSaul/sunset-watch.svg)](https://watch.scriptsold.com/calendar/)
+
 ## Status
 
 <!-- deploy-status:start -->
-Status: live at https://watch.scriptsold.com since 2026-11-30 with email sending off (no Amazon SES credential yet: every email waits in the queue). The API Sunset Calendar is live at https://watch.scriptsold.com/calendar/ (list, one page per announced shutdown, iCal and RSS feeds). The Dead-API Guard (an MCP server and a pre-commit hook, in `guard/`) is built and tested and not yet published to npm. What is left for the owner is in [docs/owner-steps.md](docs/owner-steps.md); what was measured and what was not run is in [docs/run-log.md](docs/run-log.md).
+Status: live at https://watch.scriptsold.com since 2026-11-30 with email sending off (no Amazon SES credential yet: every email waits in the queue). The API Sunset Calendar is live at https://watch.scriptsold.com/calendar/ (list, one page per announced shutdown, iCal and RSS feeds). The Dead-API Guard (an MCP server and a pre-commit hook, in `guard/`) installs straight from GitHub: `npx -y github:OsakaSaul/sunset-watch mcp`. Install steps for Claude Code, Cursor, Kiro and VS Code are in [guard/README.md](guard/README.md), with the README badge. What is left for the owner is in [docs/owner-steps.md](docs/owner-steps.md); what was measured and what was not run is in [docs/run-log.md](docs/run-log.md).
 <!-- deploy-status:end -->
 
 ## What is in it

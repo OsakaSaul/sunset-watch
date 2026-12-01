@@ -276,3 +276,8 @@ test('the 17 calendar html and 9 ics files: counts the report quotes', () => {
   assert.equal(Object.keys(calendarPages(reg)).length, 9);
   assert.equal(Object.keys(assets).length, 10);
 });
+
+test('the Lusha page shows its status note and the others show none', () => {
+  assert.ok(pages['calendar/lusha-person-v2/index.html'].includes('<dt>Status note</dt><dd>retirement date 2026-11-30 passed; no shutdown confirmed by vendor</dd>'));
+  for (const f of shutdownFiles.filter((x) => !x.includes('lusha'))) assert.ok(!pages[f].includes('Status note'), f);
+});

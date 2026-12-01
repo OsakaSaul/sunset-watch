@@ -4,6 +4,7 @@
   "private": true,
   "description": "Sunset Watch by Scriptsold: email alerts when an API you use announces its shutdown.",
   "type": "module",
+  "bin": { "dead-api-guard": "guard/cli.js" },
   "license": "UNLICENSED",
   "repository": { "type": "git", "url": "git+https://github.com/OsakaSaul/sunset-watch.git" },
   "engines": { "node": ">=22.5" },

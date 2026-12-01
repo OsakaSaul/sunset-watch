@@ -288,3 +288,38 @@ test('the digest lists only what is not unchanged and says nothing was changed; 
   assert.match(p.lines[0][0], /dead, HTTP 410, was: unchanged/);
   assert.match(p.intro, /Nothing was changed/);
 });
+
+// ---- stored override: the scripted page is not the baseline (owner decision, 2026-12-01) ----
+test('an entry with a stored override is not reported "changed" when its scripted page lacks the quote or changes; real problems are still reported', async () => {
+  const { baselineOf } = await import('./helpers/baseline.js');
+  const { REGISTRY } = await import('../src/generated/registry.js');
+  const reg = structuredClone(baselineOf(REGISTRY));
+  const over = reg.apis.find((a) => a.id === 'proxycurl');
+  over.source.override_reason = 'The page text is built by script, so this tool plain fetch cannot see it.';
+  over.quote = 'The service ends on the date in the notice.';
+  const plain = reg.apis.find((a) => a.id === 'bing-search');
+  plain.quote = 'The service ends on the date in the notice.';
+  const t = await makeTestCtx({ start: '2026-12-01T03:00:00.000Z', registry: reg });
+  const urlOf = (id) => reg.apis.find((a) => a.id === id).source.url;
+  const pages = createFakePages({ [urlOf('proxycurl')]: body('v1 shell'), [urlOf('bing-search')]: body('v1 shell') });
+  t.ctx.fetch = pages.fetch;
+  const run = async (id) => { await t.db.prepare("UPDATE jobs SET state_json = '{}' WHERE name = 'recheck'").run().catch(() => {}); const state = { status: 'running', run_id: `r-${t.clock.now()}`, cursor: 0 }; const rows = t.db.rows('SELECT id FROM services ORDER BY id'); state.cursor = rows.findIndex((r) => r.id === id); await recheckJob.run(t.ctx, { state_json: JSON.stringify(state) }); t.clock.minutes(1); };
+  await run('proxycurl');
+  await run('bing-search');
+  pages.set(urlOf('proxycurl'), body('v2 a completely different shell'));
+  t.clock.days(31);
+  await run('proxycurl');
+  const rows = t.db.rows("SELECT service_id, result, quote_found, text_hash, note FROM source_checks ORDER BY id");
+  const mine = rows.filter((r) => r.service_id === 'proxycurl');
+  assert.deepEqual(mine.map((r) => r.result), ['unchanged', 'unchanged'], 'neither the missing quote nor a changed shell is a change');
+  assert.ok(mine.every((r) => r.quote_found === null && r.text_hash === null));
+  assert.match(mine[0].note, /stored override.*not compared/);
+  const control = rows.find((r) => r.service_id === 'bing-search');
+  assert.equal(control.result, 'changed', 'without an override the missing quote is still reported');
+  assert.equal(control.quote_found, 0);
+  // a dead page is still reported for the overridden entry
+  pages.set(urlOf('proxycurl'), { status: 404, body: 'gone' });
+  t.clock.days(31);
+  await run('proxycurl');
+  assert.equal(t.db.rows("SELECT result FROM source_checks WHERE service_id = 'proxycurl' ORDER BY id").at(-1).result, 'dead');
+});

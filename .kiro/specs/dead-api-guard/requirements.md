@@ -57,3 +57,13 @@ D.2 EVERY new entry SHALL be added with `scripts/entry.mjs`, which fetches the s
 ## Rules carried over
 
 R.1 Never print, log or commit key values. R.2 Every database insert logs its errors (done: `src/lib/db-log.js`). R.3 `git pull --rebase` before pushing; never force. R.4 The scriptsold repository and scriptsold.com are not touched.
+
+## Amendments of 2026-12-01 (owner decisions)
+
+E.1 THE repository is public. THE guard SHALL install without npm: `npx -y github:OsakaSaul/sunset-watch <command>` runs it, and the README and every install snippet use that address. (Replaces A.7's "installable with npx from npm".) The hook SHALL never block a commit in warn-only mode, not even when npx itself cannot run.
+
+E.2 LUSHA V2 stays "deprecated" (registry status `scheduled`) after its date passed, with the entry's `status_note`: "retirement date 2026-11-30 passed; no shutdown confirmed by vendor". THE guard and the calendar page SHALL show the note, the status SHALL NOT become dead, the source SHALL still be re-checked monthly, and the daily maintainer check SHALL NOT report the passed date again while the note is there.
+
+E.3 THE monthly re-check SHALL NOT judge an entry with a stored override (`source.override_reason`) by its scripted page: neither the quote nor a hash of the page text is compared. It SHALL still report the page going dead, moving, refusing or not answering.
+
+E.4 A BADGE at `/badge/<owner>/<repo>.svg` SHALL show the result of scanning that public GitHub repository: "0 dead APIs" with "checked by Sunset Watch", or the count of dead APIs (and deprecated ones), or "not checked". A scan that cannot finish, or that hits a limit, SHALL show "not checked", never "0 dead APIs". THE repository name SHALL be validated before anything is fetched and the only address fetched SHALL be codeload.github.com. Results SHALL be cached for an hour. A `.deadapiguardignore` file at the top of the repository SHALL exclude the paths it lists.

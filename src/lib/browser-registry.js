@@ -18,6 +18,7 @@ export function browserRegistry(registry) {
         steps: a.steps || null,
         successor: a.successor || null,
         aliases: a.aliases || null,
+        status_note: a.status_note || null,
         foxapis: (a.endpoints || []).filter((e) => e.mapping && e.mapping.foxapis).map((e) => ({ replaces: e.oldPath || e.name, method: e.mapping.foxapis.method, path: e.mapping.foxapis.path })),
         quote: a.quote ?? null,
         hosts: a.hosts || [],

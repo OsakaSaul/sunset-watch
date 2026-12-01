@@ -23,3 +23,15 @@
   - _Requirements: B.1 to B.7_
 - [x] G8. Report
   - Live addresses, number of pages, the hook output on a test repository, the owner steps left.
+- [x] G9. Owner decisions of 2026-12-01
+  - Repository public. Lusha V2 keeps "deprecated" with the status note; the re-check ignores the scripted page of an entry with a stored override; install from GitHub (root `bin`, README, hook default); owner steps for npm and search consoles removed.
+  - _Requirements: E.1 to E.3_
+- [x] G10. Worker-safe core and the literal check
+  - `core.js`, `scan-core.js`, `prefilterFor`, `.deadapiguardignore`.
+  - _Requirements: E.1, E.4_
+- [x] G11. The badge
+  - `tar-scan.js`, `src/lib/badge.js`, `src/api/badge.js`, the route and `run_worker_first`, tests with tarballs built in memory, this repository's own ignore file.
+  - _Requirements: E.4_
+- [x] G12. Deploy, install from a clean folder, live badge check
+  - Run log and README updated.
+  - Live addresses, number of pages, the hook output on a test repository, the owner steps left.

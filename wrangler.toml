@@ -11,7 +11,7 @@ routes = [{ pattern = "watch.scriptsold.com", custom_domain = true }]
 directory = "public"
 binding = "ASSETS"
 not_found_handling = "404-page"
-run_worker_first = ["/api/*", "/u/*", "/ses/*"]
+run_worker_first = ["/api/*", "/u/*", "/ses/*", "/badge/*"]
 
 [[d1_databases]]
 binding = "DB"
@@ -31,5 +31,5 @@ MAINTAINER_EMAIL = "hello@scriptsold.com"
 DAILY_SEND_CAP = "150"
 DRAIN_BATCH = "4"
 # Set when the SES configuration set and the SNS topic exist (docs/owner-steps.md). Empty means: no webhook yet.
-SES_CONFIG_SET = ""
-SNS_TOPIC_ARN = ""
+SES_CONFIG_SET = "sunset-watch"
+SNS_TOPIC_ARN = "arn:aws:sns:us-east-2:667512624520:sunset-watch-events"
