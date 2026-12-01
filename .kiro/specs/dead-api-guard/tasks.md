@@ -15,7 +15,7 @@
 - [x] G5. Calendar pages and feeds
   - `scripts/calendar.mjs`, `public/calendar.css`, `public/calendar.js`, wiring in `build-site.mjs`, `site-pages.mjs` (sitemap, canonical, footer link). Tests: ordering, page rules, no shared sentences, valid iCal and RSS, add-to-calendar everywhere, plain-design rules, contrast, layout in Edge.
   - _Requirements: B.1 to B.6, B.8, B.9_
-- [ ] G6. IndexNow
+- [x] G6. IndexNow
   - `scripts/indexnow.mjs`, called by `scripts/deploy.ps1`. Tests with a fake fetch: only changed addresses, state written only on success, nothing sent for another address, key never in output.
   - _Requirements: B.7_
 - [ ] G7. Deploy and live check

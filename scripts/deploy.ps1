@@ -7,7 +7,7 @@
 # Those are the owner's steps (docs/owner-steps.md). It refuses to run until the owner has created the D1 database and put
 # its id in wrangler.toml, and until wrangler is already logged in.
 #
-# After the deploy it makes only GET requests: the health answer, the home page and its policy header, an unknown path (which
+# After the deploy it makes only GET requests (and, for the production address, one IndexNow ping through scripts/indexnow.mjs): the health answer, the home page and its policy header, an unknown path (which
 # must answer 404), a path the Worker serves (/api/rechecks, no-store) and the webhook path (which must not answer to GET).
 # It never sends a subscribe request: that is a hand check (docs/owner-steps.md, "First live checks").
 [CmdletBinding()]
@@ -93,10 +93,26 @@ $ses = Get-Url "$Url/ses/events"
 Check 'the webhook path does not answer to GET' ($ses.Code -eq '404' -or $ses.Code -eq '405')
 $confirm = Get-Url "$Url/confirm"
 Check 'the confirm page is never cached' ($confirm.Code -eq '200' -and $confirm.Headers -match '(?i)cache-control:\s*no-store')
+$calPage = Get-Url "$Url/calendar/"
+Check 'the calendar page answers 200' ($calPage.Code -eq '200' -and $calPage.Body -match 'API Sunset Calendar')
+$calOne = Get-Url "$Url/calendar/circleci-graphql-unstable/"
+Check 'a shutdown page answers 200' ($calOne.Code -eq '200' -and $calOne.Body -match 'what to do')
+$calIcs = Get-Url "$Url/calendar.ics"
+Check 'calendar.ics answers 200 as text/calendar' ($calIcs.Code -eq '200' -and $calIcs.Headers -match '(?i)content-type:\s*text/calendar' -and $calIcs.Body -match 'BEGIN:VCALENDAR')
+$feed = Get-Url "$Url/feed.xml"
+Check 'feed.xml answers 200 as RSS' ($feed.Code -eq '200' -and $feed.Headers -match '(?i)content-type:\s*application/rss\+xml' -and $feed.Body -match '<rss version="2.0"')
 if ($failed.Count -gt 0) {
   Write-Host ''
   Write-Host "The deploy finished but $($failed.Count) check(s) failed. Do not announce the address yet."
   exit 3
+}
+# 6. Tell search engines about new or changed pages. Only for the production address, only after every check passed.
+if ($Url -eq 'https://watch.scriptsold.com') {
+  Write-Host 'Telling search engines about new or changed pages (IndexNow)...'
+  & node scripts/indexnow.mjs --site $Url
+  if ($LASTEXITCODE -ne 0) { Write-Host 'IndexNow did not accept the ping. The next deploy sends the same addresses again.' }
+} else {
+  Write-Host "IndexNow: skipped for $Url (it is only sent for https://watch.scriptsold.com)."
 }
 Write-Host ''
 Write-Host "Deployed and checked: $Url"
