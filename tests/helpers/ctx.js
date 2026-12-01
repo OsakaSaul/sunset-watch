@@ -5,6 +5,7 @@ import { createClock } from './clock.js';
 import { createFakeSes } from './fake-ses.js';
 import { createLimiter } from '../../src/lib/limits.js';
 import { REGISTRY, REGISTRY_REV } from '../../src/generated/registry.js';
+import { baselineOf } from './baseline.js';
 import { registryRev as computeRev, toServiceRow } from '../../src/lib/registry.js';
 import { sha256Hex } from '../../src/lib/crypto.js';
 import { upsertServiceStatement } from '../../src/lib/services-db.js';
@@ -30,7 +31,8 @@ export async function seedServices(ctx, registry = ctx.registry) {
   await ctx.db.batch(registry.apis.map((a) => upsertServiceStatement(ctx, toServiceRow(a, 'test-rev', iso, baseline))));
 }
 
-export async function makeTestCtx({ env = {}, sesScript, start, registry = REGISTRY, seed = true, limiter } = {}) {
+export const BASELINE = baselineOf(REGISTRY);
+export async function makeTestCtx({ env = {}, sesScript, start, registry = BASELINE, seed = true, limiter } = {}) {
   const db = createD1();
   const clock = createClock(start);
   const ses = createFakeSes(sesScript);

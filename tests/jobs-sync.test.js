@@ -1,13 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REGISTRY, REGISTRY_REV } from '../src/generated/registry.js';
+import { REGISTRY } from '../src/generated/registry.js';
+import { baselineOf } from './helpers/baseline.js';
 import { SYNC_CHUNK } from '../src/jobs/sync.js';
 import { runTick } from '../src/jobs/tick.js';
 import { headline } from '../src/emails/alert.js';
 import { THRESHOLDS } from '../src/jobs/reminders.js';
 import { makeTestCtx, toNextUtc } from './helpers/ctx.js';
 
-const clone = () => structuredClone(REGISTRY);
+const clone = () => structuredClone(baselineOf(REGISTRY));
 const byId = (r, id) => r.apis.find((a) => a.id === id);
 const events = (t) => t.db.rows('SELECT service_id, kind, old_json, new_json FROM service_events ORDER BY id');
 const jobRow = (t, name) => t.db.row('SELECT * FROM jobs WHERE name = ?', name);
@@ -28,7 +29,7 @@ test('the very first sync writes the 22 starting services in 3 ticks and creates
   assert.equal(t.db.count('services'), 22);
   assert.deepEqual(events(t), []);
   assert.equal(t.db.row("SELECT replacement_state FROM services WHERE id = 'alexa-awis'").replacement_state, 'unverified');
-  assert.equal(JSON.parse(jobRow(t, 'sync').state_json).rev, REGISTRY_REV);
+  assert.equal(JSON.parse(jobRow(t, 'sync').state_json).rev, t.ctx.registryRev);
   assert.match(JSON.parse(jobRow(t, 'sync').state_json).first_at, /^2026-12-01T/);
 });
 

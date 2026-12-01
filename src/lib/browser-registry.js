@@ -1,0 +1,33 @@
+// The registry reduced to what detection, the pages and the guard need. Shared by the site build and the guard.
+import { coverageCounts, replacementState } from './registry.js';
+// What the browser needs: detection fields, the display fields, and the derived replacement state.
+export function browserRegistry(registry) {
+  const baseline = registry.copied.baseline_ids;
+  return {
+    counts: coverageCounts(registry),
+    apis: registry.apis.map((a) => {
+      const r = replacementState(a, baseline);
+      return {
+        id: a.id,
+        name: a.name,
+        status: a.status,
+        date: a.date ?? null,
+        summary: a.summary,
+        source: a.source,
+        breaks: a.breaks || null,
+        steps: a.steps || null,
+        successor: a.successor || null,
+        aliases: a.aliases || null,
+        quote: a.quote ?? null,
+        hosts: a.hosts || [],
+        requirePath: a.requirePath,
+        hostPathHint: a.hostPathHint,
+        authHeaders: a.authHeaders,
+        sdk: a.sdk,
+        packages: a.packages || null,
+        endpoints: (a.endpoints || []).map((e) => ({ id: e.id, name: e.name, method: e.method, oldPath: e.oldPath, pathPattern: e.pathPattern })),
+        replacement: { state: r.state, url: r.url, note: r.note, hasPage: r.hasPage },
+      };
+    }),
+  };
+}

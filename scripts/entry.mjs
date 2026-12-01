@@ -31,6 +31,10 @@ export function parseArgs(argv) {
   }
   return out;
 }
+// --input <file.json> supplies the whole input object (the long fields: breaks, steps, successor, endpoints); flags override it
+export function readInputFile(path) {
+  return JSON.parse(readFileSync(path, 'utf8'));
+}
 const list = (s) => (s ? String(s).split(',').map((x) => x.trim()).filter(Boolean) : undefined);
 export function inputFromArgs(a) {
   const packages = a.npm || a.pypi ? { ...(a.npm ? { npm: list(a.npm) } : {}), ...(a.pypi ? { pypi: list(a.pypi) } : {}) } : undefined;
@@ -62,7 +66,11 @@ async function main() {
   }
   const opts = { fetch: (url, init) => fetch(url, init), override: args.override || null };
   let result;
-  if (cmd === 'add') result = await addEntry(registry, inputFromArgs(args), opts);
+  if (cmd === 'add') {
+    const fromFile = args.input ? readInputFile(args.input) : {};
+    const fromFlags = Object.fromEntries(Object.entries(inputFromArgs(args)).filter(([, v]) => v !== undefined && !(v && v.url === undefined && v.read_on === undefined && typeof v === 'object' && !Array.isArray(v) && 'url' in v)));
+    result = await addEntry(registry, { ...fromFile, ...fromFlags, source: { ...(fromFile.source || {}), ...(args.source ? { url: args.source } : {}), ...(args['read-on'] ? { read_on: args['read-on'] } : {}) } }, opts);
+  }
   else if (cmd === 'update') {
     const id = args._[0];
     const changes = { status: args.status, date: args.date, summary: args.summary, source: { url: args.source, read_on: args['read-on'] }, quote: args.quote };

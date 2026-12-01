@@ -4,7 +4,9 @@
 import { validateRegistry, isRealDate } from '../src/lib/registry.js';
 import { fetchSource } from '../src/jobs/recheck.js';
 import { containsQuote, readableText } from '../src/lib/text.js';
-export const KEY_ORDER = ['id', 'name', 'status', 'date', 'effective', 'summary', 'source', 'quote', 'hosts', 'requirePath', 'hostPathHint', 'authHeaders', 'sdk', 'packages', 'replacement_url', 'replacement_note', 'ambiguous', 'endpoints', 'history'];
+export const KEY_ORDER = ['id', 'name', 'status', 'date', 'effective', 'summary', 'source', 'quote', 'breaks', 'steps', 'successor', 'aliases', 'hosts', 'requirePath', 'hostPathHint', 'authHeaders', 'sdk', 'packages', 'replacement_url', 'replacement_note', 'ambiguous', 'endpoints', 'history'];
+// Fields a new entry may carry besides the required ones (what detection and the calendar pages use).
+const EXTRA = ['breaks', 'steps', 'successor', 'aliases', 'hostPathHint', 'authHeaders', 'sdk', 'ambiguous'];
 export class EntryError extends Error {
   constructor(problems) {
     super(problems.join('\n'));
@@ -63,13 +65,14 @@ export async function addEntry(registry, input, { fetch: fetchImpl, today = toda
   const missing = ['id', 'name', 'status', 'summary'].filter((k) => !input[k]);
   if (missing.length) throw new EntryError(missing.map((k) => `${k} is needed.`));
   const { report, overrideReason } = await checkSource(input, { fetch: fetchImpl, today, override });
-  const entry = { id: input.id, name: input.name, status: input.status, summary: input.summary, source: { url: input.source.url, read_on: input.source.read_on }, quote: input.quote, hosts: input.hosts || [], requirePath: false };
+  const entry = { id: input.id, name: input.name, status: input.status, summary: input.summary, source: { url: input.source.url, read_on: input.source.read_on, ...(input.source.official ? { official: true } : {}) }, quote: input.quote, hosts: input.hosts || [], requirePath: input.requirePath === true };
+  for (const k of EXTRA) if (input[k] !== undefined) entry[k] = input[k];
   if (input.date) entry.date = input.date;
   if (overrideReason) entry.source.override_reason = overrideReason;
   if (input.packages) entry.packages = input.packages;
   if (input.replacement_url) entry.replacement_url = input.replacement_url;
   if (input.replacement_note) entry.replacement_note = input.replacement_note;
-  entry.endpoints = [];
+  entry.endpoints = input.endpoints || [];
   const next = { ...registry, apis: [...registry.apis, orderEntry(entry)] };
   return { ...finish(next, today), report, entry: next.apis[next.apis.length - 1] };
 }

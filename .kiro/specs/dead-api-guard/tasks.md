@@ -1,0 +1,25 @@
+# Dead-API Guard and API Sunset Calendar: tasks
+
+- [x] G1. Registry fields and entries
+  - Fields `source.official`, `breaks`, `steps`, `successor` with integrity rules; `entry.mjs` takes `--input file.json`; `data/foxapis-links.json`; `src/lib/browser-registry.js`. Add six real announced shutdowns through `entry.mjs`; add the facts to the two existing scheduled entries. Update the tests that assumed 22 entries.
+  - _Requirements: D.1, D.2, A.4_
+- [ ] G2. Guard core: lookup and scan
+  - `guard/lib/lookup.js`, `guard/lib/scan.js`, `guard/lib/render.js`. Tests: each status, each replacement kind, name match, package match, no match, unverified mapping, staged-content scan with a real temporary git repository.
+  - _Requirements: A.1 to A.5, A.8, A.9_
+- [ ] G3. MCP server and CLI
+  - `guard/mcp.js`, `guard/cli.js`, `guard/lib/hook.js`. Tests: protocol (initialize, tools/list, tools/call, errors, ping), a spawned process over stdio, `init` and its refusal to overwrite, strict and default exit codes.
+  - _Requirements: A.1, A.2, A.9, A.10, A.12_
+- [ ] G4. Package and README
+  - `scripts/pack-guard.mjs`, `guard/package.json`, `guard/README.md`. Tests: no second registry, the packed registry equals the original, no dependencies, the install snippets parse as JSON and match each tool's format. Run the hook through `npx` from the packed tarball in a test repository with one dead call.
+  - _Requirements: A.6, A.7, A.11_
+- [ ] G5. Calendar pages and feeds
+  - `scripts/calendar.mjs`, `public/calendar.css`, `public/calendar.js`, wiring in `build-site.mjs`, `site-pages.mjs` (sitemap, canonical, footer link). Tests: ordering, page rules, no shared sentences, valid iCal and RSS, add-to-calendar everywhere, plain-design rules, contrast, layout in Edge.
+  - _Requirements: B.1 to B.6, B.8, B.9_
+- [ ] G6. IndexNow
+  - `scripts/indexnow.mjs`, called by `scripts/deploy.ps1`. Tests with a fake fetch: only changed addresses, state written only on success, nothing sent for another address, key never in output.
+  - _Requirements: B.7_
+- [ ] G7. Deploy and live check
+  - Deploy the Worker with the new pages; GET checks of the new addresses; IndexNow ping for the production address if it is the deployed one. Update `docs/owner-steps.md`, `docs/run-log.md`, README.
+  - _Requirements: B.1 to B.7_
+- [ ] G8. Report
+  - Live addresses, number of pages, the hook output on a test repository, the owner steps left.

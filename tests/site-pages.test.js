@@ -127,7 +127,8 @@ test('service pages: status, date, summary, dated source, re-check line and repl
     if (a.date) assert.ok(html.includes(a.date));
     const r = a.replacement;
     if (r.state === 'none') assert.ok(html.includes('No FoxAPIs equivalent is known.') && !html.includes('foxapis.com/signup'), `${a.id}: none`);
-    if (r.state === 'mapped') assert.ok(html.includes('https://foxapis.com/signup?from=scriptsold'));
+    if (r.state === 'mapped' && r.hasPage) assert.ok(html.includes('https://foxapis.com/signup?from=scriptsold'));
+    if (r.state === 'mapped' && !r.hasPage) assert.ok(html.includes(r.url.replace(/&/g, '&amp;')), `${a.id}: recorded replacement`);
     if (r.state === 'unverified') { assert.ok(html.includes('not confirmed') && !/matching endpoint/.test(html), `${a.id}: unverified`); }
   }
 });

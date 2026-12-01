@@ -6,11 +6,12 @@ import { fileURLToPath } from 'node:url';
 import { addEntry, updateEntry, checkEntries, EntryError, serialize, orderEntry, inspectSource } from '../scripts/entry-core.mjs';
 import { parseArgs, inputFromArgs } from '../scripts/entry.mjs';
 import { createFakePages } from './helpers/fake-pages.js';
+import { baselineOf } from './helpers/baseline.js';
 import { validateRegistry } from '../src/lib/registry.js';
 
 const root = join(fileURLToPath(import.meta.url), '..', '..');
 const text = readFileSync(join(root, 'data', 'registry.json'), 'utf8');
-const fresh = () => JSON.parse(text);
+const fresh = () => baselineOf(JSON.parse(text));
 const TODAY = '2026-12-05';
 const URL1 = 'https://example.com/notices/shutdown';
 const QUOTE = 'The Example API will be shut down on 31 March 2027.';
@@ -21,7 +22,7 @@ const refused = async (promise, re) => {
 };
 
 test('the registry file is in the canonical format: serialize(parse(file)) is the file', () => {
-  assert.equal(serialize(fresh()), text);
+  assert.equal(serialize(JSON.parse(text)), text);
 });
 
 test('add: a good entry is written with the quote, the source and the date, at the end, and passes validation', async () => {

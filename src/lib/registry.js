@@ -177,6 +177,17 @@ export function validateRegistry(registry, { today = new Date().toISOString().sl
       if (v && (v.status !== 'unverified' || !v.note || !isHttps(v.source) || !isRealDate(v.checked_on))) bad(id, `endpoint ${ep.id}: verification needs status, note, https source and date`);
     }
     if (e.history !== undefined && !Array.isArray(e.history)) bad(id, 'history must be an array');
+    if (e.source && e.source.official !== undefined && typeof e.source.official !== 'boolean') bad(id, 'source.official must be true or false');
+    for (const k of ['breaks', 'steps']) {
+      if (e[k] === undefined) continue;
+      if (!Array.isArray(e[k]) || !e[k].length || e[k].some((s) => typeof s !== 'string' || s.trim().length < 10 || s.length > 500)) bad(id, `${k} must be a list of sentences of 10 to 500 characters`);
+    }
+    if (e.aliases !== undefined && (!Array.isArray(e.aliases) || e.aliases.some((s) => typeof s !== 'string' || s.trim().length < 8))) bad(id, 'aliases must be strings of 8 or more characters');
+    if (e.successor !== undefined) {
+      const s = e.successor;
+      if (!s || typeof s.name !== 'string' || !s.name.trim() || !isHttps(s.url) || (s.note !== undefined && typeof s.note !== 'string')) bad(id, 'successor needs a name and an https url');
+    }
+    if (e.status === 'scheduled' && (e.breaks || e.steps) && !(e.source && e.source.official)) bad(id, 'breaks and steps are only written from an official notice (source.official)');
   }
   for (const id of baseline) if (!seen.has(id)) bad(id, 'baseline id is missing from the registry');
   return { problems, warnings };

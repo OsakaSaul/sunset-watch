@@ -25,4 +25,10 @@
   <url><loc>https://watch.scriptsold.com/service/fullcontact-v2-company/</loc></url>
   <url><loc>https://watch.scriptsold.com/service/linkedin-open-apis/</loc></url>
   <url><loc>https://watch.scriptsold.com/service/pinterest-v3-v4/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/circleci-graphql-unstable/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/bigquery-storage-v1beta1/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/shopify-script-tags/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/sheerid-static-tokens/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/newrelic-rest-v2-deployments/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/google-secops-legacy-apis/</loc></url>
 </urlset>

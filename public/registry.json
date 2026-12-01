@@ -1,8 +1,8 @@
 {
  "counts": {
-  "total": 22,
+  "total": 28,
   "ended": 15,
-  "scheduled": 2,
+  "scheduled": 8,
   "moved": 5
  },
  "apis": [
@@ -16,6 +16,10 @@
     "url": "https://nubela.co/blog/goodbye-proxycurl/",
     "read_on": "2026-11-23"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "nubela.co",
@@ -180,6 +184,10 @@
     "read_on": "2026-11-30",
     "moved_from": "https://clearbit.com/changelog/2025-10-22"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "logo.clearbit.com"
@@ -213,6 +221,10 @@
     "read_on": "2026-11-22",
     "via": "FoxAPIs alternatives page for Clearbit, read 2026-11-22"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "company.clearbit.com",
@@ -269,6 +281,10 @@
     "url": "https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement",
     "read_on": "2026-11-23"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "api.bing.microsoft.com",
@@ -305,6 +321,10 @@
     "url": "https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api",
     "read_on": "2026-11-23"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "graph.instagram.com",
@@ -339,6 +359,10 @@
     "read_on": "2026-11-30",
     "moved_from": "https://docs.reversecontact.com/guides/july-2026-platform-update"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "reversecontact.com"
@@ -372,6 +396,10 @@
     "read_on": "2026-11-30",
     "moved_from": "https://docs.reversecontact.com/guides/july-2026-platform-update"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "reversecontact.com"
@@ -405,6 +433,10 @@
     "read_on": "2026-11-23",
     "note": "the real address ends with a Cyrillic i; copy it from the vendor's update list"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "api.dataforseo.com"
@@ -436,8 +468,29 @@
    "source": {
     "url": "https://docs.lusha.com/tutorials/v3-migration-guide",
     "read_on": "2026-11-30",
-    "moved_from": "https://docs.lusha.com/tutorials/person-api-v1-deprecation"
+    "moved_from": "https://docs.lusha.com/tutorials/person-api-v1-deprecation",
+    "official": true
    },
+   "breaks": [
+    "The V2 endpoints stop responding on November 30, 2026, and any workflow that calls a V2 URL directly breaks.",
+    "The notice lists these as needing migration: `GET /v2/person`, `GET /v2/company`, bulk enrichment, and the `/prospecting/contact/*` and `/prospecting/company/*` endpoints.",
+    "Signals (`/api/signals/*`), lookalikes (`/v3/lookalike/*`) and `/account/usage` are unchanged."
+   ],
+   "steps": [
+    "Audit which V2 endpoints your team calls.",
+    "Match each one to its V3 endpoint: `GET /v2/person` becomes `POST /v3/contacts/search-and-enrich`, and `GET /v2/company` becomes `POST /v3/companies/search-and-enrich`.",
+    "Change the HTTP method from `GET` to `POST` and move the parameters into a request body.",
+    "Try the V3 calls in the API Playground at dashboard.lusha.com before you touch your integration.",
+    "Point your base URL at the `/v3/` paths."
+   ],
+   "successor": {
+    "name": "Lusha API V3",
+    "url": "https://docs.lusha.com/tutorials/v3-migration-guide",
+    "note": "The migration guide maps each V2 call to a V3 call."
+   },
+   "aliases": [
+    "GET /v2/person"
+   ],
    "quote": null,
    "hosts": [
     "api.lusha.com"
@@ -471,8 +524,27 @@
    "summary": "Google's overview page says the API is closed to new customers and that existing customers have until 1 January 2027 to move to another solution. It still answers today.",
    "source": {
     "url": "https://developers.google.com/custom-search/v1/overview",
-    "read_on": "2026-11-23"
+    "read_on": "2026-11-23",
+    "official": true
    },
+   "breaks": [
+    "The notice says the API is closed to new customers.",
+    "Existing customers have until January 1, 2027 to move to another solution. The pricing section calls that date the service discontinuation."
+   ],
+   "steps": [
+    "Decide whether you need search over up to 50 domains or full web search.",
+    "For search over up to 50 domains, the notice recommends Vertex AI Search.",
+    "For full web search, the notice links a contact form to ask about the full web search solution.",
+    "Replace the calls to `/customsearch/v1` in your code. FoxAPIs has no web search endpoint."
+   ],
+   "successor": {
+    "name": "Vertex AI Search",
+    "url": "https://cloud.google.com/use-cases/site-search",
+    "note": "Named in the notice for searching up to 50 domains."
+   },
+   "aliases": [
+    "customsearch/v1"
+   ],
    "quote": null,
    "hosts": [
     "customsearch.googleapis.com",
@@ -506,6 +578,10 @@
     "url": "https://developers.google.com/+/api-shutdown",
     "read_on": "2026-11-23"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "www.googleapis.com"
@@ -539,6 +615,10 @@
     "read_on": "2026-11-23",
     "note": "Dated entry in the X developer changelog."
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "api.twitter.com",
@@ -573,6 +653,10 @@
     "read_on": "2026-11-23",
     "note": "Dated entry in the X developer changelog."
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "stream.twitter.com"
@@ -606,6 +690,10 @@
     "read_on": "2026-11-23",
     "note": "Dated entry in the X developer changelog."
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "api.twitter.com",
@@ -640,6 +728,10 @@
     "read_on": "2026-11-23",
     "note": "Dated entry in the X developer changelog."
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "api.twitter.com",
@@ -673,6 +765,10 @@
     "url": "https://developers.facebook.com/blog/post/2020/03/10/final-reminder-Instagram-legacy-api-platform-disabled-mar-31/",
     "read_on": "2026-11-23"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "api.instagram.com"
@@ -705,6 +801,10 @@
     "url": "https://data.crunchbase.com/docs/api-release-history",
     "read_on": "2026-11-23"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "api.crunchbase.com"
@@ -738,6 +838,10 @@
     "read_on": "2026-11-23",
     "published": "2016-03-11"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "yboss.yahooapis.com"
@@ -771,6 +875,10 @@
     "read_on": "2026-11-23",
     "published": "2022-05-06"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "awis.amazonaws.com",
@@ -805,6 +913,10 @@
     "url": "https://docs.fullcontact.com/docs/v2-company-domain-lookup-migration",
     "read_on": "2026-11-23"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "api.fullcontact.com"
@@ -841,6 +953,10 @@
     "read_on": "2026-11-23",
     "published": "2015-02-12"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "api.linkedin.com"
@@ -874,6 +990,10 @@
     "read_on": "2026-11-23",
     "published": "2023-02-01"
    },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
    "quote": null,
    "hosts": [
     "api.pinterest.com"
@@ -894,6 +1014,285 @@
     "url": null,
     "note": null,
     "hasPage": true
+   }
+  },
+  {
+   "id": "circleci-graphql-unstable",
+   "name": "CircleCI GraphQL Unstable API",
+   "status": "scheduled",
+   "date": "2027-01-01",
+   "summary": "CircleCI's changelog says the GraphQL Unstable API at circleci.com/graphql-unstable reaches end of life on 1 January 2027 and is not supported or accessible after that date. Server customers are not affected.",
+   "source": {
+    "url": "https://circleci.com/changelog/deprecation-of-graphql-unstable-api-january-1st-2027/",
+    "read_on": "2026-12-01",
+    "official": true
+   },
+   "breaks": [
+    "Any integration, script or tool that calls `https://circleci.com/graphql-unstable` stops working after the end of life date, January 1, 2027, and all requests fail.",
+    "The change does not affect CircleCI Server customers."
+   ],
+   "steps": [
+    "Review your current use of `https://circleci.com/graphql-unstable`.",
+    "Find the V3 REST API endpoint that matches each query or mutation you run.",
+    "Update the integration to call the V3 endpoints.",
+    "Upgrade the CircleCI CLI to V1 if you still use V0.",
+    "Test the integration before January 1, 2027."
+   ],
+   "successor": {
+    "name": "CircleCI V3 REST API",
+    "url": "https://circleci.com/docs/api/v3/",
+    "note": "Stable, versioned endpoints with a formal deprecation policy, according to the notice."
+   },
+   "aliases": [
+    "graphql-unstable"
+   ],
+   "quote": "The CircleCI GraphQL Unstable API (https://circleci.com/graphql-unstable) will reach end of life on January 1, 2027",
+   "hosts": [
+    "circleci.com"
+   ],
+   "requirePath": true,
+   "hostPathHint": "^/graphql-unstable",
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "graphql_unstable",
+     "name": "GraphQL Unstable endpoint",
+     "method": "POST",
+     "oldPath": "/graphql-unstable",
+     "pathPattern": "^/graphql-unstable/?$"
+    }
+   ],
+   "replacement": {
+    "state": "mapped",
+    "url": "https://circleci.com/docs/api/v3/",
+    "note": "The notice names the CircleCI V3 REST API as the replacement.",
+    "hasPage": false
+   }
+  },
+  {
+   "id": "bigquery-storage-v1beta1",
+   "name": "BigQuery Storage API v1beta1",
+   "status": "scheduled",
+   "date": "2027-08-31",
+   "summary": "Google's BigQuery release notes of 25 November 2026 say the Storage API v1beta1 is deprecated and fully shut down on 31 August 2027, after which calls to the v1beta1 endpoint fail with a NOT_FOUND error.",
+   "source": {
+    "url": "https://docs.cloud.google.com/bigquery/docs/release-notes",
+    "read_on": "2026-12-01",
+    "official": true
+   },
+   "breaks": [
+    "After August 31, 2027, calls to the v1beta1 endpoint fail with a `NOT_FOUND` error.",
+    "Since November 20, 2026, access to v1beta1 is limited to projects that recorded active usage between March 1, 2026 and August 31, 2026."
+   ],
+   "steps": [
+    "Update connectors and client libraries to versions that default to the `v1` API. The notice lists the Simba ODBC/JDBC drivers, the BigQuery ODBC and JDBC drivers, and the Trino, Apache Beam, Spark and Scio connectors.",
+    "If your code calls `v1beta1` directly, for example over gRPC, change it to the `google.cloud.bigquery.storage.v1` endpoint.",
+    "The notice says `v1` is backward-compatible with `v1beta1`."
+   ],
+   "successor": {
+    "name": "BigQuery Storage API v1",
+    "url": "https://docs.cloud.google.com/bigquery/docs/reference/storage",
+    "note": "Generally available and backward-compatible with v1beta1, according to the notice."
+   },
+   "aliases": [
+    "bigquery_storage_v1beta1",
+    "Storage API v1beta1"
+   ],
+   "quote": "The BigQuery Storage API v1beta1 is deprecated and will be shut down on August 31, 2027.",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "bigquery_storage_v1beta1",
+    "bigquery\\.storage\\.v1beta1"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "mapped",
+    "url": "https://docs.cloud.google.com/bigquery/docs/reference/storage",
+    "note": "The notice names the BigQuery Storage API v1 as the replacement.",
+    "hasPage": false
+   }
+  },
+  {
+   "id": "shopify-script-tags",
+   "name": "Shopify script tags",
+   "status": "scheduled",
+   "date": "2027-03-01",
+   "summary": "Shopify's changelog says script tags are deprecated: from October 1, 2026 creating and updating them fails, and on March 1, 2027 Shopify stops injecting them into storefronts. It applies to all API versions.",
+   "source": {
+    "url": "https://shopify.dev/changelog/posts/online-store-script-tags-deprecation",
+    "read_on": "2026-12-01",
+    "official": true
+   },
+   "breaks": [
+    "From October 1, 2026, the `scriptTagCreate` and `scriptTagUpdate` mutations return a user error and the `ScriptTag` REST Admin API resource rejects `POST` and `PUT`, in every API version.",
+    "On March 1, 2027, script tags stop loading JavaScript on storefronts.",
+    "The `scriptTags` query and the `scriptTagDelete` mutation keep working, so you can audit and clean up."
+   ],
+   "steps": [
+    "Replace each script tag with an app embed block, shipped in a theme app extension. App users switch it on in the theme editor.",
+    "If a script only collects analytics or conversion data, use a web pixel instead. It needs no action from the app user.",
+    "Use the `scriptTags` query and `scriptTagDelete` to find and remove the old script tags.",
+    "Finish before March 1, 2027."
+   ],
+   "successor": {
+    "name": "App embed blocks and web pixels",
+    "url": "https://shopify.dev/docs/apps/build/online-store/script-tag-deprecation/storefront",
+    "note": "The migration path named in the notice."
+   },
+   "aliases": [
+    "scriptTagCreate",
+    "scriptTagUpdate"
+   ],
+   "quote": "On March 1, 2027, Shopify will stop injecting script tags into storefronts.",
+   "hosts": [
+    "myshopify.com"
+   ],
+   "requirePath": true,
+   "sdk": [
+    "scriptTagCreate",
+    "scriptTagUpdate"
+   ],
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "script_tags",
+     "name": "ScriptTag REST resource",
+     "method": "POST",
+     "oldPath": "/admin/api/{version}/script_tags.json",
+     "pathPattern": "^/admin/api/[^/]+/script_tags(/[0-9]+)?\\.json$"
+    }
+   ],
+   "replacement": {
+    "state": "mapped",
+    "url": "https://shopify.dev/docs/apps/build/online-store/script-tag-deprecation/storefront",
+    "note": "The notice names app embed blocks and web pixels as the replacement.",
+    "hasPage": false
+   }
+  },
+  {
+   "id": "sheerid-static-tokens",
+   "name": "SheerID static API access tokens",
+   "status": "scheduled",
+   "date": "2027-01-31",
+   "summary": "SheerID's migration guide says static API access tokens are retired on 31 January 2027 and replaced by Applications, which issue dynamically generated OAuth 2.0 tokens (Client Credentials grant).",
+   "source": {
+    "url": "https://developer.sheerid.com/migration-guides",
+    "read_on": "2026-12-01",
+    "official": true,
+    "override_reason": "The page text is built by script, so this tool plain fetch cannot see it. The quote was read verbatim from a rendered copy of the page on 2026-12-01."
+   },
+   "breaks": [
+    "After January 31, 2027, an integration that authenticates with a static API access token stops working."
+   ],
+   "steps": [
+    "Find the integrations that authenticate with a static token.",
+    "Create an Application, which issues dynamic OAuth 2.0 tokens with the Client Credentials grant.",
+    "Change each integration to request a dynamic token instead of sending the static one.",
+    "Finish before January 31, 2027. New integrations should use dynamic tokens from the start."
+   ],
+   "successor": {
+    "name": "SheerID Applications (dynamic tokens)",
+    "url": "https://developer.sheerid.com/migration-guides",
+    "note": "The guide links a walkthrough called Generating Dynamic Tokens."
+   },
+   "aliases": [
+    "static api access token"
+   ],
+   "quote": "Static API Access Tokens are being retired on January 31, 2027. After that date they will stop working.",
+   "hosts": [],
+   "requirePath": false,
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "mapped",
+    "url": "https://developer.sheerid.com/migration-guides",
+    "note": "The notice names Applications with dynamic OAuth 2.0 tokens as the replacement.",
+    "hasPage": false
+   }
+  },
+  {
+   "id": "newrelic-rest-v2-deployments",
+   "name": "New Relic REST API v2 deployment endpoints",
+   "status": "scheduled",
+   "date": "2027-07-31",
+   "summary": "New Relic's page on recording deployments says the REST API v2 deployment endpoints and the legacy Deployments v0 API reach end of life on July 31, 2027.",
+   "source": {
+    "url": "https://docs.newrelic.com/docs/apm/apm-ui-pages/events/record-deployments/",
+    "read_on": "2026-12-01",
+    "official": true,
+    "override_reason": "The page text is built by script, so this tool plain fetch cannot see it. The quote was read verbatim from a rendered copy of the page on 2026-12-01."
+   },
+   "breaks": [
+    "The REST API v2 deployment endpoints (`/v2/applications/{app_id}/deployments.json`) and the legacy Deployments v0 API are not available after July 31, 2027."
+   ],
+   "steps": [
+    "Record deployments with the change tracking feature instead, using the NerdGraph `changeTrackingCreateEvent` mutation.",
+    "Use the guide called Migrate from REST API v2 to NerdGraph for endpoint-by-endpoint mappings.",
+    "Move existing integrations before July 31, 2027."
+   ],
+   "successor": {
+    "name": "NerdGraph change tracking",
+    "url": "https://docs.newrelic.com/docs/apm/apm-ui-pages/events/record-deployments/",
+    "note": "The notice points to the changeTrackingCreateEvent mutation."
+   },
+   "aliases": [
+    "deployments.json",
+    "changeTrackingCreateEvent"
+   ],
+   "quote": "reach end of life on July 31, 2027. After that date, they won't be available.",
+   "hosts": [],
+   "requirePath": false,
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "mapped",
+    "url": "https://docs.newrelic.com/docs/apm/apm-ui-pages/events/record-deployments/",
+    "note": "The notice names the NerdGraph changeTrackingCreateEvent mutation as the replacement.",
+    "hasPage": false
+   }
+  },
+  {
+   "id": "google-secops-legacy-apis",
+   "name": "Google SecOps legacy Backstory and Ingestion APIs",
+   "status": "scheduled",
+   "date": "2027-07-20",
+   "summary": "Google's SecOps deprecations table lists the legacy Backstory API (including the Customer Management API) and the legacy Ingestion API as deprecated on July 20, 2026, with end of life on July 20, 2027.",
+   "source": {
+    "url": "https://docs.cloud.google.com/chronicle/docs/deprecations",
+    "read_on": "2026-12-01",
+    "official": true
+   },
+   "breaks": [
+    "The legacy Backstory API, including the Customer Management API, and the legacy Ingestion API shut down on July 20, 2027.",
+    "Existing instances must finish migrating before that date.",
+    "Instances provisioned on or after October 26, 2026 (end of sale) cannot access the legacy APIs."
+   ],
+   "steps": [
+    "Read the guide called Migrate from legacy SIEM API to Chronicle API.",
+    "Move your calls from the legacy Backstory and Ingestion APIs to the Chronicle API.",
+    "Finish before July 20, 2027."
+   ],
+   "successor": {
+    "name": "Chronicle API",
+    "url": "https://docs.cloud.google.com/chronicle/docs/reference/rest",
+    "note": "Migration guide: https://docs.cloud.google.com/chronicle/docs/administration/migrate-from-legacy-api-to-chronicle-api"
+   },
+   "aliases": [
+    "legacy Backstory API",
+    "legacy Ingestion API"
+   ],
+   "quote": "The legacy APIs shut down. Existing instances must complete migration before this date.",
+   "hosts": [],
+   "requirePath": false,
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "mapped",
+    "url": "https://docs.cloud.google.com/chronicle/docs/reference/rest",
+    "note": "The notice names the Chronicle API as the replacement.",
+    "hasPage": false
    }
   }
  ]

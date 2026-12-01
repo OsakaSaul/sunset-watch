@@ -8,7 +8,8 @@ import { browserRegistry, generatedRegistryModule } from '../scripts/build-site.
 import { REGISTRY, REGISTRY_REV } from '../src/generated/registry.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const registry = JSON.parse(readFileSync(join(root, 'data', 'registry.json'), 'utf8'));
+const full = JSON.parse(readFileSync(join(root, 'data', 'registry.json'), 'utf8'));
+const registry = { ...full, apis: full.apis.filter((a) => full.copied.baseline_ids.includes(a.id)) };
 const clone = () => structuredClone(registry);
 const TODAY = '2026-12-01';
 const baseline = registry.copied.baseline_ids;
@@ -196,17 +197,17 @@ test('canonicalJson sorts keys at every depth and drops undefined', () => {
 // ---- generated files -----------------------------------------------------------------------------
 
 test('src/generated/registry.js is current and its revision is the registry\'s hash', async () => {
-  assert.equal(readFileSync(join(root, 'src', 'generated', 'registry.js'), 'utf8'), generatedRegistryModule(registry));
-  assert.deepEqual(REGISTRY, registry);
-  assert.equal(REGISTRY_REV, await registryRev(registry));
+  assert.equal(readFileSync(join(root, 'src', 'generated', 'registry.js'), 'utf8'), generatedRegistryModule(full));
+  assert.deepEqual(REGISTRY, full);
+  assert.equal(REGISTRY_REV, await registryRev(full));
 });
 
 test('public/registry.json is current, has no mapping data, and carries the replacement state and counts', () => {
   const file = readFileSync(join(root, 'public', 'registry.json'), 'utf8');
-  assert.deepEqual(JSON.parse(file), JSON.parse(JSON.stringify(browserRegistry(registry))));
+  assert.deepEqual(JSON.parse(file), JSON.parse(JSON.stringify(browserRegistry(full))));
   assert.ok(!file.includes('"mapping"'));
   const b = JSON.parse(file);
-  assert.deepEqual(b.counts, { total: 22, ended: 15, scheduled: 2, moved: 5 });
+  assert.deepEqual(b.counts, { total: 28, ended: 15, scheduled: 8, moved: 5 }, '22 starting entries plus 6 announced shutdowns');
   assert.equal(b.apis.find((a) => a.id === 'alexa-awis').replacement.state, 'unverified');
   assert.deepEqual(b.apis.find((a) => a.id === 'proxycurl').packages, { npm: ['proxycurl'], pypi: ['proxycurl'] });
 });
