@@ -7,6 +7,8 @@
 export function createFakePages(pages = {}) {
   const calls = [];
   async function fetch(url, init = {}) {
+    // The Workers runtime refuses this value (only 'follow' and 'manual' exist there); Node accepts it. Fail like Workers.
+    if (init.redirect === 'error') throw new TypeError('Invalid redirect value, must be one of "follow" or "manual"');
     const key = String(url);
     calls.push({ url: key, init, headers: Object.fromEntries(Object.entries(init.headers || {}).map(([k, v]) => [k.toLowerCase(), v])) });
     let a = pages[key];

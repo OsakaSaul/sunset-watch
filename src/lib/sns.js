@@ -69,26 +69,38 @@ export function pemToDer(pem) {
   const bin = atob(m[1].replace(/\s+/g, ''));
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }
-// Returns true only when everything checks out. Never throws; any problem is a plain false.
-export async function verifySnsMessage(ctx, msg, expectedTopicArn) {
+// -> { ok, reason }. Never throws. The reason is a fixed word, safe to log; it never carries a value from the message.
+// Workers' fetch accepts only redirect 'follow' or 'manual' ('error' throws a TypeError): 'manual' returns a redirect as
+// a 3xx answer, which is refused below like any answer that is not 200.
+export async function checkSnsMessage(ctx, msg, expectedTopicArn) {
+  const no = (reason) => ({ ok: false, reason });
+  let step = 'fields';
   try {
-    if (!msg || typeof msg !== 'object' || !expectedTopicArn) return false;
-    if (msg.TopicArn !== expectedTopicArn) return false;
+    if (!msg || typeof msg !== 'object' || !expectedTopicArn) return no('fields');
+    if (msg.TopicArn !== expectedTopicArn) return no('topic');
     const region = regionOfTopic(expectedTopicArn);
-    if (!region) return false;
+    if (!region) return no('topic');
     const hash = msg.SignatureVersion === '1' ? 'SHA-1' : msg.SignatureVersion === '2' ? 'SHA-256' : null;
-    if (!hash) return false;
-    if (typeof msg.SigningCertURL !== 'string' || !isSnsUrl(msg.SigningCertURL, region) || !/\.pem$/.test(new URL(msg.SigningCertURL).pathname)) return false;
+    if (!hash) return no('version');
+    if (typeof msg.SigningCertURL !== 'string' || !isSnsUrl(msg.SigningCertURL, region) || !/\.pem$/.test(new URL(msg.SigningCertURL).pathname)) return no('cert_url');
     const toSign = stringToSign(msg);
-    if (toSign === null || typeof msg.Signature !== 'string') return false;
-    const res = await ctx.fetch(msg.SigningCertURL, { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(5000) });
-    if (res.status !== 200) { await res.body?.cancel().catch(() => {}); return false; }
+    if (toSign === null || typeof msg.Signature !== 'string') return no('fields');
+    step = 'cert_fetch';
+    const res = await ctx.fetch(msg.SigningCertURL, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(5000) });
+    if (res.status !== 200) { await res.body?.cancel().catch(() => {}); return no('cert_status'); }
+    step = 'cert_parse';
     const pem = (await res.text()).slice(0, 20000);
     const spki = spkiFromCertificate(pemToDer(pem));
+    step = 'key_import';
     const key = await crypto.subtle.importKey('spki', spki, { name: 'RSASSA-PKCS1-v1_5', hash }, false, ['verify']);
+    step = 'signature';
     const sig = Uint8Array.from(atob(msg.Signature), (c) => c.charCodeAt(0));
-    return await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, sig, toBytes(toSign));
+    return (await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, sig, toBytes(toSign))) ? { ok: true, reason: null } : no('signature');
   } catch {
-    return false;
+    return no(`${step}_error`);
   }
+}
+// Returns true only when everything checks out.
+export async function verifySnsMessage(ctx, msg, expectedTopicArn) {
+  return (await checkSnsMessage(ctx, msg, expectedTopicArn)).ok;
 }

@@ -225,3 +225,47 @@ test('the clean-up job removes a bounced row after 24 hours; the suppression sta
   assert.equal(t.db.count('subscribers', "email = 'gone@example.com'"), 0);
   assert.equal(await suppressionReason(t.ctx, 'gone@example.com'), 'bounce');
 });
+
+test('Workers rule: no code asks fetch for redirect "error" (Workers throws on it; this is what kept the subscription pending)', async () => {
+  const { readdirSync, statSync, readFileSync: rf } = await import('node:fs');
+  const { join: j } = await import('node:path');
+  const { fileURLToPath: f2p } = await import('node:url');
+  const root = j(f2p(import.meta.url), '..', '..');
+  const hits = [];
+  const walk = (d) => { for (const n of readdirSync(d)) { const p = j(d, n); if (statSync(p).isDirectory()) { if (!['node_modules', 'generated', 'engine'].includes(n)) walk(p); } else if (/\.(m?js)$/.test(n) && /redirect:\s*['"]error['"]/.test(rf(p, 'utf8'))) hits.push(p); } };
+  for (const d of ['src', 'guard', 'scripts', 'public']) walk(j(root, d));
+  assert.deepEqual(hits, []);
+});
+
+test('the confirmation is answered through a fetch that Workers accepts, and the log says it was confirmed, with no value from the message', async () => {
+  const { t, pages } = await world();
+  const link = 'https://sns.us-east-2.amazonaws.com/?Action=ConfirmSubscription&TopicArn=x&Token=secret-token-value';
+  pages.set(link, { status: 200, body: '<ok/>' });
+  const conf = await signed({ Type: 'SubscriptionConfirmation', Message: 'You have chosen to subscribe', SubscribeURL: link, Token: 'secret-token-value' });
+  const spy = spyConsole();
+  let res;
+  try { res = await handleSesEvents(t.ctx, post(conf)); } finally { spy.restore(); }
+  assert.equal(res.status, 200);
+  assert.ok(pages.calls.filter((c) => c.url === link).every((c) => c.init.redirect === 'manual'));
+  assert.ok(pages.calls.filter((c) => c.url === CERT_URL).every((c) => c.init.redirect === 'manual'));
+  assert.deepEqual(spy.lines, ['sns_subscription_confirmed 200']);
+  assert.ok(!spy.text().includes('secret-token-value'));
+});
+
+test('a rejected message logs one fixed reason word, and a redirected certificate is refused', async () => {
+  const { checkSnsMessage } = await import('../src/lib/sns.js');
+  const { t, pages } = await world();
+  const good = await signed({ Message: 'x' });
+  assert.deepEqual(await checkSnsMessage(t.ctx, good, TOPIC), { ok: true, reason: null });
+  assert.equal((await checkSnsMessage(t.ctx, { ...good, TopicArn: 'arn:aws:sns:us-east-2:123456789012:other' }, TOPIC)).reason, 'topic');
+  assert.equal((await checkSnsMessage(t.ctx, { ...good, SignatureVersion: '9' }, TOPIC)).reason, 'version');
+  assert.equal((await checkSnsMessage(t.ctx, { ...good, SigningCertURL: 'https://evil.example.com/a.pem' }, TOPIC)).reason, 'cert_url');
+  assert.equal((await checkSnsMessage(t.ctx, { ...good, Message: 'changed' }, TOPIC)).reason, 'signature');
+  pages.set(CERT_URL, { status: 302, location: 'https://evil.example.com/a.pem' });
+  assert.equal((await checkSnsMessage(t.ctx, good, TOPIC)).reason, 'cert_status');
+  pages.set(CERT_URL, { status: 200, body: 'not a certificate' });
+  assert.equal((await checkSnsMessage(t.ctx, good, TOPIC)).reason, 'cert_parse_error');
+  const spy = spyConsole();
+  try { await handleSesEvents(t.ctx, post({ ...good, Message: 'changed' })); } finally { spy.restore(); }
+  assert.match(spy.lines[0], /^sns_rejected Notification cert_parse_error$/);
+});

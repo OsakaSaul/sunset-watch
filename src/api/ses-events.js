@@ -1,8 +1,8 @@
 // POST /ses/events: Amazon SNS messages about mail SES tried to deliver. Nothing is believed before the signature and
 // the topic are checked. A Permanent bounce or a complaint stops all mail to that address. Everything else is ignored.
-// Nothing from the message is logged.
+// Nothing from the message is logged: only fixed words (sns_rejected <reason>, sns_subscription_confirmed, ...).
 import { suppress, normalizeEmail } from '../lib/email-address.js';
-import { isSnsUrl, regionOfTopic, verifySnsMessage } from '../lib/sns.js';
+import { checkSnsMessage, isSnsUrl, regionOfTopic } from '../lib/sns.js';
 import { nowIso } from '../lib/time.js';
 import { json, textResponse } from '../lib/http.js';
 const MAX_BODY = 256 * 1024;
@@ -43,14 +43,17 @@ export async function handleSesEvents(ctx, request) {
   try { msg = JSON.parse(raw); } catch { return json({ error: 'bad_request' }, 400); }
   if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return json({ error: 'bad_request' }, 400);
   if (!['Notification', 'SubscriptionConfirmation'].includes(msg.Type)) return json({ error: 'bad_request' }, 400);
-  if (!(await verifySnsMessage(ctx, msg, topic))) return json({ error: 'forbidden' }, 403);
+  const check = await checkSnsMessage(ctx, msg, topic);
+  if (!check.ok) { console.log('sns_rejected', msg.Type, check.reason); return json({ error: 'forbidden' }, 403); }
   if (msg.Type === 'SubscriptionConfirmation') {
-    if (!isSnsUrl(msg.SubscribeURL, regionOfTopic(topic))) return json({ error: 'bad_request' }, 400);
+    if (!isSnsUrl(msg.SubscribeURL, regionOfTopic(topic))) { console.log('sns_rejected', msg.Type, 'subscribe_url'); return json({ error: 'bad_request' }, 400); }
     try {
-      const res = await ctx.fetch(msg.SubscribeURL, { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(5000) });
+      const res = await ctx.fetch(msg.SubscribeURL, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(5000) });
       await res.body?.cancel().catch(() => {});
+      console.log(res.ok ? 'sns_subscription_confirmed' : 'sns_subscribe_failed', res.status);
       return json({ ok: res.ok }, res.ok ? 200 : 502);
     } catch {
+      console.log('sns_subscribe_failed', 'no_answer');
       return json({ error: 'unreachable' }, 502);
     }
   }
