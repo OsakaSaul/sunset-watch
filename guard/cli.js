@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // dead-api-guard: the command line. mcp | scan | check | init
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { checkApi } from './lib/lookup.js';
 import { formatResult } from './lib/format.js';
 import { installHook, DEFAULT_COMMAND } from './lib/hook.js';
@@ -65,6 +66,10 @@ export async function main(argv, io = { out: (s) => process.stdout.write(`${s}\n
       return 2;
   }
 }
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop())) {
+// True when this file is the program being run, also when it is reached through a symlink or an npx shim.
+const isEntry = () => {
+  try { return Boolean(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; }
+};
+if (isEntry()) {
   main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
 }

@@ -10,7 +10,7 @@
   "scripts": {
     "test": "node scripts/run-tests.mjs",
     "build": "node scripts/build-site.mjs",
-    "entry": "node scripts/entry.mjs",
+    "entry": "node scripts/entry.mjs",`n    "pack:guard": "node scripts/pack-guard.mjs",
     "deploy": "powershell -ExecutionPolicy Bypass -File scripts/deploy.ps1"
   }
 }

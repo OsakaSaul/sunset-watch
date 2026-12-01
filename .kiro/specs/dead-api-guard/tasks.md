@@ -9,7 +9,7 @@
 - [x] G3. MCP server and CLI
   - `guard/mcp.js`, `guard/cli.js`, `guard/lib/hook.js`. Tests: protocol (initialize, tools/list, tools/call, errors, ping), a spawned process over stdio, `init` and its refusal to overwrite, strict and default exit codes.
   - _Requirements: A.1, A.2, A.9, A.10, A.12_
-- [ ] G4. Package and README
+- [x] G4. Package and README
   - `scripts/pack-guard.mjs`, `guard/package.json`, `guard/README.md`. Tests: no second registry, the packed registry equals the original, no dependencies, the install snippets parse as JSON and match each tool's format. Run the hook through `npx` from the packed tarball in a test repository with one dead call.
   - _Requirements: A.6, A.7, A.11_
 - [ ] G5. Calendar pages and feeds
