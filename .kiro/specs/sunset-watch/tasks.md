@@ -10,7 +10,7 @@ Two implementation notes that change the design's wording, not its behaviour (al
 
 ## Part 1: Foundations
 
-- [ ] S1. Scaffold, steering, test runner and helpers
+- [x] S1. Scaffold, steering, test runner and helpers
   - `package.json` (no dependencies, `engines` Node 22.5+, scripts `test`, `build`, `entry`, `deploy`), `.gitignore` (already there), `wrangler.toml` as in the design (no routes, no custom domain, `database_id` placeholder), `.kiro/steering/{product,tech,structure}.md` carrying the rules listed in the requirements.
   - `scripts/run-tests.mjs`: runs `build`, then `node --test`; if the current Node is older than 22 it re-runs itself with `C:\Users\ritekit\nodejs22\node.exe` (or `SUNSET_NODE22`), and says so.
   - `tests/helpers/`: a D1 adapter over `node:sqlite` (`prepare`, `bind`, `first`, `all`, `run`, `batch` as one transaction, `exec`; throws on `undefined` like D1), built from the real `migrations/*.sql`; a fake clock; a fake SES `fetch` that records requests and answers from a script; a fake source-page `fetch`; a `console` spy.
@@ -74,8 +74,12 @@ Two implementation notes that change the design's wording, not its behaviour (al
 ## Part 5: First deploy (needs the owner; not part of the run)
 
 - [ ] S13. First deploy and live checks, only when the owner says go
+  - **Status 2026-12-01.** Done in earlier sessions and recorded in `docs/run-log.md`: database, `APP_SECRET`, deploy, domain, GET checks, first re-check, CPU readings. **blocked: owner step** (needs the SES key or the SNS topic, see `docs/owner-steps.md`): the first real send, whether SES accepts `List-Unsubscribe`, the SNS round trip.
   - The owner checks the account's cron triggers, then says go. Then: create the D1 database and put its id in `wrangler.toml`, set `APP_SECRET` (generated locally, never printed), apply migrations, deploy, check the workers.dev address (the unknown-path 404, the health answer, a subscribe request that must say "sending" and leave a queued row, the cron tick draining it as `not_configured`). The owner sets the two SES secrets and attaches the domain; then the first real send goes to the owner's own address only. List.Unsubscribe acceptance, CPU time per tick and the SNS round trip are checked and recorded in `docs/run-log.md`.
   - _Requirements: 10.5, 13.1, 13.4, 14.5_
+
+- [x] S14. Every database insert logs its errors
+  - `src/lib/db-log.js` wraps the database the Worker uses, so a failed INSERT (run, all or batch) logs `db_insert_failed <table> <reason>` (table and constraint only, never a value) and still throws. Tests: `tests/db-log.test.js`; no other source file may read `env.DB`.
 
 ## Requirement coverage
 

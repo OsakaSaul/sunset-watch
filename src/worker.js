@@ -8,9 +8,10 @@ import { handleUnsubscribe } from './api/unsubscribe.js';
 import { apiError, json } from './lib/http.js';
 import { formLimiter } from './lib/limits.js';
 import { runTick } from './jobs/tick.js';
+import { logInsertErrors } from './lib/db-log.js';
 
 export function makeCtx(env, execCtx) {
-  return { db: env.DB, env, fetch: (url, init) => fetch(url, init), now: () => Date.now(), waitUntil: (p) => execCtx.waitUntil(p), registry: REGISTRY, registryRev: REGISTRY_REV, limiter: formLimiter };
+  return { db: logInsertErrors(env.DB), env, fetch: (url, init) => fetch(url, init), now: () => Date.now(), waitUntil: (p) => execCtx.waitUntil(p), registry: REGISTRY, registryRev: REGISTRY_REV, limiter: formLimiter };
 }
 
 const routes = {
