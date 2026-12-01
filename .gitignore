@@ -5,3 +5,7 @@
 .wrangler/
 node_modules/
 *.log
+
+# Built package and local state of the guard and IndexNow
+dist/
+.indexnow-state.json

@@ -3,10 +3,10 @@
 - [x] G1. Registry fields and entries
   - Fields `source.official`, `breaks`, `steps`, `successor` with integrity rules; `entry.mjs` takes `--input file.json`; `data/foxapis-links.json`; `src/lib/browser-registry.js`. Add six real announced shutdowns through `entry.mjs`; add the facts to the two existing scheduled entries. Update the tests that assumed 22 entries.
   - _Requirements: D.1, D.2, A.4_
-- [ ] G2. Guard core: lookup and scan
+- [x] G2. Guard core: lookup and scan
   - `guard/lib/lookup.js`, `guard/lib/scan.js`, `guard/lib/render.js`. Tests: each status, each replacement kind, name match, package match, no match, unverified mapping, staged-content scan with a real temporary git repository.
   - _Requirements: A.1 to A.5, A.8, A.9_
-- [ ] G3. MCP server and CLI
+- [x] G3. MCP server and CLI
   - `guard/mcp.js`, `guard/cli.js`, `guard/lib/hook.js`. Tests: protocol (initialize, tools/list, tools/call, errors, ping), a spawned process over stdio, `init` and its refusal to overwrite, strict and default exit codes.
   - _Requirements: A.1, A.2, A.9, A.10, A.12_
 - [ ] G4. Package and README

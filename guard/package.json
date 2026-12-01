@@ -1,0 +1,12 @@
+{
+  "name": "dead-api-guard",
+  "version": "0.1.0",
+  "description": "Stop your AI from writing code against dead APIs. An MCP server and a pre-commit hook that check calls against announced API shutdowns.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": { "type": "git", "url": "git+https://github.com/OsakaSaul/sunset-watch.git" },
+  "bin": { "dead-api-guard": "guard/cli.js" },
+  "files": ["guard", "src/lib/registry.js", "src/lib/crypto.js", "src/lib/browser-registry.js", "public/engine/detect.js", "public/lib/deps.js", "data/registry.json", "data/foxapis-links.json", "README.md"],
+  "engines": { "node": ">=20" },
+  "keywords": ["mcp", "api", "deprecation", "sunset", "pre-commit", "dead-api"]
+}

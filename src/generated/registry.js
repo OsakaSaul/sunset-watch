@@ -44,7 +44,8 @@ export const REGISTRY = {
       "summary": "The whole service was shut down. The vendor's founder post says LinkedIn filed a lawsuit in January 2025 and that closing Proxycurl was needed to comply with the settlement.",
       "source": {
         "url": "https://nubela.co/blog/goodbye-proxycurl/",
-        "read_on": "2026-11-23"
+        "read_on": "2026-11-23",
+        "official": true
       },
       "hosts": [
         "nubela.co",
@@ -626,7 +627,8 @@ export const REGISTRY = {
       "source": {
         "url": "https://clearbit.com/changelog",
         "read_on": "2026-11-30",
-        "moved_from": "https://clearbit.com/changelog/2025-10-22"
+        "moved_from": "https://clearbit.com/changelog/2025-10-22",
+        "official": true
       },
       "hosts": [
         "logo.clearbit.com"
@@ -653,7 +655,8 @@ export const REGISTRY = {
       "source": {
         "url": "https://clearbit.com/",
         "read_on": "2026-11-22",
-        "via": "FoxAPIs alternatives page for Clearbit, read 2026-11-22"
+        "via": "FoxAPIs alternatives page for Clearbit, read 2026-11-22",
+        "official": true
       },
       "hosts": [
         "company.clearbit.com",
@@ -852,7 +855,8 @@ export const REGISTRY = {
       "summary": "Microsoft's lifecycle notice lists the Bing Search and Custom Search APIs as retired on 11 August 2025.",
       "source": {
         "url": "https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement",
-        "read_on": "2026-11-23"
+        "read_on": "2026-11-23",
+        "official": true
       },
       "hosts": [
         "api.bing.microsoft.com",
@@ -882,7 +886,8 @@ export const REGISTRY = {
       "summary": "Meta's developer notice says the Basic Display API ends on 4 December 2024. The same hosts are also used by Meta's current Instagram APIs, so check which one your code uses.",
       "source": {
         "url": "https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api",
-        "read_on": "2026-11-23"
+        "read_on": "2026-11-23",
+        "official": true
       },
       "hosts": [
         "graph.instagram.com",
@@ -911,7 +916,8 @@ export const REGISTRY = {
       "source": {
         "url": "https://docs.reversecontact.com/changes",
         "read_on": "2026-11-30",
-        "moved_from": "https://docs.reversecontact.com/guides/july-2026-platform-update"
+        "moved_from": "https://docs.reversecontact.com/guides/july-2026-platform-update",
+        "official": true
       },
       "hosts": [
         "reversecontact.com"
@@ -938,7 +944,8 @@ export const REGISTRY = {
       "source": {
         "url": "https://docs.reversecontact.com/changes",
         "read_on": "2026-11-30",
-        "moved_from": "https://docs.reversecontact.com/guides/july-2026-platform-update"
+        "moved_from": "https://docs.reversecontact.com/guides/july-2026-platform-update",
+        "official": true
       },
       "hosts": [
         "reversecontact.com"
@@ -965,7 +972,8 @@ export const REGISTRY = {
       "source": {
         "url": "https://dataforseo.com/update/ending-support-pinterest-and-social-media-ap%D1%96",
         "read_on": "2026-11-23",
-        "note": "the real address ends with a Cyrillic i; copy it from the vendor's update list"
+        "note": "the real address ends with a Cyrillic i; copy it from the vendor's update list",
+        "official": true
       },
       "hosts": [
         "api.dataforseo.com"
@@ -1142,7 +1150,8 @@ export const REGISTRY = {
       "summary": "Google's shutdown page says the legacy Google+ APIs were shut down on 7 March 2019.",
       "source": {
         "url": "https://developers.google.com/+/api-shutdown",
-        "read_on": "2026-11-23"
+        "read_on": "2026-11-23",
+        "official": true
       },
       "hosts": [
         "www.googleapis.com"
@@ -1171,7 +1180,8 @@ export const REGISTRY = {
       "source": {
         "url": "https://docs.x.com/changelog",
         "read_on": "2026-11-23",
-        "note": "Dated entry in the X developer changelog."
+        "note": "Dated entry in the X developer changelog.",
+        "official": true
       },
       "hosts": [
         "api.twitter.com",
@@ -1200,7 +1210,8 @@ export const REGISTRY = {
       "source": {
         "url": "https://docs.x.com/changelog",
         "read_on": "2026-11-23",
-        "note": "Dated entry in the X developer changelog."
+        "note": "Dated entry in the X developer changelog.",
+        "official": true
       },
       "hosts": [
         "stream.twitter.com"
@@ -1227,7 +1238,8 @@ export const REGISTRY = {
       "source": {
         "url": "https://docs.x.com/changelog",
         "read_on": "2026-11-23",
-        "note": "Dated entry in the X developer changelog."
+        "note": "Dated entry in the X developer changelog.",
+        "official": true
       },
       "hosts": [
         "api.twitter.com",
@@ -1256,7 +1268,8 @@ export const REGISTRY = {
       "source": {
         "url": "https://docs.x.com/changelog",
         "read_on": "2026-11-23",
-        "note": "Dated entry in the X developer changelog."
+        "note": "Dated entry in the X developer changelog.",
+        "official": true
       },
       "hosts": [
         "api.twitter.com",
@@ -1283,7 +1296,8 @@ export const REGISTRY = {
       "summary": "Meta's developer blog says the Instagram Legacy API Platform was due to be disabled on 31 March 2020 and that, in a 30 March 2020 update, it was postponed by 90 days to 29 June 2020.",
       "source": {
         "url": "https://developers.facebook.com/blog/post/2020/03/10/final-reminder-Instagram-legacy-api-platform-disabled-mar-31/",
-        "read_on": "2026-11-23"
+        "read_on": "2026-11-23",
+        "official": true
       },
       "hosts": [
         "api.instagram.com"
@@ -1310,7 +1324,8 @@ export const REGISTRY = {
       "summary": "Crunchbase's release history says end of support for API v3.1 was 30 October 2020 and end of life 29 January 2021, after which it is no longer accessible. Crunchbase's Basic getting-started page also says the Basic API is no longer offered (no date given).",
       "source": {
         "url": "https://data.crunchbase.com/docs/api-release-history",
-        "read_on": "2026-11-23"
+        "read_on": "2026-11-23",
+        "official": true
       },
       "hosts": [
         "api.crunchbase.com"
@@ -1373,7 +1388,8 @@ export const REGISTRY = {
       "source": {
         "url": "https://thenextweb.com/news/yahoo-killing-off-products-sidelining-search-access-developers",
         "read_on": "2026-11-23",
-        "published": "2016-03-11"
+        "published": "2016-03-11",
+        "official": false
       },
       "hosts": [
         "yboss.yahooapis.com"
@@ -1401,7 +1417,8 @@ export const REGISTRY = {
       "source": {
         "url": "https://www.securityweek.com/impact-alexa-ranking-service-shutdown-cybersecurity-industry",
         "read_on": "2026-11-23",
-        "published": "2022-05-06"
+        "published": "2022-05-06",
+        "official": false
       },
       "hosts": [
         "awis.amazonaws.com",
@@ -1469,7 +1486,8 @@ export const REGISTRY = {
       "summary": "FullContact's migration page says that on 30 June 2022 it would sunset its legacy v2 Company API. The v2 Person API is not covered: the page gives no sunset date for it.",
       "source": {
         "url": "https://docs.fullcontact.com/docs/v2-company-domain-lookup-migration",
-        "read_on": "2026-11-23"
+        "read_on": "2026-11-23",
+        "official": true
       },
       "hosts": [
         "api.fullcontact.com"
@@ -1533,7 +1551,8 @@ export const REGISTRY = {
       "source": {
         "url": "https://www.computerworld.com/article/1637984/linkedin-restricts-api-usage.html",
         "read_on": "2026-11-23",
-        "published": "2015-02-12"
+        "published": "2015-02-12",
+        "official": false
       },
       "hosts": [
         "api.linkedin.com"
@@ -1603,7 +1622,8 @@ export const REGISTRY = {
       "source": {
         "url": "https://community.pinterest.biz/t/pinterest-api-migration-required-by-june-2023/1374",
         "read_on": "2026-11-23",
-        "published": "2023-02-01"
+        "published": "2023-02-01",
+        "official": true
       },
       "hosts": [
         "api.pinterest.com"
@@ -1873,4 +1893,4 @@ export const REGISTRY = {
     }
   ]
 };
-export const REGISTRY_REV = "6afc11077f65ceb753c0a1c4d4773c06679296235bf2d90655166fd14b193ad4";
+export const REGISTRY_REV = "dbe3ab3985676a15005f756f916afb5efc118641b9fe1fb41727310d69eb6aba";
