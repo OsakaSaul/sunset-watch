@@ -6,8 +6,10 @@
 import { makeTestCtx, addSubscriber, addEvent } from '../tests/helpers/ctx.js';
 import { createFakePages } from '../tests/helpers/fake-pages.js';
 import { runTick } from '../src/jobs/tick.js';
+import { REGISTRY } from '../src/generated/registry.js';
 const subscribers = Number(process.argv[2] || 120);
-const t = await makeTestCtx({ start: '2026-12-01T00:00:00.000Z' });
+// the real registry (28 entries), not the 22 starting entries the tests use
+const t = await makeTestCtx({ start: '2026-12-01T00:00:00.000Z', registry: REGISTRY });
 const pages = createFakePages({});
 let requests = 0;
 const sesFetch = t.ctx.fetch;

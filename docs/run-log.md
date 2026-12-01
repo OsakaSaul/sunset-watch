@@ -91,3 +91,32 @@ All 128 tracked files were scanned for bearer tokens, `api_key` assignments, hex
 - One more scheduled run watched with `wrangler tail`: CPU 6 ms, outcome ok, no exceptions. With the five earlier ones (19, 8, 10, 20, 10 ms), 2 of 6 were over the free plan's 10 ms: the first sync (19 ms) and one re-check run (20 ms).
 - Live at the same time: `/api/health` ok, `/api/rechecks` and the home page 200.
 - `docs/owner-steps.md` corrected: IAM user name `sunset-watch-sender`; no sandbox step (production access confirmed in T3451); two emails now wait.
+
+## Dead-API Guard and API Sunset Calendar, 2026-12-01
+Spec: `.kiro/specs/dead-api-guard/`. Tasks G1 to G7 done; G8 is the report. S14 (every database insert logs its errors) was done first. S13 stays open: **blocked: owner step** (the SES key and the SNS topic).
+
+### Results
+- Tests: 507, all passing (from 391 at the start of this run). New files: `db-log`, `registry-fields`, `guard-lookup`, `guard-scan`, `guard-mcp`, `guard-package`, `calendar`, `indexnow`.
+- Registry: 28 entries, 0 problems, 1 warning (Lusha's date has passed). Six were added from official notices with `scripts/entry.mjs` (CircleCI GraphQL Unstable, SheerID static tokens, New Relic REST v2 deployments, Google SecOps legacy APIs, BigQuery Storage v1beta1, Shopify script tags). Lusha and Google Custom Search gained notice facts. 19 of the 22 starting entries are marked official (the source is on the vendor's own domain, judged by the address); three are not (Yahoo BOSS, Alexa, LinkedIn Open APIs).
+- Calendar: 9 pages (the list and 8 shutdown pages), 9 iCal files (one feed and 8 single events) and one RSS feed, all live at https://watch.scriptsold.com (HTTP 200, right content types, checked by the deploy script and again by hand). The sitemap lists 40 addresses.
+- IndexNow: one ping for 41 addresses (the 40 in the sitemap and the feed) after the deploy, accepted. Only the production address can be pinged; the record of what was sent is `.indexnow-state.json` (ignored by git).
+- Guard package: `npm run pack:guard` makes `dist/dead-api-guard-0.1.0.tgz` (16 files, 32 KB, no dependencies). It was run through `npx --package=<tarball> dead-api-guard` in a temporary git repository: the hook printed the finding on commit and let the commit through; with `--strict` the same finding blocked the commit (exit 1, no commit made).
+- Per-tick cost with the real 28 entries: worst tick 44 of 50 (alerts), the re-check takes 29 ticks (28 sources and the digest).
+- Layout, headless Edge 158, 390 and 1200 px, both palettes, list page and three shutdown pages: no sideways scrolling, nothing past the page edge.
+
+### Failures met on the way
+- The first run of the guard through `npx` printed nothing. A bare Windows path (`C:\...\x.tgz`) given to `npx` is misread by npm; `npx --package=<path> dead-api-guard` and a `file:` address work. The README now says so. Installed copies and the shim were fine.
+- Three of six new entries were refused by `entry.mjs` because the plain fetch could not see the quote (pages built by script). Two were added with a stored override reason (SheerID, New Relic). Google SecOps was refused in one dry run and accepted in the real run, so its page text differs between requests; its quote was verified by the tool when written. Expect the monthly re-check to report "changed" for the two overridden entries every month.
+- A new copy rule caught words in my own entries (`pricing`, `NOT_FOUND` as text), and the "moved is never called shut down" test read the menu text; both fixed (the entries reworded; the test reads the page body only).
+- Tests that assumed 22 entries now use a fixed list of the 22 starting entries (`tests/helpers/baseline.js`).
+- My own edit script corrupted `tests/calendar.test.js` once (a `$` followed by a backtick in a replacement string is special in JavaScript). Caught by `node --check` and repaired; the tests then ran.
+- The layout harness first rendered the calendar's "light" run dark: it only forced light on `styles.css`. Fixed and re-measured.
+- A `package.json` edit with a PowerShell backtick escape in single quotes broke the file for one commit; fixed in the next commit before pushing.
+
+### Not run or not checked
+- The MCP server was tested with a spawned process and hand-written JSON-RPC messages, not inside Claude Code, Cursor, Kiro or VS Code. The install snippets follow each tool's documented configuration format as I know it; I did not look them up again in this run or try them in each tool.
+- `npx dead-api-guard` does not work for anyone until the package is published to npm (owner step 37).
+- Whether search engines index or show the new pages is unknown. IndexNow accepts a ping without confirming anything else.
+- Real calendar apps were not asked to import the `.ics` files; the files were checked against the iCal structure rules in tests (balanced blocks, CRLF, 75-byte lines, one-day all-day events, unique UIDs).
+- The guard knows only the 28 services in the registry and says "unlisted" for the rest; that is not a statement that an API is live.
+- The IndexNow key is public by design and is also written in `scripts/site-pages.mjs` from an earlier commit; nothing in this run printed or logged it.

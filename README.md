@@ -7,7 +7,7 @@ Not affiliated with, endorsed by or sponsored by the services named here.
 ## Status
 
 <!-- deploy-status:start -->
-Status: live at https://watch.scriptsold.com since 2026-11-30 with email sending off (no Amazon SES credential yet: every email waits in the queue). What is left for the owner is in [docs/owner-steps.md](docs/owner-steps.md); what was measured and what was not run is in [docs/run-log.md](docs/run-log.md).
+Status: live at https://watch.scriptsold.com since 2026-11-30 with email sending off (no Amazon SES credential yet: every email waits in the queue). The API Sunset Calendar is live at https://watch.scriptsold.com/calendar/ (list, one page per announced shutdown, iCal and RSS feeds). The Dead-API Guard (an MCP server and a pre-commit hook, in `guard/`) is built and tested and not yet published to npm. What is left for the owner is in [docs/owner-steps.md](docs/owner-steps.md); what was measured and what was not run is in [docs/run-log.md](docs/run-log.md).
 <!-- deploy-status:end -->
 
 ## What is in it
@@ -24,6 +24,8 @@ Status: live at https://watch.scriptsold.com since 2026-11-30 with email sending
 | `npm run build` | Writes `src/generated/registry.js`, `public/registry.json` and every page. |
 | `npm run entry -- add ...` / `update <id> ...` / `check` | Add or update a service; see the top of `scripts/entry.mjs`. |
 | `npm run deploy` | Tests, build, migrations, deploy and GET-only checks. Needs the steps in `docs/owner-steps.md` first. |
+| `npm run pack:guard` | Packs the Dead-API Guard from the repository into `dist/dead-api-guard-0.1.0.tgz`. See `guard/README.md`. |
+| `node scripts/indexnow.mjs --site https://watch.scriptsold.com [--dry-run]` | Sends new or changed pages to IndexNow (the deploy script does this for the production address). |
 | `node scripts/layout-harness.mjs --run` | Layout check in headless Edge at 390 and 1200 px, both colour schemes. |
 
 ## Where things are

@@ -18,8 +18,8 @@
 - [x] G6. IndexNow
   - `scripts/indexnow.mjs`, called by `scripts/deploy.ps1`. Tests with a fake fetch: only changed addresses, state written only on success, nothing sent for another address, key never in output.
   - _Requirements: B.7_
-- [ ] G7. Deploy and live check
+- [x] G7. Deploy and live check
   - Deploy the Worker with the new pages; GET checks of the new addresses; IndexNow ping for the production address if it is the deployed one. Update `docs/owner-steps.md`, `docs/run-log.md`, README.
   - _Requirements: B.1 to B.7_
-- [ ] G8. Report
+- [x] G8. Report
   - Live addresses, number of pages, the hook output on a test repository, the owner steps left.
