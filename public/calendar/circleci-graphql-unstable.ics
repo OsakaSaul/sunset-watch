@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunset Watch//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:CircleCI GraphQL Unstable API shutdown
+BEGIN:VEVENT
+UID:circleci-graphql-unstable@watch.scriptsold.com
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:CircleCI GraphQL Unstable API shuts down
+DESCRIPTION:Official notice: https://circleci.com/changelog/deprecation-of-
+ graphql-unstable-api-january-1st-2027/ (read 2026-12-01)\nReplacement: Cir
+ cleCI V3 REST API\, https://circleci.com/docs/api/v3/\nDetails: https://wa
+ tch.scriptsold.com/calendar/circleci-graphql-unstable/
+URL:https://watch.scriptsold.com/calendar/circleci-graphql-unstable/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:CircleCI GraphQL Unstable API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

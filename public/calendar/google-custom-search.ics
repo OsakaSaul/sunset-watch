@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunset Watch//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Google Custom Search JSON API shutdown
+BEGIN:VEVENT
+UID:google-custom-search@watch.scriptsold.com
+DTSTAMP:20261123T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Google Custom Search JSON API shuts down
+DESCRIPTION:Official notice: https://developers.google.com/custom-search/v1
+ /overview (read 2026-11-23)\nReplacement: Vertex AI Search\, https://cloud
+ .google.com/use-cases/site-search\nDetails: https://watch.scriptsold.com/c
+ alendar/google-custom-search/
+URL:https://watch.scriptsold.com/calendar/google-custom-search/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Google Custom Search JSON API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

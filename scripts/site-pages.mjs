@@ -3,6 +3,7 @@
 // link and control goes through link() or control(), so each has a title and an aria-label that contains its text.
 import { coverageCounts } from '../src/lib/registry.js';
 import { DISCLAIMER, FOXAPIS_KEY_URL, POSTAL_ADDRESS } from '../src/emails/common.js';
+import { calendarPages, hasPage as hasCalendarPage, pageFile as calendarPageFile, pagesOf as calendarPagesOf } from './calendar.mjs';
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const SITE_NAME = 'Sunset Watch';
 export const CONTACT = 'hello@scriptsold.com';
@@ -24,11 +25,12 @@ ${errorId ? `<p class="error" id="${errorId}" role="alert" hidden></p>` : ''}</d
 }
 const NAV = [
   ['/', 'Home', 'Choose the services to watch'],
+  ['/calendar/', 'Calendar', 'Every announced API shutdown date, soonest first'],
   ['/manage', 'Your list', 'See and change the services you watch'],
   ['/about', 'About', 'What Sunset Watch is and how it checks'],
   ['/privacy', 'Privacy', 'What Sunset Watch stores and for how long'],
 ];
-export function shell({ file, title, description, heading, body, script, wide = false }) {
+export function shell({ file, title, description, heading, body, script, wide = false, css = '/styles.css', head = '' }) {
   const nav = NAV.map(([href, text, tip]) => `<li>${link(href, text, tip)}</li>`).join('');
   return `<!doctype html>
 <html lang="en">
@@ -37,7 +39,7 @@ export function shell({ file, title, description, heading, body, script, wide = 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="${css}">${head ? `\n${head}` : ''}
 </head>
 <body>
 <a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
@@ -51,7 +53,7 @@ ${heading ? `<h1>${esc(heading)}</h1>\n` : ''}${body}
 <footer>
 <p class="disclaimer">${esc(DISCLAIMER)}</p>
 <p>Sunset Watch by Scriptsold. Questions: ${link(`mailto:${CONTACT}`, CONTACT, 'Write to the person who runs Sunset Watch')}.</p>
-<p>${link('/privacy', 'Privacy', 'What Sunset Watch stores and for how long')} · ${link('/about', 'About', 'What Sunset Watch is and how it checks')}</p>
+<p>${link('/privacy', 'Privacy', 'What Sunset Watch stores and for how long')} · ${link('/about', 'About', 'What Sunset Watch is and how it checks')} · ${link('/calendar.ics', 'Add to calendar', 'Subscribe to every announced API shutdown date in your calendar app (iCal)')}</p>
 </footer>
 ${script ? `<script type="module" src="${esc(script)}"></script>\n` : ''}</body>
 </html>
@@ -88,7 +90,7 @@ ${a.quote ? `<blockquote>${esc(a.quote)}</blockquote>\n` : ''}<p>${link(a.source
 <p id="recheck" data-id="${esc(a.id)}">Source re-checked: no result yet.</p>
 <h2>A replacement</h2>
 ${replacementBlock(a)}
-<p class="cta">${link(`/#watch=${a.id}`, 'Watch this service', `Choose ${a.name} on the home page and get an email when its notice changes`, 'class="button"')}</p>`;
+<p class="cta">${link(`/#watch=${a.id}`, 'Watch this service', `Choose ${a.name} on the home page and get an email when its notice changes`, 'class="button"')}${hasCalendarPage(a) ? ` ${link(`/calendar/${a.id}/`, 'What to do before the shutdown', `The shutdown date, what breaks and the migration steps for ${a.name}`)}` : ''}</p>`;
   return shell({ file: `service/${a.id}/index.html`, title: `${a.name}: status and dates | ${SITE_NAME}`, description: `${a.name}: ${statusLabel(a)}, from its own notice.`, heading: a.name, body, script: '/service.js' });
 }
 // ---- home ----
@@ -289,6 +291,7 @@ export function buildPages(reg) {
     '404.html': notFoundPage(),
   };
   for (const a of reg.apis) out[`service/${a.id}/index.html`] = servicePage(a);
+  Object.assign(out, calendarPages(reg));
   // every page meant to be found names its own address
   for (const file of publicFiles(reg)) out[file] = out[file].replace(/<meta name="description"[^>]*>/, (tag) => `${tag}<link rel="canonical" href="${SITE_ORIGIN}${addressOf(file)}">`);
   return out;
@@ -299,7 +302,7 @@ export const SITE_ORIGIN = 'https://watch.scriptsold.com';
 // IndexNow: the key is public by design (the file proves we run the host). The same public key our other sites serve.
 export const INDEXNOW_KEY = '0efdb37f20753eb2c669c88f6ac4ffe4';
 // The pages meant to be found. Pages reached from an emailed link, and the 404 page, are not among them.
-export const publicFiles = (reg) => ['index.html', 'about.html', 'privacy.html', ...reg.apis.map((a) => `service/${a.id}/index.html`)];
+export const publicFiles = (reg) => ['index.html', 'about.html', 'privacy.html', 'calendar/index.html', ...calendarPagesOf(reg).map((a) => calendarPageFile(a.id)), ...reg.apis.map((a) => `service/${a.id}/index.html`)];
 // The address a static file is served at: /, /about, /service/<id>/
 export const addressOf = (file) => `/${file.replace(/index\.html$/, '').replace(/\.html$/, '')}`;
 export const sitemapXml = (reg) => `<?xml version="1.0" encoding="UTF-8"?>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopify script tags shuts down on March 1, 2027: what to do | Sunset Watch</title>
+<meta name="description" content="Shopify's changelog says script tags are deprecated: from October 1, 2026 creating and updating them fails, and on March 1, 2027 Shopify stops injecting them into storefronts."><link rel="canonical" href="https://watch.scriptsold.com/calendar/shopify-script-tags/">
+<link rel="stylesheet" href="/calendar.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="top">
+<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a> <span>by Scriptsold</span></p>
+<nav aria-label="Main"><ul><li><a href="/" title="Choose the services to watch" aria-label="Home: Choose the services to watch">Home</a></li><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/manage" title="See and change the services you watch" aria-label="Your list: See and change the services you watch">Your list</a></li><li><a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a></li><li><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a></li></ul></nav>
+</header>
+<main id="main-content">
+<h1>Shopify script tags shuts down on March 1, 2027: what to do</h1>
+<p id="countdown" class="countdown" data-date="2027-03-01" aria-live="polite"></p>
+<dl class="facts">
+<dt>Shutdown date</dt><dd><time datetime="2027-03-01">March 1, 2027</time></dd>
+<dt>Official notice</dt><dd><a href="https://shopify.dev/changelog/posts/online-store-script-tags-deprecation" rel="noopener" title="Official notice for Shopify script tags" aria-label="shopify.dev: Official notice for Shopify script tags">shopify.dev</a></dd>
+<dt>Notice read on</dt><dd><time datetime="2026-12-01">December 1, 2026</time></dd>
+</dl>
+<h2>Summary</h2>
+<p>Shopify's changelog says script tags are deprecated: from October 1, 2026 creating and updating them fails, and on March 1, 2027 Shopify stops injecting them into storefronts. It applies to all API versions.</p>
+<h2>What stops working</h2>
+<ul>
+<li>From October 1, 2026, the <code>scriptTagCreate</code> and <code>scriptTagUpdate</code> mutations return a user error and the <code>ScriptTag</code> REST Admin API resource rejects <code>POST</code> and <code>PUT</code>, in every API version.</li>
+<li>On March 1, 2027, script tags stop loading JavaScript on storefronts.</li>
+<li>The <code>scriptTags</code> query and the <code>scriptTagDelete</code> mutation keep working, so you can audit and clean up.</li>
+</ul>
+<h2>Replacement</h2>
+<ul>
+<li><a href="https://shopify.dev/docs/apps/build/online-store/script-tag-deprecation/storefront" rel="noopener" title="The replacement for Shopify script tags" aria-label="App embed blocks and web pixels: The replacement for Shopify script tags">App embed blocks and web pixels</a>. The migration path named in the notice.</li>
+</ul>
+<h2>Migration steps</h2>
+<ol>
+<li>Replace each script tag with an app embed block, shipped in a theme app extension. App users switch it on in the theme editor.</li>
+<li>If a script only collects analytics or conversion data, use a web pixel instead. It needs no action from the app user.</li>
+<li>Use the <code>scriptTags</code> query and <code>scriptTagDelete</code> to find and remove the old script tags.</li>
+<li>Finish before March 1, 2027.</li>
+</ol>
+<h2>What the notice says</h2>
+<blockquote>On March 1, 2027, Shopify will stop injecting script tags into storefronts.</blockquote>
+<p class="actions"><a href="/calendar/shopify-script-tags.ics" title="Add the Shopify script tags shutdown date to your calendar app (iCal)" aria-label="Add to calendar: Add the Shopify script tags shutdown date to your calendar app (iCal)">Add to calendar</a> · <a href="/calendar/" title="The list of every announced API shutdown date" aria-label="All announced shutdowns: The list of every announced API shutdown date">All announced shutdowns</a> · <a href="/#watch=shopify-script-tags" title="Get an email when the Shopify script tags notice changes" aria-label="Watch this service: Get an email when the Shopify script tags notice changes">Watch this service</a></p>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+<p>Sunset Watch by Scriptsold. Questions: <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a>.</p>
+<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a></p>
+</footer>
+<script type="module" src="/calendar.js"></script>
+</body>
+</html>

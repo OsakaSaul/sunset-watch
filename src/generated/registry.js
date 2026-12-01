@@ -1108,7 +1108,7 @@ export const REGISTRY = {
       },
       "breaks": [
         "The notice says the API is closed to new customers.",
-        "Existing customers have until January 1, 2027 to move to another solution. The pricing section calls that date the service discontinuation."
+        "Existing customers have until January 1, 2027 to move to another solution. Another section of the notice calls that date the service discontinuation."
       ],
       "steps": [
         "Decide whether you need search over up to 50 domains or full web search.",
@@ -1694,7 +1694,7 @@ export const REGISTRY = {
       "name": "BigQuery Storage API v1beta1",
       "status": "scheduled",
       "date": "2027-08-31",
-      "summary": "Google's BigQuery release notes of 25 November 2026 say the Storage API v1beta1 is deprecated and fully shut down on 31 August 2027, after which calls to the v1beta1 endpoint fail with a NOT_FOUND error.",
+      "summary": "Google's BigQuery release notes of 25 November 2026 say the Storage API v1beta1 is deprecated and fully shut down on 31 August 2027, after which calls to the v1beta1 endpoint fail with a not-found error.",
       "source": {
         "url": "https://docs.cloud.google.com/bigquery/docs/release-notes",
         "read_on": "2026-12-01",
@@ -1893,4 +1893,4 @@ export const REGISTRY = {
     }
   ]
 };
-export const REGISTRY_REV = "dbe3ab3985676a15005f756f916afb5efc118641b9fe1fb41727310d69eb6aba";
+export const REGISTRY_REV = "735442587be9b44b036f822e2201b427c7a0f22ccecc4f73fe61a722fec09607";

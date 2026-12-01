@@ -33,3 +33,9 @@ Changes made after the first run: the checkbox on the home page grew from 22 px 
 - A phone or tablet. 390 px is a desktop browser at phone width, not a touch device.
 - The system light setting itself. The light palette was forced by rewriting the media query; its colours are tested by computation.
 - Links inside a sentence (for example "Sign in" in a paragraph) are 20 to 22 px tall. They are inline text, and WCAG 2.1 AA has no minimum target size. WCAG 2.2 criterion 2.5.8 exempts inline links.
+
+## Calendar pages (added 2026-12-01)
+
+The calendar list and the shutdown pages use their own stylesheet, `public/calendar.css` (serif, one column, no images). Everything in the lists above applies to them too: `tests/site-pages.test.js` runs on every generated page, including these. `tests/calendar.test.js` adds the contrast of every text pair of the calendar stylesheet in both palettes (4.5:1 for text, 3:1 for rules and the focus outline) and checks that no page has an image, an icon element or an emoji.
+
+Measured with `node scripts/layout-harness.mjs --run` in headless Edge 158 at 390 px and 1200 px, 4 calendar pages (the list and three shutdown pages) in both palettes: no sideways scrolling, nothing past the page edge. The first run of the light palette rendered dark, because the harness only forced light on `styles.css`; it now also neutralises the dark rule in `calendar.css`, and the light runs show a white page (rgb 255, 255, 255). Links inside text are 20 to 21 px tall, as noted above. Not checked by hand: screen reader speech, keyboard order, zoom, forced-colors mode.

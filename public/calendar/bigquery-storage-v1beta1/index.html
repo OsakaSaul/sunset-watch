@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BigQuery Storage API v1beta1 shuts down on August 31, 2027: what to do | Sunset Watch</title>
+<meta name="description" content="Google's BigQuery release notes of 25 November 2026 say the Storage API v1beta1 is deprecated and fully shut down on 31 August 2027, after which calls to the v1beta1 endpoint fail with a not-found error."><link rel="canonical" href="https://watch.scriptsold.com/calendar/bigquery-storage-v1beta1/">
+<link rel="stylesheet" href="/calendar.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="top">
+<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a> <span>by Scriptsold</span></p>
+<nav aria-label="Main"><ul><li><a href="/" title="Choose the services to watch" aria-label="Home: Choose the services to watch">Home</a></li><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/manage" title="See and change the services you watch" aria-label="Your list: See and change the services you watch">Your list</a></li><li><a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a></li><li><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a></li></ul></nav>
+</header>
+<main id="main-content">
+<h1>BigQuery Storage API v1beta1 shuts down on August 31, 2027: what to do</h1>
+<p id="countdown" class="countdown" data-date="2027-08-31" aria-live="polite"></p>
+<dl class="facts">
+<dt>Shutdown date</dt><dd><time datetime="2027-08-31">August 31, 2027</time></dd>
+<dt>Official notice</dt><dd><a href="https://docs.cloud.google.com/bigquery/docs/release-notes" rel="noopener" title="Official notice for BigQuery Storage API v1beta1" aria-label="docs.cloud.google.com: Official notice for BigQuery Storage API v1beta1">docs.cloud.google.com</a></dd>
+<dt>Notice read on</dt><dd><time datetime="2026-12-01">December 1, 2026</time></dd>
+</dl>
+<h2>Summary</h2>
+<p>Google's BigQuery release notes of 25 November 2026 say the Storage API v1beta1 is deprecated and fully shut down on 31 August 2027, after which calls to the v1beta1 endpoint fail with a not-found error.</p>
+<h2>What stops working</h2>
+<ul>
+<li>After August 31, 2027, calls to the v1beta1 endpoint fail with a <code>NOT_FOUND</code> error.</li>
+<li>Since November 20, 2026, access to v1beta1 is limited to projects that recorded active usage between March 1, 2026 and August 31, 2026.</li>
+</ul>
+<h2>Replacement</h2>
+<ul>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/reference/storage" rel="noopener" title="The replacement for BigQuery Storage API v1beta1" aria-label="BigQuery Storage API v1: The replacement for BigQuery Storage API v1beta1">BigQuery Storage API v1</a>. Generally available and backward-compatible with v1beta1, according to the notice.</li>
+</ul>
+<h2>Migration steps</h2>
+<ol>
+<li>Update connectors and client libraries to versions that default to the <code>v1</code> API. The notice lists the Simba ODBC/JDBC drivers, the BigQuery ODBC and JDBC drivers, and the Trino, Apache Beam, Spark and Scio connectors.</li>
+<li>If your code calls <code>v1beta1</code> directly, for example over gRPC, change it to the <code>google.cloud.bigquery.storage.v1</code> endpoint.</li>
+<li>The notice says <code>v1</code> is backward-compatible with <code>v1beta1</code>.</li>
+</ol>
+<h2>What the notice says</h2>
+<blockquote>The BigQuery Storage API v1beta1 is deprecated and will be shut down on August 31, 2027.</blockquote>
+<p class="actions"><a href="/calendar/bigquery-storage-v1beta1.ics" title="Add the BigQuery Storage API v1beta1 shutdown date to your calendar app (iCal)" aria-label="Add to calendar: Add the BigQuery Storage API v1beta1 shutdown date to your calendar app (iCal)">Add to calendar</a> · <a href="/calendar/" title="The list of every announced API shutdown date" aria-label="All announced shutdowns: The list of every announced API shutdown date">All announced shutdowns</a> · <a href="/#watch=bigquery-storage-v1beta1" title="Get an email when the BigQuery Storage API v1beta1 notice changes" aria-label="Watch this service: Get an email when the BigQuery Storage API v1beta1 notice changes">Watch this service</a></p>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+<p>Sunset Watch by Scriptsold. Questions: <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a>.</p>
+<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a></p>
+</footer>
+<script type="module" src="/calendar.js"></script>
+</body>
+</html>

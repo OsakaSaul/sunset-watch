@@ -13,11 +13,11 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
-export const PAGES = ['index', 'service/proxycurl', 'confirm', 'signin', 'manage', 'privacy', 'about', '404'];
+export const PAGES = ['index', 'service/proxycurl', 'confirm', 'signin', 'manage', 'privacy', 'about', '404', 'calendar', 'calendar/circleci-graphql-unstable', 'calendar/lusha-person-v2', 'calendar/google-secops-legacy-apis'];
 const EDGE = process.env.EDGE || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const root = join(process.cwd(), 'public');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.txt': 'text/plain' };
-const pageUrl = (p) => (p === 'index' ? '/index.html' : p.includes('/') ? `/${p}/` : `/${p}.html`);
+const pageUrl = (p) => (p === 'index' ? '/index.html' : p === 'calendar' || p.includes('/') ? `/${p}/` : `/${p}.html`);
 const harness = (width, pages, hash) => `<!doctype html><meta charset="utf-8"><title>harness</title>
 <body style="margin:0;background:#888"><pre id="out" style="font:12px monospace;white-space:pre-wrap;background:#fff;color:#000;margin:0;padding:6px">pending</pre>
 <iframe id="f" width="${width}" height="1400" style="border:0;display:block;background:#fff"></iframe>
@@ -69,6 +69,7 @@ export function serve(port, forceLight) {
     if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"none"}'); }
     let body = readFileSync(file);
     if (forceLight && p === '/styles.css') body = Buffer.from(body.toString('utf8').replace('@media (prefers-color-scheme: light)', '@media all'));
+    if (forceLight && p === '/calendar.css') body = Buffer.from(body.toString('utf8').replace('@media (prefers-color-scheme: dark)', '@media not all'));
     res.writeHead(200, { 'Content-Type': types[extname(file)] || 'text/plain', 'Cache-Control': 'no-store' });
     res.end(body);
   });

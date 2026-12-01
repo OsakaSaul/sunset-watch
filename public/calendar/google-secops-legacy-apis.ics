@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunset Watch//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Google SecOps legacy Backstory and Ingestion APIs shutdown
+BEGIN:VEVENT
+UID:google-secops-legacy-apis@watch.scriptsold.com
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20270720
+DTEND;VALUE=DATE:20270721
+SUMMARY:Google SecOps legacy Backstory and Ingestion APIs shuts down
+DESCRIPTION:Official notice: https://docs.cloud.google.com/chronicle/docs/d
+ eprecations (read 2026-12-01)\nReplacement: Chronicle API\, https://docs.c
+ loud.google.com/chronicle/docs/reference/rest\nDetails: https://watch.scri
+ ptsold.com/calendar/google-secops-legacy-apis/
+URL:https://watch.scriptsold.com/calendar/google-secops-legacy-apis/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Google SecOps legacy Backstory and Ingestion APIs shuts down in
+  7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

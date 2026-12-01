@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { canonicalJson } from '../src/lib/registry.js';
 import { browserRegistry } from '../src/lib/browser-registry.js';
 import { buildPages, sitemapXml, INDEXNOW_KEY } from './site-pages.mjs';
+import { calendarAssets } from './calendar.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
@@ -28,6 +29,7 @@ export function build() {
   const browser = browserRegistry(registry);
   write('public/registry.json', JSON.stringify(browser, null, 1) + '\n');
   for (const [file, html] of Object.entries(buildPages(browser))) write(`public/${file}`, html);
+  for (const [file, text] of Object.entries(calendarAssets(browser))) write(`public/${file}`, text);
   write('public/sitemap.xml', sitemapXml(browser));
   write(`public/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
 }

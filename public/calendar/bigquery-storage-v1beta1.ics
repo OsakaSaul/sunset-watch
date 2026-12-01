@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunset Watch//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:BigQuery Storage API v1beta1 shutdown
+BEGIN:VEVENT
+UID:bigquery-storage-v1beta1@watch.scriptsold.com
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20270831
+DTEND;VALUE=DATE:20270901
+SUMMARY:BigQuery Storage API v1beta1 shuts down
+DESCRIPTION:Official notice: https://docs.cloud.google.com/bigquery/docs/re
+ lease-notes (read 2026-12-01)\nReplacement: BigQuery Storage API v1\, http
+ s://docs.cloud.google.com/bigquery/docs/reference/storage\nDetails: https:
+ //watch.scriptsold.com/calendar/bigquery-storage-v1beta1/
+URL:https://watch.scriptsold.com/calendar/bigquery-storage-v1beta1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:BigQuery Storage API v1beta1 shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

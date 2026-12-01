@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunset Watch//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:New Relic REST API v2 deployment endpoints shutdown
+BEGIN:VEVENT
+UID:newrelic-rest-v2-deployments@watch.scriptsold.com
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20270731
+DTEND;VALUE=DATE:20270801
+SUMMARY:New Relic REST API v2 deployment endpoints shuts down
+DESCRIPTION:Official notice: https://docs.newrelic.com/docs/apm/apm-ui-page
+ s/events/record-deployments/ (read 2026-12-01)\nReplacement: NerdGraph cha
+ nge tracking\, https://docs.newrelic.com/docs/apm/apm-ui-pages/events/reco
+ rd-deployments/\nDetails: https://watch.scriptsold.com/calendar/newrelic-r
+ est-v2-deployments/
+URL:https://watch.scriptsold.com/calendar/newrelic-rest-v2-deployments/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:New Relic REST API v2 deployment endpoints shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

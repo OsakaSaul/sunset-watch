@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunset Watch//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Shopify script tags shutdown
+BEGIN:VEVENT
+UID:shopify-script-tags@watch.scriptsold.com
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Shopify script tags shuts down
+DESCRIPTION:Official notice: https://shopify.dev/changelog/posts/online-sto
+ re-script-tags-deprecation (read 2026-12-01)\nReplacement: App embed block
+ s and web pixels\, https://shopify.dev/docs/apps/build/online-store/script
+ -tag-deprecation/storefront\nDetails: https://watch.scriptsold.com/calenda
+ r/shopify-script-tags/
+URL:https://watch.scriptsold.com/calendar/shopify-script-tags/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Shopify script tags shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

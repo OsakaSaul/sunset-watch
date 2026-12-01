@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunset Watch//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:SheerID static API access tokens shutdown
+BEGIN:VEVENT
+UID:sheerid-static-tokens@watch.scriptsold.com
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:SheerID static API access tokens shuts down
+DESCRIPTION:Official notice: https://developer.sheerid.com/migration-guides
+  (read 2026-12-01)\nReplacement: SheerID Applications (dynamic tokens)\, h
+ ttps://developer.sheerid.com/migration-guides\nDetails: https://watch.scri
+ ptsold.com/calendar/sheerid-static-tokens/
+URL:https://watch.scriptsold.com/calendar/sheerid-static-tokens/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:SheerID static API access tokens shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

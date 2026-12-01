@@ -21,6 +21,23 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [
+    {
+     "replaces": "/proxycurl/api/v2/linkedin",
+     "method": "POST",
+     "path": "/v1/enrich_person"
+    },
+    {
+     "replaces": "/proxycurl/api/linkedin/profile/email",
+     "method": "POST",
+     "path": "/v1/find_email"
+    },
+    {
+     "replaces": "/proxycurl/api/linkedin/profile/resolve",
+     "method": "POST",
+     "path": "/v1/enrich_person"
+    }
+   ],
    "quote": null,
    "hosts": [
     "nubela.co",
@@ -190,6 +207,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "logo.clearbit.com"
@@ -228,6 +246,18 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [
+    {
+     "replaces": "/v2/companies/find",
+     "method": "POST",
+     "path": "/v1/get_company_snapshot"
+    },
+    {
+     "replaces": "/v2/people/find",
+     "method": "POST",
+     "path": "/v1/enrich_person"
+    }
+   ],
    "quote": null,
    "hosts": [
     "company.clearbit.com",
@@ -289,6 +319,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "api.bing.microsoft.com",
@@ -330,6 +361,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "graph.instagram.com",
@@ -369,6 +401,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "reversecontact.com"
@@ -407,6 +440,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "reversecontact.com"
@@ -445,6 +479,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "api.dataforseo.com"
@@ -499,6 +534,13 @@
    "aliases": [
     "GET /v2/person"
    ],
+   "foxapis": [
+    {
+     "replaces": "/v2/person",
+     "method": "POST",
+     "path": "/v1/enrich_person"
+    }
+   ],
    "quote": null,
    "hosts": [
     "api.lusha.com"
@@ -537,7 +579,7 @@
    },
    "breaks": [
     "The notice says the API is closed to new customers.",
-    "Existing customers have until January 1, 2027 to move to another solution. The pricing section calls that date the service discontinuation."
+    "Existing customers have until January 1, 2027 to move to another solution. Another section of the notice calls that date the service discontinuation."
    ],
    "steps": [
     "Decide whether you need search over up to 50 domains or full web search.",
@@ -553,6 +595,7 @@
    "aliases": [
     "customsearch/v1"
    ],
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "customsearch.googleapis.com",
@@ -591,6 +634,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "www.googleapis.com"
@@ -629,6 +673,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "api.twitter.com",
@@ -668,6 +713,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "stream.twitter.com"
@@ -706,6 +752,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "api.twitter.com",
@@ -745,6 +792,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "api.twitter.com",
@@ -783,6 +831,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "api.instagram.com"
@@ -820,6 +869,13 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [
+    {
+     "replaces": "/v3.1/organizations/{permalink}",
+     "method": "POST",
+     "path": "/v1/get_company_snapshot"
+    }
+   ],
    "quote": null,
    "hosts": [
     "api.crunchbase.com"
@@ -858,6 +914,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "yboss.yahooapis.com"
@@ -896,6 +953,13 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [
+    {
+     "replaces": "/api",
+     "method": "POST",
+     "path": "/v1/brand/similarweb/domain"
+    }
+   ],
    "quote": null,
    "hosts": [
     "awis.amazonaws.com",
@@ -935,6 +999,13 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [
+    {
+     "replaces": "/v2/company/lookup",
+     "method": "POST",
+     "path": "/v1/get_company_snapshot"
+    }
+   ],
    "quote": null,
    "hosts": [
     "api.fullcontact.com"
@@ -976,6 +1047,13 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [
+    {
+     "replaces": "/v1/people/~",
+     "method": "POST",
+     "path": "/v1/enrich_person"
+    }
+   ],
    "quote": null,
    "hosts": [
     "api.linkedin.com"
@@ -1014,6 +1092,7 @@
    "steps": null,
    "successor": null,
    "aliases": null,
+   "foxapis": [],
    "quote": null,
    "hosts": [
     "api.pinterest.com"
@@ -1066,6 +1145,7 @@
    "aliases": [
     "graphql-unstable"
    ],
+   "foxapis": [],
    "quote": "The CircleCI GraphQL Unstable API (https://circleci.com/graphql-unstable) will reach end of life on January 1, 2027",
    "hosts": [
     "circleci.com"
@@ -1094,7 +1174,7 @@
    "name": "BigQuery Storage API v1beta1",
    "status": "scheduled",
    "date": "2027-08-31",
-   "summary": "Google's BigQuery release notes of 25 November 2026 say the Storage API v1beta1 is deprecated and fully shut down on 31 August 2027, after which calls to the v1beta1 endpoint fail with a NOT_FOUND error.",
+   "summary": "Google's BigQuery release notes of 25 November 2026 say the Storage API v1beta1 is deprecated and fully shut down on 31 August 2027, after which calls to the v1beta1 endpoint fail with a not-found error.",
    "source": {
     "url": "https://docs.cloud.google.com/bigquery/docs/release-notes",
     "read_on": "2026-12-01",
@@ -1118,6 +1198,7 @@
     "bigquery_storage_v1beta1",
     "Storage API v1beta1"
    ],
+   "foxapis": [],
    "quote": "The BigQuery Storage API v1beta1 is deprecated and will be shut down on August 31, 2027.",
    "hosts": [],
    "requirePath": false,
@@ -1165,6 +1246,7 @@
     "scriptTagCreate",
     "scriptTagUpdate"
    ],
+   "foxapis": [],
    "quote": "On March 1, 2027, Shopify will stop injecting script tags into storefronts.",
    "hosts": [
     "myshopify.com"
@@ -1220,6 +1302,7 @@
    "aliases": [
     "static api access token"
    ],
+   "foxapis": [],
    "quote": "Static API Access Tokens are being retired on January 31, 2027. After that date they will stop working.",
    "hosts": [],
    "requirePath": false,
@@ -1261,6 +1344,7 @@
     "deployments.json",
     "changeTrackingCreateEvent"
    ],
+   "foxapis": [],
    "quote": "reach end of life on July 31, 2027. After that date, they won't be available.",
    "hosts": [],
    "requirePath": false,
@@ -1303,6 +1387,7 @@
     "legacy Backstory API",
     "legacy Ingestion API"
    ],
+   "foxapis": [],
    "quote": "The legacy APIs shut down. Existing instances must complete migration before this date.",
    "hosts": [],
    "requirePath": false,

@@ -97,7 +97,9 @@ test('copy: no performance figures, vendor names, numbers of users, prices or un
 test('copy: statuses are described as defined, and a moved service is never called shut down', () => {
   assert.deepEqual(STATUS_DEFINITIONS.map((d) => d[0]), ['Ended', 'Scheduled', 'Moved']);
   for (const a of reg.apis.filter((x) => x.status === 'moved')) {
-    const text = visibleText(parseHtml(pages[`service/${a.id}/index.html`]));
+    const html = pages[`service/${a.id}/index.html`];
+    // the page body only: the menu and footer talk about shutdown dates in general
+    const text = visibleText(parseHtml(`<html><body>${html.slice(html.indexOf('<main'), html.indexOf('</main>'))}</body></html>`));
     assert.ok(!/shut down|shutdown|has ended|ended on/i.test(text.split('What the source says')[0]), `${a.id}: a moved service must not be called shut down`);
   }
   for (const a of reg.apis.filter((x) => x.status === 'scheduled')) assert.match(pages[`service/${a.id}/index.html`], /Still live/);

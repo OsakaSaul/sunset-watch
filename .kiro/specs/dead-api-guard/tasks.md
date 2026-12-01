@@ -12,7 +12,7 @@
 - [x] G4. Package and README
   - `scripts/pack-guard.mjs`, `guard/package.json`, `guard/README.md`. Tests: no second registry, the packed registry equals the original, no dependencies, the install snippets parse as JSON and match each tool's format. Run the hook through `npx` from the packed tarball in a test repository with one dead call.
   - _Requirements: A.6, A.7, A.11_
-- [ ] G5. Calendar pages and feeds
+- [x] G5. Calendar pages and feeds
   - `scripts/calendar.mjs`, `public/calendar.css`, `public/calendar.js`, wiring in `build-site.mjs`, `site-pages.mjs` (sitemap, canonical, footer link). Tests: ordering, page rules, no shared sentences, valid iCal and RSS, add-to-calendar everywhere, plain-design rules, contrast, layout in Edge.
   - _Requirements: B.1 to B.6, B.8, B.9_
 - [ ] G6. IndexNow

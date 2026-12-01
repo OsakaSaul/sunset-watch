@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>API Sunset Calendar</title>
+    <link>https://watch.scriptsold.com/calendar/</link>
+    <description>Announced API shutdown dates, soonest first, sourced from official notices.</description>
+    <language>en</language>
+    <lastBuildDate>Tue, 01 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <atom:link href="https://watch.scriptsold.com/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Lusha Person API v2 shuts down on November 30, 2026</title>
+      <link>https://watch.scriptsold.com/calendar/lusha-person-v2/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/lusha-person-v2/</guid>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
+      <description>The vendor's guide says the v2 person call carries a Sunset header since 18 May 2026 and is retired after a six-month overlap. The vendor's announced retirement date is 30 November 2026.</description>
+    </item>
+    <item>
+      <title>CircleCI GraphQL Unstable API shuts down on January 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/circleci-graphql-unstable/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/circleci-graphql-unstable/</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+      <description>CircleCI's changelog says the GraphQL Unstable API at circleci.com/graphql-unstable reaches end of life on 1 January 2027 and is not supported or accessible after that date. Server customers are not affected.</description>
+    </item>
+    <item>
+      <title>Google Custom Search JSON API shuts down on January 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/google-custom-search/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/google-custom-search/</guid>
+      <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Google's overview page says the API is closed to new customers and that existing customers have until 1 January 2027 to move to another solution. It still answers today.</description>
+    </item>
+    <item>
+      <title>SheerID static API access tokens shuts down on January 31, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/sheerid-static-tokens/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/sheerid-static-tokens/</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+      <description>SheerID's migration guide says static API access tokens are retired on 31 January 2027 and replaced by Applications, which issue dynamically generated OAuth 2.0 tokens (Client Credentials grant).</description>
+    </item>
+    <item>
+      <title>Shopify script tags shuts down on March 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/shopify-script-tags/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/shopify-script-tags/</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Shopify's changelog says script tags are deprecated: from October 1, 2026 creating and updating them fails, and on March 1, 2027 Shopify stops injecting them into storefronts. It applies to all API versions.</description>
+    </item>
+    <item>
+      <title>Google SecOps legacy Backstory and Ingestion APIs shuts down on July 20, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/google-secops-legacy-apis/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/google-secops-legacy-apis/</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Google's SecOps deprecations table lists the legacy Backstory API (including the Customer Management API) and the legacy Ingestion API as deprecated on July 20, 2026, with end of life on July 20, 2027.</description>
+    </item>
+    <item>
+      <title>New Relic REST API v2 deployment endpoints shuts down on July 31, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/newrelic-rest-v2-deployments/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/newrelic-rest-v2-deployments/</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New Relic's page on recording deployments says the REST API v2 deployment endpoints and the legacy Deployments v0 API reach end of life on July 31, 2027.</description>
+    </item>
+    <item>
+      <title>BigQuery Storage API v1beta1 shuts down on August 31, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/bigquery-storage-v1beta1/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/bigquery-storage-v1beta1/</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Google's BigQuery release notes of 25 November 2026 say the Storage API v1beta1 is deprecated and fully shut down on 31 August 2027, after which calls to the v1beta1 endpoint fail with a not-found error.</description>
+    </item>
+  </channel>
+</rss>

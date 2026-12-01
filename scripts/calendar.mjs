@@ -1,0 +1,151 @@
+// The API Sunset Calendar: the list page, one page per announced shutdown, the iCal feeds and the RSS feed.
+// Everything comes from the registry entry itself (the notice, the date, what breaks, the replacement, the steps). A
+// section with no data is left out, never filled. No sentence is written by this file except the labels, so no two
+// pages can share a sentence. The files are the same for the same registry: no clock is read.
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { esc, link, shell, SITE_ORIGIN } from './site-pages.mjs';
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const FOXAPIS_KEY_URL = 'https://foxapis.com/signup?from=scriptsold';
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const longDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${MONTHS[m - 1]} ${d}, ${y}`; };
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const SHORT = MONTHS.map((m) => m.slice(0, 3));
+export const rfc822 = (iso) => { const d = new Date(`${iso}T00:00:00Z`); return `${DAYS[d.getUTCDay()]}, ${String(d.getUTCDate()).padStart(2, '0')} ${SHORT[d.getUTCMonth()]} ${d.getUTCFullYear()} 00:00:00 GMT`; };
+// A piece of entry text with `code` in backticks shown as code, everything else escaped.
+export const rich = (text) => String(text).split('`').map((part, i) => (i % 2 ? `<code>${esc(part)}</code>` : esc(part))).join('');
+let linksCache;
+export const foxapisLinks = () => (linksCache ||= JSON.parse(readFileSync(join(root, 'data', 'foxapis-links.json'), 'utf8')));
+// ---- which entries ----
+export const announced = (reg) => reg.apis.filter((a) => a.status === 'scheduled' && a.date).sort((x, y) => x.date.localeCompare(y.date) || x.name.localeCompare(y.name));
+export const happened = (reg) => reg.apis.filter((a) => a.status === 'ended' && a.date).sort((x, y) => y.date.localeCompare(x.date) || x.name.localeCompare(y.name));
+// An announced shutdown gets a page when there is an official notice or a replacement to point to.
+export const hasPage = (a) => a.status === 'scheduled' && Boolean(a.date) && (a.source.official === true || Boolean(a.successor) || (a.replacement && a.replacement.state === 'mapped'));
+export const pagesOf = (reg) => announced(reg).filter(hasPage);
+export const pageFile = (id) => `calendar/${id}/index.html`;
+export const pageUrl = (id) => `${SITE_ORIGIN}/calendar/${id}/`;
+const CAL_CSS = '/calendar.css';
+const feedHead = '<link rel="alternate" type="text/calendar" title="API shutdown dates" href="/calendar.ics">\n<link rel="alternate" type="application/rss+xml" title="API shutdown dates" href="/feed.xml">';
+const timeTag = (iso) => `<time datetime="${iso}">${esc(longDate(iso))}</time>`;
+const noticeLabel = (a) => (a.source.official ? 'Official notice' : 'Source (not the vendor\'s own page)');
+// ---- the list page ----
+function listItem(a, withPage) {
+  const noticeTip = `The notice for ${a.name}, read on ${a.source.read_on}`;
+  const main = withPage ? link(`/calendar/${a.id}/`, a.name, `What to do about the ${a.name} shutdown`) : link(`/service/${a.id}/`, a.name, `Status and source for ${a.name}`);
+  return `<li>${timeTag(a.date)} ${main} ${link(a.source.url, a.source.official ? 'Official notice' : 'Source', noticeTip, 'rel="noopener"')}</li>`;
+}
+export function indexPage(reg) {
+  const next = announced(reg);
+  const done = happened(reg);
+  const body = `<p class="lead">Every announced API shutdown date in the registry, sourced from official notices. Each entry links to the notice and the date it was read.</p>
+<p class="actions">${link('/calendar.ics', 'Add to calendar', 'Subscribe to every announced shutdown date in your calendar app (iCal)')} · ${link('/feed.xml', 'RSS feed', 'Follow announced shutdown dates in a feed reader')} · ${link('/', 'Get an email alert', 'Choose the services to watch and get an email when one changes')}</p>
+<h2 id="announced">Announced, soonest first</h2>
+<ol class="dates">
+${next.map((a) => listItem(a, hasPage(a))).join('\n')}
+</ol>
+<h2 id="happened">Already shut down, most recent first</h2>
+<ol class="dates">
+${done.map((a) => listItem(a, false)).join('\n')}
+</ol>`;
+  return shell({ title: 'API Sunset Calendar | Sunset Watch', description: `${next.length} announced API shutdown dates, soonest first, and ${done.length} that already happened. Each links to its notice.`, heading: 'API Sunset Calendar', body, css: CAL_CSS, head: feedHead, script: '/calendar.js' });
+}
+// ---- one page per announced shutdown ----
+function replacementItems(a) {
+  const items = [];
+  if (a.successor) items.push(`${link(a.successor.url, a.successor.name, `The replacement for ${a.name}`, 'rel="noopener"')}${a.successor.note ? `. ${rich(a.successor.note)}` : ''}`);
+  if (a.foxapis && a.foxapis.length && a.replacement.state === 'mapped') {
+    const links = foxapisLinks().endpoints;
+    for (const e of a.foxapis) {
+      const l = links.find((x) => x.path === e.path);
+      const call = `<code>${esc(e.method)} ${esc(e.path)}</code> replaces <code>${esc(e.replaces)}</code>`;
+      items.push(l ? `${link(l.url, 'FoxAPIs page', `The FoxAPIs page for ${e.path}, which replaces ${e.replaces}`, 'rel="noopener"')}: ${call}` : `FoxAPIs: ${call}`);
+    }
+    items.push(link(FOXAPIS_KEY_URL, 'Get a free FoxAPIs key', 'Open the FoxAPIs sign-up page'));
+  }
+  return items;
+}
+export function shutdownPage(a) {
+  const rep = replacementItems(a);
+  const facts = [
+    ['Shutdown date', timeTag(a.date)],
+    [noticeLabel(a), link(a.source.url, new URL(a.source.url).host, `${noticeLabel(a)} for ${a.name}`, 'rel="noopener"')],
+    ['Notice read on', timeTag(a.source.read_on)],
+  ];
+  const parts = [`<p id="countdown" class="countdown" data-date="${a.date}" aria-live="polite"></p>`, `<dl class="facts">\n${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('\n')}\n</dl>`];
+  parts.push(`<h2>Summary</h2>\n<p>${rich(a.summary)}</p>`);
+  if (a.breaks) parts.push(`<h2>What stops working</h2>\n<ul>\n${a.breaks.map((s) => `<li>${rich(s)}</li>`).join('\n')}\n</ul>`);
+  if (rep.length) parts.push(`<h2>Replacement</h2>\n<ul>\n${rep.map((s) => `<li>${s}</li>`).join('\n')}\n</ul>`);
+  if (a.steps) parts.push(`<h2>Migration steps</h2>\n<ol>\n${a.steps.map((s) => `<li>${rich(s)}</li>`).join('\n')}\n</ol>`);
+  if (a.quote) parts.push(`<h2>What the notice says</h2>\n<blockquote>${esc(a.quote)}</blockquote>`);
+  parts.push(`<p class="actions">${link(`/calendar/${a.id}.ics`, 'Add to calendar', `Add the ${a.name} shutdown date to your calendar app (iCal)`)} · ${link('/calendar/', 'All announced shutdowns', 'The list of every announced API shutdown date')} · ${link(`/#watch=${a.id}`, 'Watch this service', `Get an email when the ${a.name} notice changes`)}</p>`);
+  const first = String(a.summary).split(/(?<=[.!?])\s/)[0];
+  return shell({ title: `${a.name} shuts down on ${longDate(a.date)}: what to do | Sunset Watch`, description: first, heading: `${a.name} shuts down on ${longDate(a.date)}: what to do`, body: parts.join('\n'), css: CAL_CSS, script: '/calendar.js' });
+}
+export function calendarPages(reg) {
+  const out = { 'calendar/index.html': indexPage(reg) };
+  for (const a of pagesOf(reg)) out[pageFile(a.id)] = shutdownPage(a);
+  return out;
+}
+// ---- iCal ----
+const icsEscape = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+// Lines are folded at 75 bytes, never inside a UTF-8 character.
+export function fold(line) {
+  const enc = new TextEncoder();
+  if (enc.encode(line).length <= 75) return line;
+  const out = [];
+  let cur = '';
+  let bytes = 0;
+  let limit = 75;
+  for (const ch of line) {
+    const n = enc.encode(ch).length;
+    if (bytes + n > limit) { out.push(cur); cur = ' '; bytes = 1; limit = 75; }
+    cur += ch;
+    bytes += n;
+  }
+  out.push(cur);
+  return out.join('\r\n');
+}
+const compact = (iso) => iso.replace(/-/g, '');
+const nextDay = (iso) => new Date(Date.parse(`${iso}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+export function vevent(a) {
+  const desc = [`${noticeLabel(a)}: ${a.source.url} (read ${a.source.read_on})`, a.successor ? `Replacement: ${a.successor.name}, ${a.successor.url}` : null, `Details: ${pageUrl(a.id)}`].filter(Boolean).join('\n');
+  return ['BEGIN:VEVENT', `UID:${a.id}@watch.scriptsold.com`, `DTSTAMP:${compact(a.source.read_on)}T000000Z`, `DTSTART;VALUE=DATE:${compact(a.date)}`, `DTEND;VALUE=DATE:${compact(nextDay(a.date))}`, `SUMMARY:${icsEscape(`${a.name} shuts down`)}`, `DESCRIPTION:${icsEscape(desc)}`, `URL:${hasPage(a) ? pageUrl(a.id) : `${SITE_ORIGIN}/service/${a.id}/`}`, 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(`${a.name} shuts down in 7 days`)}`, 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT'];
+}
+export function ics(entries, name = 'API shutdown dates') {
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sunset Watch//API Sunset Calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${icsEscape(name)}`, ...entries.flatMap(vevent), 'END:VCALENDAR'];
+  return `${lines.map(fold).join('\r\n')}\r\n`;
+}
+// ---- RSS ----
+const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export function rss(reg) {
+  const list = announced(reg);
+  const built = list.reduce((m, a) => (a.source.read_on > m ? a.source.read_on : m), '2026-01-01');
+  const items = list.map((a) => `    <item>
+      <title>${xml(`${a.name} shuts down on ${longDate(a.date)}`)}</title>
+      <link>${hasPage(a) ? pageUrl(a.id) : `${SITE_ORIGIN}/service/${a.id}/`}</link>
+      <guid isPermaLink="true">${hasPage(a) ? pageUrl(a.id) : `${SITE_ORIGIN}/service/${a.id}/`}</guid>
+      <pubDate>${rfc822(a.source.read_on)}</pubDate>
+      <description>${xml(a.summary)}</description>
+    </item>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>API Sunset Calendar</title>
+    <link>${SITE_ORIGIN}/calendar/</link>
+    <description>Announced API shutdown dates, soonest first, sourced from official notices.</description>
+    <language>en</language>
+    <lastBuildDate>${rfc822(built)}</lastBuildDate>
+    <atom:link href="${SITE_ORIGIN}/feed.xml" rel="self" type="application/rss+xml"/>
+${items}
+  </channel>
+</rss>
+`;
+}
+// Files that are not pages: { 'path under public/': text }
+export function calendarAssets(reg) {
+  const list = announced(reg);
+  const out = { 'calendar.ics': ics(list), 'feed.xml': rss(reg) };
+  for (const a of list) out[`calendar/${a.id}.ics`] = ics([a], `${a.name} shutdown`);
+  return out;
+}

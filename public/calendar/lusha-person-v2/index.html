@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lusha Person API v2 shuts down on November 30, 2026: what to do | Sunset Watch</title>
+<meta name="description" content="The vendor's guide says the v2 person call carries a Sunset header since 18 May 2026 and is retired after a six-month overlap."><link rel="canonical" href="https://watch.scriptsold.com/calendar/lusha-person-v2/">
+<link rel="stylesheet" href="/calendar.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="top">
+<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a> <span>by Scriptsold</span></p>
+<nav aria-label="Main"><ul><li><a href="/" title="Choose the services to watch" aria-label="Home: Choose the services to watch">Home</a></li><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/manage" title="See and change the services you watch" aria-label="Your list: See and change the services you watch">Your list</a></li><li><a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a></li><li><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a></li></ul></nav>
+</header>
+<main id="main-content">
+<h1>Lusha Person API v2 shuts down on November 30, 2026: what to do</h1>
+<p id="countdown" class="countdown" data-date="2026-11-30" aria-live="polite"></p>
+<dl class="facts">
+<dt>Shutdown date</dt><dd><time datetime="2026-11-30">November 30, 2026</time></dd>
+<dt>Official notice</dt><dd><a href="https://docs.lusha.com/tutorials/v3-migration-guide" rel="noopener" title="Official notice for Lusha Person API v2" aria-label="docs.lusha.com: Official notice for Lusha Person API v2">docs.lusha.com</a></dd>
+<dt>Notice read on</dt><dd><time datetime="2026-11-30">November 30, 2026</time></dd>
+</dl>
+<h2>Summary</h2>
+<p>The vendor's guide says the v2 person call carries a Sunset header since 18 May 2026 and is retired after a six-month overlap. The vendor's announced retirement date is 30 November 2026.</p>
+<h2>What stops working</h2>
+<ul>
+<li>The V2 endpoints stop responding on November 30, 2026, and any workflow that calls a V2 URL directly breaks.</li>
+<li>The notice lists these as needing migration: <code>GET /v2/person</code>, <code>GET /v2/company</code>, bulk enrichment, and the <code>/prospecting/contact/*</code> and <code>/prospecting/company/*</code> endpoints.</li>
+<li>Signals (<code>/api/signals/*</code>), lookalikes (<code>/v3/lookalike/*</code>) and <code>/account/usage</code> are unchanged.</li>
+</ul>
+<h2>Replacement</h2>
+<ul>
+<li><a href="https://docs.lusha.com/tutorials/v3-migration-guide" rel="noopener" title="The replacement for Lusha Person API v2" aria-label="Lusha API V3: The replacement for Lusha Person API v2">Lusha API V3</a>. The migration guide maps each V2 call to a V3 call.</li>
+<li><a href="https://foxapis.com/api/research/enrich_person/" rel="noopener" title="The FoxAPIs page for /v1/enrich_person, which replaces /v2/person" aria-label="FoxAPIs page: The FoxAPIs page for /v1/enrich_person, which replaces /v2/person">FoxAPIs page</a>: <code>POST /v1/enrich_person</code> replaces <code>/v2/person</code></li>
+<li><a href="https://foxapis.com/signup?from=scriptsold" title="Open the FoxAPIs sign-up page" aria-label="Get a free FoxAPIs key: Open the FoxAPIs sign-up page">Get a free FoxAPIs key</a></li>
+</ul>
+<h2>Migration steps</h2>
+<ol>
+<li>Audit which V2 endpoints your team calls.</li>
+<li>Match each one to its V3 endpoint: <code>GET /v2/person</code> becomes <code>POST /v3/contacts/search-and-enrich</code>, and <code>GET /v2/company</code> becomes <code>POST /v3/companies/search-and-enrich</code>.</li>
+<li>Change the HTTP method from <code>GET</code> to <code>POST</code> and move the parameters into a request body.</li>
+<li>Try the V3 calls in the API Playground at dashboard.lusha.com before you touch your integration.</li>
+<li>Point your base URL at the <code>/v3/</code> paths.</li>
+</ol>
+<p class="actions"><a href="/calendar/lusha-person-v2.ics" title="Add the Lusha Person API v2 shutdown date to your calendar app (iCal)" aria-label="Add to calendar: Add the Lusha Person API v2 shutdown date to your calendar app (iCal)">Add to calendar</a> · <a href="/calendar/" title="The list of every announced API shutdown date" aria-label="All announced shutdowns: The list of every announced API shutdown date">All announced shutdowns</a> · <a href="/#watch=lusha-person-v2" title="Get an email when the Lusha Person API v2 notice changes" aria-label="Watch this service: Get an email when the Lusha Person API v2 notice changes">Watch this service</a></p>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+<p>Sunset Watch by Scriptsold. Questions: <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a>.</p>
+<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a></p>
+</footer>
+<script type="module" src="/calendar.js"></script>
+</body>
+</html>

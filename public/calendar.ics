@@ -1,0 +1,154 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunset Watch//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:API shutdown dates
+BEGIN:VEVENT
+UID:lusha-person-v2@watch.scriptsold.com
+DTSTAMP:20261130T000000Z
+DTSTART;VALUE=DATE:20261130
+DTEND;VALUE=DATE:20261201
+SUMMARY:Lusha Person API v2 shuts down
+DESCRIPTION:Official notice: https://docs.lusha.com/tutorials/v3-migration-
+ guide (read 2026-11-30)\nReplacement: Lusha API V3\, https://docs.lusha.co
+ m/tutorials/v3-migration-guide\nDetails: https://watch.scriptsold.com/cale
+ ndar/lusha-person-v2/
+URL:https://watch.scriptsold.com/calendar/lusha-person-v2/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lusha Person API v2 shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:circleci-graphql-unstable@watch.scriptsold.com
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:CircleCI GraphQL Unstable API shuts down
+DESCRIPTION:Official notice: https://circleci.com/changelog/deprecation-of-
+ graphql-unstable-api-january-1st-2027/ (read 2026-12-01)\nReplacement: Cir
+ cleCI V3 REST API\, https://circleci.com/docs/api/v3/\nDetails: https://wa
+ tch.scriptsold.com/calendar/circleci-graphql-unstable/
+URL:https://watch.scriptsold.com/calendar/circleci-graphql-unstable/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:CircleCI GraphQL Unstable API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:google-custom-search@watch.scriptsold.com
+DTSTAMP:20261123T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Google Custom Search JSON API shuts down
+DESCRIPTION:Official notice: https://developers.google.com/custom-search/v1
+ /overview (read 2026-11-23)\nReplacement: Vertex AI Search\, https://cloud
+ .google.com/use-cases/site-search\nDetails: https://watch.scriptsold.com/c
+ alendar/google-custom-search/
+URL:https://watch.scriptsold.com/calendar/google-custom-search/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Google Custom Search JSON API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:sheerid-static-tokens@watch.scriptsold.com
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:SheerID static API access tokens shuts down
+DESCRIPTION:Official notice: https://developer.sheerid.com/migration-guides
+  (read 2026-12-01)\nReplacement: SheerID Applications (dynamic tokens)\, h
+ ttps://developer.sheerid.com/migration-guides\nDetails: https://watch.scri
+ ptsold.com/calendar/sheerid-static-tokens/
+URL:https://watch.scriptsold.com/calendar/sheerid-static-tokens/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:SheerID static API access tokens shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:shopify-script-tags@watch.scriptsold.com
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Shopify script tags shuts down
+DESCRIPTION:Official notice: https://shopify.dev/changelog/posts/online-sto
+ re-script-tags-deprecation (read 2026-12-01)\nReplacement: App embed block
+ s and web pixels\, https://shopify.dev/docs/apps/build/online-store/script
+ -tag-deprecation/storefront\nDetails: https://watch.scriptsold.com/calenda
+ r/shopify-script-tags/
+URL:https://watch.scriptsold.com/calendar/shopify-script-tags/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Shopify script tags shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:google-secops-legacy-apis@watch.scriptsold.com
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20270720
+DTEND;VALUE=DATE:20270721
+SUMMARY:Google SecOps legacy Backstory and Ingestion APIs shuts down
+DESCRIPTION:Official notice: https://docs.cloud.google.com/chronicle/docs/d
+ eprecations (read 2026-12-01)\nReplacement: Chronicle API\, https://docs.c
+ loud.google.com/chronicle/docs/reference/rest\nDetails: https://watch.scri
+ ptsold.com/calendar/google-secops-legacy-apis/
+URL:https://watch.scriptsold.com/calendar/google-secops-legacy-apis/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Google SecOps legacy Backstory and Ingestion APIs shuts down in
+  7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:newrelic-rest-v2-deployments@watch.scriptsold.com
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20270731
+DTEND;VALUE=DATE:20270801
+SUMMARY:New Relic REST API v2 deployment endpoints shuts down
+DESCRIPTION:Official notice: https://docs.newrelic.com/docs/apm/apm-ui-page
+ s/events/record-deployments/ (read 2026-12-01)\nReplacement: NerdGraph cha
+ nge tracking\, https://docs.newrelic.com/docs/apm/apm-ui-pages/events/reco
+ rd-deployments/\nDetails: https://watch.scriptsold.com/calendar/newrelic-r
+ est-v2-deployments/
+URL:https://watch.scriptsold.com/calendar/newrelic-rest-v2-deployments/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:New Relic REST API v2 deployment endpoints shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bigquery-storage-v1beta1@watch.scriptsold.com
+DTSTAMP:20261201T000000Z
+DTSTART;VALUE=DATE:20270831
+DTEND;VALUE=DATE:20270901
+SUMMARY:BigQuery Storage API v1beta1 shuts down
+DESCRIPTION:Official notice: https://docs.cloud.google.com/bigquery/docs/re
+ lease-notes (read 2026-12-01)\nReplacement: BigQuery Storage API v1\, http
+ s://docs.cloud.google.com/bigquery/docs/reference/storage\nDetails: https:
+ //watch.scriptsold.com/calendar/bigquery-storage-v1beta1/
+URL:https://watch.scriptsold.com/calendar/bigquery-storage-v1beta1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:BigQuery Storage API v1beta1 shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
