@@ -1,5 +1,6 @@
 // A service page: fills in the date and result of the last monthly source check.
 import { boot, loadJson } from './lib/api.js';
+import { initHeader } from './lib/header.js';
 export const WORDS = {
   unchanged: 'the page is unchanged',
   changed: 'the page changed',
@@ -10,6 +11,7 @@ export const WORDS = {
   skipped: 'skipped this time',
 };
 export function init(doc, win) {
+  initHeader(doc, win);
   const el = doc.getElementById('recheck');
   if (!el) return;
   (async () => {

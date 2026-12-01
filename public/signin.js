@@ -1,42 +1,16 @@
-// /signin asks for a link by email; /signin#<token> shows one button that uses the link (same reason as confirm.js).
+// /signin: the form behind the header's links when scripts are off, and the landing place of older sign-in links
+// (/signin#<token>), which are sent on to /manage, where the one Sign in button now lives.
 import { boot, callApi, clearError, showError } from './lib/api.js';
+import { initHeader } from './lib/header.js';
 export function init(doc, win) {
-  const token = ((win.location && win.location.hash) || '').replace(/^#/, '');
-  const linkSection = doc.getElementById('signin-link');
-  const askSection = doc.getElementById('signin-ask');
-  const result = doc.getElementById('signin-result');
-  const say = (text, isError) => {
-    const p = doc.createElement('p');
-    if (isError) { p.className = 'error'; p.setAttribute('role', 'alert'); }
-    p.textContent = text;
-    result.replaceChildren(p);
-    result.focus();
-  };
-  if (token) {
-    linkSection.hidden = false;
-    askSection.hidden = true;
-    const btn = doc.getElementById('signin-btn');
-    btn.addEventListener('click', async () => {
-      btn.setAttribute('disabled', '');
-      const res = await callApi(win, 'POST', '/api/session', { token });
-      if (res.status !== 0 && win.history && win.history.replaceState) win.history.replaceState(null, '', win.location.pathname);
-      if (!res.ok) {
-        btn.removeAttribute('disabled');
-        if (res.status !== 0) {
-          linkSection.hidden = true;
-          askSection.hidden = false;
-        }
-        say(res.error, true);
-        return;
-      }
-      win.location.assign('/manage');
-    });
-    return;
-  }
-  const form = doc.getElementById('signin-form');
-  const email = doc.getElementById('signin-email');
-  const err = doc.getElementById('signin-error');
-  const btn = doc.getElementById('signin-ask-btn');
+  const hash = ((win.location && win.location.hash) || '').replace(/^#/, '');
+  if (/^\d+\.[A-Za-z0-9_-]{43}$/.test(hash)) { win.location.replace(`/manage#signin=${hash}`); return; }
+  initHeader(doc, win);
+  const form = doc.getElementById('page-signin-form');
+  const email = doc.getElementById('page-signin-email');
+  const err = doc.getElementById('page-signin-error');
+  const btn = doc.getElementById('page-signin-btn');
+  const result = doc.getElementById('page-signin-result');
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearError(err);
@@ -46,10 +20,11 @@ export function init(doc, win) {
     const res = await callApi(win, 'POST', '/api/signin', { email: address });
     btn.removeAttribute('disabled');
     if (!res.ok) {
-      if (res.status === 400) { showError(err, res.error); email.focus(); } else say(res.error, true);
+      if (res.status === 400) { showError(err, res.error); email.focus(); } else { result.textContent = res.error; result.focus(); }
       return;
     }
-    say(res.data.message, false);
+    result.textContent = res.data.message;
+    result.focus();
   });
 }
 boot(init);

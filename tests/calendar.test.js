@@ -33,7 +33,7 @@ test('announced shutdowns are listed soonest first, then the ones that happened,
   assert.ok(happened(reg).every((x) => x.status === 'ended'));
   assert.ok(![...announced(reg), ...happened(reg)].some((x) => x.status === 'moved'), 'moved has no date and is not on the calendar');
   const html = pages['calendar/index.html'];
-  const order = [...html.matchAll(/<time datetime="(\d{4}-\d{2}-\d{2})">/g)].map((m) => m[1]);
+  const order = [...html.matchAll(/<td class="c-date"><time class="d" datetime="(\d{4}-\d{2}-\d{2})">/g)].map((m) => m[1]);
   assert.deepEqual(order, [...a, ...h], 'the page shows them in that order');
   assert.ok(html.indexOf('id="announced"') < html.indexOf('id="happened"'));
 });
@@ -228,34 +228,18 @@ test('the countdown says days left, today, or that the date has passed, from the
   assert.ok(!/<p id="countdown"[^>]*>[^<]+/.test(pages['calendar/circleci-graphql-unstable/index.html']), 'the sentence is in the script, not in the page');
 });
 
-// ---- plain design ----
-const css = read('public', 'calendar.css');
-test('the calendar design is plain: serif or system fonts, no gradient, no image, no icon, no motion, no emoji', () => {
-  assert.match(css, /font:[^;]*Georgia[^;]*serif/);
-  const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.ok(!/gradient|url\(|@font-face|@import|animation|transition|box-shadow|text-shadow|border-radius|filter|backdrop/i.test(rules));
-  assert.ok(!/\p{Extended_Pictographic}/u.test(css));
-  assert.ok(!/@import|https?:/.test(css));
+// ---- plain design: the calendar uses the site's one stylesheet and its table rows ----
+test('the calendar uses the one stylesheet and the same row style as the home table; no image, icon or emoji', () => {
   for (const f of Object.keys(pages).filter((x) => x.startsWith('calendar'))) {
     const html = pages[f];
+    assert.ok(html.includes('href="/styles.css"'), `${f}: the site stylesheet`);
     assert.ok(!/<(img|svg|picture|canvas|video|iframe|i|symbol)\b/i.test(html), `${f}: no image or icon element`);
-    assert.ok(!/\p{Extended_Pictographic}/u.test(html), `${f}: no emoji`);
-    assert.ok(html.includes('href="/calendar.css"') && !html.includes('href="/styles.css"'), `${f}: its own stylesheet`);
+    assert.ok(!/\p{Extended_Pictographic}/u.test(html.replace(/·/g, '')), `${f}: no emoji`);
   }
+  const list = pages['calendar/index.html'];
+  assert.equal((list.match(/<table class="svc cal"/g) || []).length, 2);
+  assert.ok((list.match(/<span class="dot (scheduled|ended)" aria-hidden="true"><\/span>/g) || []).length >= 20);
 });
-
-const vars = (block) => Object.fromEntries([...block.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((m) => [m[1], m[2]]));
-const dark0 = vars(css.match(/:root\s*\{([^}]*)\}/)[1]);
-const darkBlock = css.match(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^}]*)\}/);
-const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
-const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-for (const [name, theme] of [['light', dark0], ['dark', { ...dark0, ...vars(darkBlock[1]) }]]) {
-  test(`calendar ${name} theme: text pairs 4.5:1, rules and the focus outline 3:1`, () => {
-    for (const [f, b] of [['fg', 'bg'], ['muted', 'bg'], ['link', 'bg'], ['fg', 'code-bg'], ['link', 'code-bg'], ['muted', 'code-bg']]) assert.ok(ratio(theme[f], theme[b]) >= 4.5, `${name}: --${f} on --${b} is ${ratio(theme[f], theme[b]).toFixed(2)}`);
-    for (const [f, b] of [['rule', 'bg'], ['focus', 'bg']]) assert.ok(ratio(theme[f], theme[b]) >= 3, `${name}: --${f} on --${b} is ${ratio(theme[f], theme[b]).toFixed(2)}`);
-  });
-}
-
 test('copy: sourced from official notices, and no AI model or data vendor is named on the calendar pages', () => {
   assert.match(pages['calendar/index.html'], /sourced from official notices/);
   for (const f of Object.keys(pages).filter((x) => x.startsWith('calendar'))) {

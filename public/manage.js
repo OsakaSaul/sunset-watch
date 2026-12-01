@@ -1,103 +1,114 @@
-// /manage: the list, add and remove, what was sent, sign out, delete the account. All text from the server is put on
-// the page with textContent, never as HTML.
-import { boot, callApi, clearError, loadJson, showError } from './lib/api.js';
+// /manage: the same table as the home page, ticks = your list, each tick saved at once. Also: what was sent, delete.
+// /manage#signin=<token> (the link in a sign-in email) shows one Sign in button first: the token is in the fragment, which
+// a browser never sends to a server, and nothing uses it until the button is pressed, so a mail scanner cannot.
+// /manage#welcome is where a confirmation lands. Text from the server is put on the page with textContent only.
+import { boot, callApi, loadJson } from './lib/api.js';
+import { initHeader } from './lib/header.js';
+import { showMore } from './lib/more.js';
+export const TOKEN_RE = /^#signin=(\d+\.[A-Za-z0-9_-]{43})$/;
 export function init(doc, win) {
   const $ = (id) => doc.getElementById(id);
   const loading = $('manage-loading');
+  const linkSec = $('manage-link');
   const out = $('manage-signedout');
   const inn = $('manage-signedin');
   const result = $('manage-result');
   const err = $('manage-error');
-  let services = [];
+  const boxes = [...doc.querySelectorAll('input[data-service]')];
+  const rows = [...doc.querySelectorAll('tr[data-id]')];
+  const hash = (win.location && win.location.hash) || '';
+  const clearHash = () => { if (win.history && win.history.replaceState) win.history.replaceState(null, '', win.location.pathname); };
   const say = (text, isError) => {
-    const p = doc.createElement('p');
+    const p = doc.createElement('span');
     if (isError) { p.className = 'error'; p.setAttribute('role', 'alert'); }
     p.textContent = text;
     result.replaceChildren(p);
-    result.focus();
   };
-  const word = (s) => (s.status === 'ended' ? `ended ${s.date}` : s.status === 'scheduled' ? `ends ${s.date}` : 'moved, no end date published');
-  function renderWatches(watches) {
-    const ul = $('watch-list');
-    ul.replaceChildren();
-    for (const w of watches) {
-      const li = doc.createElement('li');
-      const span = doc.createElement('span');
-      span.textContent = `${w.name} (${word(w)}) `;
-      const b = doc.createElement('button');
-      b.setAttribute('type', 'button');
-      b.setAttribute('title', `Stop watching ${w.name}`);
-      b.setAttribute('aria-label', `Stop watching ${w.name}`);
-      b.setAttribute('data-remove', w.id);
-      b.textContent = 'Stop watching';
-      b.addEventListener('click', async () => {
-        clearError(err);
-        const res = await callApi(win, 'POST', '/api/watch', { remove: [w.id] });
-        if (!res.ok) { showError(err, res.error); return; }
-        renderWatches(res.data.watches);
-        say(`You no longer watch ${w.name}.`, false);
-      });
-      li.append(span, b);
-      ul.append(li);
-    }
-    $('watch-empty').hidden = watches.length > 0;
-    const watching = new Set(watches.map((w) => w.id));
-    const sel = $('add-select');
-    sel.replaceChildren();
-    for (const s of services.filter((x) => !watching.has(x.id))) {
-      const o = doc.createElement('option');
-      o.setAttribute('value', s.id);
-      o.textContent = s.name;
-      sel.append(o);
-    }
-  }
+  const signedOut = () => { loading.hidden = true; linkSec.hidden = true; inn.hidden = true; out.hidden = false; };
+  const header = initHeader(doc, win, { onSignOut: signedOut });
+  const count = $('watch-count');
+  const updateCount = () => { const n = boxes.filter((b) => b.checked).length; count.textContent = `You watch ${n} ${n === 1 ? 'API' : 'APIs'}.`; };
   function renderSent(sent) {
     const ul = $('sent-list');
     ul.replaceChildren();
-    for (const s of sent) {
-      for (const item of s.items) {
-        const li = doc.createElement('li');
-        li.textContent = `${String(s.sent_at).slice(0, 10)}: ${item.service}. ${item.change}`;
-        ul.append(li);
-      }
+    for (const s of sent) for (const item of s.items) {
+      const li = doc.createElement('li');
+      li.textContent = `${String(s.sent_at).slice(0, 10)}: ${item.service}. ${item.change}`;
+      ul.append(li);
     }
     $('sent-empty').hidden = ul.childNodes.length > 0;
   }
-  (async () => {
+  async function load() {
     const res = await callApi(win, 'GET', '/api/me');
     loading.hidden = true;
-    if (!res.ok) {
-      out.hidden = false;
-      return;
-    }
-    try { services = (await loadJson(win, '/registry.json')).apis; } catch { services = []; }
+    if (!res.ok) { signedOut(); return; }
+    linkSec.hidden = true;
+    out.hidden = true;
     $('manage-email').textContent = res.data.email;
-    inn.hidden = false;
-    renderWatches(res.data.watches);
+    const watching = new Set(res.data.watches.map((w) => w.id));
+    for (const b of boxes) b.checked = watching.has(b.getAttribute('data-service'));
+    updateCount();
     renderSent(res.data.sent);
-  })();
-  $('add-btn').addEventListener('click', async () => {
-    clearError(err);
-    const id = $('add-select').value;
-    if (!id) { showError(err, 'There is nothing left to add. You already watch every listed service.'); return; }
-    const res = await callApi(win, 'POST', '/api/watch', { add: [id] });
-    if (!res.ok) { showError(err, res.error); return; }
-    renderWatches(res.data.watches);
-    say('Added to your list.', false);
+    inn.hidden = false;
+    if (hash === '#welcome') { $('manage-welcome').hidden = false; clearHash(); }
+  }
+  // each tick is saved at once; a failed save puts the tick back and says why
+  for (const b of boxes) {
+    b.addEventListener('change', async () => {
+      err.hidden = true;
+      const id = b.getAttribute('data-service');
+      const res = await callApi(win, 'POST', '/api/watch', b.checked ? { add: [id] } : { remove: [id] });
+      if (!res.ok) { b.checked = !b.checked; err.textContent = res.error; err.hidden = false; return; }
+      updateCount();
+      say(b.checked ? 'Saved: added.' : 'Saved: removed.');
+    });
+  }
+  const filter = $('mq');
+  filter.addEventListener('input', () => {
+    const t = filter.value.trim().toLowerCase();
+    for (const tr of rows) tr.hidden = Boolean(t) && !(tr.getAttribute('data-name').includes(t) || tr.getAttribute('data-id').includes(t));
   });
-  $('logout-btn').addEventListener('click', async () => {
-    await callApi(win, 'POST', '/api/logout', {});
-    inn.hidden = true;
-    out.hidden = false;
-    say('You are signed out on this device.', false);
-  });
+  let registry = null;
+  for (const b of doc.querySelectorAll('button[data-more]')) {
+    b.addEventListener('click', async () => {
+      try {
+        registry ||= await loadJson(win, '/registry.json');
+        const api = registry.apis.find((x) => x.id === b.getAttribute('data-more'));
+        if (api) showMore(doc, api, registry.foxapis_key_url);
+      } catch { win.location.assign(`/service/${b.getAttribute('data-more')}/`); }
+    });
+  }
   $('delete-btn').addEventListener('click', async () => {
-    if (!$('delete-ok').checked) { showError(err, 'Tick the box to confirm that you want to delete your account.'); return; }
+    if (!$('delete-ok').checked) { err.textContent = 'Tick the box to confirm that you want to delete your account.'; err.hidden = false; return; }
     const res = await callApi(win, 'DELETE', '/api/me', { confirm: true });
-    if (!res.ok) { showError(err, res.error); return; }
+    if (!res.ok) { err.textContent = res.error; err.hidden = false; return; }
     inn.hidden = true;
     out.hidden = true;
-    say('Your account and everything stored with it were deleted.', false);
+    say('Your account and everything stored with it were deleted.');
+    header.refresh();
   });
+  // first: a sign-in link, or the list
+  const m = TOKEN_RE.exec(hash);
+  if (m) {
+    loading.hidden = true;
+    linkSec.hidden = false;
+    const btn = $('signin-btn');
+    btn.addEventListener('click', async () => {
+      btn.setAttribute('disabled', '');
+      const res = await callApi(win, 'POST', '/api/session', { token: m[1] });
+      btn.removeAttribute('disabled');
+      if (res.status !== 0) clearHash();
+      if (!res.ok) {
+        if (res.status !== 0) { linkSec.hidden = true; out.hidden = false; }
+        say(res.error, true);
+        return;
+      }
+      await header.refresh();
+      await load();
+    });
+  } else {
+    load();
+  }
+  return { header };
 }
 boot(init);

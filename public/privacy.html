@@ -9,15 +9,21 @@
 </head>
 <body>
 <a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
-<header class="top">
-<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a> <span>by Scriptsold</span></p>
-<nav aria-label="Main"><ul><li><a href="/" title="Choose the services to watch" aria-label="Home: Choose the services to watch">Home</a></li><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/manage" title="See and change the services you watch" aria-label="Your list: See and change the services you watch">Your list</a></li><li><a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a></li><li><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a></li></ul></nav>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a></p>
+<nav aria-label="Main"><ul><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a></li></ul></nav>
+<div class="account">
+<span id="acct-out"><a href="/signin" id="open-signin" class="btn-quiet" title="Get a link by email that opens your list" aria-label="Sign in: Get a link by email that opens your list">Sign in</a> <a href="/signin" id="open-signup" class="btn" title="Get API shutdown alerts by email" aria-label="Sign up: Get API shutdown alerts by email">Sign up</a></span>
+<span id="acct-in" hidden><a href="/manage" id="acct-email" class="acct-email" title="See and change the APIs you watch" aria-label="Your list: See and change the APIs you watch">Your list</a> <button type="button" id="sign-out" class="btn-quiet" title="End this sign-in on this device" aria-label="Sign out: End this sign-in on this device">Sign out</button></span>
+</div>
+</div>
 </header>
 <main id="main-content">
 <h1>Privacy</h1>
 <p>This page says what Sunset Watch stores about you and what it does not. It is the same list as the database tables, one line each.</p>
 <h2>What is stored</h2>
-<ul class="plain" id="stored">
+<ul class="compact" id="stored">
 <li><code>subscribers</code>: Your email address, when you asked to join, when you confirmed, and whether you are pending, confirmed or have left. Kept until you delete your account. If you unsubscribe, the row and your list are deleted after 24 hours (the time you have to press Undo). A sign-up you never confirm is deleted after 7 days.</li>
 <li><code>watches</code>: The services you chose to watch and the date you chose them. Deleted with your account.</li>
 <li><code>tokens</code>: A row for each confirmation or sign-in link: which account it belongs to, when it expires and whether it was used. The link itself is not stored. Deleted when it has expired, or with your account.</li>
@@ -25,14 +31,14 @@
 <li><code>outbox</code>: Every email we send or tried to send: the address, the kind of email, the services and changes it was about, and the time. This is the record shown as &quot;What we sent you&quot;. Deleted with your account.</li>
 <li><code>delivered_events</code>: A note of which change was already emailed to you, so that no change is emailed twice. Deleted with your account.</li>
 <li><code>suppressions</code>: If you unsubscribe, or an email to you bounces or you mark it as spam, a keyed one-way hash of your address is kept so that we do not email you again. It cannot be turned back into your address.</li>
-<li><code>service_requests</code>: The service name and address you type into the &quot;Is a service missing?&quot; form. No email address is asked for or stored.</li>
+<li><code>service_requests</code>: The API name and address you type into the &quot;Missing an API?&quot; form. No email address is asked for or stored.</li>
 <li><code>services</code>: The list of watched services and their status, taken from public notices. Nothing about you.</li>
 <li><code>service_events</code>: The recorded changes to those services. Nothing about you.</li>
 <li><code>source_checks</code>: The monthly check of each public notice page. Nothing about you.</li>
 <li><code>jobs</code>: When the scheduled work last ran. Nothing about you.</li>
 </ul>
 <h2>What is not stored</h2>
-<ul class="plain">
+<ul class="compact">
 <li>The code or files you paste. The check runs in your browser and the text is never sent.</li>
 <li>IP addresses and browser details. The limit on how often a form can be used counts requests in short-lived memory and writes no log of addresses.</li>
 <li>Passwords. There are none.</li>
@@ -48,8 +54,30 @@
 </main>
 <footer>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
-<p>Sunset Watch by Scriptsold. Questions: <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a>.</p>
-<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a></p>
+<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a> · <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a></p>
 </footer>
+<dialog id="dlg-signup" class="dlg" aria-labelledby="dlg-signup-h">
+<form id="signup-form" class="dlg-form" novalidate>
+<h2 id="dlg-signup-h">Sign up</h2>
+<p class="muted" id="signup-intro">We email you a link. Open it to confirm, then choose the APIs to watch. No password.</p>
+<div class="field"><label for="signup-email">Email address</label>
+<input type="email" id="signup-email" name="signup-email" autocomplete="email" inputmode="email" required title="Where we send the confirmation link and the alerts" aria-label="Email address: Where we send the confirmation link and the alerts" aria-describedby="signup-error">
+<p class="error" id="signup-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signup-send" class="btn" title="Where we send the confirmation link and the alerts" aria-label="Send me a link: Where we send the confirmation link and the alerts">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signup" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signup-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<dialog id="dlg-signin" class="dlg" aria-labelledby="dlg-signin-h">
+<form id="signin-form" class="dlg-form" novalidate>
+<h2 id="dlg-signin-h">Sign in</h2>
+<p class="muted" id="signin-intro">We email you a link that opens your list. No password. No account yet? The link signs you up.</p>
+<div class="field"><label for="signin-email">Email address</label>
+<input type="email" id="signin-email" name="signin-email" autocomplete="email" inputmode="email" required title="The address you signed up with" aria-label="Email address: The address you signed up with" aria-describedby="signin-error">
+<p class="error" id="signin-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signin-send" class="btn" title="The address you signed up with" aria-label="Send me a link: The address you signed up with">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signin" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signin-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<script type="module" src="/header.js"></script>
 </body>
 </html>

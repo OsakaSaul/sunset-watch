@@ -17,4 +17,5 @@ export function signinEmail({ origin, signinUrl, discardUrl }) {
   return { subject: oneLine('Your Sunset Watch sign-in link'), text, html };
 }
 
-export const signinLink = (origin, token) => `${url(origin, '/signin')}#${token}`;
+// The link opens the list page, which shows one Sign in button (the token is in the fragment, never sent to a server).
+export const signinLink = (origin, token) => `${url(origin, '/manage')}#signin=${token}`;

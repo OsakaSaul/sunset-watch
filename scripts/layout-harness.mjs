@@ -53,10 +53,36 @@ function next() {
 }
 next();
 </script>`;
-export function serve(port, forceLight) {
+// Counts the table rows fully inside the first screen of a page loaded in an iframe of exact size.
+const rowsHarness = (w, h) => `<!doctype html><meta charset="utf-8"><title>rows</title><body style="margin:0">
+<pre id="out">pending</pre><iframe id="f" width="${w}" height="${h}" style="border:0;display:block"></iframe>
+<script>
+const pages = ['/', '/manage', '/calendar/'];
+const f = document.getElementById('f'); const lines = []; let i = 0;
+function next() {
+  if (i >= pages.length) { document.getElementById('out').textContent = lines.join(' | '); return; }
+  const p = pages[i++];
+  f.onload = () => setTimeout(() => {
+    const d = f.contentDocument, win = f.contentWindow;
+    const rows = [...d.querySelectorAll('table.svc tbody tr')].filter((r) => r.offsetParent !== null);
+    const vis = rows.filter((r) => r.getBoundingClientRect().bottom <= win.innerHeight + 0.5).length;
+    const first = rows[0] ? Math.round(rows[0].getBoundingClientRect().height) : 0;
+    lines.push(p + ': ' + vis + ' of ' + rows.length + ' rows visible without scrolling (row ' + first + ' px, viewport ' + win.innerWidth + 'x' + win.innerHeight + ')');
+    next();
+  }, 900);
+  f.src = p;
+}
+next();
+</script>`;
+// demo: a signed-in visitor for screenshots (local only; nothing is real)
+const DEMO_ME = { email: 'you@example.com', watches: [{ id: 'proxycurl' }, { id: 'google-custom-search' }, { id: 'lusha-person-v2' }], sent: [{ sent_at: '2026-12-01T01:05:00.000Z', items: [{ service: 'Lusha Person API v2', change: 'Reminder: 7 days left' }] }] };
+export function serve(port, forceLight, { demo = false } = {}) {
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     let p = decodeURIComponent(u.pathname);
+    if (p === '/__rows.html') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end(rowsHarness(Number(u.searchParams.get('w') || 1440), Number(u.searchParams.get('h') || 900))); }
+    if (demo && p === '/api/whoami') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ email: DEMO_ME.email })); }
+    if (demo && p === '/api/me') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(DEMO_ME)); }
     if (p === '/__h.html') {
       const pages = (u.searchParams.get('pages') || PAGES.join(',')).split(',').filter((x) => PAGES.includes(x));
       res.writeHead(200, { 'Content-Type': 'text/html' });

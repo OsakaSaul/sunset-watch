@@ -1,13 +1,15 @@
 // /confirm#<token>. The token is in the address fragment, which a browser never sends to a server, and nothing uses it
-// until the button is pressed, so a mail scanner that opens the link cannot use it up. The fragment is cleared after use.
+// until the button is pressed, so a mail scanner that opens the link cannot use it up. After confirming, the person
+// lands on their list (/manage#welcome) to choose the APIs to watch.
 import { boot, callApi } from './lib/api.js';
+import { initHeader } from './lib/header.js';
 export function init(doc, win) {
+  initHeader(doc, win);
   const token = ((win.location && win.location.hash) || '').replace(/^#/, '');
   const btn = doc.getElementById('confirm-btn');
   const intro = doc.getElementById('confirm-intro');
   const missing = doc.getElementById('confirm-missing');
   const result = doc.getElementById('confirm-result');
-  const after = doc.getElementById('confirm-after');
   if (!token) {
     intro.hidden = true;
     missing.hidden = false;
@@ -15,7 +17,7 @@ export function init(doc, win) {
   }
   btn.hidden = false;
   const say = (text, isError) => {
-    const p = doc.createElement('p');
+    const p = doc.createElement('span');
     if (isError) { p.className = 'error'; p.setAttribute('role', 'alert'); }
     p.textContent = text;
     result.replaceChildren(p);
@@ -35,9 +37,8 @@ export function init(doc, win) {
     }
     btn.hidden = true;
     intro.hidden = true;
-    const n = (res.data.watches || []).length;
-    say(`You are confirmed. Sunset Watch will email you when ${n === 1 ? 'the service you chose changes' : `any of the ${n} services you chose changes`}.`, false);
-    after.hidden = false;
+    say('Confirmed. Opening your list.');
+    win.location.assign('/manage#welcome');
   });
 }
 boot(init);

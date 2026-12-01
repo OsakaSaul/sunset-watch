@@ -5,13 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shopify script tags shuts down on March 1, 2027: what to do | Sunset Watch</title>
 <meta name="description" content="Shopify's changelog says script tags are deprecated: from October 1, 2026 creating and updating them fails, and on March 1, 2027 Shopify stops injecting them into storefronts."><link rel="canonical" href="https://watch.scriptsold.com/calendar/shopify-script-tags/">
-<link rel="stylesheet" href="/calendar.css">
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
-<header class="top">
-<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a> <span>by Scriptsold</span></p>
-<nav aria-label="Main"><ul><li><a href="/" title="Choose the services to watch" aria-label="Home: Choose the services to watch">Home</a></li><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/manage" title="See and change the services you watch" aria-label="Your list: See and change the services you watch">Your list</a></li><li><a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a></li><li><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a></li></ul></nav>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a></p>
+<nav aria-label="Main"><ul><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a></li></ul></nav>
+<div class="account">
+<span id="acct-out"><a href="/signin" id="open-signin" class="btn-quiet" title="Get a link by email that opens your list" aria-label="Sign in: Get a link by email that opens your list">Sign in</a> <a href="/signin" id="open-signup" class="btn" title="Get API shutdown alerts by email" aria-label="Sign up: Get API shutdown alerts by email">Sign up</a></span>
+<span id="acct-in" hidden><a href="/manage" id="acct-email" class="acct-email" title="See and change the APIs you watch" aria-label="Your list: See and change the APIs you watch">Your list</a> <button type="button" id="sign-out" class="btn-quiet" title="End this sign-in on this device" aria-label="Sign out: End this sign-in on this device">Sign out</button></span>
+</div>
+</div>
 </header>
 <main id="main-content">
 <h1>Shopify script tags shuts down on March 1, 2027: what to do</h1>
@@ -46,9 +52,30 @@
 </main>
 <footer>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
-<p>Sunset Watch by Scriptsold. Questions: <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a>.</p>
-<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a></p>
+<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a> · <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a></p>
 </footer>
+<dialog id="dlg-signup" class="dlg" aria-labelledby="dlg-signup-h">
+<form id="signup-form" class="dlg-form" novalidate>
+<h2 id="dlg-signup-h">Sign up</h2>
+<p class="muted" id="signup-intro">We email you a link. Open it to confirm, then choose the APIs to watch. No password.</p>
+<div class="field"><label for="signup-email">Email address</label>
+<input type="email" id="signup-email" name="signup-email" autocomplete="email" inputmode="email" required title="Where we send the confirmation link and the alerts" aria-label="Email address: Where we send the confirmation link and the alerts" aria-describedby="signup-error">
+<p class="error" id="signup-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signup-send" class="btn" title="Where we send the confirmation link and the alerts" aria-label="Send me a link: Where we send the confirmation link and the alerts">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signup" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signup-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<dialog id="dlg-signin" class="dlg" aria-labelledby="dlg-signin-h">
+<form id="signin-form" class="dlg-form" novalidate>
+<h2 id="dlg-signin-h">Sign in</h2>
+<p class="muted" id="signin-intro">We email you a link that opens your list. No password. No account yet? The link signs you up.</p>
+<div class="field"><label for="signin-email">Email address</label>
+<input type="email" id="signin-email" name="signin-email" autocomplete="email" inputmode="email" required title="The address you signed up with" aria-label="Email address: The address you signed up with" aria-describedby="signin-error">
+<p class="error" id="signin-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signin-send" class="btn" title="The address you signed up with" aria-label="Send me a link: The address you signed up with">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signin" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signin-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
 <script type="module" src="/calendar.js"></script>
 </body>
 </html>

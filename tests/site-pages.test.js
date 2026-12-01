@@ -90,7 +90,8 @@ test('copy: no performance figures, vendor names, numbers of users, prices or un
     for (const re of bad) assert.ok(!re.test(text), `${f}: ${re}`);
     const outside = pages[f].replace(/<code>[\s\S]*?<\/code>/g, '').replace(/<[^>]+>/g, ' ');
     assert.ok(!outside.includes('_'), `${f}: underscore in text`);
-    if (f !== 'index.html') assert.ok(!/linkedin/i.test(text), `${f}: names a data source`);
+    // the home page and the list page name every watched service, LinkedIn's old APIs among them
+    if (!['index.html', 'manage.html'].includes(f)) assert.ok(!/linkedin/i.test(text), `${f}: names a data source`);
   }
 });
 
@@ -105,26 +106,42 @@ test('copy: statuses are described as defined, and a moved service is never call
   for (const a of reg.apis.filter((x) => x.status === 'scheduled')) assert.match(pages[`service/${a.id}/index.html`], /Still live/);
 });
 
-test('home page: counts come from the data, every service is listed once with a source link, ended ones say so', () => {
+test('home page: one line, the counts from the data, the search-or-paste field, then one table row per service', () => {
   const html = pages['index.html'];
   const c = reg.counts;
-  assert.ok(html.includes(`${c.total} services are watched: ${c.ended} ended, ${c.scheduled} scheduled and ${c.moved} moved.`));
-  assert.ok(html.includes('Only listed services are watched.'));
+  assert.match(html, /<h1>Know before an API you use shuts down\.<\/h1>/);
+  assert.ok(html.includes(`${c.total} APIs from official notices: ${c.ended} ended, ${c.scheduled} scheduled, ${c.moved} moved.`));
+  assert.ok(html.indexOf('id="q"') < html.indexOf('<table class="svc"'), 'the field comes before the table');
+  assert.match(html, /<textarea id="q" rows="1"/);
   for (const a of reg.apis) {
     assert.equal([...html.matchAll(new RegExp(`data-service="${a.id}"`, 'g'))].length, 1, a.id);
-    assert.ok(html.includes(`href="${a.source.url.replace(/&/g, '&amp;')}"`), `${a.id}: source link`);
-    if (a.status === 'ended') assert.ok(html.includes(`Already ended ${a.date}`), `${a.id}: already ended`);
+    assert.equal([...html.matchAll(new RegExp(`data-more="${a.id}"`, 'g'))].length, 1, `${a.id}: one More button`);
+    const row = html.slice(html.indexOf(`<tr data-id="${a.id}"`), html.indexOf('</tr>', html.indexOf(`<tr data-id="${a.id}"`)));
+    assert.equal(row.match(/<td/g).length, 4, `${a.id}: checkbox, name, status, More`);
+    assert.ok(row.includes(`<span class="dot ${a.status}" aria-hidden="true"></span>`), `${a.id}: status dot`);
+    if (a.date) assert.ok(row.includes(`<time class="d" datetime="${a.date}">${a.date}</time>`), `${a.id}: date`);
+    assert.ok(!row.includes('<a '), `${a.id}: no per-row links (Details and Source are in More)`);
   }
   assert.match(html, /recorded for 2 services only: Proxycurl, Clearbit Enrichment\./);
-  assert.match(html, /<div id="paste-result" aria-live="polite" tabindex="-1">/);
-  assert.match(html, /<div id="result" aria-live="polite" tabindex="-1">/);
+  assert.match(html, /<p id="q-result" class="q-result" aria-live="polite" tabindex="-1">/);
+  for (const gone of ['Where should the alerts go?', 'Already watching?', 'How it works', 'What is watched']) assert.ok(!html.includes(gone), `removed: ${gone}`);
 });
-
+test('every page: Sign in and a filled Sign up in the header, both dialogs, the signed-in block, and no password field', () => {
+  for (const [f, html] of Object.entries(pages)) {
+    const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+    assert.match(header, /<a href="\/signin" id="open-signin" class="btn-quiet"[^>]*>Sign in<\/a> <a href="\/signin" id="open-signup" class="btn"[^>]*>Sign up<\/a>/, f);
+    assert.match(header, /<span id="acct-in" hidden>/, f);
+    assert.match(header, /id="sign-out"[^>]*>Sign out<\/button>/, f);
+    assert.ok(html.includes('<dialog id="dlg-signup"') && html.includes('<dialog id="dlg-signin"'), `${f}: both dialogs`);
+    assert.ok(!/type="password"/.test(html), f);
+    assert.equal([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]).filter((id, i, all) => all.indexOf(id) !== i).length, 0, `${f}: no id is used twice`);
+  }
+});
 test('service pages: status, date, summary, dated source, re-check line and replacement block', () => {
   for (const a of reg.apis) {
     const html = pages[`service/${a.id}/index.html`];
     assert.ok(html.includes(a.summary.replace(/&/g, '&amp;').replace(/"/g, '&quot;')) || html.includes(a.summary.replace(/&/g, '&amp;')), `${a.id}: summary`);
-    assert.ok(html.includes(`read on ${a.source.read_on}`));
+    assert.ok(html.includes(`read on <time class="d" datetime="${a.source.read_on}">${a.source.read_on}</time>`), `${a.id}: read date`);
     assert.match(html, /id="recheck"/);
     if (a.date) assert.ok(html.includes(a.date));
     const r = a.replacement;
@@ -168,45 +185,52 @@ test('public scripts: no inline handlers; fetch is called in one file; only past
     const text = readFileSync(p, 'utf8');
     const name = relative(dir, p).replace(/\\/g, '/');
     if (name !== 'lib/api.js') assert.ok(!/\bfetch\s*\(/.test(text.replace(/win\.fetch/g, '')), `${name}: calls fetch directly`);
-    if (name !== 'paste.js') assert.ok(!text.includes('paste-text'), `${name}: touches the paste box`);
+    if (name !== 'paste.js') assert.ok(!/getElementById\(\s*['"]q['"]\s*\)|FIELD_ID|\$\('q'\)/.test(text), `${name}: touches the search-or-paste field`);
     assert.ok(!/\b(XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|document\.cookie|eval\(|new Function|innerHTML|insertAdjacentHTML)\b/.test(text), `${name}: forbidden API`);
     assert.ok(!/https?:\/\//.test(text.replace(/\/\/ .*/g, '')), `${name}: names another site`);
   }
   assert.ok(!/\bfetch\b/.test(readFileSync(join(dir, 'paste.js'), 'utf8')), 'paste.js never fetches');
 });
 
-// ---- contrast of every text pair, both themes ----
+// ---- contrast of every pair, both themes ----
 const css = read('public', 'styles.css');
 const vars = (block) => Object.fromEntries([...block.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((m) => [m[1], m[2]]));
-const dark = vars(css.match(/:root\s*\{([^}]*)\}/)[1]);
-const lightBlock = css.match(/@media \(prefers-color-scheme: light\)\s*\{\s*:root\s*\{([^}]*)\}/);
-const light = { ...dark, ...vars(lightBlock[1]) };
+const light = vars(css.match(/:root\s*\{([^}]*)\}/)[1]);
+const darkBlock = css.match(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^}]*)\}/);
+const dark = { ...light, ...vars(darkBlock[1]) };
 const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 export const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-const TEXT = [
-  ['fg', 'bg'], ['fg', 'panel'], ['fg', 'code-bg'], ['muted', 'bg'], ['muted', 'panel'],
-  ['orange', 'bg'], ['orange', 'panel'], ['purple', 'bg'], ['purple', 'panel'], ['purple', 'code-bg'], ['green', 'bg'],
-  ['stone', 'code-bg'], ['warn', 'code-bg'], ['danger', 'bg'], ['danger', 'panel'], ['orange-fg', 'orange'], ['orange-fg', 'orange-hover'],
-];
-const UI = [['ctl', 'code-bg'], ['ctl', 'bg'], ['warn', 'bg'], ['warn', 'panel'], ['line', 'bg']];
-for (const [name, theme] of [['dark', dark], ['light', light]]) {
-  test(`${name} theme: every text pair is 4.5:1 or better, controls and focus outline 3:1`, () => {
+// text: body, muted, the three status words, the filled button, text on a hovered row and on code
+const TEXT = [['fg', 'bg'], ['muted', 'bg'], ['fg', 'hover'], ['muted', 'hover'], ['fg', 'code-bg'], ['red', 'bg'], ['amber', 'bg'], ['blue', 'bg'], ['red', 'hover'], ['amber', 'hover'], ['blue', 'hover'], ['btn-fg', 'btn-bg'], ['ok', 'bg']];
+// non-text: the focus outline and the status dots against the page (WCAG 1.4.11, 3:1)
+const UI = [['focus', 'bg'], ['red', 'bg'], ['amber', 'bg'], ['blue', 'bg']];
+for (const [name, theme] of [['light', light], ['dark', dark]]) {
+  test(`${name} theme: every text pair is 4.5:1 or better, the focus outline and status dots 3:1`, () => {
     for (const [f, b] of TEXT) { assert.ok(theme[f] && theme[b], `${f}/${b}`); assert.ok(ratio(theme[f], theme[b]) >= 4.5, `${name}: --${f} on --${b} is ${ratio(theme[f], theme[b]).toFixed(2)}`); }
-    for (const [f, b] of UI.filter(([x]) => x !== 'line')) assert.ok(ratio(theme[f], theme[b]) >= 3, `${name}: --${f} on --${b} is ${ratio(theme[f], theme[b]).toFixed(2)}`);
+    for (const [f, b] of UI) assert.ok(ratio(theme[f], theme[b]) >= 3, `${name}: --${f} on --${b} is ${ratio(theme[f], theme[b]).toFixed(2)}`);
   });
 }
-
-test('stylesheet: light theme by system setting, visible focus, reduced motion, narrow-screen rules', () => {
-  assert.match(css, /color-scheme:\s*dark light/);
+test('stylesheet: one for every page, neutral, one sans and one mono face, colour only for status, no ornament', () => {
+  const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /color-scheme:\s*light dark/);
   assert.notEqual(dark.bg, light.bg);
-  assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*3px solid/);
+  assert.match(css, /--sans:\s*system-ui/);
+  assert.match(css, /--mono:\s*ui-monospace/);
+  assert.deepEqual([...new Set([...rules.matchAll(/font(?:-family)?:[^;]*?var\(--(sans|mono)\)/g)].map((m) => m[1]))].sort(), ['mono', 'sans'], 'only the two faces');
+  assert.ok(!/@font-face|@import|url\(/.test(rules), 'no web font, no remote or image resource');
+  assert.ok(!/gradient|box-shadow|text-shadow|animation|transition|filter:|backdrop-filter/.test(rules), 'no gradient, shadow, glow or motion');
+  // colour: apart from the neutral greys, only the status colours (and green for "saved") are used
+  for (const v of ['red', 'amber', 'blue']) assert.ok(new RegExp(`\\.(dot|st)\\.(ended|scheduled|moved) \\{ [a-z-]+: var\\(--${v}\\)`).test(rules), v);
+  assert.ok(!/var\(--(red|amber|blue)\)/.test(rules.replace(/\.(dot|st)\.(ended|scheduled|moved) \{[^}]*\}/g, '').replace(/\.error \{[^}]*\}/g, '')), 'status colours are used for status (and red for errors) only');
+  assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--focus\)/);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)\s*\{\s*html\s*\{\s*scroll-behavior:\s*smooth/);
-  assert.ok(!/animation|transition/.test(css), 'no motion at all');
-  assert.match(css, /textarea[^{]*\{[^}]*width:\s*100%/);
-  assert.match(css, /@media \(max-width: 480px\)/);
-  assert.ok(!/url\(\s*['"]?https?:/.test(css), 'no remote resource in the stylesheet');
+  assert.match(css, /@media \(max-width: 600px\)/);
+  for (const [f, html] of Object.entries(pages)) {
+    assert.ok(html.includes('<link rel="stylesheet" href="/styles.css">'), `${f}: the one stylesheet`);
+    assert.ok(!/<(img|svg|picture|canvas|video|iframe|i)\b/i.test(html), `${f}: no image or icon element`);
+    assert.ok(!/\p{Extended_Pictographic}/u.test(html.replace(/·/g, '')), `${f}: no emoji`);
+  }
 });
-
 test('T3484: every page meant to be found names its own address and is in the sitemap; the others are in neither', async () => {
   const { buildPages, publicFiles, addressOf, sitemapXml, SITE_ORIGIN, INDEXNOW_KEY } = await import('../scripts/site-pages.mjs');
   const reg = JSON.parse(read('public', 'registry.json'));

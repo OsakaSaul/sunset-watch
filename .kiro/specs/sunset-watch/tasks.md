@@ -73,13 +73,21 @@ Two implementation notes that change the design's wording, not its behaviour (al
 
 ## Part 5: First deploy (needs the owner; not part of the run)
 
-- [ ] S13. First deploy and live checks, only when the owner says go
-  - **Status 2026-12-01.** Done in earlier sessions and recorded in `docs/run-log.md`: database, `APP_SECRET`, deploy, domain, GET checks, first re-check, CPU readings. **blocked: owner step** (needs the SES key or the SNS topic, see `docs/owner-steps.md`): the first real send, whether SES accepts `List-Unsubscribe`, the SNS round trip.
+- [x] S13. First deploy and live checks, only when the owner says go
+  - **Done 2026-12-01**, except the SNS round trip (item 6 of the owner's list), which waits for the owner to press Request confirmation after the fix below. Done: database, `APP_SECRET`, deploy, domain, GET checks, first re-check, CPU readings, SES credential and configuration set (owner), first real sends accepted by SES, the owner's sign-up confirmed. Not yet seen live: whether SES keeps the `List-Unsubscribe` headers, because only alert emails carry them and no alert has been sent yet.
   - The owner checks the account's cron triggers, then says go. Then: create the D1 database and put its id in `wrangler.toml`, set `APP_SECRET` (generated locally, never printed), apply migrations, deploy, check the workers.dev address (the unknown-path 404, the health answer, a subscribe request that must say "sending" and leave a queued row, the cron tick draining it as `not_configured`). The owner sets the two SES secrets and attaches the domain; then the first real send goes to the owner's own address only. List.Unsubscribe acceptance, CPU time per tick and the SNS round trip are checked and recorded in `docs/run-log.md`.
   - _Requirements: 10.5, 13.1, 13.4, 14.5_
 
 - [x] S14. Every database insert logs its errors
   - `src/lib/db-log.js` wraps the database the Worker uses, so a failed INSERT (run, all or batch) logs `db_insert_failed <table> <reason>` (table and constraint only, never a value) and still throws. Tests: `tests/db-log.test.js`; no other source file may read `env.DB`.
+- [x] S15. SNS confirmation fix
+  - Workers' fetch throws on `redirect: 'error'` (Node accepts it), so every SNS message failed at the certificate fetch and the subscription stayed pending. Both fetches use `'manual'` (a redirect is still refused as a non-200). A rejected message logs one fixed reason word. The fake fetch of the tests now throws on `'error'` like Workers, and a test forbids it anywhere in the code. The DER reader was checked against the four real certificates of sns.us-east-2.amazonaws.com.
+- [x] S16. Sign up and sign in from the header
+  - "Sign in" and a filled "Sign up" on every page, each a small dialog with one email field. Sign-up needs no services (chosen on /manage after confirming). Sign-in for an address with no active account sends a sign-up link; the answer on screen is the same in every case. The sign-in link lands on /manage. `GET /api/whoami` drives the signed-in header and costs no database query without a cookie.
+- [x] S17. Redesign: one dense table, one stylesheet
+  - Neutral palette, one sans and one mono face, colour only for status. Home: one line, the counts, the search-or-paste field, then one row per API (checkbox, name, status dot and date, More). The same row style on /manage and /calendar. "How it works" and "What is watched" moved to /about. 28 of 28 rows fit at 1440x900.
+- [x] S18. Click to inbox
+  - Link emails were already sent at once through `ctx.waitUntil`; the cron only retries. Measured live: see `docs/run-log.md`.
 
 ## Requirement coverage
 

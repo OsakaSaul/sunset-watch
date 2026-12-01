@@ -242,3 +242,13 @@ These are the rules in scriptsold/.kiro/steering that still make sense here. The
 - Mail to hello@scriptsold.com goes through Cloudflare Email Routing to the owner's inbox and CRM, so replies to alerts and maintainer mail arrive there.
 - The footer needs the owner's postal address (now in requirement 11.4).
 - The design is for one Cron Trigger. The count of cron triggers already in the account is in the design's facts.
+
+## Amendments of 2026-12-01 (owner decisions after the first live week)
+
+R1.2a THE home page SHALL NOT ask for an email address in the page itself. A "Sign up" button in the header of every page SHALL open a small dialog with one email field; services MAY be ticked before signing up and are then confirmed with the address, and otherwise are chosen on /manage after confirming. (Amends 1.2 and 3.1: a sign-up with no services is valid.)
+
+R3.3a A "Sign in" button in the header of every page SHALL open a small dialog with one email field. THE link SHALL open /manage. WHEN the address has no active account THE system SHALL send a sign-up link instead; the answer on screen SHALL be the same in every case. Signed in, the header SHALL show the address and "Sign out". (Amends 3.3 and 3.6.)
+
+R12.1a THE design SHALL be dense and quiet: a neutral page, one sans face and one mono face for dates, colour only for status (ended red, scheduled amber, moved blue), no gradients, no emoji, no glow, no large hero. THE home page SHALL show one line, the counts, the search-or-paste field and one table row per service (checkbox, name, status dot and date, "More"), with all rows in about one screen at 1440x900. "More" SHALL open the details, source and replacement. THE same row style SHALL be used on /manage and /calendar. (Amends 12.1.)
+
+R10.4a Sign-up, sign-in and confirmation emails SHALL be sent at the moment of the click; the cron is used for alerts, digests and retries.

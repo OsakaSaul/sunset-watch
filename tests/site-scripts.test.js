@@ -28,7 +28,8 @@ function makeWin(routes = {}, hash = '') {
     calls,
     replaced,
     assigned: [],
-    location: { hash, pathname: '/x', assign(p) { win.assigned.push(p); } },
+    replacedTo: [],
+    location: { hash, pathname: '/x', assign(p) { win.assigned.push(p); }, replace(p) { win.replacedTo.push(p); } },
     history: { replaceState: (a, b, url) => replaced.push(url) },
     async fetch(url, init = {}) {
       const method = init.method || 'GET';
@@ -85,6 +86,13 @@ test('package names match the two services that record them, with the reason, an
   assert.deepEqual(matchPackages('package.json', [{ name: 'proxycurl', section: 'dependencies' }], [{ id: 'z', name: 'Z', packages: null }]), []);
 });
 
+test('install commands are matched by package name (pip, npm, pnpm, yarn), versions and flags dropped', () => {
+  assert.deepEqual(analyse('pip install -U proxycurl==2.1', registry).matches.map((m) => [m.id, m.reasons[0]]), [['proxycurl', 'package "proxycurl" in the install command']]);
+  assert.deepEqual(analyse('npm i --save clearbit@1.3.0', registry).matches.map((m) => m.id), ['clearbit-enrichment']);
+  assert.deepEqual(analyse('yarn add clearbit', registry).matches.map((m) => m.id), ['clearbit-enrichment']);
+  assert.deepEqual(analyse('npm install express', registry).matches, []);
+});
+
 test('code is matched by the engine, with line numbers that start at 1', () => {
   const code = 'import requests\nr = requests.get("https://nubela.co/proxycurl/api/v2/linkedin", headers={"Authorization": "Bearer x"})\n';
   const r = analyse(code, registry);
@@ -92,6 +100,59 @@ test('code is matched by the engine, with line numbers that start at 1', () => {
   assert.equal(r.matches[0].id, 'proxycurl');
   assert.match(r.matches[0].reasons[0], /^line 2: host nubela\.co/);
   assert.deepEqual(analyse('console.log("hello")', registry).matches, []);
+});
+
+// ---------- the header (every page) ----------
+const NEUTRAL_MSG = 'If that address can receive email, we are sending a link now.';
+test('header: Sign up opens a small dialog, sends only the address (and what is ticked), and shows the neutral answer', async () => {
+  const doc = page('about.html');
+  const win = makeWin({ 'POST /api/subscribe': { status: 202, body: { ok: true, message: NEUTRAL_MSG } }, 'GET /api/whoami': { status: 401, body: { error: 'Not signed in.' } } });
+  const { initHeader } = await import('../public/lib/header.js');
+  initHeader(doc, win);
+  await flush();
+  assert.equal(doc.getElementById('acct-out').hidden, false);
+  assert.equal(doc.getElementById('acct-in').hidden, true);
+  const ev = await doc.getElementById('open-signup').dispatch('click');
+  assert.equal(ev.defaultPrevented, true, 'the link does not navigate when scripts run');
+  assert.ok(doc.getElementById('dlg-signup').hasAttribute('open'));
+  doc.getElementById('signup-email').value = 'bad';
+  await doc.getElementById('signup-form').dispatch('submit');
+  assert.match(doc.getElementById('signup-error').textContent, /valid email address/);
+  assert.equal(win.calls.filter((c) => c.url === '/api/subscribe').length, 0);
+  doc.getElementById('signup-email').value = 'me@example.com';
+  await doc.getElementById('signup-form').dispatch('submit');
+  assert.deepEqual(JSON.parse(win.calls.find((c) => c.url === '/api/subscribe').body), { email: 'me@example.com', services: [] });
+  assert.equal(doc.getElementById('signup-result').textContent, NEUTRAL_MSG);
+});
+
+test('header: Sign in sends the address to /api/signin and shows the same neutral answer', async () => {
+  const doc = page('privacy.html');
+  const win = makeWin({ 'POST /api/signin': { status: 202, body: { ok: true, message: NEUTRAL_MSG } } });
+  const { initHeader } = await import('../public/lib/header.js');
+  initHeader(doc, win);
+  await doc.getElementById('open-signin').dispatch('click');
+  assert.ok(doc.getElementById('dlg-signin').hasAttribute('open'));
+  doc.getElementById('signin-email').value = 'me@example.com';
+  await doc.getElementById('signin-form').dispatch('submit');
+  assert.deepEqual(JSON.parse(win.calls.find((c) => c.url === '/api/signin').body), { email: 'me@example.com' });
+  assert.equal(doc.getElementById('signin-result').textContent, NEUTRAL_MSG);
+  await doc.querySelectorAll('button[data-close]').find((x) => x.getAttribute('data-close') === 'dlg-signin').dispatch('click');
+  assert.ok(!doc.getElementById('dlg-signin').hasAttribute('open'));
+});
+
+test('header: signed in shows the address and Sign out instead; Sign out ends the session', async () => {
+  const doc = page('calendar/index.html');
+  const win = makeWin({ 'GET /api/whoami': { body: { email: 'me@example.com' } }, 'POST /api/logout': { body: { ok: true } } });
+  const { initHeader } = await import('../public/lib/header.js');
+  const h = initHeader(doc, win);
+  assert.equal(await h.whoami, 'me@example.com');
+  assert.equal(doc.getElementById('acct-out').hidden, true);
+  assert.equal(doc.getElementById('acct-in').hidden, false);
+  assert.equal(doc.getElementById('acct-email').textContent, 'me@example.com');
+  assert.match(doc.getElementById('acct-email').getAttribute('aria-label'), /^me@example\.com: /);
+  await doc.getElementById('sign-out').dispatch('click');
+  assert.equal(win.calls.at(-1).url, '/api/logout');
+  assert.equal(doc.getElementById('acct-out').hidden, false);
 });
 
 // ---------- the home page ----------
@@ -102,96 +163,98 @@ function home(routes = {}, hash = '') {
   initApp(doc, win);
   return { doc, win, $: (id) => doc.getElementById(id) };
 }
-const boxFor = (doc, id) => doc.querySelector('input[data-service]') && doc.querySelectorAll('input[data-service]').find((b) => b.getAttribute('data-service') === id);
+const boxFor = (doc, id) => doc.querySelectorAll('input[data-service]').find((b) => b.getAttribute('data-service') === id);
+const shownIds = (doc) => doc.querySelectorAll('tr[data-id]').filter((tr) => !tr.hidden).map((tr) => tr.getAttribute('data-id'));
+const type = async (doc, text) => { doc.getElementById('q').value = text; await doc.getElementById('q').dispatch('input'); await flush(); await flush(); };
 
-test('home: the search filters the list and says when nothing matches', () => {
+test('home: typing a name filters the table live, and says when nothing matches', async () => {
   const { doc, $ } = home();
-  const search = $('search');
-  search.value = 'proxy';
-  search.dispatch('input');
-  const shown = doc.querySelectorAll('li[data-id]').filter((li) => !li.hidden).map((li) => li.getAttribute('data-id'));
-  assert.deepEqual(shown, ['proxycurl']);
-  search.value = 'zzzz';
-  search.dispatch('input');
+  await type(doc, 'proxy');
+  assert.deepEqual(shownIds(doc), ['proxycurl']);
+  await type(doc, 'zzzz');
   assert.equal($('no-match').hidden, false);
-  search.value = '';
-  search.dispatch('input');
-  assert.equal(doc.querySelectorAll('li[data-id]').filter((li) => li.hidden).length, 0);
+  assert.deepEqual(shownIds(doc), []);
+  await type(doc, '');
+  assert.equal(shownIds(doc).length, registry.apis.length);
+  assert.equal($('no-match').hidden, true);
 });
 
-test('home: the count follows the ticks, and a link from a service page ticks that service', () => {
-  const { doc, $ } = home({}, '#watch=proxycurl');
-  assert.equal($('selected-count').textContent, '1 service chosen');
-  boxFor(doc, 'bing-search').checked = true;
-  boxFor(doc, 'bing-search').dispatch('change');
-  assert.equal($('selected-count').textContent, '2 services chosen');
-});
-
-test('home: the paste check ticks the matches, shows why, and the page never sends the pasted text anywhere', async () => {
-  const { doc, win, $ } = home();
-  $('paste-text').value = `// ${MARKER}\nimport requests\nr = requests.get("https://nubela.co/proxycurl/api/v2/linkedin")\n`;
-  await click($('paste-run'));
+test('home: ticking shows the bar with the count; Sign up to watch these opens the dialog and sends exactly those', async () => {
+  const { doc, win, $ } = home({ 'POST /api/subscribe': { status: 202, body: { ok: true, message: NEUTRAL_MSG } } }, '#watch=proxycurl');
   await flush();
+  assert.equal($('pick-bar').hidden, false);
+  assert.equal($('selected-count').textContent, '1 chosen');
+  boxFor(doc, 'bing-search').checked = true;
+  await boxFor(doc, 'bing-search').dispatch('change');
+  assert.equal($('selected-count').textContent, '2 chosen');
+  await $('pick-go').dispatch('click');
+  assert.ok($('dlg-signup').hasAttribute('open'));
+  assert.match($('signup-intro').textContent, /^2 APIs are chosen/);
+  $('signup-email').value = 'me@example.com';
+  await $('signup-form').dispatch('submit');
+  assert.deepEqual(JSON.parse(win.calls.find((c) => c.url === '/api/subscribe').body), { email: 'me@example.com', services: ['proxycurl', 'bing-search'] });
+  await $('pick-clear').dispatch('click');
+  assert.equal($('pick-bar').hidden, true);
+});
+
+test('home: signed in, the bar adds the ticked APIs straight to the list', async () => {
+  const { doc, win, $ } = home({ 'GET /api/whoami': { body: { email: 'me@example.com' } }, 'POST /api/watch': { body: { ok: true, watches: [] } } });
+  await flush(); await flush();
+  boxFor(doc, 'proxycurl').checked = true;
+  await boxFor(doc, 'proxycurl').dispatch('change');
+  assert.equal($('pick-go').textContent, 'Add to my list');
+  await $('pick-go').dispatch('click');
+  assert.deepEqual(JSON.parse(win.calls.find((c) => c.url === '/api/watch').body), { add: ['proxycurl'] });
+  assert.match($('q-result').textContent, /Added 1 to your list/);
+});
+
+test('home: pasted code ticks the matches and shows why, and nothing typed or pasted ever reaches a request', async () => {
+  const { doc, win, $ } = home({ 'POST /api/subscribe': { status: 202, body: { ok: true, message: NEUTRAL_MSG } } });
+  await type(doc, `// ${MARKER}\nimport requests\nr = requests.get("https://nubela.co/proxycurl/api/v2/linkedin")\n`);
   assert.equal(boxFor(doc, 'proxycurl').checked, true);
-  assert.match($('paste-result').textContent, /Found 1 watched service/);
-  assert.match($('paste-result').textContent, /Proxycurl: line 3/);
-  // a person can untick and tick others
-  boxFor(doc, 'proxycurl').checked = false;
-  boxFor(doc, 'bing-search').checked = true;
-  boxFor(doc, 'bing-search').dispatch('change');
-  // submit
-  $('email').value = 'me@example.com';
-  win.routes = null;
-  const ok = makeWin({ ...REG, 'POST /api/subscribe': { status: 202, body: { ok: true, message: 'If that address can receive email, we are sending a link now.' } } });
-  initApp(doc, ok);
-  await $('watch-form').dispatch('submit');
-  await flush();
-  const all = [...win.calls, ...ok.calls];
-  for (const c of all) assert.ok(!JSON.stringify(c).includes(MARKER), `request to ${c.url} carries the pasted text`);
-  assert.deepEqual(all.map((c) => `${c.method} ${c.url}`).filter((x, i, a) => a.indexOf(x) === i).sort(), ['GET /registry.json', 'POST /api/subscribe']);
-  const sent = JSON.parse(ok.calls.find((c) => c.url === '/api/subscribe').body);
-  assert.deepEqual(sent, { email: 'me@example.com', services: ['bing-search'] });
+  assert.deepEqual(shownIds(doc), ['proxycurl']);
+  assert.match($('q-result').textContent, /Found 1 watched API, ticked: Proxycurl \(line 3/);
+  assert.equal($('q').getAttribute('rows'), '4', 'the field grows to show the code');
+  await type(doc, `${MARKER} search`);
+  await $('pick-go').dispatch('click');
+  $('signup-email').value = 'me@example.com';
+  await $('signup-form').dispatch('submit');
+  for (const c of win.calls) assert.ok(!JSON.stringify(c).includes(MARKER), `request to ${c.url} carries what was typed or pasted`);
+  assert.deepEqual([...new Set(win.calls.map((c) => `${c.method} ${c.url}`))].sort(), ['GET /api/whoami', 'GET /registry.json', 'POST /api/subscribe']);
 });
 
-test('home: a package.json and "nothing found" are reported, and "nothing found" never says the code is safe', async () => {
+test('home: a package.json and an install command are matched; "nothing found" never says the code is safe', async () => {
   const { doc, $ } = home();
-  $('paste-text').value = JSON.stringify({ dependencies: { proxycurl: '1', clearbit: '1' } });
-  await click($('paste-run'));
-  await flush();
+  await type(doc, JSON.stringify({ dependencies: { proxycurl: '1', clearbit: '1' } }));
   assert.equal(boxFor(doc, 'proxycurl').checked && boxFor(doc, 'clearbit-enrichment').checked, true);
-  $('paste-text').value = 'console.log("hi")';
-  await click($('paste-run'));
-  await flush();
-  const t = $('paste-result').textContent;
-  assert.match(t, /^No watched service was found\. Only listed services are watched/);
+  assert.equal($('pkg-note').hidden, false, 'the limit of package matching is stated');
+  await type(doc, 'pip install proxycurl');
+  assert.deepEqual(shownIds(doc), ['proxycurl'], 'a search with no name match is tried as code');
+  await type(doc, 'console.log("hi")');
+  const t = $('q-result').textContent;
+  assert.match(t, /^No watched API was found\. Only listed APIs are watched/);
   assert.match(t, /does not mean your code is safe/);
+  assert.equal(shownIds(doc).length, registry.apis.length);
 });
 
-test('home: errors are shown next to the field, in an alert, and nothing is sent when the form is incomplete', async () => {
-  const { doc, win, $ } = home();
-  await $('watch-form').dispatch('submit');
-  assert.match($('result').textContent, /Choose at least one service/);
-  assert.equal($('result').childNodes[0].getAttribute('role'), 'alert');
-  boxFor(doc, 'proxycurl').checked = true;
-  $('email').value = 'not-an-address';
-  await $('watch-form').dispatch('submit');
-  assert.equal($('email-error').hidden, false);
-  assert.match($('email-error').textContent, /valid email address/);
-  assert.equal(win.calls.filter((c) => c.url === '/api/subscribe').length, 0);
-});
-
-test('home: the server answer is shown, and a server error or a network error is explained', async () => {
-  const { doc, win, $ } = home({ 'POST /api/subscribe': { status: 429, body: { error: 'Too many requests from this network. Try again in an hour.' } } });
-  boxFor(doc, 'proxycurl').checked = true;
-  $('email').value = 'me@example.com';
-  await $('watch-form').dispatch('submit');
-  assert.match($('result').textContent, /Too many requests/);
-  const down = home({ 'POST /api/subscribe': 'network' });
-  boxFor(down.doc, 'proxycurl').checked = true;
-  down.$('email').value = 'me@example.com';
-  await down.$('watch-form').dispatch('submit');
-  assert.match(down.$('result').textContent, /could not be reached/);
-  void win;
+test('home: More opens the details of that API from the registry, as text', async () => {
+  const { doc, $ } = home();
+  await doc.querySelectorAll('button[data-more]').find((b) => b.getAttribute('data-more') === 'lusha-person-v2').dispatch('click');
+  await flush();
+  assert.ok($('dlg-more').hasAttribute('open'));
+  const text = $('more-body').textContent;
+  assert.match(text, /^Lusha Person API v2/);
+  assert.match(text, /retirement date 2026-11-30 passed; no shutdown confirmed by vendor/);
+  assert.match(text, /docs\.lusha\.com read on 2026-11-30/);
+  assert.match(text, /FoxAPIs has a matching endpoint/);
+  assert.match(text, /Lusha API V3/);
+  const links = $('more-body').querySelectorAll('a').map((x) => x.getAttribute('href'));
+  for (const h of ['/service/lusha-person-v2/', '/calendar/lusha-person-v2/', '/calendar/lusha-person-v2.ics', 'https://foxapis.com/signup?from=scriptsold']) assert.ok(links.includes(h), h);
+  for (const l of $('more-body').querySelectorAll('a')) assert.ok(l.getAttribute('title') && l.getAttribute('aria-label').includes(l.textContent), l.getAttribute('href'));
+  await doc.querySelectorAll('button[data-more]').find((b) => b.getAttribute('data-more') === 'yahoo-boss').dispatch('click');
+  await flush();
+  assert.match($('more-body').textContent, /Source/);
+  assert.match($('more-body').textContent, /No FoxAPIs equivalent is known/);
 });
 
 test('home: the request form sends only a name and an address, and shows errors by the field', async () => {
@@ -203,24 +266,23 @@ test('home: the request form sends only a name and an address, and shows errors 
   $('req-url').value = 'https://example.com/notice';
   await $('request-form').dispatch('submit');
   assert.deepEqual(JSON.parse(win.calls.at(-1).body), { name: 'Some API', url: 'https://example.com/notice' });
-  assert.match($('request-result').textContent, /Only the name and address you typed were stored/);
+  assert.match($('request-result').textContent, /only the name and address you typed/);
 });
 
 // ---------- confirm and sign-in ----------
 const TOKEN = '12.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP0';
-test('confirm: nothing is sent until the button is pressed; the token goes in the body; the fragment is cleared', async () => {
+test('confirm: nothing is sent until the button is pressed; the token goes in the body; then the list page opens', async () => {
   const doc = page('confirm.html');
-  const win = makeWin({ 'POST /api/confirm': { body: { ok: true, watches: [{}, {}] } } }, `#${TOKEN}`);
+  const win = makeWin({ 'POST /api/confirm': { body: { ok: true, watches: [] } } }, `#${TOKEN}`);
   initConfirm(doc, win);
-  assert.equal(win.calls.length, 0);
+  assert.equal(win.calls.filter((c) => c.url === '/api/confirm').length, 0);
   assert.equal(doc.getElementById('confirm-btn').hidden, false);
   await click(doc.getElementById('confirm-btn'));
-  assert.equal(win.calls.length, 1);
-  assert.deepEqual(JSON.parse(win.calls[0].body), { token: TOKEN });
-  assert.ok(!win.calls[0].url.includes(TOKEN), 'not in the address');
-  assert.deepEqual(win.replaced, ['/x']);
-  assert.match(doc.getElementById('confirm-result').textContent, /You are confirmed.*any of the 2 services/);
-  assert.equal(doc.getElementById('confirm-after').hidden, false);
+  const call = win.calls.find((c) => c.url === '/api/confirm');
+  assert.deepEqual(JSON.parse(call.body), { token: TOKEN });
+  assert.ok(!call.url.includes(TOKEN), 'not in the address');
+  assert.deepEqual(win.replaced, ['/x'], 'the fragment is cleared');
+  assert.deepEqual(win.assigned, ['/manage#welcome']);
 });
 
 test('confirm: no link, and an expired link, explain what to do', async () => {
@@ -233,83 +295,97 @@ test('confirm: no link, and an expired link, explain what to do', async () => {
   initConfirm(doc, win);
   await click(doc.getElementById('confirm-btn'));
   assert.match(doc.getElementById('confirm-result').textContent, /expired or was already used/);
-  assert.equal(doc.getElementById('confirm-result').childNodes[0].getAttribute('role'), 'alert');
   assert.equal(doc.getElementById('confirm-missing').hidden, false);
+  assert.deepEqual(win.assigned, []);
 });
 
-test('sign-in: asking for a link, the neutral answer, the link button, and the move to the list page', async () => {
+test('/signin: the page form sends a link; an old /signin#<token> link is sent on to /manage', async () => {
   const ask = page('signin.html');
-  const w1 = makeWin({ 'POST /api/signin': { status: 202, body: { ok: true, message: 'If that address can receive email, we are sending a link now.' } } });
+  const w1 = makeWin({ 'POST /api/signin': { status: 202, body: { ok: true, message: NEUTRAL_MSG } } });
   initSignin(ask, w1);
-  assert.equal(ask.getElementById('signin-link').hidden, true);
-  ask.getElementById('signin-email').value = 'bad';
-  await ask.getElementById('signin-form').dispatch('submit');
-  assert.equal(w1.calls.length, 0);
-  assert.equal(ask.getElementById('signin-error').hidden, false);
-  ask.getElementById('signin-email').value = 'me@example.com';
-  await ask.getElementById('signin-form').dispatch('submit');
-  assert.match(ask.getElementById('signin-result').textContent, /we are sending a link/);
-  const use = page('signin.html');
-  const w2 = makeWin({ 'POST /api/session': { body: { ok: true } } }, `#${TOKEN}`);
-  initSignin(use, w2);
-  assert.equal(use.getElementById('signin-ask').hidden, true);
+  ask.getElementById('page-signin-email').value = 'me@example.com';
+  await ask.getElementById('page-signin-form').dispatch('submit');
+  assert.deepEqual(JSON.parse(w1.calls.find((c) => c.url === '/api/signin').body), { email: 'me@example.com' });
+  assert.equal(ask.getElementById('page-signin-result').textContent, NEUTRAL_MSG);
+  const old = page('signin.html');
+  const w2 = makeWin({}, `#${TOKEN}`);
+  initSignin(old, w2);
+  assert.deepEqual(w2.replacedTo, [`/manage#signin=${TOKEN}`]);
   assert.equal(w2.calls.length, 0);
-  await click(use.getElementById('signin-btn'));
-  assert.deepEqual(JSON.parse(w2.calls[0].body), { token: TOKEN });
-  assert.deepEqual(w2.assigned, ['/manage']);
-  assert.deepEqual(w2.replaced, ['/x']);
 });
 
 // ---------- manage ----------
 const ME = { email: 'me@example.com', watches: [{ id: 'proxycurl', name: 'Proxycurl', status: 'ended', date: '2025-07-04' }], sent: [{ sent_at: '2026-12-02T01:05:00.000Z', items: [{ service: 'Proxycurl', change: 'New end date' }] }] };
-test('manage: signed out shows the sign-in link; signed in shows the list, what was sent, and changes it', async () => {
+test('manage: a sign-in link shows one button; nothing is used until it is pressed; then the list opens', async () => {
+  const doc = page('manage.html');
+  let signedIn = false;
+  const win = makeWin({ 'POST /api/session': () => { signedIn = true; return { body: { ok: true } }; }, 'GET /api/me': () => (signedIn ? { body: ME } : { status: 401, body: { error: 'x' } }), 'GET /api/whoami': () => (signedIn ? { body: { email: ME.email } } : { status: 401, body: {} }) }, `#signin=${TOKEN}`);
+  initManage(doc, win);
+  await flush();
+  assert.equal(doc.getElementById('manage-link').hidden, false);
+  assert.equal(win.calls.filter((c) => c.url === '/api/session').length, 0, 'not used until pressed');
+  await click(doc.getElementById('signin-btn'));
+  await flush(); await flush();
+  assert.deepEqual(JSON.parse(win.calls.find((c) => c.url === '/api/session').body), { token: TOKEN });
+  assert.deepEqual(win.replaced, ['/x']);
+  assert.equal(doc.getElementById('manage-signedin').hidden, false);
+  assert.equal(doc.getElementById('acct-email').textContent, 'me@example.com', 'the header follows');
+});
+
+test('manage: the same table of every API; ticks are the list and each tick is saved at once', async () => {
+  const doc = page('manage.html');
+  const win = makeWin({ ...REG, 'GET /api/me': { body: ME }, 'POST /api/watch': { body: { ok: true, watches: [] } } }, '#welcome');
+  initManage(doc, win);
+  await flush(); await flush();
+  assert.equal(doc.getElementById('manage-signedin').hidden, false);
+  assert.equal(doc.getElementById('manage-welcome').hidden, false);
+  assert.equal(doc.getElementById('manage-email').textContent, 'me@example.com');
+  assert.equal(doc.querySelectorAll('input[data-service]').length, registry.apis.length);
+  assert.equal(boxFor(doc, 'proxycurl').checked, true);
+  assert.equal(boxFor(doc, 'bing-search').checked, false);
+  assert.match(doc.getElementById('watch-count').textContent, /You watch 1 API\./);
+  boxFor(doc, 'bing-search').checked = true;
+  await boxFor(doc, 'bing-search').dispatch('change');
+  assert.deepEqual(JSON.parse(win.calls.at(-1).body), { add: ['bing-search'] });
+  assert.match(doc.getElementById('watch-count').textContent, /You watch 2 APIs/);
+  boxFor(doc, 'proxycurl').checked = false;
+  await boxFor(doc, 'proxycurl').dispatch('change');
+  assert.deepEqual(JSON.parse(win.calls.at(-1).body), { remove: ['proxycurl'] });
+  assert.match(doc.getElementById('sent-list').textContent, /2026-12-02: Proxycurl\. New end date/);
+  doc.getElementById('mq').value = 'bing';
+  await doc.getElementById('mq').dispatch('input');
+  assert.deepEqual(doc.querySelectorAll('tr[data-id]').filter((tr) => !tr.hidden).map((tr) => tr.getAttribute('data-id')), ['bing-search']);
+});
+
+test('manage: a save that fails puts the tick back and says why', async () => {
+  const doc = page('manage.html');
+  const win = makeWin({ 'GET /api/me': { body: ME }, 'POST /api/watch': { status: 400, body: { error: 'One of those services is not on the list.' } } });
+  initManage(doc, win);
+  await flush(); await flush();
+  boxFor(doc, 'bing-search').checked = true;
+  await boxFor(doc, 'bing-search').dispatch('change');
+  assert.equal(boxFor(doc, 'bing-search').checked, false);
+  assert.equal(doc.getElementById('manage-error').hidden, false);
+});
+
+test('manage: signed out says so; deleting needs the box ticked; a stranger\u2019s text is shown as text', async () => {
   const out = page('manage.html');
   initManage(out, makeWin({ 'GET /api/me': { status: 401, body: { error: 'Sign in to see your list.' } } }));
   await flush();
   assert.equal(out.getElementById('manage-signedout').hidden, false);
   assert.equal(out.getElementById('manage-signedin').hidden, true);
-
   const doc = page('manage.html');
-  const win = makeWin({
-    ...REG,
-    'GET /api/me': { body: ME },
-    'POST /api/watch': (init) => ({ body: { ok: true, watches: JSON.parse(init.body).add ? [...ME.watches, { id: 'bing-search', name: 'Bing Search', status: 'ended', date: '2025-08-11' }] : [] } }),
-  });
+  const win = makeWin({ 'GET /api/me': { body: { ...ME, email: '<b>x</b>@example.com' } }, 'DELETE /api/me': { body: { ok: true } } });
   initManage(doc, win);
-  await flush();
-  await flush();
-  assert.equal(doc.getElementById('manage-signedin').hidden, false);
-  assert.equal(doc.getElementById('manage-email').textContent, 'me@example.com');
-  assert.match(doc.getElementById('watch-list').textContent, /Proxycurl \(ended 2025-07-04\)/);
-  assert.match(doc.getElementById('sent-list').textContent, /2026-12-02: Proxycurl\. New end date/);
-  const options = doc.getElementById('add-select').childNodes.map((o) => o.getAttribute('value'));
-  assert.ok(options.includes('bing-search') && !options.includes('proxycurl'));
-  doc.getElementById('add-select').value = 'bing-search';
-  await click(doc.getElementById('add-btn'));
-  assert.deepEqual(JSON.parse(win.calls.at(-1).body), { add: ['bing-search'] });
-  assert.match(doc.getElementById('watch-list').textContent, /Bing Search/);
-  await click(doc.querySelector('button[data-remove]'));
-  assert.deepEqual(JSON.parse(win.calls.at(-1).body), { remove: ['proxycurl'] });
-  assert.equal(doc.getElementById('watch-empty').hidden, false);
-});
-
-test('manage: deleting the account needs the box ticked first; a stranger\u2019s text is shown as text', async () => {
-  const doc = page('manage.html');
-  const win = makeWin({ ...REG, 'GET /api/me': { body: { ...ME, email: '<b>x</b>@example.com' } }, 'DELETE /api/me': { body: { ok: true } }, 'POST /api/logout': { body: { ok: true } } });
-  initManage(doc, win);
-  await flush();
-  await flush();
+  await flush(); await flush();
   assert.equal(doc.getElementById('manage-email').textContent, '<b>x</b>@example.com');
   await click(doc.getElementById('delete-btn'));
   assert.equal(win.calls.filter((c) => c.method === 'DELETE').length, 0);
   assert.match(doc.getElementById('manage-error').textContent, /Tick the box/);
   doc.getElementById('delete-ok').checked = true;
   await click(doc.getElementById('delete-btn'));
-  assert.deepEqual(JSON.parse(win.calls.at(-1).body), { confirm: true });
+  assert.deepEqual(JSON.parse(win.calls.find((c) => c.method === 'DELETE').body), { confirm: true });
   assert.match(doc.getElementById('manage-result').textContent, /deleted/);
-  assert.equal(doc.getElementById('manage-signedin').hidden, true);
-  await click(doc.getElementById('logout-btn'));
-  assert.equal(win.calls.at(-1).url, '/api/logout');
 });
 
 // ---------- service page and the rechecks route ----------

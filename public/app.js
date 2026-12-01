@@ -1,116 +1,119 @@
-// The home page: filter the list, run the paste check, send the choices with an email address.
-// The paste box is read only inside paste.js. This file never touches its value.
-import { analysePage } from './paste.js';
+// The home page: one table of every API. Typing filters it, pasting code ticks the APIs the code calls, "More" opens
+// the details, and ticking shows a bar that signs you up for exactly those (or adds them to your list when signed in).
+// The search-or-paste field is read only inside paste.js. This file never touches its value.
+import { analyseField, clearField, fieldMode, fitField, onFieldInput, searchTerm } from './paste.js';
 import { boot, callApi, clearError, loadJson, showError } from './lib/api.js';
+import { initHeader } from './lib/header.js';
+import { showMore } from './lib/more.js';
 export function init(doc, win) {
+  const $ = (id) => doc.getElementById(id);
   const boxes = [...doc.querySelectorAll('input[data-service]')];
-  const items = [...doc.querySelectorAll('li[data-id]')];
-  const count = doc.getElementById('selected-count');
+  const rows = [...doc.querySelectorAll('tr[data-id]')];
   const chosen = () => boxes.filter((b) => b.checked).map((b) => b.getAttribute('data-service'));
-  const updateCount = () => {
+  const header = initHeader(doc, win, { services: chosen });
+  let signedIn = false;
+  header.whoami.then((email) => { signedIn = Boolean(email); updateBar(); });
+  let registry = null;
+  const reg = async () => (registry ||= await loadJson(win, '/registry.json'));
+  // ---- ticking ----
+  const bar = $('pick-bar');
+  const count = $('selected-count');
+  const go = $('pick-go');
+  function updateBar() {
     const n = chosen().length;
-    count.textContent = `${n} ${n === 1 ? 'service' : 'services'} chosen`;
-  };
-  for (const b of boxes) b.addEventListener('change', updateCount);
-  // search
-  const search = doc.getElementById('search');
-  const none = doc.getElementById('no-match');
-  search.addEventListener('input', () => {
-    const q = search.value.trim().toLowerCase();
-    let shown = 0;
-    for (const li of items) {
-      const hit = !q || li.getAttribute('data-name').includes(q) || li.getAttribute('data-id').includes(q);
-      li.hidden = !hit;
-      if (hit) shown += 1;
-    }
-    none.hidden = shown > 0;
-  });
-  // a link from a service page: /#watch=<id>
-  const m = /^#watch=([a-z0-9-]+)$/.exec((win.location && win.location.hash) || '');
-  if (m) {
-    const box = boxes.find((b) => b.getAttribute('data-service') === m[1]);
-    if (box) box.checked = true;
-    updateCount();
+    count.textContent = `${n} chosen`;
+    bar.hidden = n === 0;
+    const text = signedIn ? 'Add to my list' : 'Sign up to watch these';
+    go.textContent = text;
+    go.setAttribute('aria-label', `${text}: get an email when one of the chosen APIs changes`);
   }
-  // paste check
-  const pasteResult = doc.getElementById('paste-result');
-  doc.getElementById('paste-run').addEventListener('click', async () => {
-    pasteResult.replaceChildren();
-    let registry;
-    try {
-      registry = await loadJson(win, '/registry.json');
-    } catch {
-      const p = doc.createElement('p');
-      p.className = 'error';
-      p.setAttribute('role', 'alert');
-      p.textContent = 'The list of services could not be loaded, so your code was not checked. Reload the page and try again.';
-      pasteResult.append(p);
-      pasteResult.focus();
-      return;
-    }
-    const { kind, matches } = analysePage(doc, registry);
-    const head = doc.createElement('p');
-    if (!matches.length) {
-      head.textContent = 'No watched service was found. Only listed services are watched, so this does not mean your code is safe.';
-      pasteResult.append(head);
-    } else {
-      head.textContent = `Found ${matches.length} watched ${matches.length === 1 ? 'service' : 'services'} (${kind}). They are ticked below. You can untick any of them or tick others by hand.`;
-      const ul = doc.createElement('ul');
-      ul.className = 'plain';
-      for (const hit of matches) {
-        const li = doc.createElement('li');
-        li.textContent = `${hit.name}: ${hit.reasons.join('; ')}`;
-        ul.append(li);
-        const box = boxes.find((b) => b.getAttribute('data-service') === hit.id);
-        if (box) box.checked = true;
-      }
-      pasteResult.append(head, ul);
-      updateCount();
-    }
-    pasteResult.focus();
-  });
-  // subscribe
-  const form = doc.getElementById('watch-form');
-  const email = doc.getElementById('email');
-  const emailError = doc.getElementById('email-error');
-  const result = doc.getElementById('result');
-  const subscribeBtn = doc.getElementById('subscribe-btn');
-  const say = (target, text, isError) => {
-    const p = doc.createElement('p');
-    if (isError) { p.className = 'error'; p.setAttribute('role', 'alert'); }
-    p.textContent = text;
-    target.replaceChildren(p);
-    target.focus();
-  };
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    clearError(emailError);
-    result.replaceChildren();
+  for (const b of boxes) b.addEventListener('change', updateBar);
+  $('pick-clear').addEventListener('click', () => { for (const b of boxes) b.checked = false; updateBar(); });
+  go.addEventListener('click', async () => {
     const ids = chosen();
-    if (!ids.length) { say(result, 'Choose at least one service to watch, from the list above.', true); return; }
-    const address = email.value.trim();
-    if (!address || !address.includes('@')) { showError(emailError, 'Enter a valid email address, for example name@example.com.'); email.focus(); return; }
-    subscribeBtn.setAttribute('disabled', '');
-    const res = await callApi(win, 'POST', '/api/subscribe', { email: address, services: ids });
-    subscribeBtn.removeAttribute('disabled');
-    if (!res.ok) {
-      if (res.status === 400 && /email/i.test(res.error)) { showError(emailError, res.error); email.focus(); } else say(result, res.error, true);
-      return;
-    }
-    say(result, res.data.message, false);
+    if (!ids.length) return;
+    if (!signedIn) { header.openSignup(`${ids.length} ${ids.length === 1 ? 'API is' : 'APIs are'} chosen. We email you a link; they are watched once you open it.`); return; }
+    const res = await callApi(win, 'POST', '/api/watch', { add: ids });
+    say(res.ok ? `Added ${ids.length} to your list.` : res.error, !res.ok);
   });
-  // request a service
-  const rform = doc.getElementById('request-form');
-  const nameEl = doc.getElementById('req-name');
-  const urlEl = doc.getElementById('req-url');
-  const nameErr = doc.getElementById('req-name-error');
-  const urlErr = doc.getElementById('req-url-error');
-  const rresult = doc.getElementById('request-result');
+  const m = /^#watch=([a-z0-9-]+)$/.exec((win.location && win.location.hash) || '');
+  if (m) { const box = boxes.find((b) => b.getAttribute('data-service') === m[1]); if (box) box.checked = true; updateBar(); }
+  // ---- search or paste ----
+  const result = $('q-result');
+  const none = $('no-match');
+  const clear = $('q-clear');
+  const pkgNote = $('pkg-note');
+  const say = (text, isError) => {
+    result.replaceChildren();
+    if (!text) return;
+    const span = doc.createElement('span');
+    if (isError) { span.className = 'error'; span.setAttribute('role', 'alert'); }
+    span.textContent = text;
+    result.append(span);
+  };
+  const showRows = (keep) => {
+    let shown = 0;
+    for (const tr of rows) { const on = keep(tr); tr.hidden = !on; if (on) shown += 1; }
+    none.hidden = shown > 0;
+    return shown;
+  };
+  const markHits = (ids) => { for (const tr of rows) tr.classList[ids.has(tr.getAttribute('data-id')) ? 'add' : 'remove']('hit'); };
+  async function tickMatches(found, kind) {
+    const ids = new Set(found.map((x) => x.id));
+    for (const b of boxes) if (ids.has(b.getAttribute('data-service'))) b.checked = true;
+    markHits(ids);
+    showRows((tr) => ids.has(tr.getAttribute('data-id')));
+    pkgNote.hidden = !(kind === 'package.json' || kind === 'requirements.txt');
+    say(`Found ${found.length} watched ${found.length === 1 ? 'API' : 'APIs'}, ticked: ${found.map((x) => `${x.name} (${x.reasons[0]})`).join('; ')}. Untick any you do not use.`);
+    updateBar();
+  }
+  async function onInput() {
+    const mode = fieldMode(doc);
+    fitField(doc, mode);
+    clear.hidden = mode === 'empty';
+    pkgNote.hidden = true;
+    markHits(new Set());
+    if (mode === 'empty') { showRows(() => true); say(''); return; }
+    if (mode === 'search') {
+      const term = searchTerm(doc);
+      const shown = showRows((tr) => tr.getAttribute('data-name').includes(term) || tr.getAttribute('data-id').includes(term));
+      say('');
+      if (shown) return;
+      // a package name or an install command is a search with no name match: try it as code
+    }
+    let r;
+    try { r = await reg(); } catch { say('The list of APIs could not be loaded, so the text was not checked. Reload the page and try again.', true); return; }
+    const { kind, matches } = analyseField(doc, r);
+    if (matches.length) { await tickMatches(matches, kind); return; }
+    if (mode === 'search') { showRows(() => false); say(''); return; } // "No API in the list matches" is shown
+    showRows(() => true);
+    none.hidden = true;
+    say('No watched API was found. Only listed APIs are watched, so this does not mean your code is safe.');
+  }
+  onFieldInput(doc, onInput);
+  clear.addEventListener('click', () => { clearField(doc); onInput(); });
+  // ---- More ----
+  for (const b of doc.querySelectorAll('button[data-more]')) {
+    b.addEventListener('click', async () => {
+      try {
+        const r = await reg();
+        const api = r.apis.find((x) => x.id === b.getAttribute('data-more'));
+        if (api) showMore(doc, api, r.foxapis_key_url);
+      } catch { win.location.assign(`/service/${b.getAttribute('data-more')}/`); }
+    });
+  }
+  // ---- missing an API? ----
+  const rform = $('request-form');
+  const nameEl = $('req-name');
+  const urlEl = $('req-url');
+  const nameErr = $('req-name-error');
+  const urlErr = $('req-url-error');
+  const rresult = $('request-result');
   rform.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearError(nameErr);
     clearError(urlErr);
-    rresult.replaceChildren();
+    rresult.textContent = '';
     const body = { name: nameEl.value.trim() };
     if (urlEl.value.trim()) body.url = urlEl.value.trim();
     const res = await callApi(win, 'POST', '/api/requests', body);
@@ -118,9 +121,10 @@ export function init(doc, win) {
       if (/address/i.test(res.error) && !/name of the service/i.test(res.error)) { showError(urlErr, res.error); urlEl.focus(); } else { showError(nameErr, res.error); nameEl.focus(); }
       return;
     }
-    say(rresult, 'Thank you. The request was saved. Only the name and address you typed were stored.', false);
+    rresult.textContent = 'Thank you. Saved: only the name and address you typed.';
     nameEl.value = '';
     urlEl.value = '';
   });
+  return { header };
 }
 boot(init);

@@ -4,50 +4,252 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your list | Sunset Watch</title>
-<meta name="description" content="See and change the services you watch.">
+<meta name="description" content="See and change the APIs you watch.">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
-<header class="top">
-<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a> <span>by Scriptsold</span></p>
-<nav aria-label="Main"><ul><li><a href="/" title="Choose the services to watch" aria-label="Home: Choose the services to watch">Home</a></li><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/manage" title="See and change the services you watch" aria-label="Your list: See and change the services you watch">Your list</a></li><li><a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a></li><li><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a></li></ul></nav>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a></p>
+<nav aria-label="Main"><ul><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a></li></ul></nav>
+<div class="account">
+<span id="acct-out"><a href="/signin" id="open-signin" class="btn-quiet" title="Get a link by email that opens your list" aria-label="Sign in: Get a link by email that opens your list">Sign in</a> <a href="/signin" id="open-signup" class="btn" title="Get API shutdown alerts by email" aria-label="Sign up: Get API shutdown alerts by email">Sign up</a></span>
+<span id="acct-in" hidden><a href="/manage" id="acct-email" class="acct-email" title="See and change the APIs you watch" aria-label="Your list: See and change the APIs you watch">Your list</a> <button type="button" id="sign-out" class="btn-quiet" title="End this sign-in on this device" aria-label="Sign out: End this sign-in on this device">Sign out</button></span>
+</div>
+</div>
 </header>
 <main id="main-content">
 <h1>Your list</h1>
-<p id="manage-loading">Loading your list.</p>
+<p id="manage-loading" class="muted">Loading your list.</p>
+<section id="manage-link" hidden>
+<p>Press the button to sign in on this device. The link works once and only for a short time.</p>
+<p><button type="button" id="signin-btn" class="btn" title="Open your list on this device" aria-label="Sign in: Open your list on this device">Sign in</button></p>
+</section>
 <section id="manage-signedout" hidden>
-<p>You are not signed in. <a href="/signin" title="Ask for a link by email that signs you in" aria-label="Get a sign-in link: Ask for a link by email that signs you in">Get a sign-in link</a> to see and change your list.</p>
+<p>You are not signed in. Use Sign in at the top of the page; we email you a link that opens this list.</p>
 </section>
 <div id="manage-signedin" hidden>
-<p>Signed in as <strong id="manage-email"></strong>.</p>
-<section aria-labelledby="mw-h"><h2 id="mw-h">Services you watch</h2>
-<ul id="watch-list" class="plain"></ul>
-<p id="watch-empty" hidden>You are not watching any service.</p>
-<div class="field"><label for="add-select">Add a service</label>
-<select id="add-select" title="Choose a service to add to your list" aria-label="Add a service: choose a service to add to your list"></select></div>
-<p><button type="button" id="add-btn" title="Watch the service chosen above" aria-label="Add to my list: Watch the service chosen above">Add to my list</button></p>
+<p id="manage-welcome" class="note-ok" hidden>Your email is confirmed. Tick the APIs you want to watch; each tick is saved at once.</p>
+<p class="sub">Signed in as <strong id="manage-email"></strong>. <span id="watch-count"></span> Each tick is saved at once.</p>
+<div class="q"><label for="mq" class="vh">Filter the list by name</label>
+<input type="search" id="mq" autocomplete="off" placeholder="Filter by name" title="Type part of an API name to filter the list" aria-label="Filter the list by name: type part of an API name"></div>
 <p class="error" id="manage-error" role="alert" hidden></p>
-</section>
+<table class="svc" id="m-table">
+<caption class="vh">Every watched API. Ticked ones are on your list.</caption>
+<thead><tr><th scope="col" class="c-check"><span class="vh">Watch</span></th><th scope="col">API</th><th scope="col">Status</th><th scope="col" class="c-more"><span class="vh">Details</span></th></tr></thead>
+<tbody>
+<tr data-id="proxycurl" data-name="proxycurl">
+<td class="c-check"><input type="checkbox" id="m-proxycurl" data-service="proxycurl" title="Watch Proxycurl" aria-label="Watch Proxycurl (ended 2025-07-04)"></td>
+<td class="c-name"><label for="m-proxycurl">Proxycurl</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-07-04">2025-07-04</time></td>
+<td class="c-more"><button type="button" class="more" data-more="proxycurl" title="Details, source and replacement for Proxycurl" aria-label="More: Details, source and replacement for Proxycurl">More</button></td>
+</tr>
+<tr data-id="clearbit-logo" data-name="clearbit logo api">
+<td class="c-check"><input type="checkbox" id="m-clearbit-logo" data-service="clearbit-logo" title="Watch Clearbit Logo API" aria-label="Watch Clearbit Logo API (ended 2025-12-08)"></td>
+<td class="c-name"><label for="m-clearbit-logo">Clearbit Logo API</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-12-08">2025-12-08</time></td>
+<td class="c-more"><button type="button" class="more" data-more="clearbit-logo" title="Details, source and replacement for Clearbit Logo API" aria-label="More: Details, source and replacement for Clearbit Logo API">More</button></td>
+</tr>
+<tr data-id="clearbit-enrichment" data-name="clearbit enrichment">
+<td class="c-check"><input type="checkbox" id="m-clearbit-enrichment" data-service="clearbit-enrichment" title="Watch Clearbit Enrichment" aria-label="Watch Clearbit Enrichment (moved, no end date published)"></td>
+<td class="c-name"><label for="m-clearbit-enrichment">Clearbit Enrichment</label></td>
+<td class="c-status"><span class="dot moved" aria-hidden="true"></span><span class="st moved">moved</span> <span class="d muted">no end date</span></td>
+<td class="c-more"><button type="button" class="more" data-more="clearbit-enrichment" title="Details, source and replacement for Clearbit Enrichment" aria-label="More: Details, source and replacement for Clearbit Enrichment">More</button></td>
+</tr>
+<tr data-id="bing-search" data-name="bing search apis">
+<td class="c-check"><input type="checkbox" id="m-bing-search" data-service="bing-search" title="Watch Bing Search APIs" aria-label="Watch Bing Search APIs (ended 2025-08-11)"></td>
+<td class="c-name"><label for="m-bing-search">Bing Search APIs</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-08-11">2025-08-11</time></td>
+<td class="c-more"><button type="button" class="more" data-more="bing-search" title="Details, source and replacement for Bing Search APIs" aria-label="More: Details, source and replacement for Bing Search APIs">More</button></td>
+</tr>
+<tr data-id="instagram-basic-display" data-name="instagram basic display api">
+<td class="c-check"><input type="checkbox" id="m-instagram-basic-display" data-service="instagram-basic-display" title="Watch Instagram Basic Display API" aria-label="Watch Instagram Basic Display API (ended 2024-12-04)"></td>
+<td class="c-name"><label for="m-instagram-basic-display">Instagram Basic Display API</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-12-04">2024-12-04</time></td>
+<td class="c-more"><button type="button" class="more" data-more="instagram-basic-display" title="Details, source and replacement for Instagram Basic Display API" aria-label="More: Details, source and replacement for Instagram Basic Display API">More</button></td>
+</tr>
+<tr data-id="reversecontact-legacy" data-name="reverse contact legacy person routes">
+<td class="c-check"><input type="checkbox" id="m-reversecontact-legacy" data-service="reversecontact-legacy" title="Watch Reverse Contact legacy person routes" aria-label="Watch Reverse Contact legacy person routes (ended 2026-10-13)"></td>
+<td class="c-name"><label for="m-reversecontact-legacy">Reverse Contact legacy person routes</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2026-10-13">2026-10-13</time></td>
+<td class="c-more"><button type="button" class="more" data-more="reversecontact-legacy" title="Details, source and replacement for Reverse Contact legacy person routes" aria-label="More: Details, source and replacement for Reverse Contact legacy person routes">More</button></td>
+</tr>
+<tr data-id="reversecontact-activities" data-name="reverse contact activities">
+<td class="c-check"><input type="checkbox" id="m-reversecontact-activities" data-service="reversecontact-activities" title="Watch Reverse Contact Activities" aria-label="Watch Reverse Contact Activities (ended 2026-07-01)"></td>
+<td class="c-name"><label for="m-reversecontact-activities">Reverse Contact Activities</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2026-07-01">2026-07-01</time></td>
+<td class="c-more"><button type="button" class="more" data-more="reversecontact-activities" title="Details, source and replacement for Reverse Contact Activities" aria-label="More: Details, source and replacement for Reverse Contact Activities">More</button></td>
+</tr>
+<tr data-id="dataforseo-pinterest" data-name="dataforseo pinterest and social media apis">
+<td class="c-check"><input type="checkbox" id="m-dataforseo-pinterest" data-service="dataforseo-pinterest" title="Watch DataForSEO Pinterest and Social Media APIs" aria-label="Watch DataForSEO Pinterest and Social Media APIs (ended 2026-09-16)"></td>
+<td class="c-name"><label for="m-dataforseo-pinterest">DataForSEO Pinterest and Social Media APIs</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2026-09-16">2026-09-16</time></td>
+<td class="c-more"><button type="button" class="more" data-more="dataforseo-pinterest" title="Details, source and replacement for DataForSEO Pinterest and Social Media APIs" aria-label="More: Details, source and replacement for DataForSEO Pinterest and Social Media APIs">More</button></td>
+</tr>
+<tr data-id="lusha-person-v2" data-name="lusha person api v2">
+<td class="c-check"><input type="checkbox" id="m-lusha-person-v2" data-service="lusha-person-v2" title="Watch Lusha Person API v2" aria-label="Watch Lusha Person API v2 (ends 2026-11-30)"></td>
+<td class="c-name"><label for="m-lusha-person-v2">Lusha Person API v2</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2026-11-30">2026-11-30</time></td>
+<td class="c-more"><button type="button" class="more" data-more="lusha-person-v2" title="Details, source and replacement for Lusha Person API v2" aria-label="More: Details, source and replacement for Lusha Person API v2">More</button></td>
+</tr>
+<tr data-id="google-custom-search" data-name="google custom search json api">
+<td class="c-check"><input type="checkbox" id="m-google-custom-search" data-service="google-custom-search" title="Watch Google Custom Search JSON API" aria-label="Watch Google Custom Search JSON API (ends 2027-01-01)"></td>
+<td class="c-name"><label for="m-google-custom-search">Google Custom Search JSON API</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-01-01">2027-01-01</time></td>
+<td class="c-more"><button type="button" class="more" data-more="google-custom-search" title="Details, source and replacement for Google Custom Search JSON API" aria-label="More: Details, source and replacement for Google Custom Search JSON API">More</button></td>
+</tr>
+<tr data-id="google-plus-api" data-name="google+ api">
+<td class="c-check"><input type="checkbox" id="m-google-plus-api" data-service="google-plus-api" title="Watch Google+ API" aria-label="Watch Google+ API (ended 2019-03-07)"></td>
+<td class="c-name"><label for="m-google-plus-api">Google+ API</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2019-03-07">2019-03-07</time></td>
+<td class="c-more"><button type="button" class="more" data-more="google-plus-api" title="Details, source and replacement for Google+ API" aria-label="More: Details, source and replacement for Google+ API">More</button></td>
+</tr>
+<tr data-id="x-v11-search" data-name="x api v1.1 search endpoints">
+<td class="c-check"><input type="checkbox" id="m-x-v11-search" data-service="x-v11-search" title="Watch X API v1.1 search endpoints" aria-label="Watch X API v1.1 search endpoints (moved, no end date published)"></td>
+<td class="c-name"><label for="m-x-v11-search">X API v1.1 search endpoints</label></td>
+<td class="c-status"><span class="dot moved" aria-hidden="true"></span><span class="st moved">moved</span> <span class="d muted">no end date</span></td>
+<td class="c-more"><button type="button" class="more" data-more="x-v11-search" title="Details, source and replacement for X API v1.1 search endpoints" aria-label="More: Details, source and replacement for X API v1.1 search endpoints">More</button></td>
+</tr>
+<tr data-id="x-v11-statuses-filter" data-name="x api v1.1 statuses/filter stream">
+<td class="c-check"><input type="checkbox" id="m-x-v11-statuses-filter" data-service="x-v11-statuses-filter" title="Watch X API v1.1 statuses/filter stream" aria-label="Watch X API v1.1 statuses/filter stream (moved, no end date published)"></td>
+<td class="c-name"><label for="m-x-v11-statuses-filter">X API v1.1 statuses/filter stream</label></td>
+<td class="c-status"><span class="dot moved" aria-hidden="true"></span><span class="st moved">moved</span> <span class="d muted">no end date</span></td>
+<td class="c-more"><button type="button" class="more" data-more="x-v11-statuses-filter" title="Details, source and replacement for X API v1.1 statuses/filter stream" aria-label="More: Details, source and replacement for X API v1.1 statuses/filter stream">More</button></td>
+</tr>
+<tr data-id="x-v11-legacy-dm" data-name="x api v1.1 legacy direct message endpoints">
+<td class="c-check"><input type="checkbox" id="m-x-v11-legacy-dm" data-service="x-v11-legacy-dm" title="Watch X API v1.1 legacy Direct Message endpoints" aria-label="Watch X API v1.1 legacy Direct Message endpoints (ended 2018-09-17)"></td>
+<td class="c-name"><label for="m-x-v11-legacy-dm">X API v1.1 legacy Direct Message endpoints</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2018-09-17">2018-09-17</time></td>
+<td class="c-more"><button type="button" class="more" data-more="x-v11-legacy-dm" title="Details, source and replacement for X API v1.1 legacy Direct Message endpoints" aria-label="More: Details, source and replacement for X API v1.1 legacy Direct Message endpoints">More</button></td>
+</tr>
+<tr data-id="x-v11-help-configuration" data-name="x api v1.1 help/configuration">
+<td class="c-check"><input type="checkbox" id="m-x-v11-help-configuration" data-service="x-v11-help-configuration" title="Watch X API v1.1 help/configuration" aria-label="Watch X API v1.1 help/configuration (ended 2021-06-18)"></td>
+<td class="c-name"><label for="m-x-v11-help-configuration">X API v1.1 help/configuration</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2021-06-18">2021-06-18</time></td>
+<td class="c-more"><button type="button" class="more" data-more="x-v11-help-configuration" title="Details, source and replacement for X API v1.1 help/configuration" aria-label="More: Details, source and replacement for X API v1.1 help/configuration">More</button></td>
+</tr>
+<tr data-id="instagram-legacy-api" data-name="instagram api platform (legacy, api.instagram.com/v1)">
+<td class="c-check"><input type="checkbox" id="m-instagram-legacy-api" data-service="instagram-legacy-api" title="Watch Instagram API Platform (legacy, api.instagram.com/v1)" aria-label="Watch Instagram API Platform (legacy, api.instagram.com/v1) (ended 2020-06-29)"></td>
+<td class="c-name"><label for="m-instagram-legacy-api">Instagram API Platform (legacy, api.instagram.com/v1)</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2020-06-29">2020-06-29</time></td>
+<td class="c-more"><button type="button" class="more" data-more="instagram-legacy-api" title="Details, source and replacement for Instagram API Platform (legacy, api.instagram.com/v1)" aria-label="More: Details, source and replacement for Instagram API Platform (legacy, api.instagram.com/v1)">More</button></td>
+</tr>
+<tr data-id="crunchbase-v3" data-name="crunchbase api v3.1">
+<td class="c-check"><input type="checkbox" id="m-crunchbase-v3" data-service="crunchbase-v3" title="Watch Crunchbase API v3.1" aria-label="Watch Crunchbase API v3.1 (ended 2021-01-29)"></td>
+<td class="c-name"><label for="m-crunchbase-v3">Crunchbase API v3.1</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2021-01-29">2021-01-29</time></td>
+<td class="c-more"><button type="button" class="more" data-more="crunchbase-v3" title="Details, source and replacement for Crunchbase API v3.1" aria-label="More: Details, source and replacement for Crunchbase API v3.1">More</button></td>
+</tr>
+<tr data-id="yahoo-boss" data-name="yahoo boss search api">
+<td class="c-check"><input type="checkbox" id="m-yahoo-boss" data-service="yahoo-boss" title="Watch Yahoo BOSS Search API" aria-label="Watch Yahoo BOSS Search API (ended 2016-03-31)"></td>
+<td class="c-name"><label for="m-yahoo-boss">Yahoo BOSS Search API</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2016-03-31">2016-03-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="yahoo-boss" title="Details, source and replacement for Yahoo BOSS Search API" aria-label="More: Details, source and replacement for Yahoo BOSS Search API">More</button></td>
+</tr>
+<tr data-id="alexa-awis" data-name="alexa web information service and top sites apis">
+<td class="c-check"><input type="checkbox" id="m-alexa-awis" data-service="alexa-awis" title="Watch Alexa Web Information Service and Top Sites APIs" aria-label="Watch Alexa Web Information Service and Top Sites APIs (ended 2022-12-15)"></td>
+<td class="c-name"><label for="m-alexa-awis">Alexa Web Information Service and Top Sites APIs</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2022-12-15">2022-12-15</time></td>
+<td class="c-more"><button type="button" class="more" data-more="alexa-awis" title="Details, source and replacement for Alexa Web Information Service and Top Sites APIs" aria-label="More: Details, source and replacement for Alexa Web Information Service and Top Sites APIs">More</button></td>
+</tr>
+<tr data-id="fullcontact-v2-company" data-name="fullcontact v2 company api">
+<td class="c-check"><input type="checkbox" id="m-fullcontact-v2-company" data-service="fullcontact-v2-company" title="Watch FullContact v2 Company API" aria-label="Watch FullContact v2 Company API (ended 2022-06-30)"></td>
+<td class="c-name"><label for="m-fullcontact-v2-company">FullContact v2 Company API</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2022-06-30">2022-06-30</time></td>
+<td class="c-more"><button type="button" class="more" data-more="fullcontact-v2-company" title="Details, source and replacement for FullContact v2 Company API" aria-label="More: Details, source and replacement for FullContact v2 Company API">More</button></td>
+</tr>
+<tr data-id="linkedin-open-apis" data-name="linkedin open apis (v1 people and companies)">
+<td class="c-check"><input type="checkbox" id="m-linkedin-open-apis" data-service="linkedin-open-apis" title="Watch LinkedIn open APIs (v1 people and companies)" aria-label="Watch LinkedIn open APIs (v1 people and companies) (moved, no end date published)"></td>
+<td class="c-name"><label for="m-linkedin-open-apis">LinkedIn open APIs (v1 people and companies)</label></td>
+<td class="c-status"><span class="dot moved" aria-hidden="true"></span><span class="st moved">moved</span> <span class="d muted">no end date</span></td>
+<td class="c-more"><button type="button" class="more" data-more="linkedin-open-apis" title="Details, source and replacement for LinkedIn open APIs (v1 people and companies)" aria-label="More: Details, source and replacement for LinkedIn open APIs (v1 people and companies)">More</button></td>
+</tr>
+<tr data-id="pinterest-v3-v4" data-name="pinterest api v3 and v4">
+<td class="c-check"><input type="checkbox" id="m-pinterest-v3-v4" data-service="pinterest-v3-v4" title="Watch Pinterest API v3 and v4" aria-label="Watch Pinterest API v3 and v4 (moved, no end date published)"></td>
+<td class="c-name"><label for="m-pinterest-v3-v4">Pinterest API v3 and v4</label></td>
+<td class="c-status"><span class="dot moved" aria-hidden="true"></span><span class="st moved">moved</span> <span class="d muted">no end date</span></td>
+<td class="c-more"><button type="button" class="more" data-more="pinterest-v3-v4" title="Details, source and replacement for Pinterest API v3 and v4" aria-label="More: Details, source and replacement for Pinterest API v3 and v4">More</button></td>
+</tr>
+<tr data-id="circleci-graphql-unstable" data-name="circleci graphql unstable api">
+<td class="c-check"><input type="checkbox" id="m-circleci-graphql-unstable" data-service="circleci-graphql-unstable" title="Watch CircleCI GraphQL Unstable API" aria-label="Watch CircleCI GraphQL Unstable API (ends 2027-01-01)"></td>
+<td class="c-name"><label for="m-circleci-graphql-unstable">CircleCI GraphQL Unstable API</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-01-01">2027-01-01</time></td>
+<td class="c-more"><button type="button" class="more" data-more="circleci-graphql-unstable" title="Details, source and replacement for CircleCI GraphQL Unstable API" aria-label="More: Details, source and replacement for CircleCI GraphQL Unstable API">More</button></td>
+</tr>
+<tr data-id="bigquery-storage-v1beta1" data-name="bigquery storage api v1beta1">
+<td class="c-check"><input type="checkbox" id="m-bigquery-storage-v1beta1" data-service="bigquery-storage-v1beta1" title="Watch BigQuery Storage API v1beta1" aria-label="Watch BigQuery Storage API v1beta1 (ends 2027-08-31)"></td>
+<td class="c-name"><label for="m-bigquery-storage-v1beta1">BigQuery Storage API v1beta1</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-08-31">2027-08-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="bigquery-storage-v1beta1" title="Details, source and replacement for BigQuery Storage API v1beta1" aria-label="More: Details, source and replacement for BigQuery Storage API v1beta1">More</button></td>
+</tr>
+<tr data-id="shopify-script-tags" data-name="shopify script tags">
+<td class="c-check"><input type="checkbox" id="m-shopify-script-tags" data-service="shopify-script-tags" title="Watch Shopify script tags" aria-label="Watch Shopify script tags (ends 2027-03-01)"></td>
+<td class="c-name"><label for="m-shopify-script-tags">Shopify script tags</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-03-01">2027-03-01</time></td>
+<td class="c-more"><button type="button" class="more" data-more="shopify-script-tags" title="Details, source and replacement for Shopify script tags" aria-label="More: Details, source and replacement for Shopify script tags">More</button></td>
+</tr>
+<tr data-id="sheerid-static-tokens" data-name="sheerid static api access tokens">
+<td class="c-check"><input type="checkbox" id="m-sheerid-static-tokens" data-service="sheerid-static-tokens" title="Watch SheerID static API access tokens" aria-label="Watch SheerID static API access tokens (ends 2027-01-31)"></td>
+<td class="c-name"><label for="m-sheerid-static-tokens">SheerID static API access tokens</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-01-31">2027-01-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="sheerid-static-tokens" title="Details, source and replacement for SheerID static API access tokens" aria-label="More: Details, source and replacement for SheerID static API access tokens">More</button></td>
+</tr>
+<tr data-id="newrelic-rest-v2-deployments" data-name="new relic rest api v2 deployment endpoints">
+<td class="c-check"><input type="checkbox" id="m-newrelic-rest-v2-deployments" data-service="newrelic-rest-v2-deployments" title="Watch New Relic REST API v2 deployment endpoints" aria-label="Watch New Relic REST API v2 deployment endpoints (ends 2027-07-31)"></td>
+<td class="c-name"><label for="m-newrelic-rest-v2-deployments">New Relic REST API v2 deployment endpoints</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-07-31">2027-07-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="newrelic-rest-v2-deployments" title="Details, source and replacement for New Relic REST API v2 deployment endpoints" aria-label="More: Details, source and replacement for New Relic REST API v2 deployment endpoints">More</button></td>
+</tr>
+<tr data-id="google-secops-legacy-apis" data-name="google secops legacy backstory and ingestion apis">
+<td class="c-check"><input type="checkbox" id="m-google-secops-legacy-apis" data-service="google-secops-legacy-apis" title="Watch Google SecOps legacy Backstory and Ingestion APIs" aria-label="Watch Google SecOps legacy Backstory and Ingestion APIs (ends 2027-07-20)"></td>
+<td class="c-name"><label for="m-google-secops-legacy-apis">Google SecOps legacy Backstory and Ingestion APIs</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-07-20">2027-07-20</time></td>
+<td class="c-more"><button type="button" class="more" data-more="google-secops-legacy-apis" title="Details, source and replacement for Google SecOps legacy Backstory and Ingestion APIs" aria-label="More: Details, source and replacement for Google SecOps legacy Backstory and Ingestion APIs">More</button></td>
+</tr>
+</tbody>
+</table>
 <section aria-labelledby="ms-h"><h2 id="ms-h">What we sent you</h2>
-<ul id="sent-list" class="plain"></ul>
-<p id="sent-empty" hidden>No alert has been sent to you yet.</p>
+<ul id="sent-list" class="compact"></ul>
+<p id="sent-empty" class="muted" hidden>No alert has been sent to you yet.</p>
 </section>
-<section aria-labelledby="mo-h"><h2 id="mo-h">Sign out or delete</h2>
-<p><button type="button" id="logout-btn" title="End this sign-in on this device" aria-label="Sign out: End this sign-in on this device">Sign out</button></p>
-<p>Deleting your account removes your address, your list, your sign-in links and the record of what we sent you. It cannot be undone.</p>
-<div class="field"><input type="checkbox" id="delete-ok" title="Tick to confirm that you want to delete your account" aria-label="I want to delete my account and everything stored with it: tick to confirm">
-<label for="delete-ok">I want to delete my account and everything stored with it</label></div>
-<p><button type="button" id="delete-btn" title="Delete your account and everything stored with it" aria-label="Delete my account: Delete your account and everything stored with it">Delete my account</button></p>
+<section aria-labelledby="mo-h"><h2 id="mo-h">Delete your account</h2>
+<p class="muted">Deleting removes your address, your list, your sign-in links and the record of what we sent you. It cannot be undone.</p>
+<p class="inline-field"><input type="checkbox" id="delete-ok" title="Tick to confirm that you want to delete your account" aria-label="I want to delete my account and everything stored with it: tick to confirm"> <label for="delete-ok">I want to delete my account and everything stored with it</label> <button type="button" id="delete-btn" class="btn-quiet" title="Delete your account and everything stored with it" aria-label="Delete my account: Delete your account and everything stored with it">Delete my account</button></p>
 </section>
 </div>
-<div id="manage-result" aria-live="polite" tabindex="-1"></div>
+<p id="manage-result" aria-live="polite" tabindex="-1"></p>
 </main>
 <footer>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
-<p>Sunset Watch by Scriptsold. Questions: <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a>.</p>
-<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="What Sunset Watch is and how it checks" aria-label="About: What Sunset Watch is and how it checks">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a></p>
+<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a> · <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a></p>
 </footer>
+<dialog id="dlg-signup" class="dlg" aria-labelledby="dlg-signup-h">
+<form id="signup-form" class="dlg-form" novalidate>
+<h2 id="dlg-signup-h">Sign up</h2>
+<p class="muted" id="signup-intro">We email you a link. Open it to confirm, then choose the APIs to watch. No password.</p>
+<div class="field"><label for="signup-email">Email address</label>
+<input type="email" id="signup-email" name="signup-email" autocomplete="email" inputmode="email" required title="Where we send the confirmation link and the alerts" aria-label="Email address: Where we send the confirmation link and the alerts" aria-describedby="signup-error">
+<p class="error" id="signup-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signup-send" class="btn" title="Where we send the confirmation link and the alerts" aria-label="Send me a link: Where we send the confirmation link and the alerts">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signup" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signup-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<dialog id="dlg-signin" class="dlg" aria-labelledby="dlg-signin-h">
+<form id="signin-form" class="dlg-form" novalidate>
+<h2 id="dlg-signin-h">Sign in</h2>
+<p class="muted" id="signin-intro">We email you a link that opens your list. No password. No account yet? The link signs you up.</p>
+<div class="field"><label for="signin-email">Email address</label>
+<input type="email" id="signin-email" name="signin-email" autocomplete="email" inputmode="email" required title="The address you signed up with" aria-label="Email address: The address you signed up with" aria-describedby="signin-error">
+<p class="error" id="signin-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signin-send" class="btn" title="The address you signed up with" aria-label="Send me a link: The address you signed up with">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signin" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signin-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<dialog id="dlg-more" class="dlg dlg-wide" aria-labelledby="more-h">
+<div id="more-body"><h2 id="more-h">Details</h2></div>
+<p class="dlg-actions"><button type="button" class="btn-quiet" data-close="dlg-more" title="Close the details" aria-label="Close: Close the details">Close</button></p>
+</dialog>
 <script type="module" src="/manage.js"></script>
 </body>
 </html>

@@ -69,6 +69,12 @@ async function requireSession(ctx, request) {
   return sub ? { sub } : { response: apiError(401, 'Sign in to see your list.') };
 }
 
+// GET /api/whoami: the address of the signed-in person, for the page header. With no cookie it answers without touching
+// the database. Never cached.
+export async function whoami(ctx, request) {
+  const sub = await sessionSubscriber(ctx, request);
+  return sub ? json({ email: sub.email }) : apiError(401, 'Not signed in.');
+}
 export async function me(ctx, request) {
   const s = await requireSession(ctx, request);
   if (s.response) return s.response;

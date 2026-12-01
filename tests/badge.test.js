@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -214,7 +214,7 @@ test('nothing about the request is written to the console, and the scan source m
 });
 
 test('the prefilter never changes a result: every file of this repository scans the same with and without it', () => {
-  const files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter((f) => f && !/\.(png|ico)$/.test(f));
+  const files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter((f) => f && !/\.(png|ico)$/.test(f) && existsSync(join(root, f)));
   const key = (r) => r.map((f) => `${f.file}:${f.line}:${f.id}`).join('|');
   let compared = 0;
   for (const f of files) {
@@ -240,7 +240,7 @@ test('this repository scans clean with its own ignore file, so its badge reads 0
   const { scanFiles } = await import('../guard/lib/scan.js');
   const { resolve } = await import('node:path');
   assert.equal(resolve(process.cwd()), resolve(root), 'the tests run from the repository root');
-  const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\n').filter((f) => f && existsSync(join(root, f)) && !/\.png$/.test(f));
   const out = scanFiles(files, { cwd: root });
   assert.deepEqual(out.findings.map((f) => `${f.file}:${f.line}`), []);
   assert.ok(out.scanned > 40, 'real source files were scanned');

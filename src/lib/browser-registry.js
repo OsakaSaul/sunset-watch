@@ -5,6 +5,7 @@ export function browserRegistry(registry) {
   const baseline = registry.copied.baseline_ids;
   return {
     counts: coverageCounts(registry),
+    foxapis_key_url: 'https://foxapis.com/signup?from=scriptsold',
     apis: registry.apis.map((a) => {
       const r = replacementState(a, baseline);
       return {

@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { esc, link, shell, SITE_ORIGIN } from './site-pages.mjs';
+import { esc, link, shell, SITE_ORIGIN, statusCell } from './site-pages.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const FOXAPIS_KEY_URL = 'https://foxapis.com/signup?from=scriptsold';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -25,30 +25,30 @@ export const hasPage = (a) => a.status === 'scheduled' && Boolean(a.date) && (a.
 export const pagesOf = (reg) => announced(reg).filter(hasPage);
 export const pageFile = (id) => `calendar/${id}/index.html`;
 export const pageUrl = (id) => `${SITE_ORIGIN}/calendar/${id}/`;
-const CAL_CSS = '/calendar.css';
 const feedHead = '<link rel="alternate" type="text/calendar" title="API shutdown dates" href="/calendar.ics">\n<link rel="alternate" type="application/rss+xml" title="API shutdown dates" href="/feed.xml">';
 const timeTag = (iso) => `<time datetime="${iso}">${esc(longDate(iso))}</time>`;
 const noticeLabel = (a) => (a.source.official ? 'Official notice' : 'Source (not the vendor\'s own page)');
-// ---- the list page ----
-function listItem(a, withPage) {
-  const noticeTip = `The notice for ${a.name}, read on ${a.source.read_on}`;
-  const main = withPage ? link(`/calendar/${a.id}/`, a.name, `What to do about the ${a.name} shutdown`) : link(`/service/${a.id}/`, a.name, `Status and source for ${a.name}`);
-  return `<li>${timeTag(a.date)} ${main} ${link(a.source.url, a.source.official ? 'Official notice' : 'Source', noticeTip, 'rel="noopener"')}</li>`;
+// ---- the list page: the same row style as the home table ----
+function row(a, withPage) {
+  const name = withPage ? link(`/calendar/${a.id}/`, a.name, `What to do about the ${a.name} shutdown`) : link(`/service/${a.id}/`, a.name, `Status and source for ${a.name}`);
+  return `<tr><td class="c-date"><time class="d" datetime="${a.date}">${a.date}</time></td><td class="c-name">${name}</td><td class="c-status">${statusCell({ ...a, date: null }).replace(' <span class="d muted">no end date</span>', '')}</td><td class="c-more">${link(a.source.url, a.source.official ? 'Notice' : 'Source', `The ${a.source.official ? 'official notice' : 'source'} for ${a.name}, read on ${a.source.read_on}`, 'rel="noopener"')}</td></tr>`;
 }
+const table = (id, caption, list, pages) => `<table class="svc cal" id="${id}">
+<caption class="vh">${esc(caption)}</caption>
+<thead><tr><th scope="col" class="c-date">Date</th><th scope="col">API</th><th scope="col">Status</th><th scope="col" class="c-more"><span class="vh">Source</span></th></tr></thead>
+<tbody>
+${list.map((a) => row(a, pages && hasPage(a))).join('\n')}
+</tbody>
+</table>`;
 export function indexPage(reg) {
   const next = announced(reg);
   const done = happened(reg);
-  const body = `<p class="lead">Every announced API shutdown date in the registry, sourced from official notices. Each entry links to the notice and the date it was read.</p>
-<p class="actions">${link('/calendar.ics', 'Add to calendar', 'Subscribe to every announced shutdown date in your calendar app (iCal)')} · ${link('/feed.xml', 'RSS feed', 'Follow announced shutdown dates in a feed reader')} · ${link('/', 'Get an email alert', 'Choose the services to watch and get an email when one changes')}</p>
+  const body = `<p class="sub">Every announced API shutdown date in the registry, sourced from official notices. ${link('/calendar.ics', 'Add to calendar', 'Subscribe to every announced shutdown date in your calendar app (iCal)')} · ${link('/feed.xml', 'RSS feed', 'Follow announced shutdown dates in a feed reader')}</p>
 <h2 id="announced">Announced, soonest first</h2>
-<ol class="dates">
-${next.map((a) => listItem(a, hasPage(a))).join('\n')}
-</ol>
+${table('cal-next', 'Announced API shutdowns, soonest first', next, true)}
 <h2 id="happened">Already shut down, most recent first</h2>
-<ol class="dates">
-${done.map((a) => listItem(a, false)).join('\n')}
-</ol>`;
-  return shell({ title: 'API Sunset Calendar | Sunset Watch', description: `${next.length} announced API shutdown dates, soonest first, and ${done.length} that already happened. Each links to its notice.`, heading: 'API Sunset Calendar', body, css: CAL_CSS, head: feedHead, script: '/calendar.js' });
+${table('cal-done', 'API shutdowns that already happened, most recent first', done, false)}`;
+  return shell({ title: 'API Sunset Calendar | Sunset Watch', description: `${next.length} announced API shutdown dates, soonest first, and ${done.length} that already happened. Each links to its notice.`, heading: 'API Sunset Calendar', body, head: feedHead, script: '/calendar.js' });
 }
 // ---- one page per announced shutdown ----
 function replacementItems(a) {
@@ -81,7 +81,7 @@ export function shutdownPage(a) {
   if (a.quote) parts.push(`<h2>What the notice says</h2>\n<blockquote>${esc(a.quote)}</blockquote>`);
   parts.push(`<p class="actions">${link(`/calendar/${a.id}.ics`, 'Add to calendar', `Add the ${a.name} shutdown date to your calendar app (iCal)`)} · ${link('/calendar/', 'All announced shutdowns', 'The list of every announced API shutdown date')} · ${link(`/#watch=${a.id}`, 'Watch this service', `Get an email when the ${a.name} notice changes`)}</p>`);
   const first = String(a.summary).split(/(?<=[.!?])\s/)[0];
-  return shell({ title: `${a.name} shuts down on ${longDate(a.date)}: what to do | Sunset Watch`, description: first, heading: `${a.name} shuts down on ${longDate(a.date)}: what to do`, body: parts.join('\n'), css: CAL_CSS, script: '/calendar.js' });
+  return shell({ title: `${a.name} shuts down on ${longDate(a.date)}: what to do | Sunset Watch`, description: first, heading: `${a.name} shuts down on ${longDate(a.date)}: what to do`, body: parts.join('\n'), script: '/calendar.js' });
 }
 export function calendarPages(reg) {
   const out = { 'calendar/index.html': indexPage(reg) };

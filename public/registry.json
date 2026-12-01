@@ -5,6 +5,7 @@
   "scheduled": 8,
   "moved": 5
  },
+ "foxapis_key_url": "https://foxapis.com/signup?from=scriptsold",
  "apis": [
   {
    "id": "proxycurl",

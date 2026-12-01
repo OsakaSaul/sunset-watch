@@ -70,8 +70,10 @@ export function cookieFrom(res) {
 }
 
 // The token in the fragment of the first link of the given kind in a text email.
+// path is '/confirm' (link '/confirm#<token>') or '/manage#signin=' (link '/manage#signin=<token>').
 export function tokenFromText(text, path) {
-  const m = new RegExp(`${path.replace('/', '\\/')}#(\\d+\\.[A-Za-z0-9_-]{43})`).exec(text);
+  const prefix = path.includes('#') ? path : `${path}#`;
+  const m = new RegExp(`${prefix.replace(/[/#=]/g, (c) => `\\${c}`)}(\\d+\\.[A-Za-z0-9_-]{43})`).exec(text);
   return m ? m[1] : null;
 }
 

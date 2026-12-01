@@ -1,73 +1,16 @@
 # Owner steps
 
-The Worker is live and sends no email yet. What is left for you is under "Tomorrow". The Dead-API Guard installs from GitHub and the calendar and badge are live, so they need no steps from you.
+The Worker is live and sends email. What is left for you is under "Left for you": one button. The Dead-API Guard, the calendar and the badge need no steps from you.
 
 ## Done on 2026-11-30 (T3463)
 
-Steps 1 to 4 and the checks of step 7 that need no email are done: database created, `APP_SECRET` set (generated on this computer, never shown or saved), Worker deployed, https://watch.scriptsold.com attached. Email sending is OFF: every email waits in the queue until the two SES secrets exist. There is no copy of `APP_SECRET` anywhere but Cloudflare. Do not replace it once real email has gone out: old links would stop working.
+Steps 1 to 4 and the checks of step 7 that need no email are done: database created, `APP_SECRET` set (generated on this computer, never shown or saved), Worker deployed, https://watch.scriptsold.com attached. Email sending was off then: every email waited in the queue until the two SES secrets existed (done 2026-12-01, below). There is no copy of `APP_SECRET` anywhere but Cloudflare. Do not replace it once real email has gone out: old links would stop working.
 
-## Tomorrow: your clicks, one action per line
+## Done on 2026-12-01 (sections A, B and C, by the owner)
+IAM user `sunset-watch-sender` with the inline policy `sunset-watch-send-only`; SES configuration set `sunset-watch` with an SNS destination (hard bounces, complaints) to the topic `arn:aws:sns:us-east-2:667512624520:sunset-watch-events`; `SES_CONFIG_SET` and `SNS_TOPIC_ARN` set; both SES secrets set; the owner signed up and confirmed. Email sending is on.
 
-### A. Make the send-only key
-
-Checked on 2026-11-30 (T3451): SES in us-east-2 already has production access (not the sandbox), and scriptsold.com is verified for sending. No sandbox step is needed.
-
-1. Open https://us-east-2.console.aws.amazon.com/ses/home?region=us-east-2#/account
-2. Confirm the region shown is US East (Ohio).
-3. Copy your 12-digit account ID from the menu at the top right.
-4. Open https://us-east-1.console.aws.amazon.com/iam/home#/users/create
-5. Type the user name `sunset-watch-sender`.
-6. Leave "Provide user access to the AWS Management Console" unticked.
-7. Press Next, then Next again with no permissions, then Create user.
-8. Open https://us-east-1.console.aws.amazon.com/iam/home#/users/details/sunset-watch-sender?section=permissions
-9. Press Add permissions, then Create inline policy.
-10. Press JSON and paste the policy shown under "The policy" below, with your account ID in place of ACCOUNT_ID.
-11. Press Next, type the name `sunset-watch-send-only`, press Create policy.
-12. Open the Security credentials tab and press Create access key.
-13. Choose "Application running outside AWS", press Next, then Create access key. Keep that page open.
-
-### B. Bounces and complaints
-
-14. Open https://us-east-2.console.aws.amazon.com/ses/home?region=us-east-2#/configuration-sets
-15. Press Create set, name it `sunset-watch`, press Create set.
-16. Open the set, open Event destinations, press Add destination.
-17. Tick Hard bounces and Complaints, press Next.
-18. Choose Amazon SNS, type the destination name `sunset-watch-events`.
-19. Create a new topic there named `sunset-watch-events`, press Next, then Add destination.
-20. Open https://us-east-2.console.aws.amazon.com/sns/v3/home?region=us-east-2#/topics
-21. Open `sunset-watch-events` and copy its ARN (it starts with arn:aws:sns:).
-22. Send that ARN to Claude, who puts it in `wrangler.toml` and deploys.
-23. After Claude says it is deployed, press Create subscription on that topic.
-24. Choose protocol HTTPS, endpoint `https://watch.scriptsold.com/ses/events`, press Create subscription. The Worker confirms it by itself.
-
-### C. Switch sending on
-
-Do this after B. As soon as both secrets exist, waiting email is sent. On 2026-11-30 that is two emails, both to hello@scriptsold.com: one test sign-up and the summary of the first source re-check. More can be waiting by the time you do this.
-
-25. Open PowerShell.
-26. Run `cd C:\Users\ritekit\sunset-watch`
-27. Run `$env:PATH = "C:\Users\ritekit\nodejs22;$env:PATH"`
-28. Run `npx wrangler secret put SES_ACCESS_KEY_ID`, then paste the access key ID at the prompt.
-29. Run `npx wrangler secret put SES_SECRET_ACCESS_KEY`, then paste the secret access key at the prompt.
-30. Close the AWS page that shows the key. Do not paste either value into a chat or a file.
-31. Open https://watch.scriptsold.com and sign up with your own address, then open the link in the email.
-
-### The policy
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Action": ["ses:SendEmail", "ses:SendRawEmail"],
-    "Resource": [
-      "arn:aws:ses:us-east-2:ACCOUNT_ID:identity/scriptsold.com",
-      "arn:aws:ses:us-east-2:ACCOUNT_ID:configuration-set/sunset-watch"
-    ],
-    "Condition": { "StringEquals": { "ses:FromAddress": "hello@scriptsold.com" } }
-  }]
-}
-```
+## Left for you
+1. Confirm the SNS subscription: open https://us-east-2.console.aws.amazon.com/sns/v3/home?region=us-east-2#/subscriptions , select the HTTPS subscription to `https://watch.scriptsold.com/ses/events` (status "Pending confirmation") and press **Request confirmation**. It was stuck because of a bug, fixed and deployed on 2026-12-01: the Worker refused every message from SNS (see `docs/run-log.md`). Within a minute the status should read "Confirmed". If it does not, tell Claude; the Worker now logs the reason in one fixed word (`sns_rejected <reason>`).
 
 ## The original steps (kept for reference)
 

@@ -1,7 +1,7 @@
 // The Worker: fetch() routes /api, /u and /ses, everything else is a static asset; scheduled() runs one tick.
 // Nothing here logs a request, a header, a body, an address or a token. A failure answers with a fixed message.
 import { REGISTRY, REGISTRY_REV } from './generated/registry.js';
-import { confirm, changeWatches, createSessionFromLink, deleteAccount, logout, me, requestService } from './api/account.js';
+import { confirm, changeWatches, createSessionFromLink, deleteAccount, logout, me, requestService, whoami } from './api/account.js';
 import { signin, subscribe } from './api/links.js';
 import { rechecks } from './api/rechecks.js';
 import { handleBadge } from './api/badge.js';
@@ -21,6 +21,7 @@ const routes = {
   'POST /api/confirm': confirm,
   'POST /api/session': createSessionFromLink,
   'GET /api/me': me,
+  'GET /api/whoami': whoami,
   'GET /api/rechecks': rechecks,
   'DELETE /api/me': deleteAccount,
   'POST /api/watch': changeWatches,

@@ -2,7 +2,7 @@
 // whether or not the address is known, so the forms cannot be used to find out who is subscribed.
 // The answer says "sending", never "sent": the email is queued, and the cron retries if the first try fails.
 import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
-import { BLOCKS_EVERYTHING, isSuppressed, normalizeEmail, suppressionReason } from '../lib/email-address.js';
+import { BLOCKS_EVERYTHING, normalizeEmail, suppressionReason } from '../lib/email-address.js';
 import { attemptNow, queueStatement } from '../lib/outbox.js';
 import { formLimiter } from '../lib/limits.js';
 import { nowIso, plusDays, plusHours, plusMinutes, minusHours } from '../lib/time.js';
@@ -34,56 +34,59 @@ function accepted(ctx, outboxId) {
   return json({ ok: true, message: NEUTRAL }, 202);
 }
 
+// Services are optional: the header's "Sign up" sends only an address, and the list is chosen on /manage after
+// confirming. When the home page's table has ticks, they come along and are confirmed with the address.
 export async function subscribe(ctx, request) {
   const pre = await formPrelude(ctx, request);
   if (pre.response) return pre.response;
   const email = normalizeEmail(pre.body.email);
   if (!email) return apiError(400, 'Enter a valid email address, for example name@example.com.');
-  const ids = pre.body.services;
-  if (!Array.isArray(ids) || ids.length < 1) return apiError(400, 'Choose at least one service to watch.');
+  const ids = pre.body.services === undefined || pre.body.services === null ? [] : pre.body.services;
+  if (!Array.isArray(ids)) return apiError(400, 'The list of services is not readable. Reload the page and try again.');
   if (ids.length > 100) return apiError(400, 'Choose at most 100 services.');
   const known = new Set(ctx.registry.apis.map((a) => a.id));
   const serviceIds = [...new Set(ids)];
   if (serviceIds.some((id) => typeof id !== 'string' || !known.has(id))) return apiError(400, 'One of those services is not on the list. Reload the page and choose again.');
-
+  return startOrSignIn(ctx, email, serviceIds);
+}
+// The one path both forms end in. A confirmed address gets a sign-in link (its list is never changed without signing
+// in, 3.6); anyone else who may be mailed gets a confirmation link. serviceIds null keeps a pending list as it is.
+async function startOrSignIn(ctx, email, serviceIds) {
   // An address that unsubscribed may sign up again (a new, explicit request, with a new double opt-in).
   // One that said "this was not me", bounced or complained is never mailed.
   if (BLOCKS_EVERYTHING.includes(await suppressionReason(ctx, email))) return accepted(ctx, null);
   if ((await linkEmailsLast24h(ctx, email)) >= LINKS_PER_DAY) return accepted(ctx, null);
-
   const iso = nowIso(ctx);
   let sub = await ctx.db.prepare('SELECT * FROM subscribers WHERE email = ?').bind(email).first();
   if (sub && sub.status === 'confirmed') return signinLink(ctx, sub);
   if (sub && !['pending', 'unsubscribed'].includes(sub.status)) return accepted(ctx, null); // bounced or complained
   if (!sub) {
     const r = await ctx.db.prepare("INSERT INTO subscribers (email, status, created_at, pending_until) VALUES (?, 'pending', ?, ?) RETURNING id").bind(email, iso, plusDays(ctx, 7)).all();
-    sub = { id: r.results[0].id };
+    sub = { id: r.results[0].id, status: 'pending' };
   }
+  const keep = serviceIds === null && sub.status === 'pending';
+  const list = keep ? (await ctx.db.prepare('SELECT service_id FROM watches WHERE subscriber_id = ?').bind(sub.id).all()).results.map((w) => w.service_id) : (serviceIds || []);
   const tokenId = await newToken(ctx, sub.id, 'confirm', plusHours(ctx, 48));
   const batch = [
     ctx.db.prepare("UPDATE subscribers SET status = 'pending', prev_status = NULL, unsubscribed_at = NULL, pending_until = ? WHERE id = ?").bind(plusDays(ctx, 7), sub.id),
-    ctx.db.prepare('DELETE FROM watches WHERE subscriber_id = ?').bind(sub.id),
-    ...serviceIds.map((id) => ctx.db.prepare('INSERT INTO watches (subscriber_id, service_id, created_at) VALUES (?, ?, ?)').bind(sub.id, id, iso)),
-    queueStatement(ctx, { subscriberId: sub.id, to: email, kind: 'confirm', payload: { tokenId, serviceIds } }),
+    ...(keep ? [] : [ctx.db.prepare('DELETE FROM watches WHERE subscriber_id = ?').bind(sub.id), ...list.map((id) => ctx.db.prepare('INSERT INTO watches (subscriber_id, service_id, created_at) VALUES (?, ?, ?)').bind(sub.id, id, iso))]),
+    queueStatement(ctx, { subscriberId: sub.id, to: email, kind: 'confirm', payload: { tokenId, serviceIds: list } }),
   ];
   const out = await ctx.db.batch(batch);
   return accepted(ctx, out[out.length - 1].meta.last_row_id);
 }
-
 async function signinLink(ctx, sub) {
   const tokenId = await newToken(ctx, sub.id, 'signin', plusMinutes(ctx, 15));
   const id = await ctx.db.prepare("INSERT INTO outbox (subscriber_id, to_email, kind, payload_json, status, attempts, next_attempt_at, created_at) VALUES (?, ?, 'signin', ?, 'queued', 0, ?, ?)").bind(sub.id, sub.email, JSON.stringify({ tokenId }), nowIso(ctx), nowIso(ctx)).run();
   return accepted(ctx, id.meta.last_row_id);
 }
 
+// "Sign in" with an address that has no account sends a sign-up link instead, and a pending address gets its
+// confirmation again. The answer on screen is the same in every case, so the form tells nobody who has an account.
 export async function signin(ctx, request) {
   const pre = await formPrelude(ctx, request);
   if (pre.response) return pre.response;
   const email = normalizeEmail(pre.body.email);
   if (!email) return apiError(400, 'Enter a valid email address, for example name@example.com.');
-  if (await isSuppressed(ctx, email)) return accepted(ctx, null);
-  if ((await linkEmailsLast24h(ctx, email)) >= LINKS_PER_DAY) return accepted(ctx, null);
-  const sub = await ctx.db.prepare("SELECT * FROM subscribers WHERE email = ? AND status = 'confirmed'").bind(email).first();
-  if (!sub) return accepted(ctx, null);
-  return signinLink(ctx, sub);
+  return startOrSignIn(ctx, email, null);
 }

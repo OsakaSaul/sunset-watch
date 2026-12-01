@@ -75,7 +75,7 @@ test('Undo within 24 hours restores the list and lifts the suppression; after 24
   assert.equal(await isSuppressed(t.ctx, EMAIL), true);
 });
 
-test('an unsubscribed address gets no alerts and no sign-in link; signing up again sends one confirmation, and only a new double opt-in restores it', async () => {
+test('an unsubscribed address gets no alerts and no sign-in link; signing in or up again sends a confirmation, and only a new double opt-in restores it', async () => {
   const t = await makeTestCtx();
   const { unsub, id } = await confirmed(t);
   await get(t, `/u/${unsub}`);
@@ -83,14 +83,17 @@ test('an unsubscribed address gets no alerts and no sign-in link; signing up aga
   const before = t.ses.count;
   await handle(t.ctx, req('/api/signin', { body: { email: EMAIL } }));
   await t.flush();
-  assert.equal(t.ses.count, before, 'no sign-in link for an unsubscribed address');
-  assert.equal(await isSuppressed(t.ctx, EMAIL), true);
+  // "Sign in" for an address with no active account sends a sign-up link, never a sign-in link, and restores nothing
+  assert.equal(t.ses.count, before + 1);
+  assert.equal(t.ses.last().body.Content.Simple.Subject.Data, 'Confirm your email for Sunset Watch');
+  assert.equal(await isSuppressed(t.ctx, EMAIL), true, 'still suppressed until a new link is used');
+  assert.equal(status(t).status, 'pending');
 
   // an explicit new request: one confirmation, nothing watched until it is used
   const res = await handle(t.ctx, req('/api/subscribe', { body: { email: EMAIL, services: ['bing-search'] } }));
   assert.equal(res.status, 202);
   await t.flush();
-  assert.equal(t.ses.count, before + 1);
+  assert.equal(t.ses.count, before + 2);
   assert.match(t.ses.last().body.Content.Simple.Subject.Data, /Confirm your Sunset Watch list/);
   assert.equal(status(t).status, 'pending');
   assert.deepEqual(t.db.rows('SELECT service_id FROM watches WHERE subscriber_id = ?', id).map((r) => r.service_id), ['bing-search']);
@@ -148,7 +151,7 @@ test('"cancel this sign-in link" uses up unused links and changes nothing else',
   const { unsub } = await confirmed(t);
   await handle(t.ctx, req('/api/signin', { body: { email: EMAIL } }));
   await t.flush();
-  const token = tokenFromText(t.ses.last().body.Content.Simple.Body.Text.Data, '/signin');
+  const token = tokenFromText(t.ses.last().body.Content.Simple.Body.Text.Data, '/manage#signin=');
   assert.match(await (await get(t, `/u/${unsub}/discard`)).text(), /Sign-in link cancelled/);
   assert.equal((await handle(t.ctx, req('/api/session', { body: { token } }))).status, 400);
   assert.equal(status(t).status, 'confirmed');

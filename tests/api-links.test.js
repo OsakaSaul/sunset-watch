@@ -95,8 +95,7 @@ test('the form refuses what it should: bad address, no services, an unknown serv
   const t = await makeTestCtx();
   const cases = [
     [{ email: 'nope', services: SERVICES }, {}, 400, /valid email address/],
-    [{ email: EMAIL, services: [] }, {}, 400, /at least one service/],
-    [{ email: EMAIL }, {}, 400, /at least one service/],
+    [{ email: EMAIL, services: 'proxycurl' }, {}, 400, /not readable/],
     [{ email: EMAIL, services: ['not-a-service'] }, {}, 400, /not on the list/],
     [{ email: EMAIL, services: [42] }, {}, 400, /not on the list/],
     [{ email: EMAIL, services: SERVICES }, { origin: 'https://evil.example' }, 403, /did not come from/],
@@ -199,7 +198,7 @@ test('sign in: a link by email, a button that uses it once, a session, and expir
   const ask = () => handle(t.ctx, req('/api/signin', { body: { email: EMAIL } }));
   assert.equal((await ask()).status, 202);
   await t.flush();
-  const token = tokenFromText(t.ses.last().body.Content.Simple.Body.Text.Data, '/signin');
+  const token = tokenFromText(t.ses.last().body.Content.Simple.Body.Text.Data, '/manage#signin=');
   assert.ok(token);
   const res = await handle(t.ctx, req('/api/session', { body: { token } }));
   assert.equal(res.status, 200);
@@ -210,18 +209,76 @@ test('sign in: a link by email, a button that uses it once, a session, and expir
   assert.equal((await handle(t.ctx, req('/api/session', { body: { token } }))).status, 400, 'once');
   await ask();
   await t.flush();
-  const late = tokenFromText(t.ses.last().body.Content.Simple.Body.Text.Data, '/signin');
+  const late = tokenFromText(t.ses.last().body.Content.Simple.Body.Text.Data, '/manage#signin=');
   t.clock.minutes(16);
   assert.equal((await handle(t.ctx, req('/api/session', { body: { token: late } }))).status, 400, 'expired');
 });
 
-test('asking for a sign-in link for an unknown address answers the same and sends nothing', async () => {
+test('signing in with an address that has no account sends a sign-up link instead, with the same answer on screen', async () => {
   const t = await makeTestCtx();
   const res = await handle(t.ctx, req('/api/signin', { body: { email: 'nobody@example.com' } }));
   assert.deepEqual([res.status, (await res.json()).message], [202, NEUTRAL]);
   await t.flush();
-  assert.equal(t.ses.count, 0);
-  assert.equal(t.db.count('tokens'), 0);
+  assert.equal(t.ses.count, 1);
+  const mail = t.ses.last().body.Content.Simple;
+  assert.equal(mail.Subject.Data, 'Confirm your email for Sunset Watch');
+  assert.match(mail.Body.Text.Data, /After that you choose which services to watch/);
+  assert.equal(t.db.row("SELECT status FROM subscribers WHERE email = 'nobody@example.com'").status, 'pending');
+  assert.equal(t.db.count('watches'), 0);
+  // confirming it opens a session on an empty list, chosen afterwards on /manage
+  const token = tokenFromText(mail.Body.Text.Data, '/confirm');
+  const done = await handle(t.ctx, req('/api/confirm', { body: { token } }));
+  assert.equal(done.status, 200);
+  assert.deepEqual((await done.json()).watches, []);
+  assert.ok(cookieFrom(done));
+});
+
+test('signing in with a pending address sends its confirmation again and keeps the list it chose', async () => {
+  const t = await makeTestCtx();
+  await handle(t.ctx, req('/api/subscribe', { body: { email: 'p@example.com', services: ['proxycurl', 'bing-search'] } }));
+  await t.flush();
+  await handle(t.ctx, req('/api/signin', { body: { email: 'p@example.com' } }));
+  await t.flush();
+  assert.equal(t.ses.count, 2);
+  assert.equal(t.ses.last().body.Content.Simple.Subject.Data, 'Confirm your Sunset Watch list');
+  assert.deepEqual(t.db.rows("SELECT service_id FROM watches ORDER BY service_id").map((r) => r.service_id), ['bing-search', 'proxycurl']);
+});
+
+test('signing up with no services is allowed: one confirmation email, nothing watched, list chosen after confirming', async () => {
+  const t = await makeTestCtx();
+  for (const body of [{ email: 'a@example.com' }, { email: 'b@example.com', services: [] }]) {
+    const res = await handle(t.ctx, req('/api/subscribe', { body }));
+    assert.deepEqual([res.status, (await res.json()).message], [202, NEUTRAL]);
+  }
+  await t.flush();
+  assert.equal(t.ses.count, 2);
+  assert.ok(t.ses.requests.every((r) => r.body.Content.Simple.Subject.Data === 'Confirm your email for Sunset Watch'));
+  assert.equal(t.db.count('watches'), 0);
+});
+
+test('the address limits and blocks apply to sign-in links that become sign-up links', async () => {
+  const t = await makeTestCtx();
+  for (let i = 0; i < 4; i += 1) await handle(t.ctx, req('/api/signin', { body: { email: 'n@example.com' }, ip: `198.51.100.${i}` }));
+  await t.flush();
+  assert.equal(t.ses.count, 3, 'at most 3 link emails per address per day');
+  const { suppress } = await import('../src/lib/email-address.js');
+  await suppress(t.ctx, 'gone@example.com', 'not_me');
+  await handle(t.ctx, req('/api/signin', { body: { email: 'gone@example.com' } }));
+  await t.flush();
+  assert.equal(t.ses.count, 3, '"this was not me" is never mailed, not even a sign-up link');
+});
+
+test('GET /api/whoami: the signed-in address, or 401 without touching the database when there is no cookie', async () => {
+  const t = await makeTestCtx();
+  const cookie = await confirmedSession(t);
+  const yes = await handle(t.ctx, req('/api/whoami', { method: 'GET', cookie, origin: null }));
+  assert.equal(yes.status, 200);
+  assert.deepEqual(await yes.json(), { email: EMAIL });
+  assert.equal(yes.headers.get('cache-control'), 'no-store');
+  t.db.resetStats();
+  const no = await handle(t.ctx, req('/api/whoami', { method: 'GET', origin: null }));
+  assert.equal(no.status, 401);
+  assert.equal(t.db.stats.queries, 0);
 });
 
 test('if SES refuses the first try, the visitor still sees "sending" and the row records why it failed', async () => {
