@@ -3,7 +3,8 @@
 // text file is handed to scanText. It stops at fixed limits and says so (partial), because a result from half a
 // repository must never read as "0 dead APIs". No Node-only import: it runs in the Worker.
 import { IGNORE_FILE, makeIgnore, MAX_FILE_BYTES, scanText, shouldSkip } from './scan-core.js';
-export const LIMITS = { entries: 6000, decompressedBytes: 40 * 1024 * 1024, scannedBytes: 6 * 1024 * 1024 };
+// Decompressing costs CPU too (about 7 ms per MB here), whether or not a file is read, so the archive is capped at 20 MB.
+export const LIMITS = { entries: 6000, decompressedBytes: 20 * 1024 * 1024, scannedBytes: 6 * 1024 * 1024 };
 // The free plan stops a request at about 10 ms of CPU, with some burst allowed; one live scan stopped at 339 ms. The scan
 // stops itself well before that. Time spent waiting for the network is not counted: only the time inside scanText.
 export const DEFAULT_SCAN_MS = 150;
