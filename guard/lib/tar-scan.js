@@ -7,6 +7,9 @@ export const LIMITS = { entries: 6000, decompressedBytes: 40 * 1024 * 1024, scan
 // The free plan stops a request at about 10 ms of CPU, with some burst allowed; one live scan stopped at 339 ms. The scan
 // stops itself well before that. Time spent waiting for the network is not counted: only the time inside scanText.
 export const DEFAULT_SCAN_MS = 150;
+// One file is scanned in one piece, so the time limit cannot stop it half way. Files over this size are data, not code, in
+// practice (a 950 KB JSON file took 340 ms on its own); they are skipped and the badge says how many were.
+export const MAX_BADGE_FILE = 256 * 1024;
 class Limit extends Error {}
 class Source {
   constructor(stream) { this.reader = stream.getReader(); this.chunks = []; this.len = 0; this.ended = false; this.total = 0; }
@@ -56,6 +59,7 @@ function paxPath(bytes) {
 // -> { findings, dead, deprecated, scannedFiles, scannedBytes, partial, reason }
 export async function scanTarball(body, data, { today, ignoreText = null, scanBudgetMs = DEFAULT_SCAN_MS, clock = () => performance.now() } = {}) {
   let spent = 0;
+  let skippedLarge = 0;
   const stream = body.pipeThrough(new DecompressionStream('gzip'));
   const src = new Source(stream);
   const findings = [];
@@ -91,7 +95,9 @@ export async function scanTarball(body, data, { today, ignoreText = null, scanBu
       if (nextPath) { path = nextPath; nextPath = null; }
       if (type !== '0' && type !== '\u0000' && type !== '7') { if (!(await src.skip(padded))) break; continue; }
       const rel = path.replace(/^[^/]*\//, '');
-      const wanted = rel === IGNORE_FILE || (size > 0 && size <= MAX_FILE_BYTES && !shouldSkip(rel) && !(early && early(rel)));
+      const tooBig = rel !== IGNORE_FILE && size > MAX_BADGE_FILE && size <= MAX_FILE_BYTES && !shouldSkip(rel) && !(early && early(rel));
+      if (tooBig) skippedLarge += 1;
+      const wanted = rel === IGNORE_FILE || (size > 0 && size <= Math.min(MAX_FILE_BYTES, MAX_BADGE_FILE) && !shouldSkip(rel) && !(early && early(rel)));
       if (!wanted) { if (!(await src.skip(padded))) break; continue; }
       if (!(await src.fill(padded))) break;
       const bytes = src.take(padded).subarray(0, size);
@@ -114,5 +120,5 @@ export async function scanTarball(body, data, { today, ignoreText = null, scanBu
   const ignored = makeIgnore(ignoreFile || '');
   const kept = findings.filter((f) => !ignored(f.file));
   const ids = (status) => new Set(kept.filter((f) => f.status === status).map((f) => f.id));
-  return { findings: kept, dead: ids('dead').size, deprecated: ids('deprecated').size, scannedFiles, scannedBytes, scanMs: Math.round(spent), partial, reason };
+  return { findings: kept, dead: ids('dead').size, deprecated: ids('deprecated').size, scannedFiles, scannedBytes, skippedLarge, scanMs: Math.round(spent), partial, reason };
 }

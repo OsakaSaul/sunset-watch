@@ -47,12 +47,14 @@ export function prefilterFor(data) {
     for (const al of e.aliases || []) tokens.add(al);
     for (const list of Object.values(e.packages || {})) for (const p of list) tokens.add(p);
     for (const p of e.sdk || []) {
-      // Every match of a pattern contains each literal word of it (unless the pattern has alternatives). Words every
-      // program has (from, import, require, ...) tell nothing, so they are left out when a better word exists.
+      // A pattern with no alternatives (no "|") matches only text that contains every one of its literal words, so one
+      // word is enough to look for: the longest one that is not a word every program has (from, import, ...). A pattern
+      // with alternatives needs all its words, since any one of them may be the part that matches.
       const words = String(p).replace(/\\[a-zA-Z.]/g, ' ').match(/[A-Za-z0-9_]{4,}/g);
       if (!words) { complete = false; continue; }
-      const useful = words.filter((w) => !COMMON.has(w.toLowerCase()));
-      for (const w of (String(p).includes('|') || !useful.length ? words : useful)) tokens.add(w);
+      if (String(p).includes('|')) { for (const w of words) tokens.add(w); continue; }
+      const useful = words.filter((w) => !COMMON.has(w.toLowerCase())).sort((x, y) => y.length - x.length);
+      tokens.add(useful.length ? useful[0] : words.sort((x, y) => y.length - x.length)[0]);
     }
   }
   const list = [...tokens].filter((t) => t && t.length >= 3).sort((x, y) => y.length - x.length);

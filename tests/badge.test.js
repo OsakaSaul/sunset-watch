@@ -97,7 +97,7 @@ test('the ignore file and the ignore mark are honoured, whichever comes first in
 });
 
 test('skipped: node_modules, lock files, minified files, binaries, empty and oversized files', async () => {
-  const { svg } = await run([['node_modules/x/index.js', DEAD_PY], ['package-lock.json', DEAD_PY], ['dist/app.min.js', DEAD_PY], ['logo.png', Buffer.concat([Buffer.from([0]), Buffer.from(DEAD_PY)])], ['empty.py', ''], ['big.py', `${DEAD_PY}${'#'.repeat(1100000)}`], ['data/registry.json', DEAD_PY]]);
+  const { svg } = await run([['node_modules/x/index.js', DEAD_PY], ['package-lock.json', DEAD_PY], ['dist/app.min.js', DEAD_PY], ['logo.png', Buffer.concat([Buffer.from([0]), Buffer.from(DEAD_PY)])], ['empty.py', ''], ['big.py', `${DEAD_PY}${'#'.repeat(300000)}`], ['data/registry.json', DEAD_PY]]);
   assert.equal(title(svg), '0 dead APIs - checked by Sunset Watch');
 });
 
@@ -273,4 +273,13 @@ test('when the ignore file can be read first, ignored files are skipped unread; 
   assert.equal(late.scannedFiles, 3);
   const served = await run(files, { served: true });
   assert.equal(title(served.svg), '0 dead APIs - checked by Sunset Watch');
+});
+
+test('files over 256 KB are skipped by the badge scan and counted; the hook still scans files up to 1 MB', async () => {
+  const { MAX_BADGE_FILE } = await import('../guard/lib/tar-scan.js');
+  const big = `${DEAD_PY}${'#'.repeat(MAX_BADGE_FILE)}`;
+  const out = await scanTarball(asBody(tarball([['data/big.py', big], ['small.py', 'x = 1\n']])), data, { today: TODAY });
+  assert.equal(out.skippedLarge, 1);
+  assert.equal(out.scannedFiles, 1);
+  assert.equal(scanText('data/big.py', big, data, TODAY).length, 1, 'the hook reads it');
 });
