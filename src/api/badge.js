@@ -1,6 +1,7 @@
 // GET /badge/<owner>/<repo>.svg: scans the default branch of a public GitHub repository for calls to dead or deprecated
-// APIs and answers with a badge image. The only address fetched is codeload.github.com, with the owner and repository
-// name checked against a strict pattern first. The scan streams the repository's tarball, writes nothing, and stops at
+// APIs and answers with a badge image. Two addresses are fetched, both on GitHub, with the owner and repository name
+// checked against a strict pattern first: the repository's .deadapiguardignore (raw.githubusercontent.com), so that
+// ignored files are skipped unread, and the repository's tarball (codeload.github.com). The scan streams the repository's tarball, writes nothing, and stops at
 // fixed limits (a repository that hits one is "not checked", never "0 dead APIs"). Results are kept for an hour in the
 // edge cache. Nothing about the request is logged.
 import { REGISTRY } from '../generated/registry.js';
@@ -15,6 +16,7 @@ export const MAX_DOWNLOAD = 30 * 1024 * 1024;
 export const OK_SECONDS = 3600;
 export const RETRY_SECONDS = 300;
 // New scans per hour for this instance of the Worker: a cached badge costs nothing, a fresh scan costs a download.
+const UA = { 'user-agent': 'SunsetWatch-badge/1.0 (+https://watch.scriptsold.com/about)' };
 const scanLimiter = createLimiter({ max: 40, windowMs: 3600 * 1000 });
 let dataCache = null;
 const dataOnce = () => (dataCache ||= makeData(REGISTRY, FOXAPIS_LINKS));
@@ -39,9 +41,14 @@ export async function handleBadge(ctx, request, owner, repo, { cache = typeof ca
     return res;
   };
   if (!scanLimiter.hit('scans', ctx.now())) return svg(notCheckedSvg('busy, try again later'), RETRY_SECONDS);
+  let ignoreText = null;
+  try {
+    const ig = await ctx.fetch(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/.deadapiguardignore`, { headers: UA, signal: AbortSignal.timeout(5000) });
+    if (ig.ok) ignoreText = (await ig.text()).slice(0, 20000); else await ig.body?.cancel().catch(() => {});
+  } catch { /* none: the archive's copy is used instead */ }
   let res;
   try {
-    res = await ctx.fetch(`https://codeload.github.com/${owner}/${repo}/tar.gz/HEAD`, { headers: { 'user-agent': 'SunsetWatch-badge/1.0 (+https://watch.scriptsold.com/about)' }, signal: AbortSignal.timeout(10000) });
+    res = await ctx.fetch(`https://codeload.github.com/${owner}/${repo}/tar.gz/HEAD`, { headers: UA, signal: AbortSignal.timeout(10000) });
   } catch {
     return svg(notCheckedSvg('could not be read'), RETRY_SECONDS);
   }
@@ -49,8 +56,8 @@ export async function handleBadge(ctx, request, owner, repo, { cache = typeof ca
   if (!res.ok || !res.body) { await res.body?.cancel().catch(() => {}); return svg(notCheckedSvg('could not be read'), RETRY_SECONDS); }
   if (Number(res.headers.get('content-length') || 0) > MAX_DOWNLOAD) { await res.body.cancel().catch(() => {}); return done(notCheckedSvg('too large to check'), OK_SECONDS); }
   try {
-    const out = await scanTarball(res.body, dataOnce(), { today: new Date(ctx.now()).toISOString().slice(0, 10) });
-    if (out.partial) return done(notCheckedSvg('too large to check'), OK_SECONDS);
+    const out = await scanTarball(res.body, dataOnce(), { today: new Date(ctx.now()).toISOString().slice(0, 10), ignoreText });
+    if (out.partial) return done(notCheckedSvg(out.reason === 'time' ? 'too much to check in one request' : 'too large to check'), OK_SECONDS);
     return done(resultSvg(out), OK_SECONDS);
   } catch {
     return svg(notCheckedSvg('could not be read'), RETRY_SECONDS);

@@ -61,8 +61,9 @@ async function ctxWith(responder) {
 }
 const fakeCache = () => { const m = new Map(); return { m, match: async (k) => m.get(k.url)?.clone(), put: async (k, r) => { m.set(k.url, r); } }; };
 const req = (p = '/badge/o/r.svg') => new Request(`${ORIGIN}${p}`);
-const run = async (files, { cache = fakeCache(), owner = 'o', repo = 'r' } = {}) => {
-  const { ctx, calls } = await ctxWith(() => new Response(tarball(files), { status: 200 }));
+const run = async (files, { cache = fakeCache(), owner = 'o', repo = 'r', served = false } = {}) => {
+  const ig = files.find(([p]) => p === '.deadapiguardignore');
+  const { ctx, calls } = await ctxWith((url) => (url.startsWith('https://raw.githubusercontent.com/') ? new Response(ig && served ? ig[1] : 'no', { status: ig && served ? 200 : 404 }) : new Response(tarball(files), { status: 200 })));
   const res = await handleBadge(ctx, req(), owner, repo, { cache });
   return { res, svg: await res.text(), calls, cache };
 };
@@ -73,7 +74,7 @@ test('the badge says "0 dead APIs" for a clean repository, in green, with the la
   assert.equal(res.status, 200);
   assert.equal(title(svg), '0 dead APIs - checked by Sunset Watch');
   assert.ok(svg.includes(`fill="${COLORS.ok}"`) && svg.includes('>0 dead APIs<') && svg.includes(`>${LABEL}<`));
-  assert.deepEqual(calls, ['https://codeload.github.com/o/r/tar.gz/HEAD'], 'the one address fetched');
+  assert.deepEqual(calls, ['https://raw.githubusercontent.com/o/r/HEAD/.deadapiguardignore', 'https://codeload.github.com/o/r/tar.gz/HEAD'], 'the two addresses fetched, both on GitHub');
 });
 
 test('one dead call makes it red and counts services, not lines; deprecated ones are shown separately', async () => {
@@ -163,7 +164,7 @@ test('the answer is an SVG image with a locked-down policy, cached for an hour, 
   assert.equal(first.res.headers.get('cache-control'), 'public, max-age=3600, s-maxage=3600');
   assert.equal(first.res.headers.get('content-security-policy'), "default-src 'none'; sandbox");
   assert.equal(first.res.headers.get('x-content-type-options'), 'nosniff');
-  assert.equal(first.calls.length, 1);
+  assert.equal(first.calls.length, 2);
   await new Promise((r) => setTimeout(r, 0));
   assert.ok(cache.m.has(`${ORIGIN}/badge/cached/repo.svg`), 'stored under a lower-case key');
   const { ctx, calls } = await ctxWith(() => { throw new Error('must not fetch'); });
@@ -208,8 +209,8 @@ test('nothing about the request is written to the console, and the scan source m
   assert.equal(spy.lines.length, 0);
   const src = ['src/api/badge.js', 'guard/lib/tar-scan.js', 'src/lib/badge.js'].map((f) => readFileSync(join(root, f), 'utf8')).join('\n');
   assert.ok(!/writeFile|createWriteStream|console\./.test(src));
-  assert.equal([...src.matchAll(/fetch\(/g)].length, 1, 'one fetch call, to the fixed address');
-  assert.ok(src.includes('https://codeload.github.com/'));
+  assert.equal([...src.matchAll(/fetch\(/g)].length, 2, 'two fetch calls, to fixed GitHub addresses');
+  assert.ok(src.includes('https://codeload.github.com/') && src.includes('https://raw.githubusercontent.com/'));
 });
 
 test('the prefilter never changes a result: every file of this repository scans the same with and without it', () => {
@@ -245,4 +246,31 @@ test('this repository scans clean with its own ignore file, so its badge reads 0
   assert.ok(out.scanned > 40, 'real source files were scanned');
   const ignore = readFileSync(join(root, '.deadapiguardignore'), 'utf8');
   assert.ok(!/^(src|guard\/lib|guard\/cli\.js|guard\/mcp\.js|data|scripts)\/?$/m.test(ignore), 'the code that does the work is not ignored');
+});
+
+test('a scan that runs out of its CPU budget is "not checked", never a count of what it saw so far', async () => {
+  let t = 0;
+  const clock = () => (t += 40); // every file "costs" 40 ms
+  const files = [['a.py', DEAD_PY], ['b.py', DEAD_PY], ['c.py', DEAD_PY], ['d.py', DEAD_PY], ['e.py', DEAD_PY]];
+  const out = await scanTarball(asBody(tarball(files)), data, { today: TODAY, scanBudgetMs: 150, clock });
+  assert.equal(out.partial, true);
+  assert.equal(out.reason, 'time');
+  const ok = await scanTarball(asBody(tarball(files.slice(0, 2))), data, { today: TODAY, scanBudgetMs: 150, clock: (() => { let x = 0; return () => (x += 40); })() });
+  assert.equal(ok.partial, false);
+  assert.equal(ok.dead, 1);
+  const { DEFAULT_SCAN_MS } = await import('../guard/lib/tar-scan.js');
+  assert.ok(DEFAULT_SCAN_MS > 0 && DEFAULT_SCAN_MS < 339, 'below the 339 ms at which a live request was stopped');
+  assert.match((await import('node:fs')).readFileSync(join(root, 'src', 'api', 'badge.js'), 'utf8'), /out\.reason === 'time' \? 'too much to check in one request'/);
+});
+
+test('when the ignore file can be read first, ignored files are skipped unread; the result is the same either way', async () => {
+  const files = [['docs/notes.py', DEAD_PY], ['tests/fixtures/old.py', DEAD_PY], ['src/new.py', 'print(1)\n'], ['.deadapiguardignore', 'docs/\ntests/\n']];
+  const early = await scanTarball(asBody(tarball(files)), data, { today: TODAY, ignoreText: 'docs/\ntests/\n' });
+  const late = await scanTarball(asBody(tarball(files)), data, { today: TODAY });
+  assert.equal(early.dead, 0);
+  assert.equal(late.dead, 0);
+  assert.equal(early.scannedFiles, 1, 'only the file that is not ignored was read');
+  assert.equal(late.scannedFiles, 3);
+  const served = await run(files, { served: true });
+  assert.equal(title(served.svg), '0 dead APIs - checked by Sunset Watch');
 });

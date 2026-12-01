@@ -4,6 +4,9 @@
 // repository must never read as "0 dead APIs". No Node-only import: it runs in the Worker.
 import { IGNORE_FILE, makeIgnore, MAX_FILE_BYTES, scanText, shouldSkip } from './scan-core.js';
 export const LIMITS = { entries: 6000, decompressedBytes: 40 * 1024 * 1024, scannedBytes: 6 * 1024 * 1024 };
+// The free plan stops a request at about 10 ms of CPU, with some burst allowed; one live scan stopped at 339 ms. The scan
+// stops itself well before that. Time spent waiting for the network is not counted: only the time inside scanText.
+export const DEFAULT_SCAN_MS = 150;
 class Limit extends Error {}
 class Source {
   constructor(stream) { this.reader = stream.getReader(); this.chunks = []; this.len = 0; this.ended = false; this.total = 0; }
@@ -51,7 +54,8 @@ function paxPath(bytes) {
   return null;
 }
 // -> { findings, dead, deprecated, scannedFiles, scannedBytes, partial, reason }
-export async function scanTarball(body, data, { today, ignoreText = null } = {}) {
+export async function scanTarball(body, data, { today, ignoreText = null, scanBudgetMs = DEFAULT_SCAN_MS, clock = () => performance.now() } = {}) {
+  let spent = 0;
   const stream = body.pipeThrough(new DecompressionStream('gzip'));
   const src = new Source(stream);
   const findings = [];
@@ -61,6 +65,9 @@ export async function scanTarball(body, data, { today, ignoreText = null } = {})
   let partial = false;
   let reason = null;
   let ignoreFile = ignoreText;
+  // Known before the scan (the caller read it first): ignored files are skipped unread. Otherwise it may come later in
+  // the archive, and findings are filtered at the end.
+  const early = ignoreText === null ? null : makeIgnore(ignoreText);
   let nextPath = null;
   try {
     for (;;) {
@@ -84,7 +91,7 @@ export async function scanTarball(body, data, { today, ignoreText = null } = {})
       if (nextPath) { path = nextPath; nextPath = null; }
       if (type !== '0' && type !== '\u0000' && type !== '7') { if (!(await src.skip(padded))) break; continue; }
       const rel = path.replace(/^[^/]*\//, '');
-      const wanted = rel === IGNORE_FILE || (size > 0 && size <= MAX_FILE_BYTES && !shouldSkip(rel));
+      const wanted = rel === IGNORE_FILE || (size > 0 && size <= MAX_FILE_BYTES && !shouldSkip(rel) && !(early && early(rel)));
       if (!wanted) { if (!(await src.skip(padded))) break; continue; }
       if (!(await src.fill(padded))) break;
       const bytes = src.take(padded).subarray(0, size);
@@ -92,7 +99,10 @@ export async function scanTarball(body, data, { today, ignoreText = null } = {})
       scannedBytes += size;
       if (scannedBytes > LIMITS.scannedBytes) throw new Limit('scanned');
       scannedFiles += 1;
+      const t0 = clock();
       findings.push(...scanText(rel, text8.decode(bytes), data, today));
+      spent += clock() - t0;
+      if (spent > scanBudgetMs) throw new Limit('time');
     }
   } catch (e) {
     if (!(e instanceof Limit)) throw e;
@@ -104,5 +114,5 @@ export async function scanTarball(body, data, { today, ignoreText = null } = {})
   const ignored = makeIgnore(ignoreFile || '');
   const kept = findings.filter((f) => !ignored(f.file));
   const ids = (status) => new Set(kept.filter((f) => f.status === status).map((f) => f.id));
-  return { findings: kept, dead: ids('dead').size, deprecated: ids('deprecated').size, scannedFiles, scannedBytes, partial, reason };
+  return { findings: kept, dead: ids('dead').size, deprecated: ids('deprecated').size, scannedFiles, scannedBytes, scanMs: Math.round(spent), partial, reason };
 }
