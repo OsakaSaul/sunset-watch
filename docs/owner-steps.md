@@ -10,7 +10,7 @@ Steps 1 to 4 and the checks of step 7 that need no email are done: database crea
 IAM user `sunset-watch-sender` with the inline policy `sunset-watch-send-only`; SES configuration set `sunset-watch` with an SNS destination (hard bounces, complaints) to the topic `arn:aws:sns:us-east-2:667512624520:sunset-watch-events`; `SES_CONFIG_SET` and `SNS_TOPIC_ARN` set; both SES secrets set; the owner signed up and confirmed. Email sending is on.
 
 ## Left for you
-1. Confirm the SNS subscription: open https://us-east-2.console.aws.amazon.com/sns/v3/home?region=us-east-2#/subscriptions , select the HTTPS subscription to `https://watch.scriptsold.com/ses/events` (status "Pending confirmation") and press **Request confirmation**. It was stuck because of a bug, fixed and deployed on 2026-12-01: the Worker refused every message from SNS (see `docs/run-log.md`). Within a minute the status should read "Confirmed". If it does not, tell Claude; the Worker now logs the reason in one fixed word (`sns_rejected <reason>`).
+Nothing. The SNS subscription is confirmed: a test bounce round-tripped live on 2026-12-12 (see docs/run-log.md).
 
 ## The original steps (kept for reference)
 
