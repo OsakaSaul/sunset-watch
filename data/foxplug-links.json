@@ -1,0 +1,8 @@
+{
+  "about": "FoxPlug changelog pages a shutdown page may link to. An entry exists only when the FoxPlug page's product name (its h1 data-product) is exactly the vendor whose API the registry entry names. Each url was checked with curl (HTTP 200) on the date given. FoxPlug links back from that page (cc_tasks row 5064).",
+  "verified_on": "2026-12-13",
+  "pages": {
+    "circleci-graphql-unstable": { "product": "CircleCI", "url": "https://foxplug.com/changelogs/circleci" },
+    "shopify-script-tags": { "product": "Shopify", "url": "https://foxplug.com/changelogs/shopify" }
+  }
+}

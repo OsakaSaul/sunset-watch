@@ -17,6 +17,9 @@ export const rfc822 = (iso) => { const d = new Date(`${iso}T00:00:00Z`); return 
 export const rich = (text) => String(text).split('`').map((part, i) => (i % 2 ? `<code>${esc(part)}</code>` : esc(part))).join('');
 let linksCache;
 export const foxapisLinks = () => (linksCache ||= JSON.parse(readFileSync(join(root, 'data', 'foxapis-links.json'), 'utf8')));
+// The vendor's own changelog on FoxPlug, where its page names exactly this vendor (data/foxplug-links.json, row 5064).
+let foxplugCache;
+export const foxplugLinks = () => (foxplugCache ||= JSON.parse(readFileSync(join(root, 'data', 'foxplug-links.json'), 'utf8')));
 // ---- which entries ----
 export const announced = (reg) => reg.apis.filter((a) => a.status === 'scheduled' && a.date).sort((x, y) => x.date.localeCompare(y.date) || x.name.localeCompare(y.name));
 export const happened = (reg) => reg.apis.filter((a) => a.status === 'ended' && a.date).sort((x, y) => y.date.localeCompare(x.date) || x.name.localeCompare(y.name));
@@ -72,6 +75,7 @@ export function shutdownPage(a) {
     [noticeLabel(a), link(a.source.url, new URL(a.source.url).host, `${noticeLabel(a)} for ${a.name}`, 'rel="noopener"')],
     ['Notice read on', timeTag(a.source.read_on)],
     ...(a.status_note ? [['Status note', esc(a.status_note)]] : []),
+    ...(foxplugLinks().pages[a.id] ? [['Vendor changelog', link(foxplugLinks().pages[a.id].url, `${foxplugLinks().pages[a.id].product} updates on FoxPlug`, `Every ${foxplugLinks().pages[a.id].product} changelog update, tracked on FoxPlug`)]] : []),
   ];
   const parts = [`<p id="countdown" class="countdown" data-date="${a.date}" aria-live="polite"></p>`, `<dl class="facts">\n${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('\n')}\n</dl>`];
   parts.push(`<h2>Summary</h2>\n<p>${rich(a.summary)}</p>`);
