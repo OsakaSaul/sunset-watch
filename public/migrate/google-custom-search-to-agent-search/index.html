@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrate from Google Custom Search JSON API to Agent Search (formerly Vertex AI Search): code before and after | Sunset Watch</title>
+<meta name="description" content="Google's Custom Search JSON API is closed to new customers, and existing customers have until 1 January 2027 to move."><link rel="canonical" href="https://watch.scriptsold.com/migrate/google-custom-search-to-agent-search/">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a></p>
+<nav aria-label="Main"><ul><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a></li></ul></nav>
+<div class="account">
+<span id="acct-out"><a href="/signin" id="open-signin" class="btn-quiet" title="Get a link by email that opens your list" aria-label="Sign in: Get a link by email that opens your list">Sign in</a> <a href="/signin" id="open-signup" class="btn" title="Get API shutdown alerts by email" aria-label="Sign up: Get API shutdown alerts by email">Sign up</a></span>
+<span id="acct-in" hidden><a href="/manage" id="acct-email" class="acct-email" title="See and change the APIs you watch" aria-label="Your list: See and change the APIs you watch">Your list</a> <button type="button" id="sign-out" class="btn-quiet" title="End this sign-in on this device" aria-label="Sign out: End this sign-in on this device">Sign out</button></span>
+</div>
+</div>
+</header>
+<main id="main-content">
+<h1>Migrate from Google Custom Search JSON API to Agent Search (formerly Vertex AI Search)</h1>
+<p class="sub">Google's Custom Search JSON API is closed to new customers, and existing customers have until 1 January 2027 to move. Google names Vertex AI Search, now called Agent Search in its docs, for searching up to 50 domains; for full web search it only says to contact Google. This guide moves a key-based Custom Search call to Agent Search's key-based searchLite method.</p>
+<dl class="facts">
+<dt>Shutdown date</dt><dd><time class="d" datetime="2027-01-01">January 1, 2027</time></dd>
+<dt>Replacement</dt><dd>Agent Search (formerly Vertex AI Search)</dd>
+<dt>Notice read on</dt><dd><time class="d" datetime="2026-11-23">2026-11-23</time></dd>
+</dl>
+<h2>Does your code still call Google Custom Search JSON API?</h2>
+<p>Paste a file, a package.json or a requirements.txt. The check runs in your browser: nothing you paste is sent anywhere, and there is no sign-up.</p>
+<div class="q"><label for="q" class="vh">Paste code to check for Google Custom Search JSON API</label>
+<textarea id="q" rows="4" spellcheck="false" autocomplete="off" placeholder="Paste code here (it stays in your browser)" title="Paste code to find calls to Google Custom Search JSON API. Nothing you paste leaves your browser." aria-label="Paste code to check for Google Custom Search JSON API: nothing you paste leaves your browser"></textarea></div>
+<p id="q-result" class="q-result" data-api="google-custom-search" aria-live="polite" tabindex="-1"></p>
+<p class="actions"><a href="/#watch=google-custom-search" class="btn" title="Get an email when Google Custom Search JSON API or another API you use announces a shutdown" aria-label="Warn me before the next one dies: Get an email when Google Custom Search JSON API or another API you use announces a shutdown">Warn me before the next one dies</a></p>
+<h2>What breaks</h2>
+<ul>
+<li>Calls to https://www.googleapis.com/customsearch/v1 (and customsearch.googleapis.com) from existing customers, after 1 January 2027.</li>
+<li>Searching the whole web: the notice offers Agent Search only for up to 50 domains. For full web search it asks you to contact Google; no public replacement is named.</li>
+<li>New projects cannot turn the API on at all: it is closed to new customers today.</li>
+</ul>
+<h2>Before</h2>
+<h3>Before: Custom Search JSON API</h3>
+<pre><code>curl -s &quot;https://www.googleapis.com/customsearch/v1?key=$API_KEY&amp;cx=$SEARCH_ENGINE_ID&amp;q=refund+policy&amp;num=10&quot; \
+  | jq -r '.items[] | &quot;\(.title) \(.link)&quot;'</code></pre>
+<h2>After</h2>
+<h3>After: Agent Search searchLite (API key, public websites)</h3>
+<pre><code>curl -s -X POST -H &quot;Content-Type: application/json&quot; \
+  &quot;https://discoveryengine.googleapis.com/v1/projects/$PROJECT_ID/locations/global/collections/default_collection/engines/$APP_ID/servingConfigs/default_search:searchLite?key=$API_KEY&quot; \
+  -d '{
+    &quot;servingConfig&quot;: &quot;projects/'$PROJECT_ID'/locations/global/collections/default_collection/engines/'$APP_ID'/servingConfigs/default_search&quot;,
+    &quot;query&quot;: &quot;refund policy&quot;,
+    &quot;pageSize&quot;: 10,
+    &quot;userPseudoId&quot;: &quot;visitor-123&quot;
+  }' | jq -r '.results[].document.derivedStructData | &quot;\(.title) \(.link)&quot;'</code></pre>
+<h3>After: Python (requests)</h3>
+<pre><code>import os, requests
+
+P, APP, KEY = os.environ[&quot;PROJECT_ID&quot;], os.environ[&quot;APP_ID&quot;], os.environ[&quot;API_KEY&quot;]
+config = f&quot;projects/{P}/locations/global/collections/default_collection/engines/{APP}/servingConfigs/default_search&quot;
+
+r = requests.post(
+    f&quot;https://discoveryengine.googleapis.com/v1/{config}:searchLite&quot;,
+    params={&quot;key&quot;: KEY},
+    json={&quot;servingConfig&quot;: config, &quot;query&quot;: &quot;refund policy&quot;, &quot;pageSize&quot;: 10, &quot;userPseudoId&quot;: &quot;visitor-123&quot;},
+    timeout=30,
+)
+r.raise_for_status()
+for hit in r.json().get(&quot;results&quot;, []):
+    d = hit[&quot;document&quot;].get(&quot;derivedStructData&quot;, {})
+    print(d.get(&quot;title&quot;), d.get(&quot;link&quot;))</code></pre>
+<h3>After: JavaScript (Node 18+, fetch)</h3>
+<pre><code>const { PROJECT_ID, APP_ID, API_KEY } = process.env;
+const config = `projects/${PROJECT_ID}/locations/global/collections/default_collection/engines/${APP_ID}/servingConfigs/default_search`;
+
+const r = await fetch(`https://discoveryengine.googleapis.com/v1/${config}:searchLite?key=${API_KEY}`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ servingConfig: config, query: 'refund policy', pageSize: 10, userPseudoId: 'visitor-123' }),
+});
+if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+const { results = [], nextPageToken } = await r.json();
+for (const { document } of results) console.log(document.derivedStructData?.title, document.derivedStructData?.link);</code></pre>
+<p class="muted">Request shape checked on 2026-12-14 against Google's own searchLite example and the SearchResponse reference (results[].document.derivedStructData with title and link; nextPageToken; totalSize). Not run live: it needs a Google Cloud project, an Agent Search app and a key.</p>
+<h2>Gotchas</h2>
+<ul>
+<li>Setup first: create an Agent Search app with a website data store holding your sites (up to 50 domains, per Google's notice). Your Custom Search engine id (cx) becomes the app id (<code>APP_ID</code>) in the URL.</li>
+<li>Authentication: searchLite takes an API key, like Custom Search. The full search method needs OAuth 2.0 (a service account or user token); Google's docs say searchLite works only for public websites.</li>
+<li>Request: a GET with q= becomes a POST with a JSON body; q is query, num is pageSize.</li>
+<li>Response: items[] becomes results[]; each hit's title and link are under document.derivedStructData.</li>
+<li>Paging: start= (1-based) is gone; use pageSize with offset, or send back nextPageToken as pageToken.</li>
+<li>Name: Google's docs now call it Agent Search; the notice and older pages say Vertex AI Search. It is the same API (discoveryengine.googleapis.com).</li>
+<li>Price: billed as a Google Cloud product, not on Custom Search's terms. Check what Google charges for it before you switch.</li>
+</ul>
+<h2>Sources</h2>
+<ul>
+<li><a href="https://developers.google.com/custom-search/v1/overview" rel="noopener" title="Open Google Custom Search JSON API: the notice" aria-label="Google Custom Search JSON API: the notice: Open Google Custom Search JSON API: the notice">Google Custom Search JSON API: the notice</a></li>
+<li><a href="https://cloud.google.com/generative-ai-app-builder/docs/preview-search-results" rel="noopener" title="Open Google Cloud: Get search results (search and searchLite)" aria-label="Google Cloud: Get search results (search and searchLite): Open Google Cloud: Get search results (search and searchLite)">Google Cloud: Get search results (search and searchLite)</a></li>
+<li><a href="https://cloud.google.com/generative-ai-app-builder/docs/reference/rest/v1/SearchResponse" rel="noopener" title="Open Google Cloud: SearchResponse reference" aria-label="Google Cloud: SearchResponse reference: Open Google Cloud: SearchResponse reference">Google Cloud: SearchResponse reference</a></li>
+</ul>
+<p class="actions"><a href="/calendar/google-custom-search/" title="The Google Custom Search JSON API shutdown page in the API Sunset Calendar" aria-label="Shutdown date and steps: The Google Custom Search JSON API shutdown page in the API Sunset Calendar">Shutdown date and steps</a> · <a href="/service/google-custom-search/" title="Google Custom Search JSON API: status and dated source" aria-label="Status and source: Google Custom Search JSON API: status and dated source">Status and source</a> · <a href="/migrate/" title="Every migration guide on Sunset Watch" aria-label="All migration guides: Every migration guide on Sunset Watch">All migration guides</a></p>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a> · <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a></p>
+</footer>
+<dialog id="dlg-signup" class="dlg" aria-labelledby="dlg-signup-h">
+<form id="signup-form" class="dlg-form" novalidate>
+<h2 id="dlg-signup-h">Sign up</h2>
+<p class="muted" id="signup-intro">We email you a link. Open it to confirm, then choose the APIs to watch. No password.</p>
+<div class="field"><label for="signup-email">Email address</label>
+<input type="email" id="signup-email" name="signup-email" autocomplete="email" inputmode="email" required title="Where we send the confirmation link and the alerts" aria-label="Email address: Where we send the confirmation link and the alerts" aria-describedby="signup-error">
+<p class="error" id="signup-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signup-send" class="btn" title="Where we send the confirmation link and the alerts" aria-label="Send me a link: Where we send the confirmation link and the alerts">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signup" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signup-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<dialog id="dlg-signin" class="dlg" aria-labelledby="dlg-signin-h">
+<form id="signin-form" class="dlg-form" novalidate>
+<h2 id="dlg-signin-h">Sign in</h2>
+<p class="muted" id="signin-intro">We email you a link that opens your list. No password. No account yet? The link signs you up.</p>
+<div class="field"><label for="signin-email">Email address</label>
+<input type="email" id="signin-email" name="signin-email" autocomplete="email" inputmode="email" required title="The address you signed up with" aria-label="Email address: The address you signed up with" aria-describedby="signin-error">
+<p class="error" id="signin-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signin-send" class="btn" title="The address you signed up with" aria-label="Send me a link: The address you signed up with">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signin" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signin-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<script type="module" src="/migrate.js"></script>
+</body>
+</html>

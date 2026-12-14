@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API migration guides: code before and after | Sunset Watch</title>
+<meta name="description" content="How to move off an API that is shutting down, with the code before and after, from the vendor notices."><link rel="canonical" href="https://watch.scriptsold.com/migrate/">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a></p>
+<nav aria-label="Main"><ul><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a></li></ul></nav>
+<div class="account">
+<span id="acct-out"><a href="/signin" id="open-signin" class="btn-quiet" title="Get a link by email that opens your list" aria-label="Sign in: Get a link by email that opens your list">Sign in</a> <a href="/signin" id="open-signup" class="btn" title="Get API shutdown alerts by email" aria-label="Sign up: Get API shutdown alerts by email">Sign up</a></span>
+<span id="acct-in" hidden><a href="/manage" id="acct-email" class="acct-email" title="See and change the APIs you watch" aria-label="Your list: See and change the APIs you watch">Your list</a> <button type="button" id="sign-out" class="btn-quiet" title="End this sign-in on this device" aria-label="Sign out: End this sign-in on this device">Sign out</button></span>
+</div>
+</div>
+</header>
+<main id="main-content">
+<h1>API migration guides</h1>
+<p class="sub">How to move off an API that is shutting down: what breaks, the code before and after, and what to watch for. Each guide cites the vendor's own notice, and the new code was checked against the replacement's own docs.</p>
+<h2>Guides</h2>
+<ul>
+<li><a href="/migrate/circleci-graphql-unstable-to-circleci-v3-rest/" title="Migration guide: CircleCI GraphQL Unstable API to CircleCI V3 REST API" aria-label="CircleCI GraphQL Unstable API to CircleCI V3 REST API: Migration guide: CircleCI GraphQL Unstable API to CircleCI V3 REST API">CircleCI GraphQL Unstable API to CircleCI V3 REST API</a>: CircleCI GraphQL Unstable API ends on January 1, 2027.</li>
+<li><a href="/migrate/google-custom-search-to-agent-search/" title="Migration guide: Google Custom Search JSON API to Agent Search (formerly Vertex AI Search)" aria-label="Google Custom Search JSON API to Agent Search (formerly Vertex AI Search): Migration guide: Google Custom Search JSON API to Agent Search (formerly Vertex AI Search)">Google Custom Search JSON API to Agent Search (formerly Vertex AI Search)</a>: Google Custom Search JSON API ends on January 1, 2027.</li>
+<li><a href="/migrate/shopify-script-tags-to-app-embed-blocks/" title="Migration guide: Shopify script tags to App embed blocks (and web pixels)" aria-label="Shopify script tags to App embed blocks (and web pixels): Migration guide: Shopify script tags to App embed blocks (and web pixels)">Shopify script tags to App embed blocks (and web pixels)</a>: Shopify script tags ends on March 1, 2027.</li>
+</ul>
+<h2>Replacement named, no guide yet</h2>
+<p>The notice names a replacement, but the code has not been checked yet. Each service page links the notice.</p>
+<ul>
+<li><a href="/service/lusha-person-v2/" title="Lusha Person API v2: status and dated source" aria-label="Lusha Person API v2: Lusha Person API v2: status and dated source">Lusha Person API v2</a> to Lusha API V3: ends on November 30, 2026.</li>
+<li><a href="/service/bigquery-storage-v1beta1/" title="BigQuery Storage API v1beta1: status and dated source" aria-label="BigQuery Storage API v1beta1: BigQuery Storage API v1beta1: status and dated source">BigQuery Storage API v1beta1</a> to BigQuery Storage API v1: ends on August 31, 2027.</li>
+<li><a href="/service/sheerid-static-tokens/" title="SheerID static API access tokens: status and dated source" aria-label="SheerID static API access tokens: SheerID static API access tokens: status and dated source">SheerID static API access tokens</a> to SheerID Applications (dynamic tokens): ends on January 31, 2027.</li>
+<li><a href="/service/newrelic-rest-v2-deployments/" title="New Relic REST API v2 deployment endpoints: status and dated source" aria-label="New Relic REST API v2 deployment endpoints: New Relic REST API v2 deployment endpoints: status and dated source">New Relic REST API v2 deployment endpoints</a> to NerdGraph change tracking: ends on July 31, 2027.</li>
+<li><a href="/service/google-secops-legacy-apis/" title="Google SecOps legacy Backstory and Ingestion APIs: status and dated source" aria-label="Google SecOps legacy Backstory and Ingestion APIs: Google SecOps legacy Backstory and Ingestion APIs: status and dated source">Google SecOps legacy Backstory and Ingestion APIs</a> to Chronicle API: ends on July 20, 2027.</li>
+</ul>
+<p>The notices of the other 20 watched APIs name no replacement, so there is nothing to migrate to that the vendor stands behind.</p>
+<p class="actions"><a href="/" title="Paste code on the home page to find the watched APIs it calls" aria-label="Check your code: Paste code on the home page to find the watched APIs it calls">Check your code</a> · <a href="/calendar/" title="The list of every announced API shutdown date" aria-label="All announced shutdowns: The list of every announced API shutdown date">All announced shutdowns</a></p>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a> · <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a></p>
+</footer>
+<dialog id="dlg-signup" class="dlg" aria-labelledby="dlg-signup-h">
+<form id="signup-form" class="dlg-form" novalidate>
+<h2 id="dlg-signup-h">Sign up</h2>
+<p class="muted" id="signup-intro">We email you a link. Open it to confirm, then choose the APIs to watch. No password.</p>
+<div class="field"><label for="signup-email">Email address</label>
+<input type="email" id="signup-email" name="signup-email" autocomplete="email" inputmode="email" required title="Where we send the confirmation link and the alerts" aria-label="Email address: Where we send the confirmation link and the alerts" aria-describedby="signup-error">
+<p class="error" id="signup-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signup-send" class="btn" title="Where we send the confirmation link and the alerts" aria-label="Send me a link: Where we send the confirmation link and the alerts">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signup" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signup-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<dialog id="dlg-signin" class="dlg" aria-labelledby="dlg-signin-h">
+<form id="signin-form" class="dlg-form" novalidate>
+<h2 id="dlg-signin-h">Sign in</h2>
+<p class="muted" id="signin-intro">We email you a link that opens your list. No password. No account yet? The link signs you up.</p>
+<div class="field"><label for="signin-email">Email address</label>
+<input type="email" id="signin-email" name="signin-email" autocomplete="email" inputmode="email" required title="The address you signed up with" aria-label="Email address: The address you signed up with" aria-describedby="signin-error">
+<p class="error" id="signin-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signin-send" class="btn" title="The address you signed up with" aria-label="Send me a link: The address you signed up with">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signin" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signin-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<script type="module" src="/header.js"></script>
+</body>
+</html>

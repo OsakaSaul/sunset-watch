@@ -22,10 +22,10 @@ function fakeFetch(status = 200) {
 test('the manifest covers every page meant to be found and the feed, by address', () => {
   const m = manifestOf(reg, fakeReader());
   const keys = Object.keys(m);
-  for (const a of ['/', '/about', '/privacy', '/calendar/', '/feed.xml', '/calendar/circleci-graphql-unstable/', '/service/proxycurl/']) assert.ok(keys.includes(a), a);
+  for (const a of ['/', '/about', '/privacy', '/calendar/', '/feed.xml', '/calendar/circleci-graphql-unstable/', '/service/proxycurl/', '/migrate/', '/migrate/shopify-script-tags-to-app-embed-blocks/']) assert.ok(keys.includes(a), a);
   assert.ok(!keys.some((k) => k.endsWith('.ics') || k.includes('confirm') || k.includes('manage') || k.includes('404')), 'pages reached from emailed links, the 404 page and the .ics files are not sent');
   assert.ok(Object.values(m).every((h) => /^[0-9a-f]{64}$/.test(h)));
-  assert.equal(keys.length, 3 + 1 + 8 + 28 + 1);
+  assert.equal(keys.length, 3 + 1 + 8 + 28 + 1 + 4); // + the /migrate/ hub and its 3 guides (T9982)
 });
 
 test('only new or changed addresses are picked', () => {
@@ -63,7 +63,7 @@ test('run sends only changed addresses, writes its record only after success, an
   const statePath = join(dir(), 'state.json');
   const f = fakeFetch(200);
   const first = await run({ site: SITE_ORIGIN, fetchImpl: f.fetch, statePath, registry: reg, readFile: fakeReader() });
-  assert.equal(first.sent, 41);
+  assert.equal(first.sent, 45);
   assert.equal(f.calls.length, 1);
   assert.ok(existsSync(statePath));
   const second = await run({ site: SITE_ORIGIN, fetchImpl: f.fetch, statePath, registry: reg, readFile: fakeReader() });
@@ -82,7 +82,7 @@ test('a failed ping leaves the record alone, so the next deploy sends the same a
   assert.ok(!existsSync(statePath));
   assert.match(r.message, /sends these again/);
   const good = fakeFetch(200);
-  assert.equal((await run({ site: SITE_ORIGIN, fetchImpl: good.fetch, statePath, registry: reg, readFile: fakeReader() })).sent, 41);
+  assert.equal((await run({ site: SITE_ORIGIN, fetchImpl: good.fetch, statePath, registry: reg, readFile: fakeReader() })).sent, 45);
 });
 
 test('nothing is sent for any address but the production one (workers.dev, localhost, a look-alike)', async () => {
@@ -100,7 +100,7 @@ test('a dry run says what it would send and sends and writes nothing', async () 
   const f = fakeFetch();
   const r = await run({ site: SITE_ORIGIN, fetchImpl: f.fetch, statePath, registry: reg, readFile: fakeReader(), dryRun: true });
   assert.equal(r.dryRun, true);
-  assert.equal(r.changed.length, 41);
+  assert.equal(r.changed.length, 45);
   assert.equal(f.calls.length, 0);
   assert.ok(!existsSync(statePath));
 });

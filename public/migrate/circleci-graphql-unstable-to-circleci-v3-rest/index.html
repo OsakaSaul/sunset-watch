@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrate from CircleCI GraphQL Unstable API to CircleCI V3 REST API: code before and after | Sunset Watch</title>
+<meta name="description" content="CircleCI switches off its GraphQL Unstable endpoint on 1 January 2027."><link rel="canonical" href="https://watch.scriptsold.com/migrate/circleci-graphql-unstable-to-circleci-v3-rest/">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a></p>
+<nav aria-label="Main"><ul><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a></li></ul></nav>
+<div class="account">
+<span id="acct-out"><a href="/signin" id="open-signin" class="btn-quiet" title="Get a link by email that opens your list" aria-label="Sign in: Get a link by email that opens your list">Sign in</a> <a href="/signin" id="open-signup" class="btn" title="Get API shutdown alerts by email" aria-label="Sign up: Get API shutdown alerts by email">Sign up</a></span>
+<span id="acct-in" hidden><a href="/manage" id="acct-email" class="acct-email" title="See and change the APIs you watch" aria-label="Your list: See and change the APIs you watch">Your list</a> <button type="button" id="sign-out" class="btn-quiet" title="End this sign-in on this device" aria-label="Sign out: End this sign-in on this device">Sign out</button></span>
+</div>
+</div>
+</header>
+<main id="main-content">
+<h1>Migrate from CircleCI GraphQL Unstable API to CircleCI V3 REST API</h1>
+<p class="sub">CircleCI switches off its GraphQL Unstable endpoint on 1 January 2027. The notice names the V3 REST API as the replacement. The most common use of the GraphQL endpoint was the orb registry (orb versions and their sources), and V3 has those calls; this guide moves that lookup, with code checked against the live V3 API.</p>
+<dl class="facts">
+<dt>Shutdown date</dt><dd><time class="d" datetime="2027-01-01">January 1, 2027</time></dd>
+<dt>Replacement</dt><dd>CircleCI V3 REST API</dd>
+<dt>Notice read on</dt><dd><time class="d" datetime="2026-12-01">2026-12-01</time></dd>
+</dl>
+<h2>Does your code still call CircleCI GraphQL Unstable API?</h2>
+<p>Paste a file, a package.json or a requirements.txt. The check runs in your browser: nothing you paste is sent anywhere, and there is no sign-up.</p>
+<div class="q"><label for="q" class="vh">Paste code to check for CircleCI GraphQL Unstable API</label>
+<textarea id="q" rows="4" spellcheck="false" autocomplete="off" placeholder="Paste code here (it stays in your browser)" title="Paste code to find calls to CircleCI GraphQL Unstable API. Nothing you paste leaves your browser." aria-label="Paste code to check for CircleCI GraphQL Unstable API: nothing you paste leaves your browser"></textarea></div>
+<p id="q-result" class="q-result" data-api="circleci-graphql-unstable" aria-live="polite" tabindex="-1"></p>
+<p class="actions"><a href="/#watch=circleci-graphql-unstable" class="btn" title="Get an email when CircleCI GraphQL Unstable API or another API you use announces a shutdown" aria-label="Warn me before the next one dies: Get an email when CircleCI GraphQL Unstable API or another API you use announces a shutdown">Warn me before the next one dies</a></p>
+<h2>What breaks</h2>
+<ul>
+<li>Every request to https://circleci.com/graphql-unstable fails after 1 January 2027: queries and mutations alike.</li>
+<li>CircleCI CLI V0 used that endpoint. The notice asks you to upgrade the CLI to V1.</li>
+<li>CircleCI Server customers are not affected, according to the notice.</li>
+</ul>
+<h2>Before</h2>
+<h3>Before: GraphQL Unstable (latest versions of an orb)</h3>
+<pre><code>curl -s https://circleci.com/graphql-unstable \
+  -H &quot;Authorization: $CIRCLECI_TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;query&quot;:&quot;query($name: String!) { orb(name: $name) { versions(count: 5) { version createdAt } } }&quot;,&quot;variables&quot;:{&quot;name&quot;:&quot;circleci/node&quot;}}'</code></pre>
+<h2>After</h2>
+<h3>After: V3 REST (two calls: the orb's id, then its versions)</h3>
+<pre><code>ORB_ID=$(curl -s -g &quot;https://circleci.com/api/v3/orb/packages?filter[name]=circleci/node&quot; \
+  -H &quot;Authorization: Bearer $CIRCLECI_TOKEN&quot; | jq -r '.data[0].id')
+
+curl -s -g &quot;https://circleci.com/api/v3/orb/versions?filter[orb_id]=$ORB_ID&amp;page[limit]=5&quot; \
+  -H &quot;Authorization: Bearer $CIRCLECI_TOKEN&quot; | jq -r '.data[].attributes | &quot;\(.version) \(.created_at)&quot;'</code></pre>
+<h3>After: Python (requests)</h3>
+<pre><code>import os, requests
+
+BASE = &quot;https://circleci.com/api/v3&quot;
+H = {&quot;Authorization&quot;: f&quot;Bearer {os.environ['CIRCLECI_TOKEN']}&quot;}
+
+pkg = requests.get(f&quot;{BASE}/orb/packages&quot;, params={&quot;filter[name]&quot;: &quot;circleci/node&quot;}, headers=H, timeout=30).json()
+orb_id = pkg[&quot;data&quot;][0][&quot;id&quot;]
+
+versions, cursor = [], None
+while True:
+    params = {&quot;filter[orb_id]&quot;: orb_id, &quot;page[limit]&quot;: 100}
+    if cursor:
+        params[&quot;page[cursor]&quot;] = cursor
+    page = requests.get(f&quot;{BASE}/orb/versions&quot;, params=params, headers=H, timeout=30).json()
+    versions += [v[&quot;attributes&quot;][&quot;version&quot;] for v in page[&quot;data&quot;]]
+    cursor = (page.get(&quot;page&quot;) or {}).get(&quot;next&quot;)
+    if not cursor:
+        break
+print(versions[:5])</code></pre>
+<h3>After: JavaScript (Node 18+, fetch)</h3>
+<pre><code>const BASE = 'https://circleci.com/api/v3';
+const headers = { Authorization: `Bearer ${process.env.CIRCLECI_TOKEN}` };
+const get = async (path, params) =&gt; {
+  const r = await fetch(`${BASE}${path}?${new URLSearchParams(params)}`, { headers });
+  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+  return r.json();
+};
+
+const pkg = await get('/orb/packages', { 'filter[name]': 'circleci/node' });
+const page = await get('/orb/versions', { 'filter[orb_id]': pkg.data[0].id, 'page[limit]': '5' });
+console.log(page.data.map((v) =&gt; `${v.attributes.version} ${v.attributes.created_at}`));</code></pre>
+<p class="muted">Run on 2026-12-14 against https://circleci.com/api/v3 without a token (public orbs answer without one): filter[name]=circleci/node returned the orb's id, and orb/versions returned 7.3.0 (created 2026-12-02) first, with page.next for the next page. Private orbs need your token.</p>
+<h2>Gotchas</h2>
+<ul>
+<li>Authentication: GraphQL Unstable took the token as it was in the Authorization header; V3 takes the standard form, Authorization: Bearer &lt;token&gt; (the OpenAPI file declares a bearer scheme).</li>
+<li>Names: filter[name] takes the full orb name, namespace included (circleci/node).</li>
+<li>Shape: answers are data[] items with id and attributes (version, <code>created_at</code>); the GraphQL field createdAt is <code>created_at</code>.</li>
+<li>Paging: page[limit] (at most 1000; a value out of range is refused with 400, not cut down) and page[cursor], which you copy verbatim from page.next. There is no versions(count:) argument.</li>
+<li><code>filter[orb_id]</code> is required on orb/versions: calling it without one answers 400 Missing Required Filter.</li>
+<li>Order: versions come newest first.</li>
+<li>Anything else you ran through GraphQL Unstable (projects, pipelines, contexts, namespaces) has its own V3 path in the reference; OIDC token management exists only on API v2, according to CircleCI's reference.</li>
+</ul>
+<h2>Sources</h2>
+<ul>
+<li><a href="https://circleci.com/changelog/deprecation-of-graphql-unstable-api-january-1st-2027/" rel="noopener" title="Open CircleCI GraphQL Unstable API: the notice" aria-label="CircleCI GraphQL Unstable API: the notice: Open CircleCI GraphQL Unstable API: the notice">CircleCI GraphQL Unstable API: the notice</a></li>
+<li><a href="https://circleci.com/docs/api/v3/" rel="noopener" title="Open CircleCI API V3 reference" aria-label="CircleCI API V3 reference: Open CircleCI API V3 reference">CircleCI API V3 reference</a></li>
+<li><a href="https://circleci.com/fullopenapi.json" rel="noopener" title="Open CircleCI API V3 OpenAPI file" aria-label="CircleCI API V3 OpenAPI file: Open CircleCI API V3 OpenAPI file">CircleCI API V3 OpenAPI file</a></li>
+</ul>
+<p class="actions"><a href="/calendar/circleci-graphql-unstable/" title="The CircleCI GraphQL Unstable API shutdown page in the API Sunset Calendar" aria-label="Shutdown date and steps: The CircleCI GraphQL Unstable API shutdown page in the API Sunset Calendar">Shutdown date and steps</a> · <a href="/service/circleci-graphql-unstable/" title="CircleCI GraphQL Unstable API: status and dated source" aria-label="Status and source: CircleCI GraphQL Unstable API: status and dated source">Status and source</a> · <a href="/migrate/" title="Every migration guide on Sunset Watch" aria-label="All migration guides: Every migration guide on Sunset Watch">All migration guides</a></p>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a> · <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a></p>
+</footer>
+<dialog id="dlg-signup" class="dlg" aria-labelledby="dlg-signup-h">
+<form id="signup-form" class="dlg-form" novalidate>
+<h2 id="dlg-signup-h">Sign up</h2>
+<p class="muted" id="signup-intro">We email you a link. Open it to confirm, then choose the APIs to watch. No password.</p>
+<div class="field"><label for="signup-email">Email address</label>
+<input type="email" id="signup-email" name="signup-email" autocomplete="email" inputmode="email" required title="Where we send the confirmation link and the alerts" aria-label="Email address: Where we send the confirmation link and the alerts" aria-describedby="signup-error">
+<p class="error" id="signup-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signup-send" class="btn" title="Where we send the confirmation link and the alerts" aria-label="Send me a link: Where we send the confirmation link and the alerts">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signup" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signup-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<dialog id="dlg-signin" class="dlg" aria-labelledby="dlg-signin-h">
+<form id="signin-form" class="dlg-form" novalidate>
+<h2 id="dlg-signin-h">Sign in</h2>
+<p class="muted" id="signin-intro">We email you a link that opens your list. No password. No account yet? The link signs you up.</p>
+<div class="field"><label for="signin-email">Email address</label>
+<input type="email" id="signin-email" name="signin-email" autocomplete="email" inputmode="email" required title="The address you signed up with" aria-label="Email address: The address you signed up with" aria-describedby="signin-error">
+<p class="error" id="signin-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signin-send" class="btn" title="The address you signed up with" aria-label="Send me a link: The address you signed up with">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signin" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signin-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<script type="module" src="/migrate.js"></script>
+</body>
+</html>

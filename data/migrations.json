@@ -1,0 +1,201 @@
+{
+  "about": "Migration guides at /migrate/<dead-api>-to-<replacement>/ (T9982). A guide exists only where the vendor's own notice names a replacement AND the after-code was checked against the replacement's own docs (and run live where no key is needed). Pilot of 3 (AGC policy: a new page family starts as a small pilot; scale needs the numbers). Every other registry entry is listed on the /migrate/ hub with the reason it has no guide.",
+  "checked_on": "2026-12-14",
+  "guides": [
+    {
+      "id": "circleci-graphql-unstable",
+      "slug": "circleci-graphql-unstable-to-circleci-v3-rest",
+      "to": "CircleCI V3 REST API",
+      "lede": "CircleCI switches off its GraphQL Unstable endpoint on 1 January 2027. The notice names the V3 REST API as the replacement. The most common use of the GraphQL endpoint was the orb registry (orb versions and their sources), and V3 has those calls; this guide moves that lookup, with code checked against the live V3 API.",
+      "sources": [
+        {
+          "label": "CircleCI changelog: deprecation of the GraphQL Unstable API",
+          "url": "https://circleci.com/changelog/deprecation-of-graphql-unstable-api-january-1st-2027/"
+        },
+        {
+          "label": "CircleCI API V3 reference",
+          "url": "https://circleci.com/docs/api/v3/"
+        },
+        {
+          "label": "CircleCI API V3 OpenAPI file",
+          "url": "https://circleci.com/fullopenapi.json"
+        }
+      ],
+      "breaks": [
+        "Every request to https://circleci.com/graphql-unstable fails after 1 January 2027: queries and mutations alike.",
+        "CircleCI CLI V0 used that endpoint. The notice asks you to upgrade the CLI to V1.",
+        "CircleCI Server customers are not affected, according to the notice."
+      ],
+      "before": [
+        {
+          "lang": "curl",
+          "label": "Before: GraphQL Unstable (latest versions of an orb)",
+          "code": "curl -s https://circleci.com/graphql-unstable \\\n  -H \"Authorization: $CIRCLECI_TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\":\"query($name: String!) { orb(name: $name) { versions(count: 5) { version createdAt } } }\",\"variables\":{\"name\":\"circleci/node\"}}'"
+        }
+      ],
+      "after": [
+        {
+          "lang": "curl",
+          "label": "After: V3 REST (two calls: the orb's id, then its versions)",
+          "code": "ORB_ID=$(curl -s -g \"https://circleci.com/api/v3/orb/packages?filter[name]=circleci/node\" \\\n  -H \"Authorization: Bearer $CIRCLECI_TOKEN\" | jq -r '.data[0].id')\n\ncurl -s -g \"https://circleci.com/api/v3/orb/versions?filter[orb_id]=$ORB_ID&page[limit]=5\" \\\n  -H \"Authorization: Bearer $CIRCLECI_TOKEN\" | jq -r '.data[].attributes | \"\\(.version) \\(.created_at)\"'"
+        },
+        {
+          "lang": "Python",
+          "label": "After: Python (requests)",
+          "code": "import os, requests\n\nBASE = \"https://circleci.com/api/v3\"\nH = {\"Authorization\": f\"Bearer {os.environ['CIRCLECI_TOKEN']}\"}\n\npkg = requests.get(f\"{BASE}/orb/packages\", params={\"filter[name]\": \"circleci/node\"}, headers=H, timeout=30).json()\norb_id = pkg[\"data\"][0][\"id\"]\n\nversions, cursor = [], None\nwhile True:\n    params = {\"filter[orb_id]\": orb_id, \"page[limit]\": 100}\n    if cursor:\n        params[\"page[cursor]\"] = cursor\n    page = requests.get(f\"{BASE}/orb/versions\", params=params, headers=H, timeout=30).json()\n    versions += [v[\"attributes\"][\"version\"] for v in page[\"data\"]]\n    cursor = (page.get(\"page\") or {}).get(\"next\")\n    if not cursor:\n        break\nprint(versions[:5])"
+        },
+        {
+          "lang": "JavaScript",
+          "label": "After: JavaScript (Node 18+, fetch)",
+          "code": "const BASE = 'https://circleci.com/api/v3';\nconst headers = { Authorization: `Bearer ${process.env.CIRCLECI_TOKEN}` };\nconst get = async (path, params) => {\n  const r = await fetch(`${BASE}${path}?${new URLSearchParams(params)}`, { headers });\n  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);\n  return r.json();\n};\n\nconst pkg = await get('/orb/packages', { 'filter[name]': 'circleci/node' });\nconst page = await get('/orb/versions', { 'filter[orb_id]': pkg.data[0].id, 'page[limit]': '5' });\nconsole.log(page.data.map((v) => `${v.attributes.version} ${v.attributes.created_at}`));"
+        }
+      ],
+      "tested": "Run on 2026-12-14 against https://circleci.com/api/v3 without a token (public orbs answer without one): filter[name]=circleci/node returned the orb's id, and orb/versions returned 7.3.0 (created 2026-12-02) first, with page.next for the next page. Private orbs need your token.",
+      "gotchas": [
+        "Authentication: GraphQL Unstable took the token as it was in the Authorization header; V3 takes the standard form, Authorization: Bearer <token> (the OpenAPI file declares a bearer scheme).",
+        "Names: filter[name] takes the full orb name, namespace included (circleci/node).",
+        "Shape: answers are data[] items with id and attributes (version, `created_at`); the GraphQL field createdAt is `created_at`.",
+        "Paging: page[limit] (at most 1000; a value out of range is refused with 400, not cut down) and page[cursor], which you copy verbatim from page.next. There is no versions(count:) argument.",
+        "`filter[orb_id]` is required on orb/versions: calling it without one answers 400 Missing Required Filter.",
+        "Order: versions come newest first.",
+        "Anything else you ran through GraphQL Unstable (projects, pipelines, contexts, namespaces) has its own V3 path in the reference; OIDC token management exists only on API v2, according to CircleCI's reference."
+      ],
+      "foxapis": null
+    },
+    {
+      "id": "google-custom-search",
+      "slug": "google-custom-search-to-agent-search",
+      "to": "Agent Search (formerly Vertex AI Search)",
+      "lede": "Google's Custom Search JSON API is closed to new customers, and existing customers have until 1 January 2027 to move. Google names Vertex AI Search, now called Agent Search in its docs, for searching up to 50 domains; for full web search it only says to contact Google. This guide moves a key-based Custom Search call to Agent Search's key-based searchLite method.",
+      "sources": [
+        {
+          "label": "Google: Custom Search JSON API overview (the notice)",
+          "url": "https://developers.google.com/custom-search/v1/overview"
+        },
+        {
+          "label": "Google Cloud: Get search results (search and searchLite)",
+          "url": "https://cloud.google.com/generative-ai-app-builder/docs/preview-search-results"
+        },
+        {
+          "label": "Google Cloud: SearchResponse reference",
+          "url": "https://cloud.google.com/generative-ai-app-builder/docs/reference/rest/v1/SearchResponse"
+        }
+      ],
+      "breaks": [
+        "Calls to https://www.googleapis.com/customsearch/v1 (and customsearch.googleapis.com) from existing customers, after 1 January 2027.",
+        "Searching the whole web: the notice offers Agent Search only for up to 50 domains. For full web search it asks you to contact Google; no public replacement is named.",
+        "New projects cannot turn the API on at all: it is closed to new customers today."
+      ],
+      "before": [
+        {
+          "lang": "curl",
+          "label": "Before: Custom Search JSON API",
+          "code": "curl -s \"https://www.googleapis.com/customsearch/v1?key=$API_KEY&cx=$SEARCH_ENGINE_ID&q=refund+policy&num=10\" \\\n  | jq -r '.items[] | \"\\(.title) \\(.link)\"'"
+        }
+      ],
+      "after": [
+        {
+          "lang": "curl",
+          "label": "After: Agent Search searchLite (API key, public websites)",
+          "code": "curl -s -X POST -H \"Content-Type: application/json\" \\\n  \"https://discoveryengine.googleapis.com/v1/projects/$PROJECT_ID/locations/global/collections/default_collection/engines/$APP_ID/servingConfigs/default_search:searchLite?key=$API_KEY\" \\\n  -d '{\n    \"servingConfig\": \"projects/'$PROJECT_ID'/locations/global/collections/default_collection/engines/'$APP_ID'/servingConfigs/default_search\",\n    \"query\": \"refund policy\",\n    \"pageSize\": 10,\n    \"userPseudoId\": \"visitor-123\"\n  }' | jq -r '.results[].document.derivedStructData | \"\\(.title) \\(.link)\"'"
+        },
+        {
+          "lang": "Python",
+          "label": "After: Python (requests)",
+          "code": "import os, requests\n\nP, APP, KEY = os.environ[\"PROJECT_ID\"], os.environ[\"APP_ID\"], os.environ[\"API_KEY\"]\nconfig = f\"projects/{P}/locations/global/collections/default_collection/engines/{APP}/servingConfigs/default_search\"\n\nr = requests.post(\n    f\"https://discoveryengine.googleapis.com/v1/{config}:searchLite\",\n    params={\"key\": KEY},\n    json={\"servingConfig\": config, \"query\": \"refund policy\", \"pageSize\": 10, \"userPseudoId\": \"visitor-123\"},\n    timeout=30,\n)\nr.raise_for_status()\nfor hit in r.json().get(\"results\", []):\n    d = hit[\"document\"].get(\"derivedStructData\", {})\n    print(d.get(\"title\"), d.get(\"link\"))"
+        },
+        {
+          "lang": "JavaScript",
+          "label": "After: JavaScript (Node 18+, fetch)",
+          "code": "const { PROJECT_ID, APP_ID, API_KEY } = process.env;\nconst config = `projects/${PROJECT_ID}/locations/global/collections/default_collection/engines/${APP_ID}/servingConfigs/default_search`;\n\nconst r = await fetch(`https://discoveryengine.googleapis.com/v1/${config}:searchLite?key=${API_KEY}`, {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ servingConfig: config, query: 'refund policy', pageSize: 10, userPseudoId: 'visitor-123' }),\n});\nif (!r.ok) throw new Error(`${r.status} ${await r.text()}`);\nconst { results = [], nextPageToken } = await r.json();\nfor (const { document } of results) console.log(document.derivedStructData?.title, document.derivedStructData?.link);"
+        }
+      ],
+      "tested": "Request shape checked on 2026-12-14 against Google's own searchLite example and the SearchResponse reference (results[].document.derivedStructData with title and link; nextPageToken; totalSize). Not run live: it needs a Google Cloud project, an Agent Search app and a key.",
+      "gotchas": [
+        "Setup first: create an Agent Search app with a website data store holding your sites (up to 50 domains, per Google's notice). Your Custom Search engine id (cx) becomes the app id (`APP_ID`) in the URL.",
+        "Authentication: searchLite takes an API key, like Custom Search. The full search method needs OAuth 2.0 (a service account or user token); Google's docs say searchLite works only for public websites.",
+        "Request: a GET with q= becomes a POST with a JSON body; q is query, num is pageSize.",
+        "Response: items[] becomes results[]; each hit's title and link are under document.derivedStructData.",
+        "Paging: start= (1-based) is gone; use pageSize with offset, or send back nextPageToken as pageToken.",
+        "Name: Google's docs now call it Agent Search; the notice and older pages say Vertex AI Search. It is the same API (discoveryengine.googleapis.com).",
+        "Price: billed as a Google Cloud product, not on Custom Search's terms. Check what Google charges for it before you switch."
+      ],
+      "foxapis": null
+    },
+    {
+      "id": "shopify-script-tags",
+      "slug": "shopify-script-tags-to-app-embed-blocks",
+      "to": "App embed blocks (and web pixels)",
+      "lede": "Shopify stops injecting script tags into storefronts on 1 March 2027, and since 1 October 2026 apps built by partners cannot create or update them. Shopify's guide names the replacement: an app embed block in a theme app extension for scripts that run on the storefront, or a web pixel for scripts that only track. This guide covers the move, the activation step that trips most apps, and the clean-up calls.",
+      "sources": [
+        {
+          "label": "Shopify changelog: online store script tags deprecation",
+          "url": "https://shopify.dev/changelog/posts/online-store-script-tags-deprecation"
+        },
+        {
+          "label": "Shopify: Storefront script tags (migration guide)",
+          "url": "https://shopify.dev/docs/apps/build/online-store/script-tag-deprecation/storefront"
+        },
+        {
+          "label": "Shopify: Theme app extension configuration (app embed blocks, deep links)",
+          "url": "https://shopify.dev/docs/apps/build/online-store/theme-app-extensions/configuration"
+        },
+        {
+          "label": "Shopify: scriptTagDelete mutation",
+          "url": "https://shopify.dev/docs/api/admin-graphql/latest/mutations/scriptTagDelete"
+        }
+      ],
+      "breaks": [
+        "From 1 March 2027 storefront pages no longer load any script tag, on every API version: whatever your script did on the store stops.",
+        "Already since 1 October 2026: scriptTagCreate and scriptTagUpdate (and the REST `script_tags` POST/PUT) fail for apps built by partners, so a store that installs your app today gets nothing from a script tag.",
+        "Script tags on the Order status page were on an earlier, separate schedule and already stopped.",
+        "Admin-created custom apps cannot use app extensions; Shopify says to move the script into the theme (a custom Liquid block) instead."
+      ],
+      "before": [
+        {
+          "lang": "curl",
+          "label": "Before: create a script tag (REST Admin API)",
+          "code": "curl -s -X POST \"https://$SHOP/admin/api/2026-10/script_tags.json\" \\\n  -H \"X-Shopify-Access-Token: $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"script_tag\":{\"event\":\"onload\",\"src\":\"https://cdn.example.com/widget.js\"}}'"
+        }
+      ],
+      "after": [
+        {
+          "lang": "Liquid",
+          "label": "After: app embed block (extensions/<name>/blocks/app-embed.liquid)",
+          "code": "<script src=\"{{ 'widget.js' | asset_url }}\" defer></script>\n{% schema %}\n  {\n    \"name\": \"My widget\",\n    \"target\": \"body\",\n    \"settings\": []\n  }\n{% endschema %}"
+        },
+        {
+          "lang": "URL",
+          "label": "After: send the merchant to turn it on (deep link)",
+          "code": "https://<shop>.myshopify.com/admin/themes/current/editor?context=apps&template=index&activateAppId=<api_key>/app-embed"
+        },
+        {
+          "lang": "curl",
+          "label": "After: find your old script tags (GraphQL Admin API)",
+          "code": "curl -s -X POST \"https://$SHOP/admin/api/2026-10/graphql.json\" \\\n  -H \"X-Shopify-Access-Token: $TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\":\"{ scriptTags(first: 50) { edges { node { id src displayScope } } } }\"}'"
+        },
+        {
+          "lang": "Python",
+          "label": "After: delete them once the embed is live (Python, requests)",
+          "code": "import os, requests\n\nURL = f\"https://{os.environ['SHOP']}/admin/api/2026-10/graphql.json\"\nH = {\"X-Shopify-Access-Token\": os.environ[\"TOKEN\"]}\ngql = lambda q, v=None: requests.post(URL, json={\"query\": q, \"variables\": v or {}}, headers=H, timeout=30).json()\n\ntags = gql(\"{ scriptTags(first: 50) { edges { node { id src } } } }\")[\"data\"][\"scriptTags\"][\"edges\"]\nfor t in tags:\n    r = gql(\"mutation($id: ID!) { scriptTagDelete(id: $id) { deletedScriptTagId userErrors { field message } } }\", {\"id\": t[\"node\"][\"id\"]})\n    print(t[\"node\"][\"src\"], r[\"data\"][\"scriptTagDelete\"])"
+        },
+        {
+          "lang": "JavaScript",
+          "label": "After: the same in JavaScript (Node 18+, fetch)",
+          "code": "const url = `https://${process.env.SHOP}/admin/api/2026-10/graphql.json`;\nconst gql = async (query, variables = {}) => (await fetch(url, {\n  method: 'POST',\n  headers: { 'X-Shopify-Access-Token': process.env.TOKEN, 'Content-Type': 'application/json' },\n  body: JSON.stringify({ query, variables }),\n})).json();\n\nconst { data } = await gql('{ scriptTags(first: 50) { edges { node { id src } } } }');\nfor (const { node } of data.scriptTags.edges) {\n  const r = await gql('mutation($id: ID!) { scriptTagDelete(id: $id) { deletedScriptTagId userErrors { field message } } }', { id: node.id });\n  console.log(node.src, r.data.scriptTagDelete);\n}"
+        }
+      ],
+      "tested": "Checked on 2026-12-14 against Shopify's own docs: the app embed schema (target body), the deep-link URL format, the scriptTags query and the scriptTagDelete mutation (deletedScriptTagId, userErrors) in Admin API 2026-10. Not run live: it needs a store and an app token.",
+      "gotchas": [
+        "Order matters: an app embed is off until the merchant turns it on. Delete a script tag only after you have confirmed its replacement is active, or the store has neither. Until then both run, so your script loads twice (Shopify warns this can double-count).",
+        "Activation is per theme: if the store publishes another theme, your embed is not active there. Check activation again.",
+        "Script only tracks (analytics, conversions)? Shopify says a web pixel is the simpler replacement: no theme editor step; your app creates it with webPixelCreate.",
+        "Read and delete still work after 1 October 2026, so you can audit and clean up; create and update do not.",
+        "After 1 March 2027 leftover script tag records do nothing, so deleting them is tidy-up, not required.",
+        "Once migrated, drop `write_script_tags` from your app's scopes (Shopify's security check flags it).",
+        "Admin-created custom apps cannot use app extensions: move the script into the theme with a custom Liquid block."
+      ],
+      "foxapis": null
+    }
+  ]
+}

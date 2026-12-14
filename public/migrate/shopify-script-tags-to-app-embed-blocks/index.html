@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrate from Shopify script tags to App embed blocks (and web pixels): code before and after | Sunset Watch</title>
+<meta name="description" content="Shopify stops injecting script tags into storefronts on 1 March 2027, and since 1 October 2026 apps built by partners cannot create or update them."><link rel="canonical" href="https://watch.scriptsold.com/migrate/shopify-script-tags-to-app-embed-blocks/">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a></p>
+<nav aria-label="Main"><ul><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a></li></ul></nav>
+<div class="account">
+<span id="acct-out"><a href="/signin" id="open-signin" class="btn-quiet" title="Get a link by email that opens your list" aria-label="Sign in: Get a link by email that opens your list">Sign in</a> <a href="/signin" id="open-signup" class="btn" title="Get API shutdown alerts by email" aria-label="Sign up: Get API shutdown alerts by email">Sign up</a></span>
+<span id="acct-in" hidden><a href="/manage" id="acct-email" class="acct-email" title="See and change the APIs you watch" aria-label="Your list: See and change the APIs you watch">Your list</a> <button type="button" id="sign-out" class="btn-quiet" title="End this sign-in on this device" aria-label="Sign out: End this sign-in on this device">Sign out</button></span>
+</div>
+</div>
+</header>
+<main id="main-content">
+<h1>Migrate from Shopify script tags to App embed blocks (and web pixels)</h1>
+<p class="sub">Shopify stops injecting script tags into storefronts on 1 March 2027, and since 1 October 2026 apps built by partners cannot create or update them. Shopify's guide names the replacement: an app embed block in a theme app extension for scripts that run on the storefront, or a web pixel for scripts that only track. This guide covers the move, the activation step that trips most apps, and the clean-up calls.</p>
+<dl class="facts">
+<dt>Shutdown date</dt><dd><time class="d" datetime="2027-03-01">March 1, 2027</time></dd>
+<dt>Replacement</dt><dd>App embed blocks (and web pixels)</dd>
+<dt>Notice read on</dt><dd><time class="d" datetime="2026-12-01">2026-12-01</time></dd>
+</dl>
+<h2>Does your code still call Shopify script tags?</h2>
+<p>Paste a file, a package.json or a requirements.txt. The check runs in your browser: nothing you paste is sent anywhere, and there is no sign-up.</p>
+<div class="q"><label for="q" class="vh">Paste code to check for Shopify script tags</label>
+<textarea id="q" rows="4" spellcheck="false" autocomplete="off" placeholder="Paste code here (it stays in your browser)" title="Paste code to find calls to Shopify script tags. Nothing you paste leaves your browser." aria-label="Paste code to check for Shopify script tags: nothing you paste leaves your browser"></textarea></div>
+<p id="q-result" class="q-result" data-api="shopify-script-tags" aria-live="polite" tabindex="-1"></p>
+<p class="actions"><a href="/#watch=shopify-script-tags" class="btn" title="Get an email when Shopify script tags or another API you use announces a shutdown" aria-label="Warn me before the next one dies: Get an email when Shopify script tags or another API you use announces a shutdown">Warn me before the next one dies</a></p>
+<h2>What breaks</h2>
+<ul>
+<li>From 1 March 2027 storefront pages no longer load any script tag, on every API version: whatever your script did on the store stops.</li>
+<li>Already since 1 October 2026: scriptTagCreate and scriptTagUpdate (and the REST <code>script_tags</code> POST/PUT) fail for apps built by partners, so a store that installs your app today gets nothing from a script tag.</li>
+<li>Script tags on the Order status page were on an earlier, separate schedule and already stopped.</li>
+<li>Admin-created custom apps cannot use app extensions; Shopify says to move the script into the theme (a custom Liquid block) instead.</li>
+</ul>
+<h2>Before</h2>
+<h3>Before: create a script tag (REST Admin API)</h3>
+<pre><code>curl -s -X POST &quot;https://$SHOP/admin/api/2026-10/script_tags.json&quot; \
+  -H &quot;X-Shopify-Access-Token: $TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;script_tag&quot;:{&quot;event&quot;:&quot;onload&quot;,&quot;src&quot;:&quot;https://cdn.example.com/widget.js&quot;}}'</code></pre>
+<h2>After</h2>
+<h3>After: app embed block (extensions/&lt;name&gt;/blocks/app-embed.liquid)</h3>
+<pre><code>&lt;script src=&quot;{{ 'widget.js' | asset_url }}&quot; defer&gt;&lt;/script&gt;
+{% schema %}
+  {
+    &quot;name&quot;: &quot;My widget&quot;,
+    &quot;target&quot;: &quot;body&quot;,
+    &quot;settings&quot;: []
+  }
+{% endschema %}</code></pre>
+<h3>After: send the merchant to turn it on (deep link)</h3>
+<pre><code>https://&lt;shop&gt;.myshopify.com/admin/themes/current/editor?context=apps&amp;template=index&amp;activateAppId=&lt;api_key&gt;/app-embed</code></pre>
+<h3>After: find your old script tags (GraphQL Admin API)</h3>
+<pre><code>curl -s -X POST &quot;https://$SHOP/admin/api/2026-10/graphql.json&quot; \
+  -H &quot;X-Shopify-Access-Token: $TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;query&quot;:&quot;{ scriptTags(first: 50) { edges { node { id src displayScope } } } }&quot;}'</code></pre>
+<h3>After: delete them once the embed is live (Python, requests)</h3>
+<pre><code>import os, requests
+
+URL = f&quot;https://{os.environ['SHOP']}/admin/api/2026-10/graphql.json&quot;
+H = {&quot;X-Shopify-Access-Token&quot;: os.environ[&quot;TOKEN&quot;]}
+gql = lambda q, v=None: requests.post(URL, json={&quot;query&quot;: q, &quot;variables&quot;: v or {}}, headers=H, timeout=30).json()
+
+tags = gql(&quot;{ scriptTags(first: 50) { edges { node { id src } } } }&quot;)[&quot;data&quot;][&quot;scriptTags&quot;][&quot;edges&quot;]
+for t in tags:
+    r = gql(&quot;mutation($id: ID!) { scriptTagDelete(id: $id) { deletedScriptTagId userErrors { field message } } }&quot;, {&quot;id&quot;: t[&quot;node&quot;][&quot;id&quot;]})
+    print(t[&quot;node&quot;][&quot;src&quot;], r[&quot;data&quot;][&quot;scriptTagDelete&quot;])</code></pre>
+<h3>After: the same in JavaScript (Node 18+, fetch)</h3>
+<pre><code>const url = `https://${process.env.SHOP}/admin/api/2026-10/graphql.json`;
+const gql = async (query, variables = {}) =&gt; (await fetch(url, {
+  method: 'POST',
+  headers: { 'X-Shopify-Access-Token': process.env.TOKEN, 'Content-Type': 'application/json' },
+  body: JSON.stringify({ query, variables }),
+})).json();
+
+const { data } = await gql('{ scriptTags(first: 50) { edges { node { id src } } } }');
+for (const { node } of data.scriptTags.edges) {
+  const r = await gql('mutation($id: ID!) { scriptTagDelete(id: $id) { deletedScriptTagId userErrors { field message } } }', { id: node.id });
+  console.log(node.src, r.data.scriptTagDelete);
+}</code></pre>
+<p class="muted">Checked on 2026-12-14 against Shopify's own docs: the app embed schema (target body), the deep-link URL format, the scriptTags query and the scriptTagDelete mutation (deletedScriptTagId, userErrors) in Admin API 2026-10. Not run live: it needs a store and an app token.</p>
+<h2>Gotchas</h2>
+<ul>
+<li>Order matters: an app embed is off until the merchant turns it on. Delete a script tag only after you have confirmed its replacement is active, or the store has neither. Until then both run, so your script loads twice (Shopify warns this can double-count).</li>
+<li>Activation is per theme: if the store publishes another theme, your embed is not active there. Check activation again.</li>
+<li>Script only tracks (analytics, conversions)? Shopify says a web pixel is the simpler replacement: no theme editor step; your app creates it with webPixelCreate.</li>
+<li>Read and delete still work after 1 October 2026, so you can audit and clean up; create and update do not.</li>
+<li>After 1 March 2027 leftover script tag records do nothing, so deleting them is tidy-up, not required.</li>
+<li>Once migrated, drop <code>write_script_tags</code> from your app's scopes (Shopify's security check flags it).</li>
+<li>Admin-created custom apps cannot use app extensions: move the script into the theme with a custom Liquid block.</li>
+</ul>
+<h2>Sources</h2>
+<ul>
+<li><a href="https://shopify.dev/changelog/posts/online-store-script-tags-deprecation" rel="noopener" title="Open Shopify script tags: the notice" aria-label="Shopify script tags: the notice: Open Shopify script tags: the notice">Shopify script tags: the notice</a></li>
+<li><a href="https://shopify.dev/docs/apps/build/online-store/script-tag-deprecation/storefront" rel="noopener" title="Open Shopify: Storefront script tags (migration guide)" aria-label="Shopify: Storefront script tags (migration guide): Open Shopify: Storefront script tags (migration guide)">Shopify: Storefront script tags (migration guide)</a></li>
+<li><a href="https://shopify.dev/docs/apps/build/online-store/theme-app-extensions/configuration" rel="noopener" title="Open Shopify: Theme app extension configuration (app embed blocks, deep links)" aria-label="Shopify: Theme app extension configuration (app embed blocks, deep links): Open Shopify: Theme app extension configuration (app embed blocks, deep links)">Shopify: Theme app extension configuration (app embed blocks, deep links)</a></li>
+<li><a href="https://shopify.dev/docs/api/admin-graphql/latest/mutations/scriptTagDelete" rel="noopener" title="Open Shopify: scriptTagDelete mutation" aria-label="Shopify: scriptTagDelete mutation: Open Shopify: scriptTagDelete mutation">Shopify: scriptTagDelete mutation</a></li>
+</ul>
+<p class="actions"><a href="/calendar/shopify-script-tags/" title="The Shopify script tags shutdown page in the API Sunset Calendar" aria-label="Shutdown date and steps: The Shopify script tags shutdown page in the API Sunset Calendar">Shutdown date and steps</a> · <a href="/service/shopify-script-tags/" title="Shopify script tags: status and dated source" aria-label="Status and source: Shopify script tags: status and dated source">Status and source</a> · <a href="/migrate/" title="Every migration guide on Sunset Watch" aria-label="All migration guides: Every migration guide on Sunset Watch">All migration guides</a></p>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a> · <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a></p>
+</footer>
+<dialog id="dlg-signup" class="dlg" aria-labelledby="dlg-signup-h">
+<form id="signup-form" class="dlg-form" novalidate>
+<h2 id="dlg-signup-h">Sign up</h2>
+<p class="muted" id="signup-intro">We email you a link. Open it to confirm, then choose the APIs to watch. No password.</p>
+<div class="field"><label for="signup-email">Email address</label>
+<input type="email" id="signup-email" name="signup-email" autocomplete="email" inputmode="email" required title="Where we send the confirmation link and the alerts" aria-label="Email address: Where we send the confirmation link and the alerts" aria-describedby="signup-error">
+<p class="error" id="signup-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signup-send" class="btn" title="Where we send the confirmation link and the alerts" aria-label="Send me a link: Where we send the confirmation link and the alerts">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signup" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signup-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<dialog id="dlg-signin" class="dlg" aria-labelledby="dlg-signin-h">
+<form id="signin-form" class="dlg-form" novalidate>
+<h2 id="dlg-signin-h">Sign in</h2>
+<p class="muted" id="signin-intro">We email you a link that opens your list. No password. No account yet? The link signs you up.</p>
+<div class="field"><label for="signin-email">Email address</label>
+<input type="email" id="signin-email" name="signin-email" autocomplete="email" inputmode="email" required title="The address you signed up with" aria-label="Email address: The address you signed up with" aria-describedby="signin-error">
+<p class="error" id="signin-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signin-send" class="btn" title="The address you signed up with" aria-label="Send me a link: The address you signed up with">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signin" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signin-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<script type="module" src="/migrate.js"></script>
+</body>
+</html>

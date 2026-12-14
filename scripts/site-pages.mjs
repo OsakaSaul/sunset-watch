@@ -6,6 +6,7 @@
 import { coverageCounts } from '../src/lib/registry.js';
 import { DISCLAIMER, FOXAPIS_KEY_URL, POSTAL_ADDRESS } from '../src/emails/common.js';
 import { calendarPages, hasPage as hasCalendarPage, pageFile as calendarPageFile, pagesOf as calendarPagesOf } from './calendar.mjs';
+import { guideFor, guideHref, migrateFiles, migratePages } from './migrate.mjs';
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const SITE_NAME = 'Sunset Watch';
 export const CONTACT = 'hello@scriptsold.com';
@@ -139,7 +140,7 @@ ${a.quote ? `<blockquote>${esc(a.quote)}</blockquote>\n` : ''}<p>${link(a.source
 <p id="recheck" data-id="${esc(a.id)}">Source re-checked: no result yet.</p>
 <h2>A replacement</h2>
 ${replacementBlock(a)}
-<p class="actions">${link(`/#watch=${a.id}`, 'Watch this service', `Choose ${a.name} on the home page and get an email when its notice changes`, 'class="btn"')}${hasCalendarPage(a) ? ` ${link(`/calendar/${a.id}/`, 'What to do before the shutdown', `The shutdown date, what breaks and the migration steps for ${a.name}`)}` : ''}</p>`;
+<p class="actions">${link(`/#watch=${a.id}`, 'Watch this service', `Choose ${a.name} on the home page and get an email when its notice changes`, 'class="btn"')}${guideFor(a.id) ? ` ${link(guideHref(guideFor(a.id)), 'Migration guide', `Code before and after for moving off ${a.name}`)}` : ''}${hasCalendarPage(a) ? ` ${link(`/calendar/${a.id}/`, 'What to do before the shutdown', `The shutdown date, what breaks and the migration steps for ${a.name}`)}` : ''}</p>`;
   return shell({ title: `${a.name}: status and dates | ${SITE_NAME}`, description: `${a.name}: ${statusLabel(a)}, from its own notice.`, heading: a.name, body, script: '/service.js' });
 }
 // ---- home ----
@@ -290,6 +291,7 @@ export function buildPages(reg) {
   };
   for (const a of reg.apis) out[`service/${a.id}/index.html`] = servicePage(a);
   Object.assign(out, calendarPages(reg));
+  Object.assign(out, migratePages(reg));
   // every page meant to be found names its own address
   for (const file of publicFiles(reg)) out[file] = out[file].replace(/<meta name="description"[^>]*>/, (tag) => `${tag}<link rel="canonical" href="${SITE_ORIGIN}${addressOf(file)}">`);
   return out;
@@ -300,7 +302,7 @@ export const SITE_ORIGIN = 'https://watch.scriptsold.com';
 // IndexNow: the key is public by design (the file proves we run the host). The same public key our other sites serve.
 export const INDEXNOW_KEY = '0efdb37f20753eb2c669c88f6ac4ffe4';
 // The pages meant to be found. Pages reached from an emailed link, and the 404 page, are not among them.
-export const publicFiles = (reg) => ['index.html', 'about.html', 'privacy.html', 'calendar/index.html', ...calendarPagesOf(reg).map((a) => calendarPageFile(a.id)), ...reg.apis.map((a) => `service/${a.id}/index.html`)];
+export const publicFiles = (reg) => ['index.html', 'about.html', 'privacy.html', 'calendar/index.html', ...calendarPagesOf(reg).map((a) => calendarPageFile(a.id)), ...reg.apis.map((a) => `service/${a.id}/index.html`), ...migrateFiles()];
 // The address a static file is served at: /, /about, /service/<id>/
 export const addressOf = (file) => `/${file.replace(/index\.html$/, '').replace(/\.html$/, '')}`;
 export const sitemapXml = (reg) => `<?xml version="1.0" encoding="UTF-8"?>

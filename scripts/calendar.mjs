@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, link, shell, SITE_ORIGIN, statusCell } from './site-pages.mjs';
+import { guideFor, guideHref } from './migrate.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const FOXAPIS_KEY_URL = 'https://foxapis.com/signup?from=scriptsold';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -81,6 +82,8 @@ export function shutdownPage(a) {
   parts.push(`<h2>Summary</h2>\n<p>${rich(a.summary)}</p>`);
   if (a.breaks) parts.push(`<h2>What stops working</h2>\n<ul>\n${a.breaks.map((s) => `<li>${rich(s)}</li>`).join('\n')}\n</ul>`);
   if (rep.length) parts.push(`<h2>Replacement</h2>\n<ul>\n${rep.map((s) => `<li>${s}</li>`).join('\n')}\n</ul>`);
+  const guide = guideFor(a.id);
+  if (guide) parts.push(`<p>${link(guideHref(guide), `Migration guide: ${a.name} to ${guide.to}`, `The code before and after, and the gotchas, for moving off ${a.name}`)}</p>`);
   if (a.steps) parts.push(`<h2>Migration steps</h2>\n<ol>\n${a.steps.map((s) => `<li>${rich(s)}</li>`).join('\n')}\n</ol>`);
   if (a.quote) parts.push(`<h2>What the notice says</h2>\n<blockquote>${esc(a.quote)}</blockquote>`);
   parts.push(`<p class="actions">${link(`/calendar/${a.id}.ics`, 'Add to calendar', `Add the ${a.name} shutdown date to your calendar app (iCal)`)} · ${link('/calendar/', 'All announced shutdowns', 'The list of every announced API shutdown date')} · ${link(`/#watch=${a.id}`, 'Watch this service', `Get an email when the ${a.name} notice changes`)}</p>`);

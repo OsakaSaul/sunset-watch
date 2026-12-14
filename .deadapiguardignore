@@ -14,3 +14,5 @@ scripts/deploy.ps1
 scripts/layout-harness.mjs
 # maps a calendar entry id to the vendor's FoxPlug changelog page; holds no call to any API (row 5064)
 data/foxplug-links.json
+# migration guides: the "before" code calls the dead API on purpose, to show what to change (T9982)
+data/migrations.json
