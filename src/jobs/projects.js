@@ -27,7 +27,13 @@ export async function recheckAndRecord(ctx, project) {
   return { result: got.result, changes };
 }
 
-const staleQuery = (ctx) => ctx.db.prepare("SELECT p.* FROM projects p JOIN subscribers s ON s.id = p.subscriber_id AND s.status = 'confirmed' WHERE p.watched = 1 AND (p.checked_at IS NULL OR p.checked_at < ?) ORDER BY p.checked_at LIMIT 1").bind(minusHours(ctx, projectLimits(ctx.env).recheckHours));
+// Row 5930: site-owner mode. A site project is re-scanned every PROJECT_SITE_RECHECK_HOURS (a week), the same site scan as /scan
+// (robots.txt and the owner's removal respected); repositories and dependency files keep PROJECT_RECHECK_HOURS.
+const staleQuery = (ctx) => {
+  const l = projectLimits(ctx.env);
+  return ctx.db.prepare("SELECT p.* FROM projects p JOIN subscribers s ON s.id = p.subscriber_id AND s.status = 'confirmed' WHERE p.watched = 1 AND (p.checked_at IS NULL OR (p.kind = 'site' AND p.checked_at < ?) OR (p.kind <> 'site' AND p.checked_at < ?)) ORDER BY p.checked_at LIMIT 1")
+    .bind(minusHours(ctx, l.siteRecheckHours), minusHours(ctx, l.recheckHours));
+};
 
 export const projectWatchJob = {
   name: 'project-watch',

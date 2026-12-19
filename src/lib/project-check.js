@@ -23,6 +23,7 @@ export function projectLimits(env = {}) {
     maxProjects: n(env.PROJECTS_MAX, 25),
     freeWatched: n(env.PROJECTS_WATCH_FREE, 1),
     recheckHours: n(env.PROJECT_RECHECK_HOURS, 24),
+    siteRecheckHours: n(env.PROJECT_SITE_RECHECK_HOURS, 168),   // row 5930: site-owner mode, a site is re-scanned weekly
     packagesPerCheck: n(env.PROJECT_PACKAGES_PER_CHECK, 15),
     rescanMinutes: n(env.PROJECT_RESCAN_MINUTES, 10),
   };
@@ -64,7 +65,7 @@ export function apisFromPackages(packages, registry) {
   return out;
 }
 
-const apiItem = (a, where) => ({ key: `api:${a.id}`, kind: 'api', name: /\bAPIs?\b/.test(a.name) ? a.name : `${a.name} API`, version: '', status: apiStatus(a), date: a.date || '', note: a.summary || '', url: a.source?.url || '', where });
+const apiItem = (a, where) => ({ key: `api:${a.id}`, kind: 'api', name: /\bAPIs?\b/.test(a.name) ? a.name : `${a.name} API`, version: '', status: apiStatus(a), date: a.date || '', note: a.summary || '', url: a.source?.url || '', fix: a.successor?.name ? `move to ${a.successor.name}` : '', where });
 
 // Package and runtime items. Packages are looked up packagesPerCheck at a time, in turn: the rest keep the status from the
 // previous check (carried), so a big lock file is fully covered over a few days without passing the Worker's limits.
@@ -83,8 +84,8 @@ async function dependencyItems(ctx, { packages, runtimes }, prevItems, cursor, l
     const r = looked[i];
     if (!r) { const old = prev.get(key); items.push(old ? { ...old, carried: true } : { ...base, status: 'unknown', note: 'Not looked up yet; checked in turn.' }); return; }
     if (r.error) { const old = prev.get(key); items.push(old ? { ...old, carried: true } : { ...base, status: 'unknown', note: r.error, url: r.url || '' }); return; }
-    if (r.deprecated) items.push({ ...base, status: 'deprecated', date: todayIso, note: `${r.deprecated.message}${r.deprecated.replacement ? ` Suggested replacement: ${r.deprecated.replacement}.` : ''}`, url: r.deprecated.source || r.url, latest: r.latest || '' });
-    else if (r.latest && p.version && behindMajor(p.version, r.latest)) items.push({ ...base, status: 'behind', note: `Latest is ${r.latest}.`, url: r.url, latest: r.latest });
+    if (r.deprecated) items.push({ ...base, status: 'deprecated', date: todayIso, note: `${r.deprecated.message}${r.deprecated.replacement ? ` Suggested replacement: ${r.deprecated.replacement}.` : ''}`, url: r.deprecated.source || r.url, latest: r.latest || '', fix: r.deprecated.replacement ? `use ${r.deprecated.replacement}` : '' });
+    else if (r.latest && p.version && behindMajor(p.version, r.latest)) items.push({ ...base, status: 'behind', note: `Latest is ${r.latest}.`, url: r.url, latest: r.latest, fix: `update to ${r.latest}` });
     else items.push({ ...base, status: 'ok', url: r.url, latest: r.latest || '' });
   });
   const products = [...new Set(runtimes.map((r) => r.product))].slice(0, 8);
@@ -94,7 +95,7 @@ async function dependencyItems(ctx, { packages, runtimes }, prevItems, cursor, l
     const c = cycles[r.product];
     if (!c || c.status !== 200 || !Array.isArray(c.data)) { const old = prev.get(key); items.push(old ? { ...old, carried: true } : { key, kind: 'runtime', name: r.product, version: r.version, status: 'unknown', date: '', note: 'endoflife.date did not answer.', url: `https://endoflife.date/${r.product}` }); continue; }
     const s = runtimeStatus(c.data, r.version, todayIso, r.product);
-    items.push({ key, kind: 'runtime', name: r.product, version: r.version, status: s.status === 'supported' ? 'ok' : s.status, date: s.eol || '', note: s.cycle ? `Release line ${s.cycle}${s.latestCycle && s.latestCycle !== s.cycle ? `; newest is ${s.latestCycle}` : ''}.` : '', url: s.url });
+    items.push({ key, kind: 'runtime', name: r.product, version: r.version, status: s.status === 'supported' ? 'ok' : s.status, date: s.eol || '', note: s.cycle ? `Release line ${s.cycle}${s.latestCycle && s.latestCycle !== s.cycle ? `; newest is ${s.latestCycle}` : ''}.` : '', url: s.url, fix: s.latestCycle && s.latestCycle !== s.cycle ? `move to ${r.product} ${s.latestCycle}` : '' });
   }
   return { items, nextCursor: sorted.length ? (start + n) % sorted.length : 0 };
 }
@@ -130,8 +131,8 @@ export async function checkProject(ctx, project, prev) {
     if (row && row.removed) return { error: 'The owner of this site asked us not to scan it.' };
     const r = await scanSite(ctx, addr.url, addr.domain);
     if (r.refused) return { error: r.message };
-    for (const f of r.findings) items.push({ key: `lib:${f.id}@${f.version || ''}`, kind: 'library', name: f.name, version: f.version || '', status: f.status === 'current' ? 'ok' : f.status, date: f.eolDate || '', note: [f.deprecated, f.vulns?.count ? `${f.vulns.count} known vulnerabilit${f.vulns.count === 1 ? 'y' : 'ies'}` : '', f.guessed ? 'version guessed' : ''].filter(Boolean).join('; '), url: f.sources?.[0]?.[0] || '', npm: f.npm || null });
-    for (const p of r.plugins || []) if (p.status !== 'unknown') items.push({ key: `plugin:${p.slug}@${p.version || ''}`, kind: 'library', name: `WordPress plugin ${p.slug}`, version: p.version || '', status: p.status === 'current' ? 'ok' : p.status, date: '', note: p.note || '', url: p.sources?.[0]?.[0] || '' });
+    for (const f of r.findings) items.push({ key: `lib:${f.id}@${f.version || ''}`, kind: 'library', name: f.name, version: f.version || '', status: f.status === 'current' ? 'ok' : f.status, date: f.eolDate || '', note: [f.deprecated, f.vulns?.count ? `${f.vulns.count} known vulnerabilit${f.vulns.count === 1 ? 'y' : 'ies'}` : '', f.guessed ? 'version guessed' : ''].filter(Boolean).join('; '), url: f.sources?.[0]?.[0] || '', npm: f.npm || null, fix: f.fixVersion ? `update to ${f.fixVersion}` : '' });
+    for (const p of r.plugins || []) if (p.status !== 'unknown') items.push({ key: `plugin:${p.slug}@${p.version || ''}`, kind: 'library', name: `WordPress plugin ${p.slug}`, version: p.version || '', status: p.status === 'current' ? 'ok' : p.status, date: '', note: p.note || '', url: p.sources?.[0]?.[0] || '', fix: p.fixVersion ? `update to ${p.fixVersion}` : '' });
     notes.push(`Read ${r.url}: ${r.assets_read} of ${r.assets_seen} scripts and stylesheets.`);
   } else if (project.kind === 'repo') {
     const [owner, repo] = String(project.target).split('/');
@@ -178,10 +179,10 @@ export function diffItems(prevItems, nextItems) {
   const label = (i) => `${i.name}${i.version ? ` ${i.version}` : ''}`;
   for (const [k, n] of next) {
     const p = prev.get(k);
-    if (!p) { if (ATTENTION.has(n.status)) out.push({ type: 'new', key: k, what: label(n), to: n.status, date: n.date || '', url: n.url || '' }); continue; }
+    if (!p) { if (ATTENTION.has(n.status)) out.push({ type: 'new', key: k, what: label(n), to: n.status, date: n.date || '', url: n.url || '', fix: n.fix || '' }); continue; }
     if (p.status === 'unknown' || n.status === 'unknown') continue;
-    if (p.status !== n.status && (ATTENTION.has(p.status) || ATTENTION.has(n.status))) out.push({ type: 'status', key: k, what: label(n), from: p.status, to: n.status, date: n.date || '', url: n.url || '' });
-    else if (ATTENTION.has(n.status) && (p.date || '') !== (n.date || '')) out.push({ type: 'date', key: k, what: label(n), to: n.status, from_date: p.date || '', date: n.date || '', url: n.url || '' });
+    if (p.status !== n.status && (ATTENTION.has(p.status) || ATTENTION.has(n.status))) out.push({ type: 'status', key: k, what: label(n), from: p.status, to: n.status, date: n.date || '', url: n.url || '', fix: ATTENTION.has(n.status) ? n.fix || '' : '' });
+    else if (ATTENTION.has(n.status) && (p.date || '') !== (n.date || '')) out.push({ type: 'date', key: k, what: label(n), to: n.status, from_date: p.date || '', date: n.date || '', url: n.url || '', fix: n.fix || '' });
   }
   for (const [k, p] of prev) if (!next.has(k) && ATTENTION.has(p.status)) out.push({ type: 'gone', key: k, what: label(p), from: p.status });
   return out;

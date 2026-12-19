@@ -233,6 +233,8 @@ export const STORED = [
   ['projects', 'If you save a project on scriptsold.com/projects: what it points at (a public GitHub repository name, a website address, or the names of dependency files with the package names and versions read from them; never the code or the files themselves), the latest check of it, whether you watch it, and the random part of its share link if you made one. Deleted when you delete the project or your account.'],
   ['project_changes', 'For a project you watch: what changed since the check before (for example a package that became deprecated), kept until the weekly-at-most email about it is sent. Deleted with the project or your account.'],
   ['scan_starts', 'How many scans were started each day from each Scriptsold page (for example /package/npm/request/). A count only: no address and nothing you scanned.'],
+  ['vendor_risk', 'For the early warning on watched projects: each API vendor\'s website domain, the count of public warning signs (layoffs, an old last funding filing, departures, an acquisition, a silent changelog) with the dated public records and their links, and when it was looked up. Nothing about you.'],
+  ['vendor_risk_calls', 'A log of those vendor look-ups: the domain, when, and what it cost us. Nothing about you.'],
   ['jobs', 'When the scheduled work last ran. Nothing about you.'],
 ];
 function privacyPage() {

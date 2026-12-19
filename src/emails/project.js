@@ -27,11 +27,14 @@ export function projectsConfirmEmail({ origin, footerOrigin, confirmUrl, notMeUr
   return { subject: oneLine('Confirm your email for Scriptsold'), text, html };
 }
 
+// Row 5930: each change carries its replacement (fix) when the check knows one.
+const fixOf = (c) => (c.fix ? ` Replacement: ${c.fix}.` : '');
 export function changeLine(c) {
   const date = c.date ? ` (${c.date})` : '';
-  if (c.type === 'new') return `${c.what}: now ${WORDS[c.to] || c.to}${date}.`;
-  if (c.type === 'status') return `${c.what}: was ${WORDS[c.from] || c.from}, now ${WORDS[c.to] || c.to}${date}.`;
-  if (c.type === 'date') return `${c.what}: the date changed from ${c.from_date || 'none'} to ${c.date || 'none'}.`;
+  if (c.type === 'early_warning') return `Early warning, ${c.what} (${c.domain}, used through ${String(c.via || '').replace(/^package /, 'the package ')}): public records now show ${c.to} of 5 warning signs, up from ${c.from}. These are signals, not an announcement: nothing says ${c.what} is closing.`;
+  if (c.type === 'new') return `${c.what}: now ${WORDS[c.to] || c.to}${date}.${fixOf(c)}`;
+  if (c.type === 'status') return `${c.what}: was ${WORDS[c.from] || c.from}, now ${WORDS[c.to] || c.to}${date}.${fixOf(c)}`;
+  if (c.type === 'date') return `${c.what}: the date changed from ${c.from_date || 'none'} to ${c.date || 'none'}.${fixOf(c)}`;
   if (c.type === 'gone') return `${c.what}: no longer found (was ${WORDS[c.from] || c.from}).`;
   return c.what;
 }
@@ -39,11 +42,20 @@ export function changeLine(c) {
 // groups: [{ project: { id, name }, changes: [...] }]
 export function projectDigestEmail({ origin, footerOrigin, groups, unsubUrl }) {
   const n = groups.reduce((k, g) => k + g.changes.length, 0);
-  const subject = groups.length === 1 ? oneLine(`Scriptsold: ${n} change${n === 1 ? '' : 's'} in ${groups[0].project.name}`).slice(0, 150) : `Scriptsold: ${n} changes in ${groups.length} projects you watch`;
+  const warned = groups.flatMap((g) => g.changes).filter((c) => c.type === 'early_warning').map((c) => c.what);
+  const base = groups.length === 1 ? oneLine(`Scriptsold: ${n} change${n === 1 ? '' : 's'} in ${groups[0].project.name}`).slice(0, 150) : `Scriptsold: ${n} changes in ${groups.length} projects you watch`;
+  const subject = warned.length ? oneLine(`Scriptsold early warning: ${[...new Set(warned)].slice(0, 2).join(', ')}${n > warned.length ? `, and ${n - warned.length} other change${n - warned.length === 1 ? '' : 's'}` : ''}`).slice(0, 150) : base;
   const blocks = [{ p: `Something changed in ${groups.length === 1 ? 'a project' : 'projects'} you watch on Scriptsold.` }];
   for (const g of groups) {
     blocks.push({ h: g.project.name });
-    blocks.push({ ul: g.changes.slice(0, 30).map((c) => (c.url ? [changeLine(c), ' ', { href: c.url, label: 'Source' }] : [changeLine(c)])) });
+    const plain = g.changes.filter((c) => c.type !== 'early_warning');
+    if (plain.length) blocks.push({ ul: plain.slice(0, 30).map((c) => (c.url ? [changeLine(c), ' ', { href: c.url, label: 'Source' }] : [changeLine(c)])) });
+    // Row 5930: an early warning lists the dated public records behind it, each with its link.
+    for (const c of g.changes.filter((x) => x.type === 'early_warning')) {
+      blocks.push({ p: changeLine(c) });
+      const ev = (c.signals || []).filter((s) => s.text);
+      if (ev.length) blocks.push({ ul: ev.map((s) => (s.url ? [s.text, ' ', { href: s.url, label: 'Record' }] : [s.text])) });
+    }
     if (g.changes.length > 30) blocks.push({ small: `And ${g.changes.length - 30} more on the Projects page.` });
   }
   blocks.push({ p: [{ href: url(origin, '/projects/'), label: 'Open your projects' }, ' to see everything, scan again or turn Watch off.'] });

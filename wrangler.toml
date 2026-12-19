@@ -42,3 +42,10 @@ PROJECTS_WATCH_FREE = "1"
 PROJECT_RECHECK_HOURS = "24"
 PROJECT_PACKAGES_PER_CHECK = "15"
 PROJECT_RESCAN_MINUTES = "10"
+# Row 5930: site-owner mode re-scans a watched site weekly; the vendor early warning looks a vendor up at most once in
+# VENDOR_RISK_DAYS, at most VENDOR_RISK_PER_PROJECT vendors per project and VENDOR_RISK_WEEKLY_MAX FoxAPIs calls (10 credits each,
+# our own internal account: Worker secret FOXAPIS_INTERNAL_KEY) in any 7 days.
+PROJECT_SITE_RECHECK_HOURS = "168"
+VENDOR_RISK_DAYS = "7"
+VENDOR_RISK_PER_PROJECT = "5"
+VENDOR_RISK_WEEKLY_MAX = "50"

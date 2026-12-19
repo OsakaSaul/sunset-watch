@@ -243,9 +243,10 @@ async function judge(ctx, item, todayIso, eolCache) {
   }
   return out;
 }
+export const ABANDONED_DAYS = 730;
 const PLUGIN_FIELDS = ['sections', 'description', 'reviews', 'screenshots', 'versions', 'contributors', 'ratings', 'tags', 'banners', 'icons'].map((f) => `&request[fields][${f}]=0`).join('');
 // One request to the WordPress.org plugin directory. A closed plugin answers 404 with error "closed" and the reason.
-async function judgePlugin(ctx, p) {
+export async function judgePlugin(ctx, p) {
   const url = `https://wordpress.org/plugins/${p.slug}/`;
   let r;
   let data = null;
@@ -256,6 +257,11 @@ async function judgePlugin(ctx, p) {
   if (data && data.error === 'closed') return { ...p, status: 'deprecated', note: String(data.description || 'Closed on WordPress.org.').slice(0, 300), sources: [[url, 'WordPress.org']] };
   if (!r.ok || !data || data.error) return { ...p, status: 'unknown', note: 'Not in the WordPress.org plugin directory (premium or custom).', sources: [] };
   const latest = data.version;
+  // Row 5930: a plugin with no release on WordPress.org for over two years is treated as abandoned (deprecated), with the date.
+  const updated = String(data.last_updated || '').slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(updated) && Date.parse(updated) < ctx.now() - ABANDONED_DAYS * 86400000) {
+    return { ...p, latest, status: 'deprecated', fixVersion: null, note: `Abandoned: no update on WordPress.org since ${updated}, over two years ago. Look for a maintained plugin that does the same job.`, sources: [[url, 'WordPress.org']] };
+  }
   const behind = Boolean(p.version && latest && behindMajor(p.version, latest));
   return { ...p, latest, status: behind ? 'behind' : 'current', fixVersion: behind ? latest : null, note: p.version ? 'Version read from the asset address (?ver=), usually the plugin version.' : 'Version not shown on the page.', sources: [[url, 'WordPress.org']] };
 }
