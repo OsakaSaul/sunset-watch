@@ -45,8 +45,8 @@ export function estimateApi({ status, date, sites = null, options = [], dropIn =
   let i;
   const best = options.find((o) => o.effort === 'small change') || options.find((o) => o.effort) || null;
   if (dropIn) { i = 0; reasons.push('drop-in replacement code exists for the call found'); }
-  else if (best && best.effort === 'small change') { i = 0; reasons.push(`${best.name}: small change${best.effort_why ? ` (${best.effort_why})` : ''}`); }
-  else if (best) { i = 1; reasons.push(`${best.name}: ${best.effort}${best.effort_why ? ` (${best.effort_why})` : ''}`); }
+  else if (best && best.effort === 'small change') { i = 0; reasons.push(`${best.name}: small change`); }
+  else if (best) { i = 1; reasons.push(`${best.name}: ${best.effort}`); }
   else { i = 1; reasons.push('no replacement on record: the vendor notice names the way forward'); }
   const s = siteStep(sites);
   i += s.step;
