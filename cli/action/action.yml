@@ -1,0 +1,86 @@
+name: Scriptsold dead API check
+description: Fail the build when code calls a dead or dying API, or runs on an ended runtime. PR comment, job summary and code scanning alerts.
+author: Scriptsold
+branding:
+  icon: alert-octagon
+  color: red
+
+inputs:
+  path:
+    description: Folder to scan.
+    required: false
+    default: "."
+  fail-on:
+    description: What fails the build. "ended" (only APIs and runtimes that already ended), "scheduled" (also ones that end within `days`), or "deprecated" (also deprecated packages and moved APIs).
+    required: false
+    default: scheduled
+  days:
+    description: A scheduled end fails the build only when it is this many days away or fewer.
+    required: false
+    default: "90"
+  comment:
+    description: On a pull request, write one comment with the findings (updated on each run, never duplicated). "false" turns it off.
+    required: false
+    default: "true"
+  sarif:
+    description: Upload the findings to GitHub code scanning. Needs `security-events: write`. "false" turns it off.
+    required: false
+    default: "true"
+  github-token:
+    description: Token for the PR comment. The default workflow token is enough (needs `pull-requests: write`).
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  findings:
+    description: How many findings.
+    value: ${{ steps.scan.outputs.findings }}
+  failing:
+    description: How many findings fail the build.
+    value: ${{ steps.scan.outputs.failing }}
+
+runs:
+  using: composite
+  steps:
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        DAYS: ${{ inputs.days }}
+      run: |
+        set +e
+        node "$GITHUB_ACTION_PATH/cli/bin.js" scan "$SCAN_PATH" --fail-on "$FAIL_ON" --days "$DAYS" \
+          --sarif "$RUNNER_TEMP/scriptsold.sarif" --markdown "$RUNNER_TEMP/scriptsold.md" --json > "$RUNNER_TEMP/scriptsold.json"
+        code=$?
+        set -e
+        if [ "$code" -ge 2 ]; then cat "$RUNNER_TEMP/scriptsold.json"; exit "$code"; fi
+        node -e 'const d=require(process.argv[1]); console.log(`findings=${d.findings.length}`); console.log(`failing=${d.failing}`)' "$RUNNER_TEMP/scriptsold.json" >> "$GITHUB_OUTPUT"
+        echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+        node -e 'const d=require(process.argv[1]); for (const f of d.findings) console.log(`${f.fails ? "FAIL" : "warn"}  ${f.status}  ${f.what}  ${f.file}:${f.line}  ${f.more}`); console.log(`${d.findings.length} findings, ${d.failing} failing the build.`)' "$RUNNER_TEMP/scriptsold.json"
+        cat "$RUNNER_TEMP/scriptsold.md" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Comment on the pull request
+      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: node "$GITHUB_ACTION_PATH/cli/comment.mjs" "$RUNNER_TEMP/scriptsold.md"
+
+    - name: Upload to code scanning
+      if: ${{ always() && inputs.sarif == 'true' }}
+      continue-on-error: true
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ runner.temp }}/scriptsold.sarif
+        category: scriptsold
+
+    - name: Result
+      shell: bash
+      env:
+        CODE: ${{ steps.scan.outputs.exit_code }}
+      run: |
+        if [ "$CODE" = "1" ]; then echo "::error title=Scriptsold::A dead or dying API, or an ended runtime, fails this build. See the job summary."; exit 1; fi
+        echo "Scriptsold: nothing fails the build."

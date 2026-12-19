@@ -1,0 +1,136 @@
+#!/usr/bin/env node
+// scriptsold: fail the build on dead APIs, ended runtimes and deprecated packages (row 5906).
+//   npx scriptsold scan [path] [--fail-on ended|scheduled|deprecated] [--days 90] [--json] [--sarif FILE]
+//                       [--markdown FILE] [--repo owner/name] [--offline]
+// Code is read here and never sent anywhere. For the end-of-life and deprecation check, only package names, versions and
+// runtime versions are sent to scriptsold.com (8 at a time), as on the Scan page. --offline skips that check.
+// Exit code: 0 nothing fails, 1 a finding fails the build, 2 the command could not run.
+import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { join, relative, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  VERSION, SITE, MAX_FILE_BYTES, IGNORE_FILES, makeIgnore, fileRole, apiFindings, readManifests, checkJobs,
+  dependencyFindings, sortFindings, failsBuild, textReport, markdownReport, sarif,
+} from './core.js';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const UA = `scriptsold-cli/${VERSION} (+${SITE}/scan/)`;
+const MAX_FILES = 20000;
+
+export function parseArgs(argv) {
+  const o = { cmd: null, path: '.', failOn: 'scheduled', days: 90, json: false, sarif: null, markdown: null, repo: process.env.GITHUB_REPOSITORY || null, offline: false, help: false, version: false };
+  const a = [...argv];
+  while (a.length) {
+    const t = a.shift();
+    if (t === '--help' || t === '-h') o.help = true;
+    else if (t === '--version' || t === '-v') o.version = true;
+    else if (t === '--json') o.json = true;
+    else if (t === '--offline') o.offline = true;
+    else if (t === '--fail-on') o.failOn = a.shift();
+    else if (t === '--days') o.days = Number(a.shift());
+    else if (t === '--sarif') o.sarif = a.shift();
+    else if (t === '--markdown') o.markdown = a.shift();
+    else if (t === '--repo') o.repo = a.shift();
+    else if (!o.cmd) o.cmd = t;
+    else o.path = t;
+  }
+  if (!['ended', 'scheduled', 'deprecated'].includes(o.failOn)) throw new Error('--fail-on takes ended, scheduled or deprecated');
+  if (!Number.isFinite(o.days) || o.days < 0) throw new Error('--days takes a number of days, 0 or more');
+  return o;
+}
+
+function walk(root, ignore) {
+  const out = [];
+  const stack = [''];
+  while (stack.length && out.length < MAX_FILES) {
+    const rel = stack.pop();
+    let names = [];
+    try { names = readdirSync(join(root, rel)); } catch { continue; }
+    for (const n of names) {
+      const p = rel ? `${rel}/${n}` : n;
+      if (ignore(p)) continue;
+      let st;
+      try { st = statSync(join(root, p)); } catch { continue; }
+      if (st.isDirectory()) { if (!/^(node_modules|\.git|vendor|dist|build|\.venv|venv|__pycache__|target|coverage)$/.test(n)) stack.push(p); continue; }
+      if (!st.isFile() || st.size > MAX_FILE_BYTES) continue;
+      const role = fileRole(p);
+      if (role) out.push({ path: p, role });
+    }
+  }
+  return out;
+}
+
+async function loadRegistry(offline) {
+  if (!offline) {
+    try {
+      const r = await fetch(`${SITE}/scan/registry.json`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(10000) });
+      if (r.ok) return { registry: await r.json(), from: 'live' };
+    } catch { /* fall back to the copy shipped with the package */ }
+  }
+  // The copy shipped with the package (cli/registry.json), or in the sunset-watch repo the site's own public/registry.json.
+  const file = [join(here, 'registry.json'), join(here, '..', 'public', 'registry.json')].find((f) => existsSync(f));
+  return { registry: JSON.parse(readFileSync(file, 'utf8')), from: 'bundled' };
+}
+
+async function check(jobs) {
+  const res = { packages: [], runtimes: [], checked_on: null, failed: 0 };
+  for (const job of jobs) {
+    try {
+      const r = await fetch(`${SITE}/scan/api/check`, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': UA }, body: JSON.stringify(job), signal: AbortSignal.timeout(30000) });
+      if (!r.ok) { res.failed += job.packages.length + job.runtimes.length; continue; }
+      const d = await r.json();
+      res.packages.push(...(d.packages || []));
+      res.runtimes.push(...(d.runtimes || []));
+      res.checked_on = d.checked_on;
+    } catch { res.failed += job.packages.length + job.runtimes.length; }
+  }
+  return res;
+}
+
+const HELP = `scriptsold ${VERSION}: find dead and dying APIs, ended runtimes and deprecated packages.
+
+  scriptsold scan [path]   scan a folder (default: here)
+
+  --fail-on ended|scheduled|deprecated   what fails the build (default: scheduled)
+  --days N        a scheduled end fails only within N days (default: 90)
+  --json          print findings as JSON
+  --sarif FILE    write SARIF 2.1.0 (GitHub code scanning)
+  --markdown FILE write a Markdown report (job summary, PR comment)
+  --repo o/name   link findings to scriptsold.com/repo/o/name (default: $GITHUB_REPOSITORY)
+  --offline       skip the end-of-life check (nothing is sent anywhere)
+
+Code never leaves this machine. Only package names and versions are sent to scriptsold.com for the end-of-life check.
+Exit code 1 when a finding fails the build. Ignore paths in .scriptsoldignore.`;
+
+export async function main(argv, log = console.log) {
+  let o;
+  try { o = parseArgs(argv); } catch (e) { log(`scriptsold: ${e.message}`); return 2; }
+  if (o.version) { log(VERSION); return 0; }
+  if (o.help || o.cmd !== 'scan') { log(HELP); return o.help ? 0 : 2; }
+  const root = resolve(o.path);
+  if (!existsSync(root) || !statSync(root).isDirectory()) { log(`scriptsold: ${o.path} is not a folder`); return 2; }
+  const ignoreText = IGNORE_FILES.map((f) => { try { return readFileSync(join(root, f), 'utf8'); } catch { return ''; } }).join('\n');
+  const ignore = makeIgnore(ignoreText);
+  const list = walk(root, ignore);
+  const read = (f) => { try { const t = readFileSync(join(root, f.path), 'utf8'); return t.slice(0, 8000).includes('\u0000') ? null : { path: f.path, text: t }; } catch { return null; } };
+  const code = list.filter((f) => f.role === 'code').map(read).filter(Boolean);
+  const mf = list.filter((f) => f.role === 'manifest').map(read).filter(Boolean);
+  const { registry } = await loadRegistry(o.offline);
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const manifests = readManifests(mf);
+  const answers = o.offline ? { packages: [], runtimes: [] } : await check(checkJobs(manifests));
+  const findings = sortFindings([...apiFindings(code, registry, { repo: o.repo }), ...dependencyFindings(manifests, answers, { repo: o.repo })]);
+  const failing = new Set(findings.filter((f) => failsBuild(f, o.failOn, o.days, todayIso)));
+  const scanned = { code: code.length, manifests: manifests.length };
+  const server = process.env.GITHUB_SERVER_URL || 'https://github.com';
+  const sha = process.env.GITHUB_SHA;
+  const fileLink = o.repo && sha ? (file, line) => `${server}/${o.repo}/blob/${sha}/${file.split('/').map(encodeURIComponent).join('/')}#L${line}` : () => null;
+  if (o.sarif) writeFileSync(o.sarif, JSON.stringify(sarif(findings, { failing, todayIso }), null, 1));
+  if (o.markdown) writeFileSync(o.markdown, `${markdownReport(findings, { failing, todayIso, scanned, fileLink, failOn: o.failOn, days: o.days })}\n`);
+  if (o.json) log(JSON.stringify({ version: VERSION, checked_on: todayIso, scanned, failing: failing.size, unchecked: answers.failed || 0, findings: findings.map((f) => ({ ...f, fails: failing.has(f) })) }, null, 1));
+  else {
+    log(textReport(findings, { failing, todayIso, scanned }));
+    if (answers.failed) log(`(${answers.failed} packages or runtimes could not be checked this time.)`);
+  }
+  return failing.size ? 1 : 0;
+}

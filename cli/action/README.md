@@ -1,0 +1,66 @@
+# Scriptsold dead API check
+
+Fails the build when your code calls an API that has shut down or is about to, or runs on a runtime past its end of life. Each finding comes with the file and line, the vendor's dated notice, and replacement options on [scriptsold.com](https://scriptsold.com/scan/).
+
+- **Pull request comment**: one comment, updated on every push, never duplicated.
+- **Job summary**: the same table on the run page.
+- **Code scanning**: findings show as alerts on the lines they come from (SARIF).
+
+Your code is read on the runner and never sent anywhere. For the end-of-life and deprecation check, only package names, versions and runtime versions are sent to scriptsold.com.
+
+## Use it
+
+```yaml
+# .github/workflows/scriptsold.yml
+name: Dead API check
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write     # the PR comment
+  security-events: write   # code scanning alerts
+
+jobs:
+  scriptsold:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: OsakaSaul/scriptsold-action@v0
+        with:
+          fail-on: scheduled   # ended | scheduled | deprecated
+          days: 90             # a scheduled end fails only within this many days
+```
+
+| Input | Default | What it does |
+|---|---|---|
+| `path` | `.` | Folder to scan. |
+| `fail-on` | `scheduled` | `ended`: APIs and runtimes that already ended. `scheduled`: also ones ending within `days`. `deprecated`: also deprecated packages and moved APIs. |
+| `days` | `90` | How close a scheduled end must be to fail the build. |
+| `comment` | `true` | Write the PR comment. |
+| `sarif` | `true` | Upload to code scanning (needs `security-events: write`; private repositories need GitHub code scanning turned on). |
+| `github-token` | the workflow token | Used for the PR comment only. |
+
+Outputs: `findings`, `failing`.
+
+Skip paths with a `.scriptsoldignore` file (one pattern per line, like `.gitignore`).
+
+## On your own machine
+
+```sh
+npx github:OsakaSaul/scriptsold-action scan .
+npx github:OsakaSaul/scriptsold-action scan . --json
+npx github:OsakaSaul/scriptsold-action scan . --sarif scriptsold.sarif --fail-on ended
+```
+
+Exit code 1 when a finding fails the build, 0 when none does, 2 when the scan could not run. `--offline` skips the end-of-life check, so nothing is sent anywhere.
+
+## What it finds
+
+- Calls to APIs that shut down, are scheduled to end, or moved (the list behind [Sunset Watch](https://watch.scriptsold.com/)), in JavaScript, TypeScript, Python, Ruby, PHP, Go, Java, shell, curl and more.
+- Runtimes and frameworks past or near their end of life, from `.nvmrc`, `.python-version`, `package.json` engines, Dockerfiles and more.
+- Deprecated packages in `package.json`, `requirements.txt`, `pyproject.toml`, `Gemfile.lock`, `composer.json`, `go.mod`, `Cargo.toml`, `pom.xml` and lock files.
+
+MIT licence.

@@ -1,0 +1,20 @@
+// Row 5906: writes the scriptsold-action repository (the GitHub Action and the scriptsold CLI) from this repo.
+//   node scripts/export-action.mjs <folder of the scriptsold-action checkout>
+// Copies the CLI, the two Scan engine files it uses (same relative paths), a registry snapshot, and the Action's own
+// files. The Kiroween-frozen scriptsold repository is not involved.
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const dest = process.argv[2];
+if (!dest) { console.error('usage: node scripts/export-action.mjs <scriptsold-action folder>'); process.exit(2); }
+const copy = (from, to = from) => { mkdirSync(dirname(join(dest, to)), { recursive: true }); copyFileSync(join(root, from), join(dest, to)); };
+for (const f of ['cli/core.js', 'cli/scriptsold.js', 'cli/bin.js', 'cli/comment.mjs', 'public/scan/engine/detect.js', 'public/scan/manifests.js']) copy(f);
+copy('cli/action/action.yml', 'action.yml');
+copy('cli/action/README.md', 'README.md');
+copy('cli/action/package.json', 'package.json');
+const reg = JSON.parse(readFileSync(join(root, 'public', 'registry.json'), 'utf8'));
+writeFileSync(join(dest, 'cli', 'registry.json'), `${JSON.stringify(reg)}\n`);
+writeFileSync(join(dest, 'LICENSE'), `MIT License\n\nCopyright (c) 2026 OsakaSaul\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n`);
+console.log(`scriptsold-action written to ${dest}`);

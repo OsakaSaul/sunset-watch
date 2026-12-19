@@ -146,8 +146,12 @@ export function runtimeStatus(cycles, version, todayIso, product) {
   return { ...base, status: 'supported', eol: null };
 }
 
+export const isCli = (request) => request.headers.get('origin') === null && /^scriptsold-cli\/\d/.test(request.headers.get('user-agent') || '');
+
 export async function scanCheck(ctx, request) {
-  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Scriptsold site.');
+  // Row 5906: the scriptsold command (CI, a terminal) sends no Origin and says who it is. A browser always sends Origin on a
+  // cross-site POST, so another site's page still cannot use this. Same limit per network.
+  if (!sameOrigin(request) && !isCli(request)) return apiError(403, 'This request did not come from the Scriptsold site.');
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   if (!(ctx.scanLimiter || scanLimiter).hit(ip, ctx.now())) return apiError(429, 'Too many checks from this network. Try again in an hour.', { 'retry-after': '3600' });
   const body = await readJson(request, 8000);

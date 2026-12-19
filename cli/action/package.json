@@ -1,0 +1,13 @@
+{
+  "name": "scriptsold",
+  "version": "0.1.0",
+  "description": "Fail the build on dead and dying APIs, ended runtimes and deprecated packages. CLI and GitHub Action.",
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/OsakaSaul/scriptsold-action.git" },
+  "homepage": "https://scriptsold.com/scan/",
+  "bin": { "scriptsold": "cli/bin.js" },
+  "files": ["cli", "public", "action.yml", "README.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "keywords": ["dead-api", "deprecation", "end-of-life", "sunset", "github-action", "sarif", "ci"]
+}

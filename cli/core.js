@@ -1,0 +1,199 @@
+// Scriptsold CLI and GitHub Action, the part with no file or network access (row 5906).
+// Findings from: dead and dying API calls in code (the Scan page's detector, run here on the files), and dependency
+// files (the Scan page's parser) whose package names and versions the CLI sends to scriptsold.com/scan/api/check.
+import { detect } from '../public/scan/engine/detect.js';
+import { kindOf, parseManifest } from '../public/scan/manifests.js';
+
+export const VERSION = '0.1.0';
+export const SITE = 'https://scriptsold.com';
+export const CODE_EXT = /\.(m?[jt]sx?|cjs|cts|mts|py|ipynb|sh|bash|zsh|rb|php|go|java|kt|kts|cs|swift|rs|scala|ex|exs|pl|r|lua|dart|vue|svelte|astro|html?|ya?ml|tf|ini|cfg|conf)$/i;
+export const SKIP_DIR = /(^|\/)(node_modules|vendor|bower_components|third_party|site-packages|__pycache__|\.git|\.next|\.nuxt|dist|build|out|coverage|target|Pods|DerivedData|\.wrangler|\.venv|venv)(\/|$)/i;
+export const SKIP_FILE = /(\.min\.(js|css)|\.map|\.lock|-lock\.json|\.snap|\.svg|\.d\.ts)$/i;
+export const MAX_FILE_BYTES = 1024 * 1024;
+export const IGNORE_FILES = ['.scriptsoldignore', '.deadapiguardignore'];
+const PRODUCT_NAMES = { nodejs: 'Node.js', python: 'Python', ruby: 'Ruby', php: 'PHP', go: 'Go', 'eclipse-temurin': 'Java (Temurin)', django: 'Django', rails: 'Rails', laravel: 'Laravel', react: 'React', angularjs: 'AngularJS', nextjs: 'Next.js' };
+
+// .scriptsoldignore (or .deadapiguardignore): one path pattern per line, like .gitignore.
+export function makeIgnore(text = '') {
+  const rules = String(text).split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map((pat) => {
+    const anywhere = !pat.replace(/\/$/, '').replace(/^\//, '').includes('/') && !pat.startsWith('/');
+    const body = pat.replace(/^\//, '').replace(/\/$/, '').replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*');
+    return new RegExp(`^${anywhere ? '(?:.*/)?' : ''}${body}(?:/.*)?$`);
+  });
+  return (path) => rules.some((r) => r.test(String(path).replace(/\\/g, '/')));
+}
+
+// Which files to read: code (for API calls) and dependency files. path is relative, with /.
+export function fileRole(path) {
+  const p = String(path).replace(/\\/g, '/');
+  if (SKIP_DIR.test(p)) return null;
+  if (kindOf(p, '')) return 'manifest';
+  if (SKIP_FILE.test(p)) return null;
+  return CODE_EXT.test(p) ? 'code' : null;
+}
+
+// The first line that holds one of the needles (in order), else 1.
+const lineOf = (text, ...needles) => {
+  const lines = String(text).split(/\r?\n/);
+  for (const n of needles) { const i = lines.findIndex((l) => l.includes(n)); if (i >= 0) return i + 1; }
+  return 1;
+};
+const daysUntil = (iso, todayIso) => Math.round((Date.parse(iso) - Date.parse(todayIso)) / 86400000);
+
+// Where a finding sends the reader on scriptsold.com: the repository's own scan page when it is public on GitHub,
+// else the Scan page.
+export function moreLink(repo) {
+  return repo && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo) ? `${SITE}/repo/${repo}` : `${SITE}/scan/`;
+}
+
+// files: [{ path, text }] (code files) -> API findings.
+export function apiFindings(files, registry, { repo } = {}) {
+  const out = [];
+  for (const f of files) {
+    let hits = [];
+    try { hits = detect(f.text, registry); } catch { hits = []; }
+    const seen = new Set();
+    for (const h of hits) {
+      const api = registry.apis.find((a) => a.id === h.apiId);
+      if (!api) continue;
+      const line = h.line === null || h.line === undefined ? 1 : Number(h.line) + 1;
+      const key = `${api.id}:${line}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({
+        kind: 'api', id: api.id, name: api.name, status: api.status, date: api.date || null, file: f.path, line,
+        what: `${api.name}`, notice: api.source?.url || null, noticeRead: api.source?.read_on || null,
+        summary: api.summary || '', more: moreLink(repo), evidence: (h.evidence || []).slice(0, 3),
+      });
+    }
+  }
+  return out;
+}
+
+// files: [{ path, text }] (dependency files) -> { manifests: [{ file, text, kind, packages, runtimes }] }
+export function readManifests(files) {
+  const out = [];
+  for (const f of files) {
+    try {
+      const m = parseManifest(f.path.split('/').pop(), f.text);
+      if (m && (m.packages?.length || m.runtimes?.length)) out.push({ file: f.path, text: f.text, ...m });
+    } catch { /* a file we cannot read is skipped */ }
+  }
+  return out;
+}
+
+// What goes to the server: names and versions only (no file names, no code).
+export function checkJobs(manifests, chunk = 8, max = 400) {
+  const pk = [];
+  const rt = [];
+  const seenP = new Set();
+  const seenR = new Set();
+  for (const m of manifests) {
+    for (const p of m.packages || []) { const k = `${p.eco}:${p.name}@${p.version}`; if (!seenP.has(k) && pk.length < max) { seenP.add(k); pk.push({ eco: p.eco, name: p.name, version: String(p.version || ''), exact: Boolean(p.exact) }); } }
+    for (const r of m.runtimes || []) { const k = `${r.product}@${r.version}`; if (!seenR.has(k)) { seenR.add(k); rt.push({ product: r.product, version: String(r.version) }); } }
+  }
+  const jobs = [];
+  for (let i = 0; i < Math.max(pk.length, rt.length); i += chunk) jobs.push({ packages: pk.slice(i, i + chunk), runtimes: rt.slice(i, i + chunk) });
+  return jobs;
+}
+
+// The server's answers -> findings, each placed in the file (and line) it came from.
+export function dependencyFindings(manifests, answers, { repo } = {}) {
+  const out = [];
+  const pk = new Map((answers.packages || []).map((p) => [`${p.eco}:${p.name}@${p.version}`, p]));
+  const rt = new Map((answers.runtimes || []).map((r) => [`${r.product}@${r.version}`, r]));
+  for (const m of manifests) {
+    for (const r of m.runtimes || []) {
+      const a = rt.get(`${r.product}@${r.version}`);
+      if (!a || !['ended', 'scheduled'].includes(a.status)) continue;
+      const name = PRODUCT_NAMES[r.product] || r.product;
+      out.push({ kind: 'runtime', id: `${r.product}-${r.version}`, name: `${name} ${r.version}`, status: a.status, date: a.eol || null, file: m.file, line: lineOf(m.text, String(r.version)), what: `${name} ${r.version}`, notice: a.url || null, noticeRead: answers.checked_on || null, summary: a.status === 'ended' ? `${name} ${r.version} is past its end of life${a.eol ? ` (${a.eol})` : ''}.` : `${name} ${r.version} reaches its end of life on ${a.eol}.`, more: moreLink(repo), latest: a.latest || null });
+    }
+    for (const p of m.packages || []) {
+      const a = pk.get(`${p.eco}:${p.name}@${String(p.version || '')}`);
+      if (!a || !a.deprecated) continue;
+      out.push({ kind: 'package', id: `${p.eco}:${p.name}`, name: p.name, status: 'deprecated', date: null, file: m.file, line: lineOf(m.text, `"${p.name}"`, p.name), what: `${p.name} ${p.version || ''}`.trim(), notice: a.deprecated.source || a.url || null, noticeRead: answers.checked_on || null, summary: `Deprecated: ${String(a.deprecated.message || '').slice(0, 200)}`, more: moreLink(repo) });
+    }
+  }
+  return out;
+}
+
+const RANK = { ended: 1, scheduled: 2, deprecated: 3, moved: 4 };
+export const sortFindings = (list) => [...list].sort((a, b) => (RANK[a.status] || 9) - (RANK[b.status] || 9) || String(a.file).localeCompare(String(b.file)) || a.line - b.line);
+
+// Does a finding fail the build? failOn: ended | scheduled | deprecated. A "scheduled" one fails only within `days`.
+export function failsBuild(f, failOn, days, todayIso) {
+  if (f.status === 'ended') return true;
+  if (failOn === 'ended') return false;
+  if (f.status === 'scheduled') return !f.date || daysUntil(f.date, todayIso) <= days;
+  if (failOn === 'scheduled') return false;
+  return f.status === 'deprecated' || f.status === 'moved';
+}
+
+const WORD = { ended: 'Ended', scheduled: 'Scheduled', deprecated: 'Deprecated', moved: 'Moved' };
+const when = (f, todayIso) => (f.status === 'ended' ? (f.date ? `ended ${f.date}` : 'ended') : f.status === 'scheduled' ? `ends ${f.date}${f.date ? ` (in ${daysUntil(f.date, todayIso)} days)` : ''}` : f.status === 'moved' ? 'moved' : 'deprecated');
+
+export function textReport(findings, { failing, todayIso, scanned }) {
+  const lines = [`scriptsold ${VERSION}: ${scanned.code} code files and ${scanned.manifests} dependency files read on ${todayIso}.`];
+  if (!findings.length) { lines.push('No dead or dying APIs, ended runtimes or deprecated packages found.'); return lines.join('\n'); }
+  for (const f of findings) {
+    lines.push(`${failing.has(f) ? 'FAIL' : 'warn'}  ${WORD[f.status] || f.status}  ${f.what} (${when(f, todayIso)})  ${f.file}:${f.line}`);
+    if (f.notice) lines.push(`      source: ${f.notice}`);
+    lines.push(`      replacement: ${f.more}`);
+  }
+  lines.push(`${findings.length} finding${findings.length === 1 ? '' : 's'}, ${failing.size} failing the build.`);
+  return lines.join('\n');
+}
+
+// Markdown for the job summary and the PR comment. fileLink(file, line) -> URL or null.
+export const COMMENT_MARK = '<!-- scriptsold-scan -->';
+export function markdownReport(findings, { failing, todayIso, scanned, fileLink = () => null, failOn, days }) {
+  const out = [COMMENT_MARK, '### Scriptsold scan', ''];
+  if (!findings.length) {
+    out.push(`No dead or dying APIs, ended runtimes or deprecated packages in ${scanned.code} code files and ${scanned.manifests} dependency files (${todayIso}).`);
+    return out.join('\n');
+  }
+  out.push(`${findings.length} finding${findings.length === 1 ? '' : 's'}, **${failing.size} failing the build** (fail on: ${failOn}${failOn !== 'ended' ? `, scheduled within ${days} days` : ''}). Read on ${todayIso}.`, '');
+  out.push('| | What | When | Where | Source | Replacement |', '|---|---|---|---|---|---|');
+  const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+  for (const f of findings.slice(0, 50)) {
+    const where = fileLink(f.file, f.line) ? `[${cell(f.file)}:${f.line}](${fileLink(f.file, f.line)})` : `\`${cell(f.file)}:${f.line}\``;
+    const src = f.notice ? `[notice${f.noticeRead ? `, read ${f.noticeRead}` : ''}](${f.notice})` : '';
+    out.push(`| ${failing.has(f) ? 'FAIL' : 'warn'} | ${WORD[f.status] || f.status}: ${cell(f.what)} | ${cell(when(f, todayIso))} | ${where} | ${src} | [options](${f.more}) |`);
+  }
+  if (findings.length > 50) out.push('', `And ${findings.length - 50} more: see the job log or code scanning.`);
+  out.push('', `<sub>scriptsold ${VERSION}. Code is read on the runner; only package names and versions are sent to scriptsold.com for the end-of-life check.</sub>`);
+  return out.join('\n');
+}
+
+// SARIF 2.1.0 for GitHub code scanning: one rule per API or runtime or package, one result per place.
+export function sarif(findings, { failing, todayIso }) {
+  const rules = new Map();
+  for (const f of findings) {
+    const id = `scriptsold/${f.kind}/${f.id}`;
+    if (!rules.has(id)) {
+      rules.set(id, {
+        id, name: f.name.replace(/[^A-Za-z0-9]+/g, '') || f.kind,
+        shortDescription: { text: `${WORD[f.status] || f.status}: ${f.name}` },
+        fullDescription: { text: f.summary || `${f.name} is ${f.status}.` },
+        helpUri: f.notice || f.more,
+        help: { text: `${f.summary}\nSource: ${f.notice || 'none'}\nReplacement options: ${f.more}`, markdown: `${f.summary}\n\nSource: ${f.notice ? `[vendor notice](${f.notice})` : 'none'}\n\nReplacement options: [scriptsold.com](${f.more})` },
+        properties: { tags: ['dead-api', f.kind], precision: 'high' },
+      });
+    }
+  }
+  return {
+    $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+    version: '2.1.0',
+    runs: [{
+      tool: { driver: { name: 'Scriptsold', version: VERSION, informationUri: `${SITE}/scan/`, rules: [...rules.values()] } },
+      results: findings.map((f) => ({
+        ruleId: `scriptsold/${f.kind}/${f.id}`,
+        level: failing.has(f) ? 'error' : 'warning',
+        message: { text: `${WORD[f.status] || f.status}: ${f.what} (${when(f, todayIso)}). Replacement options: ${f.more}` },
+        locations: [{ physicalLocation: { artifactLocation: { uri: f.file }, region: { startLine: Math.max(1, f.line) } } }],
+        partialFingerprints: { scriptsold: `${f.kind}/${f.id}/${f.file}` },
+      })),
+    }],
+  };
+}
