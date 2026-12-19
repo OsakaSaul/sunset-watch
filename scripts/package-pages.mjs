@@ -20,7 +20,8 @@ export const longDate = (iso) => { const [y, m, d] = String(iso).slice(0, 10).sp
 const ECO = { npm: 'npm', pypi: 'PyPI' };
 const num = (n) => Number(n).toLocaleString('en-US');
 
-export const packagePath = (eco, name) => `/package/${eco}/${name}/`;
+// A scoped npm name is written with %40: the asset server answers /@scope/ with a redirect to /%40scope/.
+export const packagePath = (eco, name) => `/package/${eco}/${name.replace(/^@/, '%40')}/`;
 export const packageUrl = (eco, name) => `${PACKAGE_ORIGIN}${packagePath(eco, name)}`;
 
 // The notice, shortened to whole sentences (at most about 240 characters), never cut mid-word.

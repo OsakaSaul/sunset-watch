@@ -62,6 +62,7 @@ test('notice shortening keeps whole sentences; trend words the change', () => {
 test('scan start: only known pages, counted per day and page, same origin only', async () => {
   assert.equal(startSource('/package/npm/request/'), '/package/npm/request/');
   assert.equal(startSource('/package/npm/@babel/polyfill/'), '/package/npm/@babel/polyfill/');
+  assert.equal(startSource('/package/npm/%40babel/polyfill/'), '/package/npm/%40babel/polyfill/');
   assert.equal(startSource('/scan/'), '/scan/');
   assert.equal(startSource('/package/npm/request'), null);
   assert.equal(startSource('https://evil.example/'), null);
