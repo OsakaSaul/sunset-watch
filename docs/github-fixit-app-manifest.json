@@ -1,0 +1,21 @@
+{
+  "name": "Scriptsold Fix-it",
+  "url": "https://scriptsold.com",
+  "description": "Opens one pull request that replaces a call to an API that shut down with working code, with the dated vendor notice. Never merges, never pushes to your default branch. Install it only on repositories where you want those pull requests.",
+  "hook_attributes": {
+    "url": "https://scriptsold.com/github/fixit/webhook",
+    "active": true
+  },
+  "setup_url": "https://scriptsold.com/projects/",
+  "setup_on_update": true,
+  "public": true,
+  "default_permissions": {
+    "contents": "write",
+    "metadata": "read",
+    "pull_requests": "write"
+  },
+  "default_events": [
+    "push",
+    "pull_request"
+  ]
+}

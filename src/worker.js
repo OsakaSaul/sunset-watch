@@ -14,6 +14,7 @@ import { handleUnsubscribe } from './api/unsubscribe.js';
 import { mcp } from './api/mcp.js';
 import { routeProjects } from './api/projects.js';
 import { connectPage, githubWebhook } from './api/github.js';
+import { fixitWebhook } from './api/fixit.js';
 import { githubEnv, setupDone, setupPage } from './lib/github-setup.js';
 import { apiError, json } from './lib/http.js';
 import { formLimiter } from './lib/limits.js';
@@ -79,6 +80,8 @@ export async function handle(ctx, request) {
     if (path === '/api/health' && request.method === 'GET') return json({ ok: true });
     // Row 5905: the MCP server for coding agents (scriptsold.com/mcp and watch.scriptsold.com/mcp).
     if (path === '/mcp' || path === '/mcp/') return await mcp(ctx, request);
+    // Row 5965: the Scriptsold Fix-it App's webhook (503 while FIXIT_ENABLED is off).
+    if (path === '/github/fixit/webhook') return request.method === 'POST' ? await fixitWebhook(ctx, request) : new Response('Use POST.', { status: 405 });
     // Row 5949: the read-only GitHub App: its webhook (signature checked inside) and the Connect page.
     // Row 5958: the App's settings come from the Worker secrets or, when the App was made with the one-click setup, from D1.
     if (path === '/github/webhook') {

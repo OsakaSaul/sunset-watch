@@ -101,6 +101,18 @@ function card(p) {
   for (const [f, label, tip] of [['pdf', 'PDF', 'Download a PDF report'], ['csv', 'CSV', 'Download every item as CSV'], ['cdx.json', 'SBOM', 'Download a CycloneDX 1.5 SBOM (JSON)']]) {
     tools.append(el('a', { class: 'btn-quiet', href: `${API}/projects/${p.id}/export.${f}`, download: '', title: tip, 'aria-label': `${tip} for ${p.name}` }, label));
   }
+  // Row 5965: Fix-it pull requests, shown only while Fix-it is turned on for the site (p.fixit is absent otherwise).
+  if (p.fixit) {
+    const fx = el('button', { type: 'button', class: 'btn-quiet', 'aria-pressed': String(p.fixit.on), title: p.fixit.on ? 'Stop Fix-it pull requests for this repository (an open one stays until you close it)' : 'Let Scriptsold open a pull request that replaces a dead API call: you review it and merge it yourself. Opens GitHub in a new tab to grant write access to this repository only.', 'aria-label': p.fixit.on ? `Turn Fix-it off for ${p.name}` : `Enable Fix-it for ${p.name}` }, p.fixit.on ? 'Turn Fix-it off' : 'Enable Fix-it');
+    fx.addEventListener('click', async () => {
+      status.textContent = 'Saving...';
+      const r = await callApi(window, 'POST', `${API}/projects/${p.id}/fixit`, { on: !p.fixit.on });
+      if (!r.ok) { status.textContent = r.error; return; }
+      if (r.data.install_url) window.open(r.data.install_url, '_blank', 'noopener');
+      box.replaceWith(card(r.data.project));
+    });
+    tools.append(fx);
+  }
   const sh = el('button', { type: 'button', class: 'btn-quiet', title: p.share_url ? 'Turn the public link off: it stops working at once' : 'Make a public read-only link to this report (search engines do not index it)', 'aria-label': p.share_url ? `Stop sharing ${p.name}` : `Share ${p.name}` }, p.share_url ? 'Stop sharing' : 'Share link');
   sh.addEventListener('click', () => act('share', { on: !p.share_url }, 'Saving...'));
   tools.append(sh);

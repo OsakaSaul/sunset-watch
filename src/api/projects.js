@@ -5,6 +5,7 @@
 //   POST   /projects/api/projects/<id>/rescan        check it again now (at most every PROJECT_RESCAN_MINUTES)
 //   POST   /projects/api/projects/<id>/watch         { on } email when something in it changes (free plan: PROJECTS_WATCH_FREE)
 //   POST   /projects/api/projects/<id>/share         { on } a public read-only link, not indexed
+//   POST   /projects/api/projects/<id>/fixit         { on } Fix-it pull requests for a repository (row 5965; 404 while FIXIT_ENABLED is off)
 //   DELETE /projects/api/projects/<id>
 //   GET    /projects/api/projects/<id>/export.csv | export.pdf | export.cdx.json
 //   GET    /projects/share/<token>  and  /projects/share/<token>/export.*   the shared page and its exports
@@ -21,6 +22,8 @@ import { recheckAndRecord } from '../jobs/projects.js';
 import { fileBase, projectCsv, projectCycloneDx, projectPdf } from '../lib/project-export.js';
 import { withEstimates, RULES } from '../lib/project-estimate.js';
 import { esc } from '../emails/common.js';
+import { setFixit } from './fixit.js';
+import { fixitConfigured } from '../lib/fixit-github.js';
 
 export const SHARE_ORIGIN = 'https://scriptsold.com';
 // Checks that reach other sites (GitHub, registries, a website) per person per hour, per Worker instance.
@@ -43,7 +46,7 @@ export function parseRepoTarget(input) {
   return `${m[1]}/${m[2]}`;
 }
 
-export function summary(p, { full = false } = {}) {
+export function summary(p, { full = false, fixit = false } = {}) {
   const r = p.result_json ? JSON.parse(p.result_json) : null;
   const est = withEstimates(r ? r.items : [], r?.checked_at);
   const items = est.items;
@@ -58,6 +61,8 @@ export function summary(p, { full = false } = {}) {
     check_error: p.check_error,
     watched: Boolean(p.watched),
     share_url: p.share_token ? `${SHARE_ORIGIN}/projects/share/${p.share_token}` : null,
+    // Row 5965: only while Fix-it is turned on for the site, and only for repositories.
+    fixit: fixit && p.kind === 'repo' ? { on: Boolean(p.fixit_enabled) } : undefined,
     counts: counts(items),
     items_total: items.length,
     items: shown,
@@ -74,7 +79,7 @@ export async function projectsMe(ctx, request) {
   const s = await signedIn(ctx, request);
   if (s.response) return s.response;
   const limits = projectLimits(ctx.env);
-  return json({ email: s.sub.email, limits: { projects: limits.maxProjects, watched: limits.freeWatched }, projects: (await listProjects(ctx, s.sub.id)).map((p) => summary(p)) });
+  return json({ email: s.sub.email, limits: { projects: limits.maxProjects, watched: limits.freeWatched }, projects: (await listProjects(ctx, s.sub.id)).map((p) => summary(p, { fixit: fixitConfigured(ctx.env) })) });
 }
 
 function readManifestInputs(v) {
@@ -180,6 +185,17 @@ export async function shareProject(ctx, request, id) {
   return json({ ok: true, project: summary({ ...o.p, share_token: token }) });
 }
 
+export async function fixitProject(ctx, request, id) {
+  const o = await ownProject(ctx, request, id);
+  if (o.response) return o.response;
+  const body = await readJson(request);
+  if (body.response) return body.response;
+  const on = body.value.on === true;
+  const r = await setFixit(ctx, o.p, on, nowIso(ctx));
+  if (r.error) return apiError(r.error[0], r.error[1]);
+  return json({ ok: true, install_url: r.install_url, project: summary({ ...o.p, fixit_enabled: on ? 1 : 0 }, { fixit: true }) });
+}
+
 export async function deleteProject(ctx, request, id) {
   const o = await ownProject(ctx, request, id);
   if (o.response) return o.response;
@@ -251,13 +267,14 @@ export async function routeProjects(ctx, request, path, account) {
   if (path === '/projects/api/confirm' && m === 'POST') return account.confirm(ctx, request);
   if (path === '/projects/api/logout' && m === 'POST') return account.logout(ctx, request);
   if (path === '/projects/api/projects' && m === 'POST') return createProject(ctx, request);
-  let x = /^\/projects\/api\/projects\/(\d{1,12})(?:\/(rescan|watch|share|export\.csv|export\.pdf|export\.cdx\.json))?$/.exec(path);
+  let x = /^\/projects\/api\/projects\/(\d{1,12})(?:\/(rescan|watch|share|fixit|export\.csv|export\.pdf|export\.cdx\.json))?$/.exec(path);
   if (x) {
     const [, id, action] = x;
     if (!action && m === 'DELETE') return deleteProject(ctx, request, id);
     if (action === 'rescan' && m === 'POST') return rescanProject(ctx, request, id);
     if (action === 'watch' && m === 'POST') return watchProject(ctx, request, id);
     if (action === 'share' && m === 'POST') return shareProject(ctx, request, id);
+    if (action === 'fixit' && m === 'POST') return fixitProject(ctx, request, id);
     if (action && action.startsWith('export.') && m === 'GET') return exportProject(ctx, request, id, action.slice(7));
     return apiError(405, 'That method is not allowed here.');
   }
