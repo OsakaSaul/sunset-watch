@@ -1,0 +1,124 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:API sunsets (Scriptsold graveyard)
+BEGIN:VEVENT
+UID:graveyard-bigquery-storage-v1beta1@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20270831
+DTEND;VALUE=DATE:20270901
+SUMMARY:BigQuery Storage API v1beta1: shutdown date
+DESCRIPTION:Official notice: https://docs.cloud.google.com/bigquery/docs/re
+ lease-notes\nDetails: https://watch.scriptsold.com/graveyard/bigquery-stor
+ age-v1beta1/
+URL:https://watch.scriptsold.com/graveyard/bigquery-storage-v1beta1/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-newrelic-rest-v2-deployments@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20270731
+DTEND;VALUE=DATE:20270801
+SUMMARY:New Relic REST API v2 deployment endpoints: shutdown date
+DESCRIPTION:Official notice: https://docs.newrelic.com/docs/apm/apm-ui-page
+ s/events/record-deployments/\nDetails: https://watch.scriptsold.com/gravey
+ ard/newrelic-rest-v2-deployments/
+URL:https://watch.scriptsold.com/graveyard/newrelic-rest-v2-deployments/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-google-secops-legacy-apis@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20270720
+DTEND;VALUE=DATE:20270721
+SUMMARY:Google SecOps legacy Backstory and Ingestion APIs: shutdown date
+DESCRIPTION:Official notice: https://docs.cloud.google.com/chronicle/docs/d
+ eprecations\nDetails: https://watch.scriptsold.com/graveyard/google-secops
+ -legacy-apis/
+URL:https://watch.scriptsold.com/graveyard/google-secops-legacy-apis/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-shopify-script-tags@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Shopify script tags: shutdown date
+DESCRIPTION:Official notice: https://shopify.dev/changelog/posts/online-sto
+ re-script-tags-deprecation\nDetails: https://watch.scriptsold.com/graveyar
+ d/shopify-script-tags/
+URL:https://watch.scriptsold.com/graveyard/shopify-script-tags/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-sheerid-static-tokens@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:SheerID static API access tokens: shutdown date
+DESCRIPTION:Official notice: https://developer.sheerid.com/migration-guides
+ \nDetails: https://watch.scriptsold.com/graveyard/sheerid-static-tokens/
+URL:https://watch.scriptsold.com/graveyard/sheerid-static-tokens/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-circleci-graphql-unstable@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:CircleCI GraphQL Unstable API: shutdown date
+DESCRIPTION:Official notice: https://circleci.com/changelog/deprecation-of-
+ graphql-unstable-api-january-1st-2027/\nDetails: https://watch.scriptsold.
+ com/graveyard/circleci-graphql-unstable/
+URL:https://watch.scriptsold.com/graveyard/circleci-graphql-unstable/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-google-custom-search@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Google Custom Search JSON API: shutdown date
+DESCRIPTION:Official notice: https://developers.google.com/custom-search/v1
+ /overview\nDetails: https://watch.scriptsold.com/graveyard/google-custom-s
+ earch/
+URL:https://watch.scriptsold.com/graveyard/google-custom-search/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-proxycurl@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20250704
+DTEND;VALUE=DATE:20250705
+SUMMARY:Proxycurl: shut down
+DESCRIPTION:Official notice: https://nubela.co/blog/goodbye-proxycurl/\nDet
+ ails: https://watch.scriptsold.com/graveyard/proxycurl/
+URL:https://watch.scriptsold.com/graveyard/proxycurl/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-fullcontact-v2-company@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20220630
+DTEND;VALUE=DATE:20220701
+SUMMARY:FullContact v2 Company API: shut down
+DESCRIPTION:Official notice: https://docs.fullcontact.com/docs/v2-company-d
+ omain-lookup-migration\nDetails: https://watch.scriptsold.com/graveyard/fu
+ llcontact-v2-company/
+URL:https://watch.scriptsold.com/graveyard/fullcontact-v2-company/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-crunchbase-v3@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20210129
+DTEND;VALUE=DATE:20210130
+SUMMARY:Crunchbase API v3.1: shut down
+DESCRIPTION:Official notice: https://data.crunchbase.com/docs/api-release-h
+ istory\nDetails: https://watch.scriptsold.com/graveyard/crunchbase-v3/
+URL:https://watch.scriptsold.com/graveyard/crunchbase-v3/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

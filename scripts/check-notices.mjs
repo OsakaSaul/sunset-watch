@@ -1,0 +1,30 @@
+// Row 5895: checks every registry notice link once and writes data/graveyard-checks.json, which the graveyard pages
+// use (a page is published only when its notice answers, or an archived copy exists). Run by hand: node scripts/check-notices.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { RECHECK_UA } from './site-pages.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const reg = JSON.parse(readFileSync(join(root, 'data', 'registry.json'), 'utf8'));
+const today = new Date().toISOString().slice(0, 10);
+const out = { about: 'Notice links checked by scripts/check-notices.mjs (row 5895). live = the notice answered 200 on checked_on; archived = it did not, and the Wayback Machine copy is linked instead.', checked_on: today, notices: {} };
+for (const a of reg.apis) {
+  const url = a.source.url;
+  let status = 0;
+  try {
+    const r = await fetch(url, { headers: { 'user-agent': RECHECK_UA, accept: 'text/html,*/*' }, redirect: 'follow', signal: AbortSignal.timeout(20000) });
+    status = r.status;
+  } catch { status = 0; }
+  const entry = { url, status, live: status >= 200 && status < 300 };
+  if (!entry.live) {
+    try {
+      const w = await (await fetch(`https://archive.org/wayback/available?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(20000) })).json();
+      const snap = w.archived_snapshots?.closest;
+      if (snap && snap.available && String(snap.status) === '200') entry.archived = snap.url.replace(/^http:/, 'https:');
+    } catch { /* no archive answer */ }
+  }
+  out.notices[a.id] = entry;
+  console.log(a.id, status, entry.live ? 'live' : entry.archived ? 'archived' : 'NONE');
+}
+writeFileSync(join(root, 'data', 'graveyard-checks.json'), JSON.stringify(out, null, 1) + '\n');

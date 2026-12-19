@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonicalJson } from '../src/lib/registry.js';
 import { browserRegistry } from '../src/lib/browser-registry.js';
-import { buildPages, sitemapXml, INDEXNOW_KEY } from './site-pages.mjs';
+import { buildPages, sitemapXml, INDEXNOW_KEY, graveyardOf } from './site-pages.mjs';
 import { calendarAssets } from './calendar.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -35,6 +35,9 @@ export function build() {
   write('public/registry.json', JSON.stringify(browser, null, 1) + '\n');
   for (const [file, html] of Object.entries(buildPages(browser))) write(`public/${file}`, html);
   for (const [file, text] of Object.entries(calendarAssets(browser))) write(`public/${file}`, text);
+  const g = graveyardOf(browser);
+  write('public/sunset-calendar.ics', g.files['sunset-calendar.ics']);
+  write('public/sunset-calendar.rss', g.files['sunset-calendar.rss']);
   write('public/sitemap.xml', sitemapXml(browser));
   write(`public/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
 }

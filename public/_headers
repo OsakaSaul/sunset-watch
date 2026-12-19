@@ -16,5 +16,9 @@
   Content-Type: text/calendar; charset=utf-8
 /calendar/*.ics
   Content-Type: text/calendar; charset=utf-8
+/sunset-calendar.ics
+  Content-Type: text/calendar; charset=utf-8
+/sunset-calendar.rss
+  Content-Type: application/rss+xml; charset=utf-8
 /feed.xml
   Content-Type: application/rss+xml; charset=utf-8

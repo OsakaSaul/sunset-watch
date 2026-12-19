@@ -3,6 +3,7 @@
 // the landmarks and the footer with the disclaimer are the same everywhere. Every link and control goes through link()
 // or a button helper, so each has a title and an aria-label that contains its visible text.
 // One table style (serviceTable) is used by the home page, the list page and the calendar.
+import { graveyardAssets } from './graveyard.mjs';
 import { coverageCounts } from '../src/lib/registry.js';
 import { DISCLAIMER, FOXAPIS_KEY_URL, POSTAL_ADDRESS } from '../src/emails/common.js';
 import { calendarPages, hasPage as hasCalendarPage, pageFile as calendarPageFile, pagesOf as calendarPagesOf } from './calendar.mjs';
@@ -294,6 +295,8 @@ export function buildPages(reg) {
   for (const a of reg.apis) out[`service/${a.id}/index.html`] = servicePage(a);
   Object.assign(out, calendarPages(reg));
   Object.assign(out, migratePages(reg));
+  const g = graveyardOf(reg);
+  for (const f of g.pages) out[f] = g.files[f];
   // every page meant to be found names its own address
   for (const file of publicFiles(reg)) out[file] = out[file].replace(/<meta name="description"[^>]*>/, (tag) => `${tag}<link rel="canonical" href="${SITE_ORIGIN}${addressOf(file)}">`);
   return out;
@@ -304,7 +307,13 @@ export const SITE_ORIGIN = 'https://watch.scriptsold.com';
 // IndexNow: the key is public by design (the file proves we run the host). The same public key our other sites serve.
 export const INDEXNOW_KEY = '0efdb37f20753eb2c669c88f6ac4ffe4';
 // The pages meant to be found. Pages reached from an emailed link, and the 404 page, are not among them.
-export const publicFiles = (reg) => ['index.html', 'about.html', 'privacy.html', 'calendar/index.html', ...calendarPagesOf(reg).map((a) => calendarPageFile(a.id)), ...reg.apis.map((a) => `service/${a.id}/index.html`), ...migrateFiles()];
+export const publicFiles = (reg) => ['index.html', 'about.html', 'privacy.html', 'calendar/index.html', ...calendarPagesOf(reg).map((a) => calendarPageFile(a.id)), ...reg.apis.map((a) => `service/${a.id}/index.html`), ...migrateFiles(), ...graveyardOf(reg).pages];
+// Row 5895: the graveyard pages, built once per registry object.
+const graveyardCache = new WeakMap();
+export function graveyardOf(reg) {
+  if (!graveyardCache.has(reg)) graveyardCache.set(reg, graveyardAssets(reg));
+  return graveyardCache.get(reg);
+}
 // The address a static file is served at: /, /about, /service/<id>/
 export const addressOf = (file) => `/${file.replace(/index\.html$/, '').replace(/\.html$/, '')}`;
 export const sitemapXml = (reg) => `<?xml version="1.0" encoding="UTF-8"?>

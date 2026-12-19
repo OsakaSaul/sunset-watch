@@ -45,8 +45,10 @@ for (const f of files) {
     const body = html.slice(html.indexOf('<body>'));
     assert.ok(body.slice(body.search(/<(a|button|input|select|textarea)\b/)).startsWith('<a class="skip"'), 'skip link is the first focusable thing');
     assert.ok(html.includes(`<p class="disclaimer">${DISCLAIMER}</p>`), 'disclaimer in the footer');
-    for (const m of html.matchAll(/<script\b([^>]*)>/g)) assert.match(m[1], /\ssrc="\/[a-z.-]+"/, 'every script is an external same-origin file');
-    assert.ok(!/<script\b[^>]*>[^<]+<\/script>/.test(html), 'no inline script');
+    // JSON-LD (row 5895) is a data block browsers never run, so it is the one allowed inline <script>
+    const code = html.replace(/<script type="application\/ld\+json">[^<]*<\/script>/g, '');
+    for (const m of code.matchAll(/<script\b([^>]*)>/g)) assert.match(m[1], /\ssrc="\/[a-z.-]+"/, 'every script is an external same-origin file');
+    assert.ok(!/<script\b[^>]*>[^<]+<\/script>/.test(code), 'no inline script');
     assert.ok(!/\sstyle=/.test(html), 'no style attribute');
     assert.ok(!/\son[a-z]+=/i.test(html.replace(/\ssrc=/g, '')), 'no inline event handler');
     assert.ok(!/tabindex="[1-9]/.test(html), 'no positive tabindex');
@@ -84,14 +86,16 @@ for (const f of files) {
 
 test('copy: no performance figures, vendor names, numbers of users, prices or underscores outside code, on any page', () => {
   const bad = [/\b\d+(\.\d+)?\s?(ms|milliseconds|seconds|req\/s|rps|x faster)\b/i, /\b(fast|faster|fastest|blazing|lightning|instant)\b/i, /\b(openai|anthropic|claude|gpt|gemini|copilot|chatgpt|llm)\b/i, /\b(similarweb|semrush|ahrefs|apollo|zoominfo)\b/i, /\$\s?\d|\bper month\b|\bpricing\b/i, /\b\d[\d,]*\s+(users|people|developers|customers|subscribers)\b/i];
-  for (const f of files.filter((x) => !x.startsWith('service/'))) {
+  // service pages and graveyard entry pages repeat the vendor's own notice summary word for word
+  for (const f of files.filter((x) => !x.startsWith('service/') && !/^graveyard\/[^/]+\/index\.html$/.test(x))) {
     const doc = parseHtml(pages[f]);
     const text = visibleText(doc).replace(/SunsetWatch\/1\.0[^\n]*/g, '');
     for (const re of bad) assert.ok(!re.test(text), `${f}: ${re}`);
     const outside = pages[f].replace(/<code>[\s\S]*?<\/code>/g, '').replace(/<[^>]+>/g, ' ');
     assert.ok(!outside.includes('_'), `${f}: underscore in text`);
     // the home page and the list page name every watched service, LinkedIn's old APIs among them
-    if (!['index.html', 'manage.html'].includes(f)) assert.ok(!/linkedin/i.test(text), `${f}: names a data source`);
+    // field names inside <code> (an old API's linkedin_url field, row 5895) are identifiers, not a named source
+    if (!['index.html', 'manage.html'].includes(f)) assert.ok(!/linkedin/i.test(outside), `${f}: names a data source`);
   }
 });
 

@@ -1,0 +1,146 @@
+{
+ "about": "Notice links checked by scripts/check-notices.mjs (row 5895). live = the notice answered 200 on checked_on; archived = it did not, and the Wayback Machine copy is linked instead.",
+ "checked_on": "2026-12-19",
+ "notices": {
+  "proxycurl": {
+   "url": "https://nubela.co/blog/goodbye-proxycurl/",
+   "status": 200,
+   "live": true
+  },
+  "clearbit-logo": {
+   "url": "https://clearbit.com/changelog",
+   "status": 200,
+   "live": true
+  },
+  "clearbit-enrichment": {
+   "url": "https://clearbit.com/",
+   "status": 200,
+   "live": true
+  },
+  "bing-search": {
+   "url": "https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement",
+   "status": 200,
+   "live": true
+  },
+  "instagram-basic-display": {
+   "url": "https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api",
+   "status": 200,
+   "live": true
+  },
+  "reversecontact-legacy": {
+   "url": "https://docs.reversecontact.com/changes",
+   "status": 200,
+   "live": true
+  },
+  "reversecontact-activities": {
+   "url": "https://docs.reversecontact.com/changes",
+   "status": 200,
+   "live": true
+  },
+  "dataforseo-pinterest": {
+   "url": "https://dataforseo.com/update/ending-support-pinterest-and-social-media-ap%D1%96",
+   "status": 200,
+   "live": true
+  },
+  "lusha-person-v2": {
+   "url": "https://docs.lusha.com/tutorials/v3-migration-guide",
+   "status": 200,
+   "live": true
+  },
+  "google-custom-search": {
+   "url": "https://developers.google.com/custom-search/v1/overview",
+   "status": 200,
+   "live": true
+  },
+  "google-plus-api": {
+   "url": "https://developers.google.com/+/api-shutdown",
+   "status": 200,
+   "live": true
+  },
+  "x-v11-search": {
+   "url": "https://docs.x.com/changelog",
+   "status": 200,
+   "live": true
+  },
+  "x-v11-statuses-filter": {
+   "url": "https://docs.x.com/changelog",
+   "status": 200,
+   "live": true
+  },
+  "x-v11-legacy-dm": {
+   "url": "https://docs.x.com/changelog",
+   "status": 200,
+   "live": true
+  },
+  "x-v11-help-configuration": {
+   "url": "https://docs.x.com/changelog",
+   "status": 200,
+   "live": true
+  },
+  "instagram-legacy-api": {
+   "url": "https://developers.facebook.com/blog/post/2020/03/10/final-reminder-Instagram-legacy-api-platform-disabled-mar-31/",
+   "status": 200,
+   "live": true
+  },
+  "crunchbase-v3": {
+   "url": "https://data.crunchbase.com/docs/api-release-history",
+   "status": 200,
+   "live": true
+  },
+  "yahoo-boss": {
+   "url": "https://thenextweb.com/news/yahoo-killing-off-products-sidelining-search-access-developers",
+   "status": 200,
+   "live": true
+  },
+  "alexa-awis": {
+   "url": "https://www.securityweek.com/impact-alexa-ranking-service-shutdown-cybersecurity-industry",
+   "status": 200,
+   "live": true
+  },
+  "fullcontact-v2-company": {
+   "url": "https://docs.fullcontact.com/docs/v2-company-domain-lookup-migration",
+   "status": 200,
+   "live": true
+  },
+  "linkedin-open-apis": {
+   "url": "https://www.computerworld.com/article/1637984/linkedin-restricts-api-usage.html",
+   "status": 200,
+   "live": true
+  },
+  "pinterest-v3-v4": {
+   "url": "https://community.pinterest.biz/t/pinterest-api-migration-required-by-june-2023/1374",
+   "status": 200,
+   "live": true
+  },
+  "circleci-graphql-unstable": {
+   "url": "https://circleci.com/changelog/deprecation-of-graphql-unstable-api-january-1st-2027/",
+   "status": 200,
+   "live": true
+  },
+  "bigquery-storage-v1beta1": {
+   "url": "https://docs.cloud.google.com/bigquery/docs/release-notes",
+   "status": 200,
+   "live": true
+  },
+  "shopify-script-tags": {
+   "url": "https://shopify.dev/changelog/posts/online-store-script-tags-deprecation",
+   "status": 200,
+   "live": true
+  },
+  "sheerid-static-tokens": {
+   "url": "https://developer.sheerid.com/migration-guides",
+   "status": 200,
+   "live": true
+  },
+  "newrelic-rest-v2-deployments": {
+   "url": "https://docs.newrelic.com/docs/apm/apm-ui-pages/events/record-deployments/",
+   "status": 200,
+   "live": true
+  },
+  "google-secops-legacy-apis": {
+   "url": "https://docs.cloud.google.com/chronicle/docs/deprecations",
+   "status": 200,
+   "live": true
+  }
+ }
+}

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FullContact v2 Company API: shut down 2022-06-30, and what replaces it | Graveyard</title>
+<meta name="description" content="FullContact v2 Company API shut down on June 30, 2022. The official notice, what stops working, and replacement options with code."><link rel="canonical" href="https://watch.scriptsold.com/graveyard/fullcontact-v2-company/">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a></p>
+<nav aria-label="Main"><ul><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a></li></ul></nav>
+<div class="account">
+<span id="acct-out"><a href="/signin" id="open-signin" class="btn-quiet" title="Get a link by email that opens your list" aria-label="Sign in: Get a link by email that opens your list">Sign in</a> <a href="/signin" id="open-signup" class="btn" title="Get API shutdown alerts by email" aria-label="Sign up: Get API shutdown alerts by email">Sign up</a></span>
+<span id="acct-in" hidden><a href="/manage" id="acct-email" class="acct-email" title="See and change the APIs you watch" aria-label="Your list: See and change the APIs you watch">Your list</a> <button type="button" id="sign-out" class="btn-quiet" title="End this sign-in on this device" aria-label="Sign out: End this sign-in on this device">Sign out</button></span>
+</div>
+</div>
+</header>
+<main id="main-content">
+<h1>FullContact v2 Company API</h1>
+<p class="status-line"><span class="st ended">Ended June 30, 2022</span> · <time class="d" datetime="2022-06-30">2022-06-30</time></p>
+<h2>What happened</h2>
+<p>FullContact's migration page says that on 30 June 2022 it would sunset its legacy v2 Company API. The v2 Person API is not covered: the page gives no sunset date for it.</p>
+<p><a href="https://docs.fullcontact.com/docs/v2-company-domain-lookup-migration" rel="noopener" title="FullContact v2 Company API's own notice" aria-label="Read the official notice: FullContact v2 Company API's own notice">Read the official notice</a> <span class="muted">(the link answered on 2026-12-19)</span></p>
+<h2>What stops working</h2>
+<ul class="compact"><li>Company lookup by domain <code>GET /v2/company/lookup</code></li></ul>
+
+
+<h2>Replacement options</h2>
+<h3>One-call replacement on FoxAPIs</h3>
+<ul class="compact"><li>Company lookup by domain → <code>POST /v1/get_company_snapshot</code></li></ul>
+<p><a href="/fullcontact-api-alternative/" title="Replacement options for FullContact API in detail" aria-label="Every field, old to new: FullContact API alternative: Replacement options for FullContact API in detail">Every field, old to new: FullContact API alternative</a></p>
+<h2>Old and new code</h2>
+<h3>Company lookup by domain</h3><details class="code-pair"><summary>Before: the old call</summary>
+<h4>JavaScript</h4><pre><code>// FullContact v2 Company API Company lookup by domain: the old call
+const res = await fetch(&quot;https://api.fullcontact.com/v2/company/lookup?domain=...&quot;, {
+  method: &quot;GET&quot;,
+});
+const data = await res.json();</code></pre>
+<h4>Python</h4><pre><code># FullContact v2 Company API Company lookup by domain: the old call
+import os, requests
+res = requests.get(
+    &quot;https://api.fullcontact.com/v2/company/lookup&quot;,
+    params={&quot;domain&quot;: &quot;...&quot;},
+)
+data = res.json()</code></pre>
+<h4>curl</h4><pre><code># FullContact v2 Company API Company lookup by domain: the old call
+curl -G &quot;https://api.fullcontact.com/v2/company/lookup&quot; \
+  --data-urlencode &quot;domain=...&quot;</code></pre>
+</details><details class="code-pair"><summary>After: the replacement call</summary>
+<h4>JavaScript</h4><pre><code>// RESURRECT: replaces the FullContact v2 Company API &quot;Company lookup by domain&quot; call (ended 2022-06-30). It now calls FoxAPIs POST /v1/get_company_snapshot.
+// Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+// PARTIAL. get_company_snapshot answers with a written company snapshot (async: 202, then poll), not FullContact company fields. It is returned unchanged and no field table is claimed.
+const asResponse = (data, status = 200) =&gt; ({ ok: status &lt; 400, status, data, json: async () =&gt; data, text: async () =&gt; JSON.stringify(data) });
+async function waitForJob(jobId, headers) {
+  for (let i = 0; i &lt; 90; i += 1) {
+    const res = await fetch(&quot;https://api.foxapis.com&quot; + &quot;/v1/jobs/&quot; + encodeURIComponent(jobId), { headers });
+    if (!res.ok) throw new Error(&quot;FoxAPIs job poll answered &quot; + res.status);
+    const job = await res.json();
+    if (job.status === &quot;done&quot;) return job;
+    if (job.status === &quot;failed&quot; || job.status === &quot;error&quot;) throw new Error(&quot;FoxAPIs job &quot; + job.status);
+    await new Promise((r) =&gt; setTimeout(r, 2000));
+  }
+  throw new Error(&quot;FoxAPIs job did not finish in time; poll &quot; + jobId + &quot; again later&quot;);
+}
+export async function resurrectedCompanyLookup({ domain } = {}) {
+  if (!domain) throw new Error(&quot;domain is required by FoxAPIs: company website domain&quot;);
+  const key = process.env.FOXAPIS_KEY;
+  if (!key) throw new Error(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;);
+  const headers = { Authorization: `Bearer ${key}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
+  const body = {};
+  if (domain) body.domain = domain;
+  const res = await fetch(&quot;https://api.foxapis.com/v1/get_company_snapshot&quot;, { method: &quot;POST&quot;, headers, body: JSON.stringify(body) });
+  if (res.status === 401 || res.status === 403) throw new Error(&quot;FoxAPIs rejected the key (status &quot; + res.status + &quot;)&quot;);
+  if (res.status !== 202 &amp;&amp; !res.ok) throw new Error(&quot;FoxAPIs answered &quot; + res.status);
+  const first = await res.json();
+  const job = res.status === 202 ? await waitForJob(first.job_id, headers) : first;
+  return job.result ?? null;
+}</code></pre>
+<h4>Python</h4><pre><code>import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
+# RESURRECT: replaces the FullContact v2 Company API &quot;Company lookup by domain&quot; call (ended 2022-06-30). It now calls FoxAPIs POST /v1/get_company_snapshot.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+# PARTIAL. get_company_snapshot answers with a written company snapshot (async: 202, then poll), not FullContact company fields. It is returned unchanged and no field table is claimed.
+
+
+class ResurrectedResponse:
+    &quot;&quot;&quot;Looks like a requests response: .json(), .status_code, .ok, .text, .raise_for_status().&quot;&quot;&quot;
+
+    def __init__(self, data, status_code=200):
+        self._data = data
+        self.status_code = status_code
+        self.ok = status_code &lt; 400
+        self.text = json.dumps(data)
+
+    def json(self):
+        return self._data
+
+    def raise_for_status(self):
+        if not self.ok:
+            raise RuntimeError(&quot;FoxAPIs answered %s&quot; % self.status_code)
+
+
+def _foxapis(method, path, headers, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(&quot;https://api.foxapis.com&quot; + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read().decode() or &quot;null&quot;
+            return r.status, json.loads(raw)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def _wait_for_job(job_id, headers):
+    for _ in range(90):
+        status, job = _foxapis(&quot;GET&quot;, &quot;/v1/jobs/&quot; + job_id, headers)
+        if status &gt;= 400:
+            raise RuntimeError(&quot;FoxAPIs job poll answered %s&quot; % status)
+        if job.get(&quot;status&quot;) == &quot;done&quot;:
+            return job
+        if job.get(&quot;status&quot;) in (&quot;failed&quot;, &quot;error&quot;):
+            raise RuntimeError(&quot;FoxAPIs job &quot; + job[&quot;status&quot;])
+        time.sleep(2)
+    raise RuntimeError(&quot;FoxAPIs job did not finish in time; poll &quot; + job_id + &quot; again later&quot;)
+
+
+def resurrected_company_lookup(domain=None):
+    if not domain:
+        raise ValueError(&quot;domain is required by FoxAPIs: company website domain&quot;)
+    key = os.environ.get(&quot;FOXAPIS_KEY&quot;)
+    if not key:
+        raise RuntimeError(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;)
+    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + key, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;resurrect/0.1&quot;}
+    body = {}
+    if domain:
+        body[&quot;domain&quot;] = domain
+    status, data = _foxapis(&quot;POST&quot;, &quot;/v1/get_company_snapshot&quot;, headers, body)
+    if status in (401, 403):
+        raise RuntimeError(&quot;FoxAPIs rejected the key (status %s)&quot; % status)
+    if status not in (200, 202):
+        raise RuntimeError(&quot;FoxAPIs answered %s&quot; % status)
+    job = _wait_for_job(data[&quot;job_id&quot;], headers) if status == 202 else data
+    return job.get(&quot;result&quot;)</code></pre>
+<h4>curl</h4><pre><code># RESURRECT: replaces the FullContact v2 Company API &quot;Company lookup by domain&quot; call (ended 2022-06-30). It now calls FoxAPIs POST /v1/get_company_snapshot.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+# This call answers 202 with a job_id. Poll GET https://api.foxapis.com/v1/jobs/&lt;job_id&gt; with the same header until status is done.
+curl -X POST https://api.foxapis.com/v1/get_company_snapshot \
+  -H &quot;Authorization: Bearer $FOXAPIS_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;domain&quot;:&quot;TODO: company website domain&quot;}'</code></pre>
+</details>
+<p class="actions"><a href="https://scriptsold.com/scan/" class="btn" title="Paste code or a dependency file and find calls to FullContact v2 Company API" aria-label="Scan your code for FullContact v2 Company API: Paste code or a dependency file and find calls to FullContact v2 Company API">Scan your code for FullContact v2 Company API</a> <a href="/#watch=fullcontact-v2-company" class="btn-quiet" title="Get an email when FullContact v2 Company API's notice or date changes" aria-label="Watch: Get an email when FullContact v2 Company API's notice or date changes">Watch</a></p>
+<p class="muted"><a href="/graveyard/" title="The graveyard hub" aria-label="All dead and dying APIs: The graveyard hub">All dead and dying APIs</a> · <a href="/fullcontact-api-alternative/" title="Replacement options for FullContact API" aria-label="FullContact API alternative: Replacement options for FullContact API">FullContact API alternative</a></p>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a> · <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a></p>
+</footer>
+<dialog id="dlg-signup" class="dlg" aria-labelledby="dlg-signup-h">
+<form id="signup-form" class="dlg-form" novalidate>
+<h2 id="dlg-signup-h">Sign up</h2>
+<p class="muted" id="signup-intro">We email you a link. Open it to confirm, then choose the APIs to watch. No password.</p>
+<div class="field"><label for="signup-email">Email address</label>
+<input type="email" id="signup-email" name="signup-email" autocomplete="email" inputmode="email" required title="Where we send the confirmation link and the alerts" aria-label="Email address: Where we send the confirmation link and the alerts" aria-describedby="signup-error">
+<p class="error" id="signup-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signup-send" class="btn" title="Where we send the confirmation link and the alerts" aria-label="Send me a link: Where we send the confirmation link and the alerts">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signup" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signup-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<dialog id="dlg-signin" class="dlg" aria-labelledby="dlg-signin-h">
+<form id="signin-form" class="dlg-form" novalidate>
+<h2 id="dlg-signin-h">Sign in</h2>
+<p class="muted" id="signin-intro">We email you a link that opens your list. No password. No account yet? The link signs you up.</p>
+<div class="field"><label for="signin-email">Email address</label>
+<input type="email" id="signin-email" name="signin-email" autocomplete="email" inputmode="email" required title="The address you signed up with" aria-label="Email address: The address you signed up with" aria-describedby="signin-error">
+<p class="error" id="signin-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signin-send" class="btn" title="The address you signed up with" aria-label="Send me a link: The address you signed up with">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signin" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signin-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<script type="module" src="/header.js"></script>
+</body>
+</html>

@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proxycurl: shut down 2025-07-04, and what replaces it | Graveyard</title>
+<meta name="description" content="Proxycurl shut down on July 4, 2025. The official notice, what stops working, and replacement options with code."><link rel="canonical" href="https://watch.scriptsold.com/graveyard/proxycurl/">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch: Sunset Watch home page">Sunset Watch</a></p>
+<nav aria-label="Main"><ul><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a></li></ul></nav>
+<div class="account">
+<span id="acct-out"><a href="/signin" id="open-signin" class="btn-quiet" title="Get a link by email that opens your list" aria-label="Sign in: Get a link by email that opens your list">Sign in</a> <a href="/signin" id="open-signup" class="btn" title="Get API shutdown alerts by email" aria-label="Sign up: Get API shutdown alerts by email">Sign up</a></span>
+<span id="acct-in" hidden><a href="/manage" id="acct-email" class="acct-email" title="See and change the APIs you watch" aria-label="Your list: See and change the APIs you watch">Your list</a> <button type="button" id="sign-out" class="btn-quiet" title="End this sign-in on this device" aria-label="Sign out: End this sign-in on this device">Sign out</button></span>
+</div>
+</div>
+</header>
+<main id="main-content">
+<h1>Proxycurl</h1>
+<p class="status-line"><span class="st ended">Ended July 4, 2025</span> · <time class="d" datetime="2025-07-04">2025-07-04</time></p>
+<h2>What happened</h2>
+<p>The whole service was shut down. The vendor's founder post says LinkedIn filed a lawsuit in January 2025 and that closing Proxycurl was needed to comply with the settlement.</p>
+<p><a href="https://nubela.co/blog/goodbye-proxycurl/" rel="noopener" title="Proxycurl's own notice" aria-label="Read the official notice: Proxycurl's own notice">Read the official notice</a> <span class="muted">(the link answered on 2026-12-19)</span></p>
+<h2>What stops working</h2>
+<ul class="compact"><li>Person Profile <code>GET /proxycurl/api/v2/linkedin</code></li><li>Work Email Lookup <code>GET /proxycurl/api/linkedin/profile/email</code></li><li>Person Lookup <code>GET /proxycurl/api/linkedin/profile/resolve</code></li><li>Company Profile <code>GET /proxycurl/api/linkedin/company</code></li><li>Person Profile Picture <code>GET /proxycurl/api/linkedin/person/profile-picture</code></li><li>Reverse Email Lookup <code>GET /proxycurl/api/linkedin/profile/resolve/email</code></li><li>Personal Contact Number <code>GET /proxycurl/api/contact-api/personal-contact</code></li><li>Personal Email <code>GET /proxycurl/api/contact-api/personal-email</code></li><li>Disposable Email Check <code>GET /proxycurl/api/disposable-email</code></li><li>Employee Listing <code>GET /proxycurl/api/linkedin/company/employees/</code></li><li>Employee Count <code>GET /proxycurl/api/linkedin/company/employees/count</code></li><li>Role Lookup <code>GET /proxycurl/api/find/company/role/</code></li><li>Company Lookup <code>GET /proxycurl/api/linkedin/company/resolve</code></li><li>Job Profile <code>GET /proxycurl/api/linkedin/job</code></li><li>School Profile <code>GET /proxycurl/api/linkedin/school</code></li><li>Student Listing <code>GET /proxycurl/api/linkedin/school/students/</code></li><li>Credit Balance <code>GET /proxycurl/api/credit-balance</code></li></ul>
+<p>Libraries: npm <code>proxycurl</code>, PyPI <code>proxycurl</code>.</p>
+
+<h2>Replacement options</h2>
+<h3>One-call replacement on FoxAPIs</h3>
+<ul class="compact"><li>Person Profile → <code>POST /v1/enrich_person</code> <span class="muted">(10 of 29 old fields come back)</span></li>
+<li>Work Email Lookup → <code>POST /v1/find_email</code></li>
+<li>Person Lookup → <code>POST /v1/enrich_person</code></li></ul>
+<p><a href="/proxycurl-alternative/" title="Replacement options for Proxycurl in detail" aria-label="Every field, old to new: Proxycurl alternative: Replacement options for Proxycurl in detail">Every field, old to new: Proxycurl alternative</a></p>
+<h2>Old and new code</h2>
+<h3>Person Profile</h3><details class="code-pair"><summary>Before: the old call</summary>
+<h4>JavaScript</h4><pre><code>// Proxycurl Person Profile: the old call
+const res = await fetch(&quot;https://nubela.co/proxycurl/api/v2/linkedin?url=...&amp;fallback_to_cache=...&quot;, {
+  method: &quot;GET&quot;,
+  headers: { Authorization: `Bearer ${process.env.OLD_KEY}` },
+});
+const data = await res.json();</code></pre>
+<h4>Python</h4><pre><code># Proxycurl Person Profile: the old call
+import os, requests
+res = requests.get(
+    &quot;https://nubela.co/proxycurl/api/v2/linkedin&quot;,
+    params={&quot;url&quot;: &quot;...&quot;, &quot;fallback_to_cache&quot;: &quot;...&quot;},
+    headers={&quot;Authorization&quot;: &quot;Bearer &quot; + os.environ[&quot;OLD_KEY&quot;]},
+)
+data = res.json()</code></pre>
+<h4>curl</h4><pre><code># Proxycurl Person Profile: the old call
+curl -G &quot;https://nubela.co/proxycurl/api/v2/linkedin&quot; \
+  --data-urlencode &quot;url=...&quot; \
+  --data-urlencode &quot;fallback_to_cache=...&quot; \
+  -H &quot;Authorization: Bearer $OLD_KEY&quot;</code></pre>
+</details><details class="code-pair"><summary>After: the replacement call</summary>
+<h4>JavaScript</h4><pre><code>// RESURRECT: replaces the Proxycurl &quot;Person Profile&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+// Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+// Fields FoxAPIs cannot fill come back as null; the reasons are in _resurrect.unfilled.
+const blank = (v) =&gt; (v === undefined || v === null || v === &quot;&quot; ? null : v);
+const TRANSFORMS = {
+  firstName: (p) =&gt; { const t = String(p.full_name || &quot;&quot;).trim().split(/\s+/); return t.length === 2 ? t[0] : null; },
+  lastName: (p) =&gt; { const t = String(p.full_name || &quot;&quot;).trim().split(/\s+/); return t.length === 2 ? t[1] : null; },
+  slugFromLinkedin: (p) =&gt; { const m = /linkedin\.com\/in\/([^\/?#]+)/.exec(p.linkedin_url || &quot;&quot;); return m ? m[1] : null; },
+  titleAtEmployer: (p) =&gt; (p.title &amp;&amp; p.employer ? `${p.title} at ${p.employer}` : null),
+};
+const RULES = [
+  {&quot;old&quot;:&quot;full_name&quot;,&quot;rule&quot;:&quot;copy&quot;,&quot;from&quot;:&quot;full_name&quot;},
+  {&quot;old&quot;:&quot;first_name&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;full_name&quot;,&quot;transform&quot;:&quot;firstName&quot;},
+  {&quot;old&quot;:&quot;last_name&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;full_name&quot;,&quot;transform&quot;:&quot;lastName&quot;},
+  {&quot;old&quot;:&quot;public_identifier&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;linkedin_url&quot;,&quot;transform&quot;:&quot;slugFromLinkedin&quot;},
+  {&quot;old&quot;:&quot;profile_pic_url&quot;,&quot;rule&quot;:&quot;copy&quot;,&quot;from&quot;:&quot;photo_url&quot;},
+  {&quot;old&quot;:&quot;occupation&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;title&quot;,&quot;transform&quot;:&quot;titleAtEmployer&quot;},
+  {&quot;old&quot;:&quot;headline&quot;,&quot;rule&quot;:&quot;derived&quot;,&quot;from&quot;:&quot;title&quot;,&quot;transform&quot;:&quot;titleAtEmployer&quot;},
+  {&quot;old&quot;:&quot;summary&quot;,&quot;rule&quot;:&quot;copy&quot;,&quot;from&quot;:&quot;summary&quot;},
+  {&quot;old&quot;:&quot;experiences&quot;,&quot;rule&quot;:&quot;passthrough&quot;,&quot;from&quot;:&quot;employment_history&quot;},
+  {&quot;old&quot;:&quot;education&quot;,&quot;rule&quot;:&quot;passthrough&quot;,&quot;from&quot;:&quot;education&quot;},
+  {&quot;old&quot;:&quot;country&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a location&quot;},
+  {&quot;old&quot;:&quot;country_full_name&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a location&quot;},
+  {&quot;old&quot;:&quot;city&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a location&quot;},
+  {&quot;old&quot;:&quot;state&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a location&quot;},
+  {&quot;old&quot;:&quot;follower_count&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return follower counts&quot;},
+  {&quot;old&quot;:&quot;connections&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;people_also_viewed&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs does not return a similar-people list&quot;},
+  {&quot;old&quot;:&quot;similarly_named_profiles&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs (same-name people are listed under a different field inside the FoxAPIs profile)&quot;},
+  {&quot;old&quot;:&quot;background_cover_image_url&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;languages&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;industry&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;gender&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;birth_date&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;inferred_salary&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;personal_emails&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs returns email candidates labelled by source, not personal emails; not mapped&quot;},
+  {&quot;old&quot;:&quot;personal_numbers&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;FoxAPIs phones are business numbers found with a source address; not mapped&quot;},
+  {&quot;old&quot;:&quot;articles&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;groups&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+  {&quot;old&quot;:&quot;extra&quot;,&quot;rule&quot;:&quot;null&quot;,&quot;reason&quot;:&quot;no equivalent in FoxAPIs&quot;},
+];
+function toOldShape(p) {
+  const out = {};
+  const derived = [];
+  const unfilled = [];
+  for (const r of RULES) {
+    if (r.rule === &quot;null&quot;) { out[r.old] = null; unfilled.push({ field: r.old, reason: r.reason }); continue; }
+    if (r.rule === &quot;passthrough&quot;) { out[r.old] = Array.isArray(p[r.from]) ? p[r.from] : null; if (out[r.old] === null) unfilled.push({ field: r.old, reason: &quot;FoxAPIs returned no list&quot; }); continue; }
+    const v = r.rule === &quot;derived&quot; ? TRANSFORMS[r.transform](p) : blank(p[r.from]);
+    out[r.old] = v;
+    if (v === null) unfilled.push({ field: r.old, reason: r.rule === &quot;derived&quot; ? &quot;FoxAPIs returned no value to build it from&quot; : &quot;FoxAPIs returned an empty value&quot; });
+    else if (r.rule === &quot;derived&quot;) derived.push(r.old);
+  }
+  out._resurrect = { source: &quot;foxapis&quot;, unfilled, derived };
+  return out;
+}
+const asResponse = (data, status = 200) =&gt; ({ ok: status &lt; 400, status, data, json: async () =&gt; data, text: async () =&gt; JSON.stringify(data) });
+export async function resurrectedPersonProfile({ name, company, domain, url } = {}) {
+  if (!name) throw new Error(&quot;name is required by FoxAPIs: full name of the person (the old call only had a profile address)&quot;);
+  const key = process.env.FOXAPIS_KEY;
+  if (!key) throw new Error(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;);
+  const headers = { Authorization: `Bearer ${key}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
+  const body = {};
+  if (name) body.name = name;
+  if (company) body.company = company;
+  if (domain) body.domain = domain;
+  if (url) body.linkedin_url = url;
+  const res = await fetch(&quot;https://api.foxapis.com/v1/enrich_person&quot;, { method: &quot;POST&quot;, headers, body: JSON.stringify(body) });
+  if (res.status === 401 || res.status === 403) throw new Error(&quot;FoxAPIs rejected the key (status &quot; + res.status + &quot;)&quot;);
+  if (!res.ok) throw new Error(&quot;FoxAPIs answered &quot; + res.status);
+  const data = await res.json();
+  const p = data &amp;&amp; data.profile;
+  if (!p || typeof p !== &quot;object&quot;) return null;
+  return toOldShape(p);
+}</code></pre>
+<h4>Python</h4><pre><code>import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
+# RESURRECT: replaces the Proxycurl &quot;Person Profile&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+# Fields FoxAPIs cannot fill come back as None; the reasons are in _resurrect[&quot;unfilled&quot;].
+
+TRANSFORMS = {
+    &quot;firstName&quot;: lambda p: (str(p.get(&quot;full_name&quot;) or &quot;&quot;).split()[0] if len(str(p.get(&quot;full_name&quot;) or &quot;&quot;).split()) == 2 else None),
+    &quot;lastName&quot;: lambda p: (str(p.get(&quot;full_name&quot;) or &quot;&quot;).split()[1] if len(str(p.get(&quot;full_name&quot;) or &quot;&quot;).split()) == 2 else None),
+    &quot;slugFromLinkedin&quot;: lambda p: (lambda m: m.group(1) if m else None)(re.search(r&quot;linkedin\.com/in/([^/?#]+)&quot;, p.get(&quot;linkedin_url&quot;) or &quot;&quot;)),
+    &quot;titleAtEmployer&quot;: lambda p: (f&quot;{p['title']} at {p['employer']}&quot; if p.get(&quot;title&quot;) and p.get(&quot;employer&quot;) else None),
+}
+RULES = [
+    {&quot;old&quot;: &quot;full_name&quot;, &quot;rule&quot;: &quot;copy&quot;, &quot;from&quot;: &quot;full_name&quot;},
+    {&quot;old&quot;: &quot;first_name&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;full_name&quot;, &quot;transform&quot;: &quot;firstName&quot;},
+    {&quot;old&quot;: &quot;last_name&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;full_name&quot;, &quot;transform&quot;: &quot;lastName&quot;},
+    {&quot;old&quot;: &quot;public_identifier&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;linkedin_url&quot;, &quot;transform&quot;: &quot;slugFromLinkedin&quot;},
+    {&quot;old&quot;: &quot;profile_pic_url&quot;, &quot;rule&quot;: &quot;copy&quot;, &quot;from&quot;: &quot;photo_url&quot;},
+    {&quot;old&quot;: &quot;occupation&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;title&quot;, &quot;transform&quot;: &quot;titleAtEmployer&quot;},
+    {&quot;old&quot;: &quot;headline&quot;, &quot;rule&quot;: &quot;derived&quot;, &quot;from&quot;: &quot;title&quot;, &quot;transform&quot;: &quot;titleAtEmployer&quot;},
+    {&quot;old&quot;: &quot;summary&quot;, &quot;rule&quot;: &quot;copy&quot;, &quot;from&quot;: &quot;summary&quot;},
+    {&quot;old&quot;: &quot;experiences&quot;, &quot;rule&quot;: &quot;passthrough&quot;, &quot;from&quot;: &quot;employment_history&quot;},
+    {&quot;old&quot;: &quot;education&quot;, &quot;rule&quot;: &quot;passthrough&quot;, &quot;from&quot;: &quot;education&quot;},
+    {&quot;old&quot;: &quot;country&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a location&quot;},
+    {&quot;old&quot;: &quot;country_full_name&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a location&quot;},
+    {&quot;old&quot;: &quot;city&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a location&quot;},
+    {&quot;old&quot;: &quot;state&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a location&quot;},
+    {&quot;old&quot;: &quot;follower_count&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return follower counts&quot;},
+    {&quot;old&quot;: &quot;connections&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;people_also_viewed&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs does not return a similar-people list&quot;},
+    {&quot;old&quot;: &quot;similarly_named_profiles&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs (same-name people are listed under a different field inside the FoxAPIs profile)&quot;},
+    {&quot;old&quot;: &quot;background_cover_image_url&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;languages&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;industry&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;gender&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;birth_date&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;inferred_salary&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;personal_emails&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs returns email candidates labelled by source, not personal emails; not mapped&quot;},
+    {&quot;old&quot;: &quot;personal_numbers&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;FoxAPIs phones are business numbers found with a source address; not mapped&quot;},
+    {&quot;old&quot;: &quot;articles&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;groups&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+    {&quot;old&quot;: &quot;extra&quot;, &quot;rule&quot;: &quot;null&quot;, &quot;reason&quot;: &quot;no equivalent in FoxAPIs&quot;},
+]
+
+
+def _blank(v):
+    return None if v is None or v == &quot;&quot; else v
+
+
+def to_old_shape(p):
+    out, derived, unfilled = {}, [], []
+    for r in RULES:
+        if r[&quot;rule&quot;] == &quot;null&quot;:
+            out[r[&quot;old&quot;]] = None
+            unfilled.append({&quot;field&quot;: r[&quot;old&quot;], &quot;reason&quot;: r[&quot;reason&quot;]})
+            continue
+        if r[&quot;rule&quot;] == &quot;passthrough&quot;:
+            v = p.get(r[&quot;from&quot;])
+            out[r[&quot;old&quot;]] = v if isinstance(v, list) else None
+            if out[r[&quot;old&quot;]] is None:
+                unfilled.append({&quot;field&quot;: r[&quot;old&quot;], &quot;reason&quot;: &quot;FoxAPIs returned no list&quot;})
+            continue
+        v = TRANSFORMS[r[&quot;transform&quot;]](p) if r[&quot;rule&quot;] == &quot;derived&quot; else _blank(p.get(r[&quot;from&quot;]))
+        out[r[&quot;old&quot;]] = v
+        if v is None:
+            unfilled.append({&quot;field&quot;: r[&quot;old&quot;], &quot;reason&quot;: &quot;FoxAPIs returned no value to build it from&quot; if r[&quot;rule&quot;] == &quot;derived&quot; else &quot;FoxAPIs returned an empty value&quot;})
+        elif r[&quot;rule&quot;] == &quot;derived&quot;:
+            derived.append(r[&quot;old&quot;])
+    out[&quot;_resurrect&quot;] = {&quot;source&quot;: &quot;foxapis&quot;, &quot;unfilled&quot;: unfilled, &quot;derived&quot;: derived}
+    return out
+
+
+class ResurrectedResponse:
+    &quot;&quot;&quot;Looks like a requests response: .json(), .status_code, .ok, .text, .raise_for_status().&quot;&quot;&quot;
+
+    def __init__(self, data, status_code=200):
+        self._data = data
+        self.status_code = status_code
+        self.ok = status_code &lt; 400
+        self.text = json.dumps(data)
+
+    def json(self):
+        return self._data
+
+    def raise_for_status(self):
+        if not self.ok:
+            raise RuntimeError(&quot;FoxAPIs answered %s&quot; % self.status_code)
+
+
+def _foxapis(method, path, headers, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(&quot;https://api.foxapis.com&quot; + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read().decode() or &quot;null&quot;
+            return r.status, json.loads(raw)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def resurrected_person_profile(name=None, company=None, domain=None, url=None):
+    if not name:
+        raise ValueError(&quot;name is required by FoxAPIs: full name of the person (the old call only had a profile address)&quot;)
+    key = os.environ.get(&quot;FOXAPIS_KEY&quot;)
+    if not key:
+        raise RuntimeError(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;)
+    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + key, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;resurrect/0.1&quot;}
+    body = {}
+    if name:
+        body[&quot;name&quot;] = name
+    if company:
+        body[&quot;company&quot;] = company
+    if domain:
+        body[&quot;domain&quot;] = domain
+    if url:
+        body[&quot;linkedin_url&quot;] = url
+    status, data = _foxapis(&quot;POST&quot;, &quot;/v1/enrich_person&quot;, headers, body)
+    if status in (401, 403):
+        raise RuntimeError(&quot;FoxAPIs rejected the key (status %s)&quot; % status)
+    if status &gt;= 400:
+        raise RuntimeError(&quot;FoxAPIs answered %s&quot; % status)
+    p = (data or {}).get(&quot;profile&quot;)
+    if not isinstance(p, dict):
+        return None
+    return to_old_shape(p)</code></pre>
+<h4>curl</h4><pre><code># RESURRECT: replaces the Proxycurl &quot;Person Profile&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+curl -X POST https://api.foxapis.com/v1/enrich_person \
+  -H &quot;Authorization: Bearer $FOXAPIS_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;name&quot;:&quot;TODO: full name of the person (the old call only had a profile address)&quot;}'</code></pre>
+</details>
+<h3>Work Email Lookup</h3><details class="code-pair"><summary>Before: the old call</summary>
+<h4>JavaScript</h4><pre><code>// Proxycurl Work Email Lookup: the old call
+const res = await fetch(&quot;https://nubela.co/proxycurl/api/linkedin/profile/email?linkedin_profile_url=...&amp;callback_url=...&quot;, {
+  method: &quot;GET&quot;,
+  headers: { Authorization: `Bearer ${process.env.OLD_KEY}` },
+});
+const data = await res.json();</code></pre>
+<h4>Python</h4><pre><code># Proxycurl Work Email Lookup: the old call
+import os, requests
+res = requests.get(
+    &quot;https://nubela.co/proxycurl/api/linkedin/profile/email&quot;,
+    params={&quot;linkedin_profile_url&quot;: &quot;...&quot;, &quot;callback_url&quot;: &quot;...&quot;},
+    headers={&quot;Authorization&quot;: &quot;Bearer &quot; + os.environ[&quot;OLD_KEY&quot;]},
+)
+data = res.json()</code></pre>
+<h4>curl</h4><pre><code># Proxycurl Work Email Lookup: the old call
+curl -G &quot;https://nubela.co/proxycurl/api/linkedin/profile/email&quot; \
+  --data-urlencode &quot;linkedin_profile_url=...&quot; \
+  --data-urlencode &quot;callback_url=...&quot; \
+  -H &quot;Authorization: Bearer $OLD_KEY&quot;</code></pre>
+</details><details class="code-pair"><summary>After: the replacement call</summary>
+<h4>JavaScript</h4><pre><code>// RESURRECT: replaces the Proxycurl &quot;Work Email Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/find_email.
+// Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+// The old response layout is not verified, so the FoxAPIs answer is returned unchanged. A real no-match answer has success, email (null), reason and credits_used. No old-to-new field table is claimed.
+const asResponse = (data, status = 200) =&gt; ({ ok: status &lt; 400, status, data, json: async () =&gt; data, text: async () =&gt; JSON.stringify(data) });
+export async function resurrectedWorkEmail({ website, name } = {}) {
+  if (!website) throw new Error(&quot;website is required by FoxAPIs: company website domain, for example example.com (the old call only had a profile address)&quot;);
+  const key = process.env.FOXAPIS_KEY;
+  if (!key) throw new Error(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;);
+  const headers = { Authorization: `Bearer ${key}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
+  const body = {};
+  if (website) body.website = website;
+  if (name) body.name = name;
+  const res = await fetch(&quot;https://api.foxapis.com/v1/find_email&quot;, { method: &quot;POST&quot;, headers, body: JSON.stringify(body) });
+  if (res.status === 401 || res.status === 403) throw new Error(&quot;FoxAPIs rejected the key (status &quot; + res.status + &quot;)&quot;);
+  if (!res.ok) throw new Error(&quot;FoxAPIs answered &quot; + res.status);
+  const data = await res.json();
+  return data;
+}</code></pre>
+<h4>Python</h4><pre><code>import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
+# RESURRECT: replaces the Proxycurl &quot;Work Email Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/find_email.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+# The old response layout is not verified, so the FoxAPIs answer is returned unchanged. A real no-match answer has success, email (null), reason and credits_used. No old-to-new field table is claimed.
+
+
+class ResurrectedResponse:
+    &quot;&quot;&quot;Looks like a requests response: .json(), .status_code, .ok, .text, .raise_for_status().&quot;&quot;&quot;
+
+    def __init__(self, data, status_code=200):
+        self._data = data
+        self.status_code = status_code
+        self.ok = status_code &lt; 400
+        self.text = json.dumps(data)
+
+    def json(self):
+        return self._data
+
+    def raise_for_status(self):
+        if not self.ok:
+            raise RuntimeError(&quot;FoxAPIs answered %s&quot; % self.status_code)
+
+
+def _foxapis(method, path, headers, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(&quot;https://api.foxapis.com&quot; + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read().decode() or &quot;null&quot;
+            return r.status, json.loads(raw)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def resurrected_work_email(website=None, name=None):
+    if not website:
+        raise ValueError(&quot;website is required by FoxAPIs: company website domain, for example example.com (the old call only had a profile address)&quot;)
+    key = os.environ.get(&quot;FOXAPIS_KEY&quot;)
+    if not key:
+        raise RuntimeError(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;)
+    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + key, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;resurrect/0.1&quot;}
+    body = {}
+    if website:
+        body[&quot;website&quot;] = website
+    if name:
+        body[&quot;name&quot;] = name
+    status, data = _foxapis(&quot;POST&quot;, &quot;/v1/find_email&quot;, headers, body)
+    if status in (401, 403):
+        raise RuntimeError(&quot;FoxAPIs rejected the key (status %s)&quot; % status)
+    if status &gt;= 400:
+        raise RuntimeError(&quot;FoxAPIs answered %s&quot; % status)
+    return data</code></pre>
+<h4>curl</h4><pre><code># RESURRECT: replaces the Proxycurl &quot;Work Email Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/find_email.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+curl -X POST https://api.foxapis.com/v1/find_email \
+  -H &quot;Authorization: Bearer $FOXAPIS_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;website&quot;:&quot;TODO: company website domain, for example example.com (the old call only had a profile address)&quot;}'</code></pre>
+</details>
+<h3>Person Lookup</h3><details class="code-pair"><summary>Before: the old call</summary>
+<h4>JavaScript</h4><pre><code>// Proxycurl Person Lookup: the old call
+const res = await fetch(&quot;https://nubela.co/proxycurl/api/linkedin/profile/resolve?first_name=...&amp;last_name=...&quot;, {
+  method: &quot;GET&quot;,
+  headers: { Authorization: `Bearer ${process.env.OLD_KEY}` },
+});
+const data = await res.json();</code></pre>
+<h4>Python</h4><pre><code># Proxycurl Person Lookup: the old call
+import os, requests
+res = requests.get(
+    &quot;https://nubela.co/proxycurl/api/linkedin/profile/resolve&quot;,
+    params={&quot;first_name&quot;: &quot;...&quot;, &quot;last_name&quot;: &quot;...&quot;},
+    headers={&quot;Authorization&quot;: &quot;Bearer &quot; + os.environ[&quot;OLD_KEY&quot;]},
+)
+data = res.json()</code></pre>
+<h4>curl</h4><pre><code># Proxycurl Person Lookup: the old call
+curl -G &quot;https://nubela.co/proxycurl/api/linkedin/profile/resolve&quot; \
+  --data-urlencode &quot;first_name=...&quot; \
+  --data-urlencode &quot;last_name=...&quot; \
+  -H &quot;Authorization: Bearer $OLD_KEY&quot;</code></pre>
+</details><details class="code-pair"><summary>After: the replacement call</summary>
+<h4>JavaScript</h4><pre><code>// RESURRECT: replaces the Proxycurl &quot;Person Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+// Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+// The old response layout is not verified, so the FoxAPIs answer is returned unchanged. The profile address is in profile.linkedin_url when found. FoxAPIs returns a confidence for the match, not the old similarity scores.
+const asResponse = (data, status = 200) =&gt; ({ ok: status &lt; 400, status, data, json: async () =&gt; data, text: async () =&gt; JSON.stringify(data) });
+export async function resurrectedPersonLookup({ name, company_domain, title } = {}) {
+  if (!name) throw new Error(&quot;name is required by FoxAPIs: full name: first_name and last_name joined with a space&quot;);
+  const key = process.env.FOXAPIS_KEY;
+  if (!key) throw new Error(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;);
+  const headers = { Authorization: `Bearer ${key}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
+  const body = {};
+  if (name) body.name = name;
+  if (company_domain) body.domain = company_domain;
+  if (title) body.title = title;
+  const res = await fetch(&quot;https://api.foxapis.com/v1/enrich_person&quot;, { method: &quot;POST&quot;, headers, body: JSON.stringify(body) });
+  if (res.status === 401 || res.status === 403) throw new Error(&quot;FoxAPIs rejected the key (status &quot; + res.status + &quot;)&quot;);
+  if (!res.ok) throw new Error(&quot;FoxAPIs answered &quot; + res.status);
+  const data = await res.json();
+  return data;
+}</code></pre>
+<h4>Python</h4><pre><code>import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
+# RESURRECT: replaces the Proxycurl &quot;Person Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+# The old response layout is not verified, so the FoxAPIs answer is returned unchanged. The profile address is in profile.linkedin_url when found. FoxAPIs returns a confidence for the match, not the old similarity scores.
+
+
+class ResurrectedResponse:
+    &quot;&quot;&quot;Looks like a requests response: .json(), .status_code, .ok, .text, .raise_for_status().&quot;&quot;&quot;
+
+    def __init__(self, data, status_code=200):
+        self._data = data
+        self.status_code = status_code
+        self.ok = status_code &lt; 400
+        self.text = json.dumps(data)
+
+    def json(self):
+        return self._data
+
+    def raise_for_status(self):
+        if not self.ok:
+            raise RuntimeError(&quot;FoxAPIs answered %s&quot; % self.status_code)
+
+
+def _foxapis(method, path, headers, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(&quot;https://api.foxapis.com&quot; + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read().decode() or &quot;null&quot;
+            return r.status, json.loads(raw)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def resurrected_person_lookup(name=None, company_domain=None, title=None):
+    if not name:
+        raise ValueError(&quot;name is required by FoxAPIs: full name: first_name and last_name joined with a space&quot;)
+    key = os.environ.get(&quot;FOXAPIS_KEY&quot;)
+    if not key:
+        raise RuntimeError(&quot;Set FOXAPIS_KEY (free key: https://foxapis.com/trial)&quot;)
+    headers = {&quot;Authorization&quot;: &quot;Bearer &quot; + key, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;User-Agent&quot;: &quot;resurrect/0.1&quot;}
+    body = {}
+    if name:
+        body[&quot;name&quot;] = name
+    if company_domain:
+        body[&quot;domain&quot;] = company_domain
+    if title:
+        body[&quot;title&quot;] = title
+    status, data = _foxapis(&quot;POST&quot;, &quot;/v1/enrich_person&quot;, headers, body)
+    if status in (401, 403):
+        raise RuntimeError(&quot;FoxAPIs rejected the key (status %s)&quot; % status)
+    if status &gt;= 400:
+        raise RuntimeError(&quot;FoxAPIs answered %s&quot; % status)
+    return data</code></pre>
+<h4>curl</h4><pre><code># RESURRECT: replaces the Proxycurl &quot;Person Lookup&quot; call (ended 2025-07-04). It now calls FoxAPIs POST /v1/enrich_person.
+# Needs FOXAPIS_KEY in the environment. A free key: https://foxapis.com/trial
+curl -X POST https://api.foxapis.com/v1/enrich_person \
+  -H &quot;Authorization: Bearer $FOXAPIS_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;name&quot;:&quot;TODO: full name: first_name and last_name joined with a space&quot;}'</code></pre>
+</details>
+<p class="actions"><a href="https://scriptsold.com/scan/" class="btn" title="Paste code or a dependency file and find calls to Proxycurl" aria-label="Scan your code for Proxycurl: Paste code or a dependency file and find calls to Proxycurl">Scan your code for Proxycurl</a> <a href="/#watch=proxycurl" class="btn-quiet" title="Get an email when Proxycurl's notice or date changes" aria-label="Watch: Get an email when Proxycurl's notice or date changes">Watch</a></p>
+<p class="muted"><a href="/graveyard/" title="The graveyard hub" aria-label="All dead and dying APIs: The graveyard hub">All dead and dying APIs</a> · <a href="/proxycurl-alternative/" title="Replacement options for Proxycurl" aria-label="Proxycurl alternative: Replacement options for Proxycurl">Proxycurl alternative</a></p>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: What Sunset Watch stores and for how long">Privacy</a> · <a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a> · <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Sunset Watch" aria-label="hello@scriptsold.com: Write to the person who runs Sunset Watch">hello@scriptsold.com</a></p>
+</footer>
+<dialog id="dlg-signup" class="dlg" aria-labelledby="dlg-signup-h">
+<form id="signup-form" class="dlg-form" novalidate>
+<h2 id="dlg-signup-h">Sign up</h2>
+<p class="muted" id="signup-intro">We email you a link. Open it to confirm, then choose the APIs to watch. No password.</p>
+<div class="field"><label for="signup-email">Email address</label>
+<input type="email" id="signup-email" name="signup-email" autocomplete="email" inputmode="email" required title="Where we send the confirmation link and the alerts" aria-label="Email address: Where we send the confirmation link and the alerts" aria-describedby="signup-error">
+<p class="error" id="signup-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signup-send" class="btn" title="Where we send the confirmation link and the alerts" aria-label="Send me a link: Where we send the confirmation link and the alerts">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signup" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signup-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<dialog id="dlg-signin" class="dlg" aria-labelledby="dlg-signin-h">
+<form id="signin-form" class="dlg-form" novalidate>
+<h2 id="dlg-signin-h">Sign in</h2>
+<p class="muted" id="signin-intro">We email you a link that opens your list. No password. No account yet? The link signs you up.</p>
+<div class="field"><label for="signin-email">Email address</label>
+<input type="email" id="signin-email" name="signin-email" autocomplete="email" inputmode="email" required title="The address you signed up with" aria-label="Email address: The address you signed up with" aria-describedby="signin-error">
+<p class="error" id="signin-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signin-send" class="btn" title="The address you signed up with" aria-label="Send me a link: The address you signed up with">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signin" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signin-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<script type="module" src="/header.js"></script>
+</body>
+</html>
