@@ -64,9 +64,9 @@ test('project total: hour ranges add up and say what must move now', () => {
   const e2 = estimatePackage({ status: 'deprecated', version: '1.0.0' });   // 1-4 h, can wait
   const t = projectTotal([e1, e2, null]);
   assert.deepEqual([t.lo, t.hi, t.now, t.wait], [1, 5, 1, 1]);
-  assert.match(t.text, /Estimated work in all: 1 h to 5 h for 2 findings\. 1 item must move now .*; 1 other is old but working and can wait\./);
+  assert.match(t.text, /^Estimated work in all: 1 h to 5 h for 2 findings \(a day is 8 hours\)\. Upgrade now: 1 item, under 1 h \(already stopped or past end of life\)\. Can wait: 1 item, 1 h to 4 h, old but working\.$/);
   const onlyOld = projectTotal([estimateRuntime({ product: 'nodejs', version: '22', latestCycle: '24', status: 'scheduled', eol: '2027-04-30' }, TODAY)]);
-  assert.match(onlyOld.text, /Nothing here has stopped working: upgrading now is optional; plan it before 2027-04-30\./);
+  assert.match(onlyOld.text, /Nothing here has stopped working, so upgrading now is optional: 1 item, 1 day to 2 days, old but working; plan it before 2027-04-30\./);
   assert.match(projectTotal([estimateRuntime({ product: 'x', version: '1', latestCycle: '9', status: 'ended' }, TODAY)]).text, /2 days or more/);
   assert.equal(projectTotal([]), null);
   assert.equal(BANDS.length, 4);
@@ -103,7 +103,7 @@ test('projects page data, share page and PDF carry the estimates', () => {
   ] };
   const p = { id: 1, kind: 'repo', name: 'demo', target: 'octo/demo', result_json: JSON.stringify(result), checked_at: result.checked_at, watched: 0 };
   const s = summary(p);
-  assert.match(s.estimate_total.text, /^Estimated work in all: 1 h to 4 h for 1 finding\. 1 item must move now/);
+  assert.match(s.estimate_total.text, /^Estimated work in all: 1 h to 4 h for 1 finding \(a day is 8 hours\)\. Upgrade now: 1 item/);
   assert.match(s.estimate_rules, /nothing guessed/);
   assert.ok(s.items[0].estimate);
   const html = renderSharePage(p, 'x'.repeat(43));

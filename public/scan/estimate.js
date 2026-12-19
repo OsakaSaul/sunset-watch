@@ -118,23 +118,23 @@ export function estimateItem(item, replacements, todayIso) {
 export function projectTotal(estimates) {
   const list = estimates.filter(Boolean);
   if (!list.length) return null;
-  let lo = 0;
-  let hi = 0;
-  let open = false;
-  for (const e of list) {
-    const b = BANDS.find((x) => x.id === e.bandId);
-    lo += b.lo;
-    if (b.hi === null) open = true; else hi += b.hi;
-  }
-  const now = list.filter((e) => !e.oldButWorking).length;
-  const wait = list.length - now;
-  const dates = list.map((e) => e.until).filter(Boolean).sort();
-  const hours = (h) => (h >= 8 ? `${Math.round(h / 8 * 10) / 10} days` : `${h} h`);
-  const range = open ? `${hours(lo)} or more` : lo === hi ? `about ${hours(hi)}` : `${hours(lo)} to ${hours(hi)}`;
-  const verdict = now
-    ? `${plural(now, 'item')} must move now (already stopped or past end of life)${wait ? `; ${plural(wait, 'other')} ${wait === 1 ? 'is' : 'are'} old but working and can wait` : ''}.`
-    : `Nothing here has stopped working: upgrading now is optional${dates.length ? `; plan it before ${dates[0]}` : ''}.`;
-  return { lo, hi: open ? null : hi, text: `Estimated work in all: ${range} for ${plural(list.length, 'finding')}. ${verdict}`, now, wait };
+  const sum = (xs) => {
+    let lo = 0;
+    let hi = 0;
+    let open = false;
+    for (const e of xs) { const b = BANDS.find((x) => x.id === e.bandId); lo += b.lo; if (b.hi === null) open = true; else hi += b.hi; }
+    return { lo, hi: open ? null : hi };
+  };
+  const hours = (h) => { if (h < 8) return `${h} h`; const d = Math.round((h / 8) * 10) / 10; return `${d} day${d === 1 ? '' : 's'}`; };
+  const range = ({ lo, hi }) => (hi === null ? `${hours(lo)} or more` : lo === 0 && hi <= 1 ? 'under 1 h' : lo === hi ? `about ${hours(hi)}` : `${hours(lo)} to ${hours(hi)}`);
+  const nowList = list.filter((e) => !e.oldButWorking);
+  const waitList = list.filter((e) => e.oldButWorking);
+  const all = sum(list);
+  const dates = waitList.map((e) => e.until).filter(Boolean).sort();
+  const parts = [`Estimated work in all: ${range(all)} for ${plural(list.length, 'finding')} (a day is 8 hours).`];
+  if (nowList.length) parts.push(`Upgrade now: ${plural(nowList.length, 'item')}, ${range(sum(nowList))} (already stopped or past end of life).`);
+  if (waitList.length) parts.push(`${nowList.length ? 'Can wait' : 'Nothing here has stopped working, so upgrading now is optional'}: ${plural(waitList.length, 'item')}, ${range(sum(waitList))}, old but working${dates.length ? `; plan it before ${dates[0]}` : ''}.`);
+  return { lo: all.lo, hi: all.hi, text: parts.join(' '), now: nowList.length, wait: waitList.length };
 }
 
 // One line for text, tooltips and the PDF.
