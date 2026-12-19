@@ -254,6 +254,9 @@ ${rows}
 <li>IP addresses and browser details. The limit on how often a form can be used counts requests in short-lived memory and writes no log of addresses; the website scan limit keeps only the hash described above.</li>
 <li>Passwords. There are none.</li>
 </ul>
+<h2 id="extension">The Scriptsold Chrome extension</h2>
+<p>The extension ("Is this site running dead code?") does nothing until you click its button. Then it reads the open page in your browser: the addresses of the scripts and stylesheets the page loads, version comments in the page's own files, and the version numbers the libraries report about themselves. It needs only two Chrome permissions, "active tab" and "scripting", which apply to the one tab you clicked on and only at that moment. It cannot read your browsing history or other tabs, and it runs nowhere by itself.</p>
+<p>To check what it found, it sends only the library names and version numbers (for example "jquery 1.12.4") to scriptsold.com. It does not send the page's address, its content, or anything about you. That check keeps no record of who asked; the answer for each library and version is kept for a day, so the same question is not asked of the registries again. The extension stores nothing on your computer. "Scan this site in full" opens scriptsold.com in a new tab, and that full scan works as described above.</p>
 <h2>Cookies, scripts and other sites</h2>
 <p>One cookie is set, only when you sign in: it keeps you signed in for 30 days and cannot be read by scripts. There is no analytics script, and no page asks another site for anything.</p>
 <h2>Who handles your email address</h2>

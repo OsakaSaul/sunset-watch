@@ -8,6 +8,7 @@ import { handleBadge } from './api/badge.js';
 import { scanCheck } from './api/scan-check.js';
 import { scanStart } from './api/scan-start.js';
 import { siteScan } from './api/site-scan.js';
+import { libsCheck } from './api/libs-check.js';
 import { sitePage } from './api/site-page.js';
 import { scanVulns } from './api/scan-vulns.js';
 import { handleUnsubscribe } from './api/unsubscribe.js';
@@ -46,6 +47,9 @@ const routes = {
   'POST /scan/api/site': siteScan,
   // Row 5894: known vulnerabilities (OSV.dev + CISA KEV) for exact package versions; names and versions only.
   'POST /scan/api/vulns': scanVulns,
+  // Row 5973: the Chrome extension's lookup (library names and versions only; open to any origin).
+  'POST /scan/api/libs': libsCheck,
+  'OPTIONS /scan/api/libs': libsCheck,
 };
 
 // Row 5894: the Scan page may read a public GitHub repository in the browser (file list from api.github.com, files from
@@ -67,6 +71,17 @@ async function repoPage(ctx, request) {
   headers.set('x-content-type-options', 'nosniff');
   headers.set('x-frame-options', 'DENY');
   return new Response(request.method === 'HEAD' ? null : asset.body, { status: 200, headers });
+}
+
+async function mainSitePrivacy(ctx, request) {
+  const u2 = new URL(request.url);
+  u2.hostname = 'watch.scriptsold.com';
+  const asset = await ctx.env.ASSETS.fetch(new Request(u2.toString(), { method: 'GET', headers: request.headers }));
+  if (!asset.ok) return asset;
+  const html = (await asset.text()).replace(/(href|src)="\/(?!\/)/g, '$1="https://watch.scriptsold.com/');
+  const headers = new Headers(asset.headers);
+  headers.delete('content-length');
+  return new Response(request.method === 'HEAD' ? null : html, { status: 200, headers });
 }
 
 // Row 5884: the Scan page is served on scriptsold.com/scan/* by this Worker; these two shared files keep one copy.
@@ -97,6 +112,9 @@ export async function handle(ctx, request) {
       const r = await routeProjects(ctx, request, path, { signin, createSessionFromLink, confirm, logout });
       if (r) return r;
     }
+    // Row 5973: scriptsold.com/privacy is the same page as watch.scriptsold.com/privacy (the Chrome Web Store
+    // listing names it); its own links point at watch.scriptsold.com, where they live.
+    if (path === '/privacy' && url.hostname === 'scriptsold.com' && ctx.env.ASSETS && (request.method === 'GET' || request.method === 'HEAD')) return await mainSitePrivacy(ctx, request);
     const fn = routes[`${request.method} ${path}`];
     if (fn) return await fn(ctx, request);
     if (path.startsWith('/api/') || path.startsWith('/scan/api/')) return apiError(404, 'There is no such address.');

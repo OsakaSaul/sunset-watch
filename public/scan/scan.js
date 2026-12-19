@@ -382,4 +382,7 @@ async function runRepo(input) {
 {
   const m = /^\/repo\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
   if (m && $('repo')) { $('repo').value = `https://github.com/${m[1]}/${m[2]}`; run(); }
+  // Row 5973: /scan/?site=<domain> (from a /site/<domain> page with no scan yet) scans that website on load.
+  const site = new URLSearchParams(location.search).get('site');
+  if (!m && site && /^[a-z0-9.-]{3,253}$/i.test(site) && $('site')) { $('site').value = site; run(); }
 }

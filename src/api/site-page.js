@@ -65,6 +65,8 @@ export async function sitePage(ctx, request, domain) {
   const notFound = () => htmlResponse('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not scanned | Scriptsold</title><link rel="stylesheet" href="/scan/styles.css"></head><body><main id="main-content"><h1>No scan for this site</h1><p><a href="/scan/">Scan a website</a></p></main></body></html>', 404, { 'x-robots-tag': 'noindex' });
   if (!/^[a-z0-9.-]{3,253}$/.test(d)) return notFound();
   const row = await ctx.db.prepare('SELECT domain, scanned_at, result_json, reviewed, removed FROM site_scans WHERE domain = ?').bind(d).first();
-  if (!row || row.removed) return notFound();
+  if (row && row.removed) return notFound();
+  // Row 5973: the Chrome extension's "Scan this site in full" opens /site/<domain>; with no scan yet, offer one.
+  if (!row) return htmlResponse(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan ${esc(d)} | Scriptsold</title><link rel="stylesheet" href="/scan/styles.css"></head><body><main id="main-content"><h1>No scan for ${esc(d)} yet</h1><p>A full scan reads that site's public home page and its own scripts and stylesheets (robots.txt respected), checks every library and server version it shows, and keeps the result on this page. One new website scan a day per network.</p><p><a class="btn" href="/scan/?site=${encodeURIComponent(d)}" title="Run the full website scan for ${esc(d)} now">Scan ${esc(d)} now</a></p></main></body></html>`, 404, { 'x-robots-tag': 'noindex' });
   return htmlResponse(renderSite(row, ctx.env.MAINTAINER_EMAIL || 'hello@scriptsold.com'), 200, { 'x-robots-tag': row.reviewed ? 'all' : 'noindex, nofollow' });
 }

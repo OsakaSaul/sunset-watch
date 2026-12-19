@@ -212,6 +212,8 @@ async function osv(ctx, name, version) {
 }
 
 // ---- the checks on what was found ----
+// Row 5973: exported for the extension lookup (/scan/api/libs), which judges by the same rules.
+export async function judgeItem(ctx, item, todayIso, eolCache) { return judge(ctx, item, todayIso, eolCache); }
 async function judge(ctx, item, todayIso, eolCache) {
   const out = { ...item, status: 'current', sources: [] };
   if (item.eol) {
