@@ -35,7 +35,7 @@ Why not Pages: Pages Functions have no scheduled handler, and the project needs 
 - `[assets] directory = "public"`, `binding = "ASSETS"`, `not_found_handling = "404-page"`, `run_worker_first = ["/api/*", "/u/*", "/ses/*"]`.
 - `[[d1_databases]] binding = "DB"`, `database_name = "sunset-watch"`, `database_id` filled in after the database is created (a step for the first deploy, done when you ask).
 - `[triggers] crons = ["*/5 * * * *"]`.
-- `[vars]`: `PUBLIC_ORIGIN = "https://watch.scriptsold.com"`, `SES_REGION = "us-east-2"`, `MAIL_FROM = "Sunset Watch <hello@scriptsold.com>"`, `MAINTAINER_EMAIL = "hello@scriptsold.com"`, `DAILY_SEND_CAP`, `SES_CONFIG_SET` (empty until DD3 is set up), `SNS_TOPIC_ARN` (same).
+- `[vars]`: `PUBLIC_ORIGIN = "https://watch.scriptsold.com"`, `SES_REGION = "us-east-2"`, `MAIL_FROM = "Scriptsold <hello@scriptsold.com>"`, `MAINTAINER_EMAIL = "hello@scriptsold.com"`, `DAILY_SEND_CAP`, `SES_CONFIG_SET` (empty until DD3 is set up), `SNS_TOPIC_ARN` (same).
 - No `routes` and no custom domain in the file. Attaching watch.scriptsold.com changes DNS, and that stays your step (requirement 13.4), as it was for scriptsold.com. Until you attach it, the Worker answers at its workers.dev address (shown after the first deploy), which is enough for every check except real email links (DD9).
 - Secrets, set with `wrangler secret put` and never in a file: `SES_ACCESS_KEY_ID`, `SES_SECRET_ACCESS_KEY` (yours), and `APP_SECRET` (random, for DD8; I can generate and set it without ever printing it, if you agree).
 

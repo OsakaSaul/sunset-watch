@@ -13,6 +13,7 @@ import { parseRepoUrl, readRepo, blobUrl } from './repo.js';
 import { vulnResults } from './vulns-ui.js';
 import { snippet, foundCall, whyDead, sideBySide, unfillable, optionsList, runTest } from './card-extra.js';
 import { saveBlock } from './save-project.js';
+import { estimateApi, estimateBlock, projectTotal, sitesOf, RULES } from './estimate.js';
 
 const $ = (id) => document.getElementById(id);
 let watchRegistry = null;   // Sunset Watch list: every API we track (detection + the ids "Watch this" sends)
@@ -133,6 +134,11 @@ function card(g, repo = null) {
   const fox = options.find((o) => o.kind === 'foxapis');
   const found = foundCall(g.snips, repo ? (s) => blobUrl(repo, s.path, s.line) : null);
   box.append(whyDead(api, st.date(api.date).replace(/^./, (c) => c.toUpperCase())));
+  // Row 5950: how much work moving off it is (rules and counts; the reasons open below the band).
+  const sites = repo && g.locs.length ? sitesOf(g.locs) : { files: 1, lines: new Set(g.lines).size || 1 };
+  node.estimate = estimateApi({ status: api.status, date: api.date || null, sites, options, dropIn: eps.length > 0 }, new Date().toISOString().slice(0, 10));
+  node.estimateKey = `api:${api.id}`;
+  box.append(estimateBlock(node.estimate));
   const newCode = el('div', {});
   if (eps.length) for (const ep of eps) newCode.append(codeTabs(fixApi, ep));
   else newCode.append(el('p', { class: 'muted' }, options.length ? 'No drop-in code for this one yet: the options below say what replaces it.' : 'No drop-in replacement yet. The vendor notice names the official way forward.'));
@@ -163,6 +169,14 @@ function card(g, repo = null) {
     result.textContent = r.ok ? `Check ${email}: open the link in the email we just sent to start watching ${api.name}.` : r.error;
   });
   return node;
+}
+
+// Row 5950: the total for everything on the page, one estimate per API or dependency (the first one seen).
+function totalLine(estimates) {
+  const seen = new Set();
+  const list = estimates.filter((x) => x && x.e && !seen.has(x.key) && seen.add(x.key)).map((x) => x.e);
+  const t = projectTotal(list);
+  return t ? el('p', { class: 'estimate-total', title: RULES }, t.text) : null;
 }
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -205,8 +219,12 @@ async function run(ev) {
     else code += `${it.text}\n`;
   }
   const parts = [];
+  const pageEstimates = [];
+  const totalSlot = el('div');
+  out.append(totalSlot);
   if (code.trim()) {
     const cards = group([{ path: '', text: code }]).map((g) => card(g)).filter(Boolean);
+    pageEstimates.push(...cards.map((c) => ({ key: c.estimateKey, e: c.estimate })));
     parts.push(cards.length ? `${cards.length} API${cards.length === 1 ? '' : 's'} in your code shut down, will shut down or moved.` : `No dead or dying API in your code among the ${watchRegistry.apis.length} we track.`);
     out.append(...cards);
   }
@@ -223,13 +241,16 @@ async function run(ev) {
   if (manifests.length) {
     const status = el('p', { class: 'muted', role: 'status' });
     out.append(status);
-    const { section } = await dependencyResults(manifests, watchRegistry, (t) => { status.textContent = t; });
+    const { section, findings } = await dependencyResults(manifests, watchRegistry, (t) => { status.textContent = t; }, { replacements: optionTable });
     status.remove();
     out.append(section);
+    pageEstimates.push(...findings.map((f) => ({ key: f.estimateKey, e: f.estimate })));
     const packages = manifests.flatMap((m) => m.packages).slice(0, 400);
     const runtimes = manifests.flatMap((m) => m.runtimes).map((r) => ({ product: r.product, version: r.version })).slice(0, 50);
     out.append(saveBlock({ kind: 'manifest', files: [...new Set(manifests.map((m) => m.file))].slice(0, 40), packages, runtimes }, 'these dependency files'));
   }
+  const tl = totalLine(pageEstimates);
+  if (tl) totalSlot.append(tl);
 }
 
 $('scan-form').addEventListener('submit', run);
@@ -325,7 +346,7 @@ async function runRepo(input) {
   if (manifests.length) {
     const status = el('p', { class: 'muted', role: 'status' });
     out.append(status);
-    const dep = await dependencyResults(manifests, watchRegistry, (t) => { status.textContent = t; });
+    const dep = await dependencyResults(manifests, watchRegistry, (t) => { status.textContent = t; }, { replacements: optionTable });
     depFindings = dep.findings;
     // One "Fix these first" for the whole repository (at the top), not a second one for the dependencies.
     const own = dep.section.querySelector('.fix-first');
@@ -339,6 +360,8 @@ async function runRepo(input) {
     status.remove();
   } else out.append(el('p', { class: 'muted' }, 'No dependency files found (package.json, requirements.txt, go.mod and the others).'));
 
+  const tl = totalLine([...cards.map((c) => ({ key: c.estimateKey, e: c.estimate })), ...depFindings.map((f) => ({ key: f.estimateKey, e: f.estimate }))]);
+  if (tl) topSlot.append(tl);
   const top = topList(groups, depFindings, vulnFindings);
   if (top.length) {
     topSlot.append(el('h3', {}, `Fix ${top.length === 1 ? 'this' : `these ${top.length}`} first`));

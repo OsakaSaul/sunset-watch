@@ -14,7 +14,7 @@ export const ORIGIN = 'https://watch.scriptsold.com';
 export const TEST_ENV = {
   PUBLIC_ORIGIN: ORIGIN,
   SES_REGION: 'us-east-2',
-  MAIL_FROM: 'Sunset Watch <hello@scriptsold.com>',
+  MAIL_FROM: 'Scriptsold <hello@scriptsold.com>',
   MAINTAINER_EMAIL: 'hello@scriptsold.com',
   DAILY_SEND_CAP: '150',
   DRAIN_BATCH: '4',

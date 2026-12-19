@@ -77,3 +77,10 @@
 /* Row 5921: "In your build" (CLI and Action) */
 .in-ci { margin: 2.5rem 0 1.5rem; }
 .in-ci pre { overflow-x: auto; margin: 0.5rem 0; padding: 0.6rem 0.8rem; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; font-size: 0.9rem; }
+
+/* Row 5950: upgrade estimates on result cards and dependency rows. */
+.estimate-total { font-weight: 600; margin: 8px 0; }
+.estimate { margin: 6px 0; font-size: 0.9rem; }
+.estimate summary { cursor: pointer; }
+.estimate p { margin: 4px 0 0; }
+.deps-table .estimate { margin: 0; }

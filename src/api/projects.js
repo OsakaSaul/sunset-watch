@@ -19,6 +19,7 @@ import { validName } from './badge.js';
 import { counts, projectLimits, ATTENTION } from '../lib/project-check.js';
 import { recheckAndRecord } from '../jobs/projects.js';
 import { fileBase, projectCsv, projectCycloneDx, projectPdf } from '../lib/project-export.js';
+import { withEstimates, RULES } from '../lib/project-estimate.js';
 import { esc } from '../emails/common.js';
 
 export const SHARE_ORIGIN = 'https://scriptsold.com';
@@ -44,7 +45,8 @@ export function parseRepoTarget(input) {
 
 export function summary(p, { full = false } = {}) {
   const r = p.result_json ? JSON.parse(p.result_json) : null;
-  const items = r ? r.items : [];
+  const est = withEstimates(r ? r.items : [], r?.checked_at);
+  const items = est.items;
   const shown = full ? items : items.filter((i) => ATTENTION.has(i.status) || i.status === 'behind');
   return {
     id: p.id,
@@ -61,6 +63,8 @@ export function summary(p, { full = false } = {}) {
     items: shown,
     notes: r ? r.notes : [],
     partial: Boolean(r && r.partial),
+    estimate_total: est.total,
+    estimate_rules: est.total ? RULES : undefined,
   };
 }
 
@@ -212,7 +216,7 @@ export function renderSharePage(p, token) {
   const where = p.kind === 'repo' ? `<a href="https://github.com/${esc(p.target)}" rel="noopener nofollow">github.com/${esc(p.target)}</a>` : p.kind === 'site' ? esc(p.target) : esc((s.files || []).join(', '));
   const exp = (f, label) => `<a class="btn-quiet" href="/projects/share/${token}/export.${f}" download title="Download this report as ${label}">${label}</a>`;
   const table = rows.length
-    ? `<div class="table-wrap"><table class="deps-table"><thead><tr><th scope="col">Status</th><th scope="col">What</th><th scope="col">Date</th><th scope="col">Detail</th></tr></thead><tbody>${rows.map((i) => `<tr><td><span class="st st-${esc(i.status)}">${esc(STATUS_WORDS[i.status] || i.status)}</span></td><td>${esc(i.name)}${i.version ? ` ${esc(i.version)}` : ''}</td><td>${esc(i.date || '')}</td><td>${esc(i.note || '')}${i.where ? ` <span class="muted">(${esc(i.where)})</span>` : ''}${i.url ? ` <a href="${esc(i.url)}" rel="noopener nofollow">Source</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+    ? `<div class="table-wrap"><table class="deps-table"><thead><tr><th scope="col">Status</th><th scope="col">What</th><th scope="col">Date</th><th scope="col">Detail</th><th scope="col"><abbr title="${esc(RULES)}">Estimated work</abbr></th></tr></thead><tbody>${rows.map((i) => `<tr><td><span class="st st-${esc(i.status)}">${esc(STATUS_WORDS[i.status] || i.status)}</span></td><td>${esc(i.name)}${i.version ? ` ${esc(i.version)}` : ''}</td><td>${esc(i.date || '')}</td><td>${esc(i.note || '')}${i.where ? ` <span class="muted">(${esc(i.where)})</span>` : ''}${i.url ? ` <a href="${esc(i.url)}" rel="noopener nofollow">Source</a>` : ''}</td><td>${i.estimate ? `<span title="${esc(`${i.estimate.reasons.join('; ')}. Breaking changes: ${i.estimate.breaking === null ? 'unknown' : i.estimate.breaking.join('; ') || 'none on record'}.`)}">${esc(i.estimate.band)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
     : '<p>Nothing ended, ending, moved, deprecated, vulnerable or behind its latest major among what was checked.</p>';
   const body = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
@@ -222,6 +226,7 @@ export function renderSharePage(p, token) {
 <nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/projects/" title="Your saved projects">Projects</a></li></ul></nav></div></header>
 <main id="main-content"><h1>${esc(p.name)}</h1>
 <p class="sub">${where}. Checked ${esc(s.checked_at ? `${s.checked_at.slice(0, 16).replace('T', ' ')} UTC` : 'not yet')}. ${rows.length} finding${rows.length === 1 ? '' : 's'}, ${fine} item${fine === 1 ? '' : 's'} fine or not checked.</p>
+${s.estimate_total ? `<p class="estimate-total" title="${esc(RULES)}">${esc(s.estimate_total.text)}</p>` : ''}
 <p class="actions">${exp('pdf', 'PDF')} ${exp('csv', 'CSV')} ${exp('cdx.json', 'CycloneDX SBOM')}</p>
 ${table}
 ${(s.notes || []).map((n) => `<p class="muted small">${esc(n)}</p>`).join('')}

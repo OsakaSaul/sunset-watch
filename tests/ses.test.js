@@ -11,7 +11,7 @@ const env = (over = {}) => ({
   SES_ACCESS_KEY_ID: KEY_ID,
   SES_SECRET_ACCESS_KEY: SECRET,
   SES_REGION: 'us-east-2',
-  MAIL_FROM: 'Sunset Watch <hello@scriptsold.com>',
+  MAIL_FROM: 'Scriptsold <hello@scriptsold.com>',
   MAINTAINER_EMAIL: 'hello@scriptsold.com',
   SES_CONFIG_SET: '',
   ...over,
@@ -34,7 +34,7 @@ test('the request goes to the SES v2 address of the region, signed, with the bod
   assert.equal(req.headers['x-amz-date'], '20261201T000000Z');
   assert.match(req.headers.authorization, new RegExp(`^AWS4-HMAC-SHA256 Credential=${KEY_ID}/20261201/us-east-2/ses/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature=[0-9a-f]{64}$`));
   assert.deepEqual(req.body, {
-    FromEmailAddress: 'Sunset Watch <hello@scriptsold.com>',
+    FromEmailAddress: 'Scriptsold <hello@scriptsold.com>',
     ReplyToAddresses: ['hello@scriptsold.com'],
     Destination: { ToAddresses: ['person@example.com'] },
     Content: { Simple: {

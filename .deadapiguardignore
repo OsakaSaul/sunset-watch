@@ -19,3 +19,5 @@ data/migrations.json
 # graveyard (row 5895): the notice links as checked, and the page builder's names for each API; no call to any API
 data/graveyard-checks.json
 scripts/graveyard.mjs
+# upgrade-estimate effort per replacement option, keyed by API id (row 5950); holds no call to any API
+src/generated/effort.js

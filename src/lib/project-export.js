@@ -1,5 +1,6 @@
 // Project exports (row 5919): CSV, a CycloneDX 1.5 SBOM (JSON) and a PDF report, all built from the stored check.
 import { textPdf } from './pdf.js';
+import { withEstimates, estimateLine } from './project-estimate.js';
 import { counts } from './project-check.js';
 
 export const EXPORT_VERSION = '0.1.0';
@@ -70,12 +71,14 @@ export function projectCycloneDx(p, result, { uuid = crypto.randomUUID() } = {})
 }
 
 export function projectPdf(p, result) {
-  const items = result?.items || [];
+  const est = withEstimates(result?.items || [], result?.checked_at);
+  const items = est.items;
   const c = counts(items);
   const blocks = [
     { text: `Scriptsold report: ${p.name}`, size: 16, bold: true, gap: 6 },
     { text: `${KIND_WORDS[p.kind] || p.kind}${p.kind === 'site' ? `: ${p.target}` : p.kind === 'repo' ? `: https://github.com/${p.target}` : ''}`, size: 10 },
     { text: `Checked ${result?.checked_at ? `${result.checked_at.slice(0, 16).replace('T', ' ')} UTC` : 'not yet'}. ${Object.entries(c).map(([k, n]) => `${STATUS_WORDS[k] || k}: ${n}`).join(', ') || 'Nothing found.'}`, size: 10, gap: 10 },
+    ...(est.total ? [{ text: est.total.text, size: 10, bold: true, gap: 6 }] : []),
     ...(result?.notes || []).map((n) => ({ text: n, size: 9 })),
     { text: 'Findings', size: 13, bold: true, gap: 4 },
   ];
@@ -83,7 +86,7 @@ export function projectPdf(p, result) {
   if (!attention.length) blocks.push({ text: 'Nothing ended, ending, moved, deprecated, vulnerable or behind its latest major among what was checked.', size: 10 });
   for (const i of attention) {
     blocks.push({ text: `${STATUS_WORDS[i.status] || i.status}${i.date ? ` (${i.date})` : ''}: ${i.name}${i.version ? ` ${i.version}` : ''}`, size: 10, bold: true, gap: 1 });
-    const detail = [i.note, i.where ? `Found in ${i.where}.` : '', i.url ? `Source: ${i.url}` : ''].filter(Boolean).join(' ');
+    const detail = [i.note, i.where ? `Found in ${i.where}.` : '', i.url ? `Source: ${i.url}` : '', estimateLine(i.estimate)].filter(Boolean).join(' ');
     if (detail) blocks.push({ text: detail, size: 9, gap: 5 });
   }
   const fine = items.filter((i) => ['ok', 'unknown'].includes(i.status));
@@ -91,6 +94,7 @@ export function projectPdf(p, result) {
     blocks.push({ text: `Also checked (${fine.length})`, size: 13, bold: true, gap: 4 });
     blocks.push({ text: fine.map((i) => `${i.name}${i.version ? ` ${i.version}` : ''}${i.status === 'unknown' ? ' (not checked)' : ''}`).join(', '), size: 9 });
   }
+  if (est.total) blocks.push({ text: 'Estimates are rules and counts, never guessed: the band comes from the replacement on record (or the version distance), one or two bands more for many call lines or files, one more for fields with no equivalent. Breaking changes say unknown where we hold no changelog.', size: 8, gap: 4 });
   blocks.push({ text: 'Statuses come from vendor notices, package registries, endoflife.date and OSV.dev, as linked. Scriptsold, hello@scriptsold.com.', size: 8, gap: 0 });
   return textPdf({ title: `Scriptsold report: ${p.name}`, blocks });
 }

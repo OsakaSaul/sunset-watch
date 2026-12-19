@@ -65,7 +65,19 @@ export function apisFromPackages(packages, registry) {
   return out;
 }
 
-const apiItem = (a, where) => ({ key: `api:${a.id}`, kind: 'api', name: /\bAPIs?\b/.test(a.name) ? a.name : `${a.name} API`, version: '', status: apiStatus(a), date: a.date || '', note: a.summary || '', url: a.source?.url || '', fix: a.successor?.name ? `move to ${a.successor.name}` : '', where });
+// sites: { files, lines } where the code calls it (row 5950, for the upgrade estimate); null when found through a package.
+const apiItem = (a, where, sites = null) => ({ key: `api:${a.id}`, kind: 'api', name: /\bAPIs?\b/.test(a.name) ? a.name : `${a.name} API`, version: '', status: apiStatus(a), date: a.date || '', note: a.summary || '', url: a.source?.url || '', fix: a.successor?.name ? `move to ${a.successor.name}` : '', where, ...(sites ? { sites } : {}) });
+// Row 5950: distinct files and lines per API id among a scan's findings.
+export function callSites(findings) {
+  const by = new Map();
+  for (const f of findings || []) {
+    const s = by.get(f.id) || { files: new Set(), lines: new Set() };
+    s.files.add(f.file || '');
+    s.lines.add(`${f.file || ''}:${f.line || 0}`);
+    by.set(f.id, s);
+  }
+  return new Map([...by].map(([id, s]) => [id, { files: s.files.size, lines: s.lines.size }]));
+}
 
 // Package and runtime items. Packages are looked up packagesPerCheck at a time, in turn: the rest keep the status from the
 // previous check (carried), so a big lock file is fully covered over a few days without passing the Worker's limits.
@@ -142,11 +154,12 @@ export async function checkProject(ctx, project, prev) {
     const { out } = got;
     if (out.partial) { partial = true; notes.push('The repository is large: only part of its code was read, so an API call may be missing.'); }
     const seen = new Set();
+    const sites = callSites(out.findings);
     for (const f of out.findings) {
       if (seen.has(f.id)) continue;
       seen.add(f.id);
       const a = ctx.registry.apis.find((x) => x.id === f.id);
-      if (a) items.push(apiItem(a, `${f.file}${f.line ? `:${f.line}` : ''}`));
+      if (a) items.push(apiItem(a, `${f.file}${f.line ? `:${f.line}` : ''}`, sites.get(f.id)));
     }
     const parsed = out.collected.map((c) => { try { const m = parseManifest(c.path.split('/').pop(), c.text); return m ? { file: c.path, ...m } : null; } catch { return null; } }).filter(Boolean);
     const deps = mergeManifests(parsed);

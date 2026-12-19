@@ -18,3 +18,8 @@
 .error { color: var(--red); }
 .saved-box { margin: 14px 0; }
 @media (max-width: 480px) { .project { padding: 10px 12px; } .project .tools { gap: 6px; } }
+/* Row 5950: upgrade estimates. */
+.estimate-total { font-weight: 600; margin: 0 0 8px; }
+.estimate { margin: 2px 0 0; font-size: 0.9rem; }
+.estimate summary { cursor: pointer; color: var(--muted, #555); }
+.estimate p { margin: 4px 0 0; }

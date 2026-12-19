@@ -1,6 +1,7 @@
 // Scriptsold Scan v0.2.0 (row 5885): the dependency results. The page has already read the files; this sends only
 // package names and versions (8 at a time) to /scan/api/check and draws the answers. Every finding carries its source.
 import { callApi } from '/scan/lib/api.js';
+import { estimateApi, estimatePackage, estimateRuntime, estimateBlock } from './estimate.js';
 
 const MAX_CHECK = 160;
 const CHUNK = 8;
@@ -68,7 +69,7 @@ async function checkAll(packages, runtimes, onProgress) {
 }
 
 // manifests: [{ file, kind, packages, runtimes }] -> a DOM section
-export async function dependencyResults(manifests, watchRegistry, setStatus) {
+export async function dependencyResults(manifests, watchRegistry, setStatus, { replacements = null } = {}) {
   const section = el('section', { class: 'deps', 'aria-labelledby': 'deps-h' });
   section.append(el('h2', { id: 'deps-h' }, 'Dependencies'));
   const allPk = [];
@@ -91,16 +92,16 @@ export async function dependencyResults(manifests, watchRegistry, setStatus) {
     for (const r of m.runtimes) {
       const i = rtInfo.get(`${r.product}:${r.version}`);
       if (!i || !['ended', 'scheduled'].includes(i.status)) continue;
-      findings.push({ file: m.file, rank: i.status === 'ended' ? RANK.runtimeEnded : RANK.runtimeScheduled, label: i.status, what: `${PRODUCT_NAMES[r.product] || r.product} ${i.cycle}`, version: r.version, date: i.eol || '', note: `${r.from}.${i.latestCycle && i.latestCycle !== i.cycle ? ` Newest release line: ${i.latestCycle}.` : ''}`, sources: [[i.url, 'endoflife.date'], ...(i.link ? [[i.link, 'release notes']] : [])] });
+      findings.push({ file: m.file, estimateKey: `rt:${r.product}@${r.version}`, estimate: estimateRuntime({ product: r.product, version: r.version, latestCycle: i.latestCycle || i.cycle, status: i.status, eol: i.eol || null }, res.checkedOn), rank: i.status === 'ended' ? RANK.runtimeEnded : RANK.runtimeScheduled, label: i.status, what: `${PRODUCT_NAMES[r.product] || r.product} ${i.cycle}`, version: r.version, date: i.eol || '', note: `${r.from}.${i.latestCycle && i.latestCycle !== i.cycle ? ` Newest release line: ${i.latestCycle}.` : ''}`, sources: [[i.url, 'endoflife.date'], ...(i.link ? [[i.link, 'release notes']] : [])] });
     }
     for (const d of deadApis(m, watchRegistry)) {
-      findings.push({ file: m.file, rank: RANK.deadApi, label: d.api.status, what: `${d.pkg.name} (${d.api.name} API)`, version: d.pkg.version, date: d.api.date || '', note: d.api.summary || '', sources: [[d.api.source.url, 'vendor notice']] });
+      findings.push({ file: m.file, estimateKey: `api:${d.api.id}`, estimate: estimateApi({ status: d.api.status, date: d.api.date || null, options: replacements?.apis?.[d.api.id] || [] }, res.checkedOn), rank: RANK.deadApi, label: d.api.status, what: `${d.pkg.name} (${d.api.name} API)`, version: d.pkg.version, date: d.api.date || '', note: d.api.summary || '', sources: [[d.api.source.url, 'vendor notice']] });
     }
     for (const p of m.packages) {
       const i = pkInfo.get(`${p.eco}:${p.name}:${p.version}`);
       if (!i || i.error) continue;
-      if (i.deprecated) findings.push({ file: m.file, rank: RANK.deprecated, label: 'deprecated', what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `${i.deprecated.message}${i.deprecated.replacement ? ` Suggested replacement: ${i.deprecated.replacement}.` : ''}`, sources: [[i.deprecated.source || i.url, ECO_NAMES[p.eco]]] });
-      else if (i.behindMajor) findings.push({ file: m.file, rank: RANK.behind, label: 'behind', what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `Latest is ${i.latest}. Not a problem by itself.`, sources: [[i.url, ECO_NAMES[p.eco]]] });
+      if (i.deprecated) findings.push({ file: m.file, estimateKey: `pkg:${p.eco}:${p.name}@${p.version}`, estimate: estimatePackage({ status: 'deprecated', version: p.version, latest: i.latest, replacement: i.deprecated.replacement || null }), rank: RANK.deprecated, label: 'deprecated', what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `${i.deprecated.message}${i.deprecated.replacement ? ` Suggested replacement: ${i.deprecated.replacement}.` : ''}`, sources: [[i.deprecated.source || i.url, ECO_NAMES[p.eco]]] });
+      else if (i.behindMajor) findings.push({ file: m.file, estimateKey: `pkg:${p.eco}:${p.name}@${p.version}`, estimate: estimatePackage({ status: 'behind', version: p.version, latest: i.latest }), rank: RANK.behind, label: 'behind', what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `Latest is ${i.latest}. Not a problem by itself.`, sources: [[i.url, ECO_NAMES[p.eco]]] });
     }
   }
   findings.sort((a, b) => a.rank - b.rank || String(a.date).localeCompare(String(b.date)));
@@ -138,7 +139,7 @@ export async function dependencyResults(manifests, watchRegistry, setStatus) {
     const wrap = el('div', { class: 'table-wrap' });
     const table = el('table', { class: 'deps-table' });
     const head = el('tr');
-    for (const h of ['Label', 'What', 'Version', 'Date', 'Why', 'Source']) head.append(el('th', { scope: 'col' }, h));
+    for (const h of ['Label', 'What', 'Version', 'Date', 'Why', 'Source', 'Estimated work']) head.append(el('th', { scope: 'col' }, h));
     const thead = el('thead');
     thead.append(head);
     table.append(thead);
@@ -150,6 +151,10 @@ export async function dependencyResults(manifests, watchRegistry, setStatus) {
       const tdS = el('td');
       f.sources.forEach(([href, text], i) => { if (i) tdS.append(document.createTextNode(' · ')); tdS.append(link(href, text)); });
       tr.append(tdL, el('td', {}, f.what), el('td', { class: 'mono' }, f.version || '-'), el('td', { class: 'mono', title: f.dateNote ? 'The day the registry was checked' : 'The date the source gives' }, f.date ? `${f.dateNote ? `${f.dateNote} ` : ''}${f.date}` : '-'), el('td', {}, f.note), tdS);
+      const tdE = el('td');
+      const eb = estimateBlock(f.estimate);
+      if (eb) tdE.append(eb);
+      tr.append(tdE);
       tb.append(tr);
     }
     table.append(tb);

@@ -36,12 +36,22 @@ function linkStep(kind, token) {
   }, { once: true });
 }
 
+// Row 5950: the upgrade estimate, with its reasons in the tooltip and in a line that opens.
+function estimateNode(e) {
+  const d = el('details', { class: 'estimate' });
+  const why = `${e.reasons.join('; ')}. Breaking changes: ${e.breaking === null ? 'unknown (no changelog held)' : e.breaking.length ? e.breaking.join('; ') : 'none on record'}.`;
+  d.append(el('summary', { title: `Why: ${why}` }, `Estimated work: ${e.band}`));
+  d.append(el('p', { class: 'small' }, `${why} ${e.note}`));
+  return d;
+}
+
 function itemLine(i) {
   const li = el('li');
   li.append(el('span', { class: `st st-${i.status}` }, WORDS[i.status] || i.status), document.createTextNode(` ${i.name}${i.version ? ` ${i.version}` : ''}${i.date ? ` (${i.date})` : ''}`));
   if (i.note) li.append(el('span', { class: 'muted' }, ` ${i.note}`));
   if (i.where) li.append(el('span', { class: 'muted' }, ` Found in ${i.where}.`));
   if (i.url) { li.append(document.createTextNode(' ')); li.append(el('a', { href: i.url, target: '_blank', rel: 'noopener', title: 'Open the source in a new tab' }, 'Source')); }
+  if (i.estimate) li.append(estimateNode(i.estimate));
   return li;
 }
 
@@ -58,6 +68,7 @@ function card(p) {
   for (const k of ['ended', 'scheduled', 'vulnerable', 'deprecated', 'moved', 'behind', 'ok', 'unknown']) if (p.counts[k]) c.append(el('span', { class: `st-${k}` }, `${WORDS[k]}: ${p.counts[k]}`));
   if (!p.checked_at) c.append(el('span', { class: 'muted' }, 'Not checked yet.'));
   box.append(c);
+  if (p.estimate_total) box.append(el('p', { class: 'estimate-total', title: p.estimate_rules || '' }, p.estimate_total.text));
   if (p.items.length) {
     const ul = el('ul', { class: 'items' });
     for (const i of p.items.slice(0, 12)) ul.append(itemLine(i));
