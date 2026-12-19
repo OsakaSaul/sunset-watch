@@ -11,9 +11,9 @@
 .pkg .notice blockquote { margin: 0; }
 .pkg .notice blockquote p { margin: 0; font-size: 17px; line-height: 1.5; }
 .pkg .notice figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
-.pkg .facts { border-collapse: collapse; width: 100%; }
-.pkg .facts th, .pkg .facts td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
-.pkg .facts th { width: 30%; font-weight: 600; color: var(--muted); }
+.pkg .pkg-facts { border-collapse: collapse; width: 100%; }
+.pkg .pkg-facts th, .pkg .pkg-facts td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
+.pkg .pkg-facts th { width: 30%; font-weight: 600; color: var(--muted); }
 .pkg .vulns li, .pkg .repl li { margin: 6px 0; line-height: 1.5; }
 .pkg .migrate, .pkg .snips { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 12px; }
 .pkg .snip { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--code-bg); min-width: 0; }
@@ -29,4 +29,4 @@
 .pkg .pkglist { grid-template-columns: 1fr; }
 .pkg .pkglist li { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .pkg .disclaimer { margin-top: 32px; font-size: 13px; color: var(--muted); }
-@media (max-width: 560px) { .pkg .facts th { width: 38%; } .pkg .answer { font-size: 17px; } }
+@media (max-width: 560px) { .pkg .pkg-facts th { width: 38%; } .pkg .answer { font-size: 17px; } }

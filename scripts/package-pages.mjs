@@ -145,7 +145,7 @@ jobs:
 </figure>
 
 <h2>The facts</h2>
-<table class="facts">
+<table class="pkg-facts">
 <tbody>
 <tr><th scope="row">Last release</th><td>${esc(f.latest)}, ${esc(longDate(f.last_publish))}</td></tr>
 <tr><th scope="row">First release</th><td>${f.first_publish ? esc(longDate(f.first_publish)) : 'not recorded'}</td></tr>
