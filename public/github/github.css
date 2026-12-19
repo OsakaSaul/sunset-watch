@@ -1,0 +1,8 @@
+/* Row 5949: scriptsold.com/github/, the Connect page of the read-only GitHub App. */
+.gh { max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; }
+.gh .btn { display: inline-block; padding: .6rem 1.1rem; border-radius: .4rem; background: #1f6feb; color: #fff; font-weight: 600; text-decoration: none; }
+.gh .btn:hover, .gh .btn:focus-visible { background: #1158c7; }
+.gh .btn.off { background: #8c959f; cursor: not-allowed; }
+.gh .note { padding: .6rem .8rem; border-left: 4px solid #1a7f37; background: #dafbe1; color: #0f3d1f; }
+.gh .small { font-size: .9rem; color: #57606a; }
+.gh code { background: #f6f8fa; padding: 0 .25rem; border-radius: .2rem; }

@@ -13,6 +13,7 @@ import { scanVulns } from './api/scan-vulns.js';
 import { handleUnsubscribe } from './api/unsubscribe.js';
 import { mcp } from './api/mcp.js';
 import { routeProjects } from './api/projects.js';
+import { connectPage, githubWebhook } from './api/github.js';
 import { apiError, json } from './lib/http.js';
 import { formLimiter } from './lib/limits.js';
 import { runTick } from './jobs/tick.js';
@@ -77,6 +78,12 @@ export async function handle(ctx, request) {
     if (path === '/api/health' && request.method === 'GET') return json({ ok: true });
     // Row 5905: the MCP server for coding agents (scriptsold.com/mcp and watch.scriptsold.com/mcp).
     if (path === '/mcp' || path === '/mcp/') return await mcp(ctx, request);
+    // Row 5949: the read-only GitHub App: its webhook (signature checked inside) and the Connect page.
+    if (path === '/github/webhook') {
+      if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { allow: 'POST', 'cache-control': 'no-store' } });
+      return await githubWebhook(ctx, request);
+    }
+    if ((path === '/github' || path === '/github/') && (request.method === 'GET' || request.method === 'HEAD')) return connectPage(ctx, request);
     // Row 5919: Scriptsold projects (scriptsold.com/projects/ and watch.scriptsold.com/projects/).
     if (path.startsWith('/projects/api/') || path.startsWith('/projects/share/')) {
       const r = await routeProjects(ctx, request, path, { signin, createSessionFromLink, confirm, logout });

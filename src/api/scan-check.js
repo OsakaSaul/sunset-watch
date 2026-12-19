@@ -164,6 +164,12 @@ export async function scanCheck(ctx, request) {
   }
   for (const r of rt) if (!r || typeof r.product !== 'string' || !PRODUCT_RE.test(r.product) || !VERSION_RE.test(String(r.version ?? ''))) return apiError(400, 'One runtime is not readable.');
   const todayIso = new Date(ctx.now()).toISOString().slice(0, 10);
+  return json(await checkItems(ctx, pk, rt, todayIso));
+}
+
+// Row 5949: the checking half, shared with the GitHub App (which passes a ctx whose fetch counts its requests).
+// pk: [{ eco, name, version, exact, abandoned }], rt: [{ product, version }] -> { checked_on, packages, runtimes }
+export async function checkItems(ctx, pk, rt, todayIso) {
   const packages = await Promise.all(pk.map(async (p) => {
     const r = await lookupPackage(ctx, { eco: p.eco, name: p.name, version: String(p.version || ''), exact: Boolean(p.exact), abandoned: p.abandoned });
     return { eco: p.eco, name: p.name, version: String(p.version || ''), ...r, behindMajor: Boolean(r.latest && p.version && behindMajor(p.version, r.latest)) };
@@ -175,5 +181,5 @@ export async function scanCheck(ctx, request) {
     if (c.status !== 200 || !Array.isArray(c.data)) return { product: r.product, version: String(r.version), status: 'unknown', url: `https://endoflife.date/${r.product}` };
     return { product: r.product, version: String(r.version), ...runtimeStatus(c.data, String(r.version), todayIso, r.product) };
   });
-  return json({ checked_on: todayIso, packages, runtimes });
+  return { checked_on: todayIso, packages, runtimes };
 }
