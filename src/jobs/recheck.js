@@ -6,7 +6,9 @@ import { queueEmail } from '../lib/outbox.js';
 import { classifyCheck } from '../lib/classify.js';
 import { containsQuote, looksLikeChallenge, readableText, textHash } from '../lib/text.js';
 import { isoDate, nextMonthlyAt, nowIso } from '../lib/time.js';
-export const USER_AGENT = 'SunsetWatch/1.0 (+https://watch.scriptsold.com/about; hello@scriptsold.com)';
+import { fetchRobots, judge } from '../lib/robots.js';
+// Row 5970: renamed from SunsetWatch/1.0. What it reads, how often and how to opt out: https://scriptsold.com/bot
+export const USER_AGENT = 'ScriptsoldBot/1.0 (+https://scriptsold.com/bot)';
 export const MAX_REDIRECTS = 3;
 export const MAX_BODY_BYTES = 200 * 1024;
 export const TIMEOUT_MS = 10000;
@@ -37,9 +39,18 @@ async function readCapped(res) {
   return new TextDecoder('utf-8').decode(all);
 }
 // One request per source; redirects are extra hops. Returns what happened, never throws.
-export async function fetchSource(ctx, url) {
+// opts.robots (the monthly re-check): each site's robots.txt is read first and obeyed, on every hop.
+export async function fetchSource(ctx, url, opts = {}) {
   let current = url;
+  const robotsSeen = new Map();
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    if (opts.robots) {
+      let origin = '';
+      try { origin = new URL(current).origin; } catch { return { error: 'bad address' }; }
+      if (!robotsSeen.has(origin)) robotsSeen.set(origin, await fetchRobots(ctx.fetch, origin, USER_AGENT));
+      const verdict = judge(robotsSeen.get(origin), current);
+      if (!verdict.allowed) return { skipped: true, robots: true, why: verdict.why, finalUrl: current };
+    }
     let res;
     try {
       res = await ctx.fetch(current, { method: 'GET', redirect: 'manual', headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,text/plain,*/*' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -79,10 +90,10 @@ export async function checkOne(ctx, service, runId) {
   // changes with every build of the vendor's site. The page going dead, moving, refusing or not answering is still reported.
   const entry = (ctx.registry && ctx.registry.apis || []).find((x) => x.id === service.id);
   const override = Boolean(entry && entry.source && entry.source.override_reason);
-  const got = await fetchSource(ctx, service.source_url);
+  const got = await fetchSource(ctx, service.source_url, { robots: true });
   let row = { http: null, finalUrl: null, hash: null, quoteFound: null, result: 'unreachable', note: '' };
   if (got.skipped) {
-    row = { ...row, http: got.status, finalUrl: got.finalUrl, result: 'skipped', note: 'the site asked to slow down; left until the next run' };
+    row = { ...row, http: got.status ?? null, finalUrl: got.finalUrl, result: 'skipped', note: got.robots ? got.why : 'the site asked to slow down; left until the next run' };
   } else if (got.error) {
     row = { ...row, note: got.error };
   } else {

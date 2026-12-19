@@ -14,6 +14,7 @@ import { buildPages, sitemapXml, INDEXNOW_KEY, graveyardOf } from './site-pages.
 import { homeAssets } from './home-page.mjs';
 import { calendarAssets } from './calendar.mjs';
 import { packageAssets } from './package-pages.mjs';
+import { ciAssets } from './ci-pages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
@@ -60,6 +61,8 @@ export function build() {
   write(`public/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
   // Row 5929: the package pages pilot at scriptsold.com/package/ (refuses to build a page that lacks its facts).
   for (const [file, text] of Object.entries(packageAssets())) write(`public/${file}`, text);
+  // Row 5970: scriptsold.com/ci/ (CI and commit-hook set-up) and scriptsold.com/bot (ScriptsoldBot).
+  for (const [file, text] of Object.entries(ciAssets())) write(`public/${file}`, text);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

@@ -25,7 +25,8 @@ export const serialize = (registry) => `${JSON.stringify(registry, null, 2)}\n`;
 const isHttps = (u) => { try { return new URL(u).protocol === 'https:'; } catch { return false; } };
 // What the source says about this entry. Never throws; the answer says what happened.
 export async function inspectSource(fetchImpl, url, quote) {
-  const got = await fetchSource({ fetch: fetchImpl }, url);
+  const got = await fetchSource({ fetch: fetchImpl }, url, { robots: true });
+  if (got.robots) return { reached: false, ok: false, note: got.why, quoteFound: null };
   if (got.error) return { reached: false, ok: false, note: `the source could not be read (${got.error})`, quoteFound: null };
   if (got.skipped) return { reached: true, ok: false, status: got.status, note: `the site asked to slow down (HTTP ${got.status})`, quoteFound: null };
   const ok = got.status >= 200 && got.status < 300;

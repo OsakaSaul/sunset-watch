@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scriptsold in GitLab, Bitbucket, Azure, Jenkins and pre-commit | Scriptsold</title>
+<meta name="description" content="Copy-paste set-up for the Scriptsold dead API check in pre-commit, husky, lint-staged, GitLab CI/CD, Bitbucket Pipelines, Azure Pipelines and Jenkins.">
+<link rel="canonical" href="https://scriptsold.com/ci/">
+<link rel="stylesheet" href="/package/styles.css">
+<link rel="stylesheet" href="/package/package.css">
+<link rel="stylesheet" href="/ci/ci.css">
+</head>
+<body class="pkg">
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/scan/" title="Scriptsold: scan your code for dead APIs and deprecated packages" aria-label="Scriptsold: scan your code">Scriptsold</a></p>
+<nav aria-label="Main"><ul>
+<li><a href="/scan/" title="Paste code and find dead or dying APIs and deprecated packages in it" aria-label="Scan: paste code and find dead APIs and deprecated packages">Scan</a></li>
+<li><a href="/ci/" aria-current="page" title="Run the same check in your CI and before every commit" aria-label="CI: run the same check in your CI and before every commit">CI</a></li>
+<li><a href="https://watch.scriptsold.com/graveyard/" title="Every dead and dying API with a dated notice" aria-label="Graveyard: every dead and dying API with a dated notice">Graveyard</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main-content">
+<h1>Scriptsold in your CI and before every commit</h1>
+<p class="sub">The same check everywhere: <code>npx scriptsold scan .</code> fails when code calls an API that has shut down, or one ending within 90 days, and when a runtime is past its end of life. Your code is read where it runs and never sent anywhere.</p>
+<div class="tabs" role="tablist" aria-label="Where to run the check"><button type="button" role="tab" id="tab-pre-commit" aria-controls="panel-pre-commit" aria-selected="true" title="The pre-commit framework: block a commit that adds a dead API call" aria-label="pre-commit: The pre-commit framework: block a commit that adds a dead API call">pre-commit</button><button type="button" role="tab" id="tab-husky" aria-controls="panel-husky" aria-selected="false" tabindex="-1" title="A husky git hook that scans what is staged" aria-label="husky: A husky git hook that scans what is staged">husky</button><button type="button" role="tab" id="tab-lint-staged" aria-controls="panel-lint-staged" aria-selected="false" tabindex="-1" title="lint-staged: pass the staged files to the scan" aria-label="lint-staged: lint-staged: pass the staged files to the scan">lint-staged</button><button type="button" role="tab" id="tab-gitlab" aria-controls="panel-gitlab" aria-selected="false" tabindex="-1" title="GitLab CI/CD: include the Scriptsold component" aria-label="GitLab: GitLab CI/CD: include the Scriptsold component">GitLab</button><button type="button" role="tab" id="tab-bitbucket" aria-controls="panel-bitbucket" aria-selected="false" tabindex="-1" title="Bitbucket Pipelines: a step on pull requests and main" aria-label="Bitbucket: Bitbucket Pipelines: a step on pull requests and main">Bitbucket</button><button type="button" role="tab" id="tab-azure" aria-controls="panel-azure" aria-selected="false" tabindex="-1" title="Azure Pipelines: a script step with the report kept as an artifact" aria-label="Azure: Azure Pipelines: a script step with the report kept as an artifact">Azure</button><button type="button" role="tab" id="tab-jenkins" aria-controls="panel-jenkins" aria-selected="false" tabindex="-1" title="A Jenkinsfile stage with the report archived" aria-label="Jenkins: A Jenkinsfile stage with the report archived">Jenkins</button></div>
+<section role="tabpanel" id="panel-pre-commit" aria-labelledby="tab-pre-commit">
+<p class="muted">The pre-commit framework: block a commit that adds a dead API call.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-pre-commit" title="Copy this pre-commit set-up to the clipboard" aria-label="Copy: copy this pre-commit set-up to the clipboard">Copy</button>
+<pre><code id="code-pre-commit"># .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/OsakaSaul/scriptsold-action
+    rev: v0.1.3
+    hooks:
+      - id: scriptsold
+        # args: [--offline]          # nothing leaves the machine
+        # args: [--fail-on, ended]   # only APIs that already shut down</code></pre></div>
+<p>Only the staged files are read. A commit that adds a call to a dead API stops with the file, line and the vendor's notice.</p>
+</section>
+<section role="tabpanel" id="panel-husky" aria-labelledby="tab-husky" hidden>
+<p class="muted">A husky git hook that scans what is staged.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-husky" title="Copy this husky set-up to the clipboard" aria-label="Copy: copy this husky set-up to the clipboard">Copy</button>
+<pre><code id="code-husky"># .husky/pre-commit
+npx --yes scriptsold scan --staged</code></pre></div>
+
+</section>
+<section role="tabpanel" id="panel-lint-staged" aria-labelledby="tab-lint-staged" hidden>
+<p class="muted">lint-staged: pass the staged files to the scan.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-lint-staged" title="Copy this lint-staged set-up to the clipboard" aria-label="Copy: copy this lint-staged set-up to the clipboard">Copy</button>
+<pre><code id="code-lint-staged">{
+  &quot;lint-staged&quot;: {
+    &quot;*&quot;: &quot;scriptsold scan --files&quot;
+  }
+}</code></pre></div>
+<p>Every staged file can go to it: it reads only code files and package manifests and skips the rest.</p>
+</section>
+<section role="tabpanel" id="panel-gitlab" aria-labelledby="tab-gitlab" hidden>
+<p class="muted">GitLab CI/CD: include the Scriptsold component.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-gitlab" title="Copy this GitLab set-up to the clipboard" aria-label="Copy: copy this GitLab set-up to the clipboard">Copy</button>
+<pre><code id="code-gitlab"># .gitlab-ci.yml
+include:
+  - remote: 'https://raw.githubusercontent.com/OsakaSaul/scriptsold-action/v0.1.3/templates/scriptsold.yml'
+    inputs:
+      fail-on: scheduled   # ended | scheduled | deprecated
+      days: '90'</code></pre></div>
+<p>Inputs: <code>stage</code> (test), <code>path</code> (.), <code>fail-on</code>, <code>days</code>, <code>version</code> (latest), <code>image</code> (node:22-alpine). The job runs on merge requests and on the default branch, and keeps <code>scriptsold-report.md</code> as an artifact.</p>
+</section>
+<section role="tabpanel" id="panel-bitbucket" aria-labelledby="tab-bitbucket" hidden>
+<p class="muted">Bitbucket Pipelines: a step on pull requests and main.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-bitbucket" title="Copy this Bitbucket set-up to the clipboard" aria-label="Copy: copy this Bitbucket set-up to the clipboard">Copy</button>
+<pre><code id="code-bitbucket"># bitbucket-pipelines.yml
+image: node:22
+pipelines:
+  pull-requests:
+    '**':
+      - step:
+          name: Dead API check
+          script:
+            - npx --yes scriptsold scan . --markdown scriptsold-report.md
+          artifacts:
+            - scriptsold-report.md
+  branches:
+    main:
+      - step:
+          name: Dead API check
+          script:
+            - npx --yes scriptsold scan .</code></pre></div>
+
+</section>
+<section role="tabpanel" id="panel-azure" aria-labelledby="tab-azure" hidden>
+<p class="muted">Azure Pipelines: a script step with the report kept as an artifact.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-azure" title="Copy this Azure set-up to the clipboard" aria-label="Copy: copy this Azure set-up to the clipboard">Copy</button>
+<pre><code id="code-azure"># azure-pipelines.yml
+trigger: [main]
+pr: [main]
+pool:
+  vmImage: ubuntu-latest
+steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '22.x'
+  - script: npx --yes scriptsold scan . --markdown $(Build.ArtifactStagingDirectory)/scriptsold-report.md
+    displayName: Dead API check
+  - publish: $(Build.ArtifactStagingDirectory)/scriptsold-report.md
+    artifact: scriptsold-report
+    condition: always()</code></pre></div>
+
+</section>
+<section role="tabpanel" id="panel-jenkins" aria-labelledby="tab-jenkins" hidden>
+<p class="muted">A Jenkinsfile stage with the report archived.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-jenkins" title="Copy this Jenkins set-up to the clipboard" aria-label="Copy: copy this Jenkins set-up to the clipboard">Copy</button>
+<pre><code id="code-jenkins">// Jenkinsfile
+pipeline {
+  agent { docker { image 'node:22' } }
+  stages {
+    stage('Dead API check') {
+      steps {
+        sh 'npx --yes scriptsold scan . --markdown scriptsold-report.md'
+      }
+      post {
+        always { archiveArtifacts artifacts: 'scriptsold-report.md', allowEmptyArchive: true }
+      }
+    }
+  }
+}</code></pre></div>
+
+</section>
+<h2>GitHub</h2>
+<p>The <a href="https://github.com/OsakaSaul/scriptsold-action" title="The Scriptsold GitHub Action: pull request comment, job summary and code scanning alerts" aria-label="GitHub Action: pull request comment, job summary and code scanning alerts">Scriptsold GitHub Action</a> adds a pull request comment, a job summary and code scanning alerts on the lines.</p>
+<h2>Options</h2>
+<ul class="compact">
+<li><code>--fail-on ended</code>: fail only on APIs and runtimes that already ended. <code>scheduled</code> (the default) also fails on ones ending within <code>--days</code> (90). <code>deprecated</code> also fails on deprecated packages.</li>
+<li><code>--files a.js b.py</code> scans only those files; <code>--staged</code> scans the staged copy of staged files.</li>
+<li><code>--offline</code> skips the end-of-life check, so nothing at all is sent. Without it, only package names, versions and runtime versions go to scriptsold.com.</li>
+<li>Exit code 0: nothing fails. 1: a finding fails the build. 2: the command could not run. Ignore paths in <code>.scriptsoldignore</code>.</li>
+</ul>
+<p><a class="cta" href="/scan/" title="Paste code or a manifest and see what the check would find, before you set anything up">Try it on your code first</a></p>
+</main>
+<footer class="ci-foot"><p><a href="/bot" title="What ScriptsoldBot reads and how to keep it out" aria-label="ScriptsoldBot: what it reads and how to keep it out">ScriptsoldBot</a> · <a href="https://watch.scriptsold.com/privacy" title="What Scriptsold stores and for how long" aria-label="Privacy: what Scriptsold stores and for how long">Privacy</a></p></footer>
+<script type="module" src="/ci/ci.js"></script>
+</body>
+</html>

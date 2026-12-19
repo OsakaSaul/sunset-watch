@@ -1,0 +1,11 @@
+# Scriptsold for pre-commit (https://pre-commit.com). Blocks a commit whose staged files call an API that has
+# shut down, or one ending within 90 days. Code never leaves the machine; only package names and versions are
+# sent to scriptsold.com for the end-of-life check (add --offline to args to skip it).
+- id: scriptsold
+  name: Scriptsold dead API check
+  description: Fail the commit on dead and dying APIs, ended runtimes and deprecated packages in staged files.
+  entry: scriptsold scan --files
+  language: node
+  pass_filenames: true
+  require_serial: true
+  types: [text]

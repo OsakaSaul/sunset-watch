@@ -38,7 +38,7 @@ test('add: a good entry is written with the quote, the source and the date, at t
   assert.deepEqual(validateRegistry(r.registry, { today: TODAY }).problems, []);
   assert.equal(r.text, serialize(r.registry));
   assert.equal(JSON.stringify(JSON.parse(r.text).apis.slice(0, 22)), JSON.stringify(fresh().apis), 'the 22 starting entries are byte for byte the same');
-  assert.equal(pages.calls[0].headers['user-agent'].startsWith('SunsetWatch/1.0'), true, 'same fetch code as the re-check');
+  assert.equal(pages.calls[0].headers['user-agent'].startsWith('ScriptsoldBot/1.0'), true, 'same fetch code as the re-check');
 });
 
 test('add refuses a missing source, read date, quote or id, a future read date and a bad quote length', async () => {

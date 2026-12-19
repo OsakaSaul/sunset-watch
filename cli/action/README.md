@@ -59,6 +59,19 @@ npx scriptsold scan . --sarif scriptsold.sarif --fail-on ended
 
 Exit code 1 when a finding fails the build, 0 when none does, 2 when the scan could not run. `--offline` skips the end-of-life check, so nothing is sent anywhere.
 
+## Other CI and before every commit
+
+The same check runs in pre-commit, husky, lint-staged, GitLab CI/CD, Bitbucket Pipelines, Azure Pipelines and Jenkins. Set-up for each: [docs/ci.md](docs/ci.md), or copy-paste from [scriptsold.com/ci](https://scriptsold.com/ci/).
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/OsakaSaul/scriptsold-action
+    rev: v0.1.3
+    hooks:
+      - id: scriptsold
+```
+
 ## What it finds
 
 - Calls to APIs that shut down, are scheduled to end, or moved (the list behind [Sunset Watch](https://watch.scriptsold.com/)), in JavaScript, TypeScript, Python, Ruby, PHP, Go, Java, shell, curl and more.

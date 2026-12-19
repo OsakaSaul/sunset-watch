@@ -15,6 +15,10 @@ copy('cli/action/action.yml', 'action.yml');
 copy('cli/action/README.md', 'README.md');
 copy('cli/action/package.json', 'package.json');
 copy('cli/action/.github/workflows/release.yml', '.github/workflows/release.yml');
+// Row 5970: pre-commit hook definition, GitLab CI/CD component and the CI docs (husky, lint-staged, Bitbucket, Azure, Jenkins).
+copy('cli/action/.pre-commit-hooks.yaml', '.pre-commit-hooks.yaml');
+copy('cli/action/templates/scriptsold.yml', 'templates/scriptsold.yml');
+copy('cli/action/docs/ci.md', 'docs/ci.md');
 const reg = JSON.parse(readFileSync(join(root, 'public', 'registry.json'), 'utf8'));
 writeFileSync(join(dest, 'cli', 'registry.json'), `${JSON.stringify(reg)}\n`);
 writeFileSync(join(dest, 'LICENSE'), `MIT License\n\nCopyright (c) 2026 OsakaSaul\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n`);

@@ -81,11 +81,13 @@ test('one source per call, with the fixed User-Agent, a GET and manual redirects
   const row = { state_json: '{}' };
   const r = await recheckJob.run(t.ctx, row);
   assert.equal(r.more, true);
-  assert.equal(pages.count, 1);
-  assert.equal(pages.calls[0].init.method, 'GET');
-  assert.equal(pages.calls[0].init.redirect, 'manual');
+  assert.equal(pages.pageCount, 1);
+  assert.equal(pages.pageCalls[0].init.method, 'GET');
+  assert.equal(pages.pageCalls[0].init.redirect, 'manual');
+  assert.equal(pages.pageCalls[0].headers['user-agent'], USER_AGENT);
+  assert.match(USER_AGENT, /^ScriptsoldBot\/1\.0 \(\+https:\/\/scriptsold\.com\/bot\)$/);
+  assert.ok(pages.calls[0].url.endsWith('/robots.txt'), 'robots.txt is read before the page');
   assert.equal(pages.calls[0].headers['user-agent'], USER_AGENT);
-  assert.match(USER_AGENT, /^SunsetWatch\/1\.0 \(\+https:\/\/watch\.scriptsold\.com\/about; hello@scriptsold\.com\)$/);
   assert.equal(t.db.count('source_checks'), 1);
 });
 
@@ -146,7 +148,8 @@ test('redirects are followed by hand up to 3 hops and counted as requests', asyn
   });
   t.ctx.fetch = pages.fetch;
   await recheckJob.run(t.ctx, { state_json: '{}' });
-  assert.equal(pages.count, MAX_REDIRECTS + 1);
+  assert.equal(pages.pageCount, MAX_REDIRECTS + 1);
+  assert.equal(pages.calls.length - pages.pageCount, 3, 'robots.txt once per site: the first site, b and c');
   assert.equal(checks(t)[0].service_id, first.id);
   assert.equal(checks(t)[0].result, 'moved');
 });
@@ -157,7 +160,7 @@ test('a redirect to plain http is refused', async () => {
   const pages = createFakePages({ [first.source_url]: { status: 301, location: 'http://insecure.example.net/' } });
   t.ctx.fetch = pages.fetch;
   await recheckJob.run(t.ctx, { state_json: '{}' });
-  assert.equal(pages.count, 1);
+  assert.equal(pages.pageCount, 1);
   assert.equal(checks(t)[0].result, 'unreachable');
   assert.match(checks(t)[0].note, /not https/);
 });
@@ -174,7 +177,7 @@ test('429 and Retry-After are skipped without a retry', async () => {
   let r = await recheckJob.run(t.ctx, row);
   row = { state_json: JSON.stringify(r.state) };
   await recheckJob.run(t.ctx, row);
-  assert.equal(pages.count, 2, 'one request each');
+  assert.equal(pages.pageCount, 2, 'one request each');
   assert.deepEqual(checks(t).map((c) => c.result), ['skipped', 'skipped']);
 });
 
@@ -187,7 +190,8 @@ test('the body is read only up to 200 KB', async () => {
     pull(c) { pulled += 1; c.enqueue(new TextEncoder().encode(big)); if (pulled > 5000) c.close(); },
   }), { status: 200, headers: { 'content-type': 'text/html' } });
   await recheckJob.run(t.ctx, { state_json: '{}' });
-  assert.ok(pulled * 1024 <= MAX_BODY_BYTES + 64 * 1024, `pulled ${pulled} KB`);
+  // The same endless answer serves robots.txt first, which stops at its own 64 KB cap (row 5970).
+  assert.ok(pulled * 1024 <= MAX_BODY_BYTES + 64 * 1024 + 64 * 1024 + 2 * 1024, `pulled ${pulled} KB`);
   assert.equal(checks(t)[0].result, 'unchanged');
   void first;
 });
@@ -322,4 +326,35 @@ test('an entry with a stored override is not reported "changed" when its scripte
   t.clock.days(31);
   await run('proxycurl');
   assert.equal(t.db.rows("SELECT result FROM source_checks WHERE service_id = 'proxycurl' ORDER BY id").at(-1).result, 'dead');
+});
+
+test('robots.txt: a Disallow for ScriptsoldBot skips the page and says why; nothing else is read', async () => {
+  const { t } = await setup(() => body());
+  const first = t.db.row('SELECT id, source_url FROM services ORDER BY id LIMIT 1');
+  const origin = new URL(first.source_url).origin;
+  const path = new URL(first.source_url).pathname;
+  const pages = createFakePages({ [`${origin}/robots.txt`]: { status: 200, body: `User-agent: *\nAllow: /\n\nUser-agent: ScriptsoldBot\nDisallow: ${path}\n`, headers: { 'content-type': 'text/plain' } }, [first.source_url]: body() });
+  t.ctx.fetch = pages.fetch;
+  await recheckJob.run(t.ctx, { state_json: '{}' });
+  assert.equal(pages.pageCount, 0, 'the page itself is not requested');
+  assert.equal(checks(t)[0].result, 'skipped');
+  assert.match(checks(t)[0].note, /robots\.txt asks ScriptsoldBot not to read this page/);
+});
+
+test('robots.txt: a rule for other bots only, a 404 robots.txt, and a 503 robots.txt', async () => {
+  const { t } = await setup(() => body());
+  const ids = t.db.rows('SELECT id, source_url FROM services ORDER BY id LIMIT 3');
+  const o = (i) => new URL(ids[i].source_url).origin;
+  const pages = createFakePages({
+    [`${o(0)}/robots.txt`]: { status: 200, body: 'User-agent: Googlebot\nDisallow: /\n' },
+    [ids[0].source_url]: body(), [ids[1].source_url]: body(), [ids[2].source_url]: body(),
+  });
+  if (o(2) !== o(0) && o(2) !== o(1)) pages.set(`${o(2)}/robots.txt`, { status: 503 });
+  t.ctx.fetch = pages.fetch;
+  let row = { state_json: '{}' };
+  for (let i = 0; i < 3; i += 1) { const r = await recheckJob.run(t.ctx, row); row = { state_json: JSON.stringify(r.state) }; }
+  const got = checks(t);
+  assert.notEqual(got[0].result, 'skipped', 'a Googlebot rule does not apply to us');
+  assert.notEqual(got[1].result, 'skipped', 'no robots.txt (404) allows');
+  if (o(2) !== o(0) && o(2) !== o(1)) { assert.equal(got[2].result, 'skipped'); assert.match(got[2].note, /robots\.txt answered 503/); }
 });

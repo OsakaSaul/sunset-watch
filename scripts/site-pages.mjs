@@ -11,7 +11,9 @@ import { guideFor, guideHref, migrateFiles, migratePages } from './migrate.mjs';
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const SITE_NAME = 'Scriptsold';
 export const CONTACT = 'hello@scriptsold.com';
-export const RECHECK_UA = 'SunsetWatch/1.0 (+https://watch.scriptsold.com/about; hello@scriptsold.com)';
+// Row 5970: one name for every notice-page read (ScriptsoldBot); the monthly re-check owns it.
+export { USER_AGENT as RECHECK_UA } from '../src/jobs/recheck.js';
+import { USER_AGENT as RECHECK_UA } from '../src/jobs/recheck.js';
 export function link(href, text, tip, extra = '') {
   return `<a href="${esc(href)}"${extra ? ` ${extra}` : ''} title="${esc(tip)}" aria-label="${esc(`${text}: ${tip}`)}">${esc(text)}</a>`;
 }
@@ -278,7 +280,7 @@ function aboutPage(reg) {
 <h2>Where the facts come from</h2>
 <p>Every service on the list has a link to the source we read and the date we read it. Nothing is called shut down unless its source says so. An alert is only sent for a change that was recorded in the list by a person who read the notice. A web page that changed is never turned into an alert by itself.</p>
 <h2>How the list is checked</h2>
-<p>Once a month the notice pages are read once each, to see whether a page has gone, moved or changed. This check only tells the person who runs the list to look. It does not change a status or a date and sends nothing to you. The check identifies itself as <code>${esc(RECHECK_UA)}</code> and stops if a site asks it to slow down.</p>
+<p>Once a month the notice pages are read once each, to see whether a page has gone, moved or changed. This check only tells the person who runs the list to look. It does not change a status or a date and sends nothing to you. The check identifies itself as <code>${esc(RECHECK_UA)}</code>, obeys each site's robots.txt and stops if a site asks it to slow down. ${link('https://scriptsold.com/bot', 'About ScriptsoldBot', 'What the checker reads, how often, and how to keep it out with robots.txt')}.</p>
 <h2>Contact</h2>
 <p>${link(`mailto:${CONTACT}`, CONTACT, 'Write to the person who runs Scriptsold')}. ${esc(POSTAL_ADDRESS)}.</p>`;
   return shell({ title: `About | ${SITE_NAME}`, description: 'How Scriptsold Sunset Watch works, where its facts come from and how it checks them.', heading: 'About Sunset Watch', body });

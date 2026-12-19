@@ -20,5 +20,7 @@ export function createFakePages(pages = {}) {
     if (a.location) headers.location = a.location;
     return new Response(a.body ?? '', { status: a.status ?? 200, headers });
   }
-  return { fetch, calls, get count() { return calls.length; }, set: (url, v) => { pages[url] = v; } };
+  // pageCalls / pageCount leave out robots.txt reads (row 5970: the re-check reads each site's robots.txt first).
+  const pageCalls = () => calls.filter((c) => !c.url.endsWith('/robots.txt'));
+  return { fetch, calls, get count() { return calls.length; }, get pageCalls() { return pageCalls(); }, get pageCount() { return pageCalls().length; }, set: (url, v) => { pages[url] = v; } };
 }

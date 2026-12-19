@@ -1,0 +1,46 @@
+# Scriptsold GitLab CI/CD component. Use it in .gitlab-ci.yml:
+#
+#   include:
+#     - remote: 'https://raw.githubusercontent.com/OsakaSaul/scriptsold-action/v0.1.3/templates/scriptsold.yml'
+#       inputs:
+#         fail-on: scheduled
+#
+# The job runs the scriptsold CLI with Node, fails on findings, and leaves a code quality style report as an artifact.
+spec:
+  inputs:
+    stage:
+      default: test
+      description: Pipeline stage the job runs in.
+    path:
+      default: .
+      description: Folder to scan.
+    fail-on:
+      default: scheduled
+      options: [ended, scheduled, deprecated]
+      description: "ended: only APIs and runtimes that already ended. scheduled: also ones ending within days. deprecated: also deprecated packages."
+    days:
+      default: '90'
+      description: A scheduled end fails the job only within this many days.
+    version:
+      default: latest
+      description: The scriptsold CLI version from npm.
+    image:
+      default: node:22-alpine
+      description: Container image with Node 20 or later.
+---
+scriptsold:
+  stage: $[[ inputs.stage ]]
+  image: $[[ inputs.image ]]
+  variables:
+    npm_config_update_notifier: "false"
+  script:
+    - npx --yes "scriptsold@$[[ inputs.version ]]" scan "$[[ inputs.path ]]" --fail-on "$[[ inputs.fail-on ]]" --days "$[[ inputs.days ]]" --markdown scriptsold-report.md
+  artifacts:
+    when: always
+    expose_as: Scriptsold report
+    paths:
+      - scriptsold-report.md
+    expire_in: 30 days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

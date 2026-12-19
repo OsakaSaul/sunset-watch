@@ -4,6 +4,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RECHECK_UA } from './site-pages.mjs';
+import { fetchRobots, judge } from '../src/lib/robots.js';
+const robotsBySite = new Map();
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const reg = JSON.parse(readFileSync(join(root, 'data', 'registry.json'), 'utf8'));
@@ -12,6 +14,11 @@ const out = { about: 'Notice links checked by scripts/check-notices.mjs (row 589
 for (const a of reg.apis) {
   const url = a.source.url;
   let status = 0;
+  // Row 5970: ScriptsoldBot obeys robots.txt here too; a page it may not read is marked so and not fetched.
+  const origin = new URL(url).origin;
+  if (!robotsBySite.has(origin)) robotsBySite.set(origin, await fetchRobots(fetch, origin, RECHECK_UA, 10000));
+  const verdict = judge(robotsBySite.get(origin), url);
+  if (!verdict.allowed) { out.notices[a.id] = { url, status: 0, live: false, robots: verdict.why }; console.log(a.id, 'robots', verdict.why); continue; }
   try {
     const r = await fetch(url, { headers: { 'user-agent': RECHECK_UA, accept: 'text/html,*/*' }, redirect: 'follow', signal: AbortSignal.timeout(20000) });
     status = r.status;

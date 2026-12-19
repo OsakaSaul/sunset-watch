@@ -2,10 +2,13 @@
 // scriptsold: fail the build on dead APIs, ended runtimes and deprecated packages (row 5906).
 //   npx scriptsold scan [path] [--fail-on ended|scheduled|deprecated] [--days 90] [--json] [--sarif FILE]
 //                       [--markdown FILE] [--repo owner/name] [--offline]
+//   npx scriptsold scan --files a.js b.py ...   only these files (pre-commit passes the staged file names)
+//   npx scriptsold scan --staged                 only the staged copy of staged files, read through git (husky, lint-staged)
 // Code is read here and never sent anywhere. For the end-of-life and deprecation check, only package names, versions and
 // runtime versions are sent to scriptsold.com (8 at a time), as on the Scan page. --offline skips that check.
 // Exit code: 0 nothing fails, 1 a finding fails the build, 2 the command could not run.
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join, relative, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -18,7 +21,7 @@ const UA = `scriptsold-cli/${VERSION} (+${SITE}/scan/)`;
 const MAX_FILES = 20000;
 
 export function parseArgs(argv) {
-  const o = { cmd: null, path: '.', failOn: 'scheduled', days: 90, json: false, sarif: null, markdown: null, repo: process.env.GITHUB_REPOSITORY || null, offline: false, help: false, version: false };
+  const o = { cmd: null, path: '.', failOn: 'scheduled', days: 90, json: false, sarif: null, markdown: null, repo: process.env.GITHUB_REPOSITORY || null, offline: false, help: false, version: false, files: null, staged: false };
   const a = [...argv];
   while (a.length) {
     const t = a.shift();
@@ -26,16 +29,20 @@ export function parseArgs(argv) {
     else if (t === '--version' || t === '-v') o.version = true;
     else if (t === '--json') o.json = true;
     else if (t === '--offline') o.offline = true;
+    else if (t === '--staged') o.staged = true;
+    else if (t === '--files') o.files = o.files || [];
     else if (t === '--fail-on') o.failOn = a.shift();
     else if (t === '--days') o.days = Number(a.shift());
     else if (t === '--sarif') o.sarif = a.shift();
     else if (t === '--markdown') o.markdown = a.shift();
     else if (t === '--repo') o.repo = a.shift();
     else if (!o.cmd) o.cmd = t;
+    else if (o.files) o.files.push(t);
     else o.path = t;
   }
   if (!['ended', 'scheduled', 'deprecated'].includes(o.failOn)) throw new Error('--fail-on takes ended, scheduled or deprecated');
   if (!Number.isFinite(o.days) || o.days < 0) throw new Error('--days takes a number of days, 0 or more');
+  if (o.staged && o.files) throw new Error('use --staged or --files, not both');
   return o;
 }
 
@@ -56,6 +63,18 @@ function walk(root, ignore) {
       const role = fileRole(p);
       if (role) out.push({ path: p, role });
     }
+  }
+  return out;
+}
+
+// The named files a folder walk would read: same roles, same ignore rules, same skipped folders.
+function pickFiles(names, ignore, root, staged) {
+  const out = [];
+  for (const p of [...new Set(names)].slice(0, MAX_FILES)) {
+    if (ignore(p) || p.split('/').some((n) => /^(node_modules|\.git|vendor|dist|build|\.venv|venv|__pycache__|target|coverage)$/.test(n))) continue;
+    if (!staged) { let st; try { st = statSync(join(root, p)); } catch { continue; } if (!st.isFile() || st.size > MAX_FILE_BYTES) continue; }
+    const role = fileRole(p);
+    if (role) out.push({ path: p, role });
   }
   return out;
 }
@@ -90,6 +109,8 @@ async function check(jobs) {
 const HELP = `scriptsold ${VERSION}: find dead and dying APIs, ended runtimes and deprecated packages.
 
   scriptsold scan [path]   scan a folder (default: here)
+  scriptsold scan --files a.js b.py   scan only these files (pre-commit)
+  scriptsold scan --staged            scan what is staged for the next commit
 
   --fail-on ended|scheduled|deprecated   what fails the build (default: scheduled)
   --days N        a scheduled end fails only within N days (default: 90)
@@ -107,12 +128,20 @@ export async function main(argv, log = console.log) {
   try { o = parseArgs(argv); } catch (e) { log(`scriptsold: ${e.message}`); return 2; }
   if (o.version) { log(VERSION); return 0; }
   if (o.help || o.cmd !== 'scan') { log(HELP); return o.help ? 0 : 2; }
-  const root = resolve(o.path);
+  const picked = o.staged || o.files;
+  const root = resolve(picked ? '.' : o.path);
   if (!existsSync(root) || !statSync(root).isDirectory()) { log(`scriptsold: ${o.path} is not a folder`); return 2; }
   const ignoreText = IGNORE_FILES.map((f) => { try { return readFileSync(join(root, f), 'utf8'); } catch { return ''; } }).join('\n');
   const ignore = makeIgnore(ignoreText);
-  const list = walk(root, ignore);
-  const read = (f) => { try { const t = readFileSync(join(root, f.path), 'utf8'); return t.slice(0, 8000).includes('\u0000') ? null : { path: f.path, text: t }; } catch { return null; } };
+  let names = null;
+  if (o.staged) {
+    try { names = execFileSync('git', ['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 }).split('\u0000').filter(Boolean); }
+    catch { log('scriptsold: --staged needs a git repository'); return 2; }
+  } else if (o.files) names = o.files.map((f) => relative(root, resolve(f)).split('\\').join('/')).filter((f) => f && !f.startsWith('..'));
+  const list = names ? pickFiles(names, ignore, root, o.staged) : walk(root, ignore);
+  // --staged reads the staged copy (git show :path), so edits not yet added can neither hide nor add a finding.
+  const readStaged = (p) => execFileSync('git', ['show', `:${p}`], { cwd: root, encoding: 'utf8', maxBuffer: MAX_FILE_BYTES * 2 });
+  const read = (f) => { try { const t = o.staged ? readStaged(f.path) : readFileSync(join(root, f.path), 'utf8'); return t.length > MAX_FILE_BYTES || t.slice(0, 8000).includes('\u0000') ? null : { path: f.path, text: t }; } catch { return null; } };
   const code = list.filter((f) => f.role === 'code').map(read).filter(Boolean);
   const mf = list.filter((f) => f.role === 'manifest').map(read).filter(Boolean);
   const { registry } = await loadRegistry(o.offline);

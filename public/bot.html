@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScriptsoldBot: what it reads and how to keep it out | Scriptsold</title>
+<meta name="description" content="ScriptsoldBot reads the vendor notice pages behind the Scriptsold list once a month and obeys robots.txt. What it reads, how often, and how to keep it out.">
+<link rel="canonical" href="https://scriptsold.com/bot">
+<link rel="stylesheet" href="/package/styles.css">
+<link rel="stylesheet" href="/package/package.css">
+<link rel="stylesheet" href="/ci/ci.css">
+</head>
+<body class="pkg">
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/scan/" title="Scriptsold: scan your code for dead APIs and deprecated packages" aria-label="Scriptsold: scan your code">Scriptsold</a></p>
+<nav aria-label="Main"><ul>
+<li><a href="/scan/" title="Paste code and find dead or dying APIs and deprecated packages in it" aria-label="Scan: paste code and find dead APIs and deprecated packages">Scan</a></li>
+<li><a href="/ci/" title="Run the same check in your CI and before every commit" aria-label="CI: run the same check in your CI and before every commit">CI</a></li>
+<li><a href="https://watch.scriptsold.com/graveyard/" title="Every dead and dying API with a dated notice" aria-label="Graveyard: every dead and dying API with a dated notice">Graveyard</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main-content">
+<h1>ScriptsoldBot</h1>
+<p class="sub">ScriptsoldBot is the checker that reads the vendor notice pages behind the Scriptsold list of dead and dying APIs. It identifies itself as:</p>
+<pre><code>ScriptsoldBot/1.0 (+https://scriptsold.com/bot)</code></pre>
+<h2>What it reads</h2>
+<ul class="compact">
+<li>Only the notice pages the list cites as sources: 28 pages, each one a vendor's own shutdown, end-of-life or move announcement. It does not follow links on them, crawl a site, submit forms, run scripts, sign in or keep cookies.</li>
+<li>First, the site's <code>/robots.txt</code>, once per site per check.</li>
+</ul>
+<h2>How often</h2>
+<ul class="compact">
+<li>Once a month, starting on the 1st at 03:00 UTC, each notice page is read once. At most one page every 5 minutes, across all sites.</li>
+<li>At most 3 redirects, https only; at most 200 KB of a page; a 10 second time limit.</li>
+<li>An answer of 429, or any Retry-After header, ends that page's check until the next month. Nothing is retried.</li>
+<li>Now and then the person who runs the list reads a notice page again by hand, under the same name and also obeying robots.txt.</li>
+</ul>
+<h2>What happens with it</h2>
+<p>A page that has gone, moved or changed only tells the person who runs the list to read it again. The check never changes a date or a status by itself and never alerts anyone.</p>
+<h2>Keep it out</h2>
+<p>ScriptsoldBot follows robots.txt (RFC 9309). To keep it off a whole site:</p>
+<pre><code>User-agent: ScriptsoldBot
+Disallow: /</code></pre>
+<ul class="compact">
+<li>Rules for ScriptsoldBot win over rules for <code>*</code>. The old name, SunsetWatch, is honoured too.</li>
+<li>If robots.txt answers with a server error or does not answer, the page is not read that month.</li>
+<li>A page it may not read is left out of the check; the list then keeps the source as last read by a person.</li>
+</ul>
+<h2>Contact</h2>
+<p><a href="mailto:hello@scriptsold.com" title="Write to the person who runs Scriptsold" aria-label="hello@scriptsold.com: write to the person who runs Scriptsold">hello@scriptsold.com</a></p>
+</main>
+<footer class="ci-foot"><p><a href="/bot" title="What ScriptsoldBot reads and how to keep it out" aria-label="ScriptsoldBot: what it reads and how to keep it out">ScriptsoldBot</a> · <a href="https://watch.scriptsold.com/privacy" title="What Scriptsold stores and for how long" aria-label="Privacy: what Scriptsold stores and for how long">Privacy</a></p></footer>
+</body>
+</html>
