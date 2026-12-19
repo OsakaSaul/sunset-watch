@@ -146,7 +146,8 @@ export function runtimeStatus(cycles, version, todayIso, product) {
   return { ...base, status: 'supported', eol: null };
 }
 
-export const isCli = (request) => request.headers.get('origin') === null && /^scriptsold-cli\/\d/.test(request.headers.get('user-agent') || '');
+// Row 5971: the VS Code extension sends the same request (names and versions only) as scriptsold-vscode/N.
+export const isCli = (request) => request.headers.get('origin') === null && /^scriptsold-(cli|vscode)\/\d/.test(request.headers.get('user-agent') || '');
 
 export async function scanCheck(ctx, request) {
   // Row 5906: the scriptsold command (CI, a terminal) sends no Origin and says who it is. A browser always sends Origin on a

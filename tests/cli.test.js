@@ -123,6 +123,9 @@ test('the dependency check answers the command (no Origin, its own user agent) a
   assert.equal(isCli(req({ 'user-agent': 'scriptsold-cli/0.1.0 (+https://scriptsold.com/scan/)' })), true);
   assert.equal(isCli(req({ 'user-agent': 'scriptsold-cli/0.1.0', origin: 'https://evil.example' })), false);
   assert.equal(isCli(req({ 'user-agent': 'curl/8' })), false);
+  assert.equal(isCli(req({ 'user-agent': 'scriptsold-vscode/0.1.0 (+https://scriptsold.com/ci/)' })), true);
+  assert.equal(isCli(req({ 'user-agent': 'scriptsold-vscode/0.1.0', origin: 'vscode-file://vscode-app' })), false);
+  assert.equal(isCli(req({ 'user-agent': 'scriptsold-vs/1' })), false);
 });
 
 test('the exported Action repository runs on its own', () => {
