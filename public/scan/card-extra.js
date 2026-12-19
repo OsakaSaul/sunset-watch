@@ -196,8 +196,10 @@ export function runTest(option, { repo = false, win = window } = {}) {
         for (const [k, v] of answerPreview(data)) { dl.append(el('dt', {}, k)); dl.append(el('dd', {}, v)); }
         out.append(dl);
         if (Number.isFinite(data.free_runs_left)) out.append(el('p', { class: 'small muted' }, `${data.free_runs_left} free run${data.free_runs_left === 1 ? '' : 's'} left today. With a free key, it runs on your own input.`));
-      } else if (res && (res.status === 401 || res.status === 429)) {
-        out.append(el('p', { class: 'small' }, 'The free runs for today are used up. With a free key, the curl test below runs it.'));
+      } else if (res && res.status === 429) {
+        out.append(el('p', { class: 'small' }, 'This network has used its free run of this replacement. With a free key, the curl test below runs it on your own input.'));
+      } else if (res && res.status === 401) {
+        out.append(el('p', { class: 'small' }, 'The free runs from this network are used up. With a free key, the curl test below runs it.'));
       } else {
         out.append(el('p', { class: 'small' }, `It did not answer this time (${res ? `HTTP ${res.status}` : 'no connection'}). The curl test below runs it with a key.`));
       }
