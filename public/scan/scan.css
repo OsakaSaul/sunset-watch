@@ -1,0 +1,27 @@
+/* Scriptsold Scan (row 5884): only what the shared stylesheet lacks. Same colours and faces as /styles.css. */
+.scan textarea { width: 100%; box-sizing: border-box; font-family: var(--mono); font-size: 0.9rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); resize: vertical; min-height: 12rem; }
+.scan textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.field-label { display: block; font-weight: 600; margin: 0.25rem 0; }
+.small { font-size: 0.85rem; }
+.mono { font-family: var(--mono); }
+.finding { border: 1px solid var(--line); border-radius: 6px; padding: 1rem; margin: 1rem 0; }
+.finding-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 0.75rem; }
+.finding-name { margin: 0; font-size: 1.15rem; }
+.st-ended { color: var(--red); }
+.st-scheduled { color: var(--amber); }
+.st-moved { color: var(--blue); }
+.finding .st { font-weight: 600; }
+.finding-where { margin: 0.5rem 0; }
+.tabs { margin: 0.75rem 0; }
+.tabs-title { margin: 0 0 0.25rem; font-weight: 600; }
+.tab-bar { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; }
+.tab { font: inherit; padding: 0.3rem 0.7rem; border: 1px solid var(--line); border-radius: 6px 6px 0 0; background: var(--bg); color: var(--fg); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--code-bg); font-weight: 600; }
+.copy { margin-left: auto; }
+.code { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 0 6px 6px 6px; padding: 0.75rem; overflow-x: auto; max-height: 24rem; font-family: var(--mono); font-size: 0.82rem; line-height: 1.45; }
+.watch { margin-top: 0.75rem; }
+.watch-form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; }
+.watch-form label { flex: 1 1 16rem; }
+.watch-email { width: 100%; box-sizing: border-box; font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.watch-result { flex-basis: 100%; margin: 0.25rem 0 0; }
+@media (max-width: 480px) { .finding { padding: 0.75rem; } .copy { margin-left: 0; } }

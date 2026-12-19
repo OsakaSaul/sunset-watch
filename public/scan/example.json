@@ -1,0 +1,4 @@
+{
+ "name": "Proxycurl person profile (Python)",
+ "code": "import os\nimport requests\n\napi_key = os.environ[\"PROXYCURL_API_KEY\"]\napi_endpoint = \"https://nubela.co/proxycurl/api/v2/linkedin\"\nheaders = {\"Authorization\": \"Bearer \" + api_key}\n\ndef load_profile(profile_url):\n    response = requests.get(api_endpoint, params={\"url\": profile_url}, headers=headers)\n    return response.json()\n"
+}

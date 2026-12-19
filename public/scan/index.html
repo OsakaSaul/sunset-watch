@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan your code for dead and dying APIs | Scriptsold</title>
+<meta name="description" content="Paste code. Scriptsold finds calls to APIs that shut down, are scheduled to end or moved, shows the vendor's notice and the date, gives replacement code, and can email you before a shutdown.">
+<link rel="canonical" href="https://scriptsold.com/scan/">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/scan/scan.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page" aria-label="Scriptsold: home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul>
+<li><a href="/scan/" aria-current="page" title="Paste code and find dead or dying APIs in it" aria-label="Scan: paste code and find dead or dying APIs in it">Scan</a></li>
+<li><a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first (Sunset Watch)" aria-label="Calendar: every announced API shutdown date, soonest first">Calendar</a></li>
+<li><a href="https://watch.scriptsold.com/" title="Sunset Watch: email before an API you use shuts down" aria-label="Sunset Watch: email before an API you use shuts down">Sunset Watch</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main-content">
+<h1>Scan your code for dead and dying APIs.</h1>
+<p class="sub">Paste code. Scriptsold finds calls to APIs that shut down, are scheduled to end or moved, with the date, the vendor's notice and replacement code. <span class="muted">Dependency files and a repository address come next.</span></p>
+
+<form id="scan-form" class="scan" novalidate>
+<label for="code" class="field-label">Your code</label>
+<textarea id="code" rows="10" spellcheck="false" autocomplete="off" data-jump-step="1" placeholder="Paste JavaScript, TypeScript, Python or curl. It stays in your browser." title="Paste code here. Nothing you paste is sent anywhere: the scan runs in this page." aria-describedby="code-note"></textarea>
+<p id="code-note" class="muted small" title="The scan runs in this page with no network request for your code">Nothing you paste is sent anywhere: the scan runs in this page.</p>
+<p class="actions">
+<button type="submit" class="btn" id="scan-btn" title="Find dead and dying APIs in the pasted code" aria-label="Scan: find dead and dying APIs in the pasted code">Scan</button>
+<button type="button" class="btn-quiet" id="example-btn" title="Fill the box with a short example that calls an API that shut down" aria-label="Try an example: fill the box with a short example">Try an example</button>
+<button type="button" class="btn-quiet" id="clear-btn" title="Empty the box and the results" aria-label="Clear: empty the box and the results">Clear</button>
+</p>
+</form>
+
+<section id="results" aria-live="polite" aria-labelledby="results-h" hidden>
+<h2 id="results-h">Results</h2>
+<p id="summary" class="status-line"></p>
+<div id="findings"></div>
+</section>
+
+<template id="card-tpl">
+<article class="finding">
+<header class="finding-head">
+<h3 class="finding-name"></h3>
+<span class="st" title=""></span>
+<span class="finding-date mono" title="The date the vendor gave"></span>
+<a class="finding-notice" target="_blank" rel="noopener" title="Open the vendor's own notice in a new tab">Vendor notice</a>
+</header>
+<p class="finding-where muted"></p>
+<div class="finding-code"></div>
+<div class="watch">
+<button type="button" class="btn watch-open" title="Get an email before this API shuts down or its date changes. Sends only this API's name and your email address; your code never leaves this page.">Watch this</button>
+<form class="watch-form" novalidate hidden>
+<label class="field-label">Email for the alert<input type="email" class="watch-email" autocomplete="email" required placeholder="name@example.com" title="We send a link to confirm first. Only this API's name and this address are sent."></label>
+<button type="submit" class="btn" title="Send a confirmation link to this address. Only this API's name and your email address are sent." aria-label="Email me before shutdown: send a confirmation link">Email me before shutdown</button>
+<button type="button" class="btn-quiet watch-cancel" title="Close this form" aria-label="Cancel: close this form">Cancel</button>
+<p class="watch-result" role="status"></p>
+</form>
+</div>
+</article>
+</template>
+
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+</main>
+<script type="module" src="/scan/scan.js"></script>
+</body>
+</html>

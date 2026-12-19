@@ -27,7 +27,12 @@ const routes = {
   'POST /api/watch': changeWatches,
   'POST /api/logout': logout,
   'POST /api/requests': requestService,
+  // Row 5884: the Scan page on scriptsold.com/scan sends "Watch this" here (same origin there, same handler).
+  'POST /scan/api/subscribe': subscribe,
 };
+
+// Row 5884: the Scan page is served on scriptsold.com/scan/* by this Worker; these two shared files keep one copy.
+const SCAN_ALIASES = { '/scan/styles.css': '/styles.css', '/scan/registry.json': '/registry.json', '/scan/lib/api.js': '/lib/api.js' };
 
 export async function handle(ctx, request) {
   const url = new URL(request.url);
@@ -36,7 +41,12 @@ export async function handle(ctx, request) {
     if (path === '/api/health' && request.method === 'GET') return json({ ok: true });
     const fn = routes[`${request.method} ${path}`];
     if (fn) return await fn(ctx, request);
-    if (path.startsWith('/api/')) return apiError(404, 'There is no such address.');
+    if (path.startsWith('/api/') || path.startsWith('/scan/api/')) return apiError(404, 'There is no such address.');
+    if (SCAN_ALIASES[path] && ctx.env.ASSETS && (request.method === 'GET' || request.method === 'HEAD')) {
+      const u2 = new URL(request.url);
+      u2.pathname = SCAN_ALIASES[path];
+      return await ctx.env.ASSETS.fetch(new Request(u2.toString(), request));
+    }
     const b = /^\/badge\/([^/]+)\/([^/]+)\.svg$/.exec(path);
     if (b && (request.method === 'GET' || request.method === 'HEAD')) return await handleBadge(ctx, request, decodeURIComponent(b[1]), decodeURIComponent(b[2]));
     const u = /^\/u\/([^/]+)(?:\/(.+))?$/.exec(path);
