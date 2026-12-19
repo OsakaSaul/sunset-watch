@@ -1,5 +1,5 @@
 name: Scriptsold dead API check
-description: Fail the build when code calls a dead or dying API, or runs on an ended runtime. PR comment, job summary and code scanning alerts.
+description: "Fail the build when code calls a dead or dying API, or runs on an ended runtime. PR comment, job summary and code scanning alerts."
 author: Scriptsold
 branding:
   icon: alert-octagon
@@ -7,36 +7,36 @@ branding:
 
 inputs:
   path:
-    description: Folder to scan.
+    description: "Folder to scan."
     required: false
     default: "."
   fail-on:
-    description: What fails the build. "ended" (only APIs and runtimes that already ended), "scheduled" (also ones that end within `days`), or "deprecated" (also deprecated packages and moved APIs).
+    description: "What fails the build. \"ended\" (only APIs and runtimes that already ended), \"scheduled\" (also ones that end within `days`), or \"deprecated\" (also deprecated packages and moved APIs)."
     required: false
     default: scheduled
   days:
-    description: A scheduled end fails the build only when it is this many days away or fewer.
+    description: "A scheduled end fails the build only when it is this many days away or fewer."
     required: false
     default: "90"
   comment:
-    description: On a pull request, write one comment with the findings (updated on each run, never duplicated). "false" turns it off.
+    description: "On a pull request, write one comment with the findings (updated on each run, never duplicated). \"false\" turns it off."
     required: false
     default: "true"
   sarif:
-    description: Upload the findings to GitHub code scanning. Needs `security-events: write`. "false" turns it off.
+    description: "Upload the findings to GitHub code scanning. Needs `security-events: write`. \"false\" turns it off."
     required: false
     default: "true"
   github-token:
-    description: Token for the PR comment. The default workflow token is enough (needs `pull-requests: write`).
+    description: "Token for the PR comment. The default workflow token is enough (needs `pull-requests: write`)."
     required: false
     default: ${{ github.token }}
 
 outputs:
   findings:
-    description: How many findings.
+    description: "How many findings."
     value: ${{ steps.scan.outputs.findings }}
   failing:
-    description: How many findings fail the build.
+    description: "How many findings fail the build."
     value: ${{ steps.scan.outputs.failing }}
 
 runs:

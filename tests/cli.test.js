@@ -133,6 +133,8 @@ test('the exported Action repository runs on its own', () => {
   const action = readFileSync(join(dest, 'action.yml'), 'utf8');
   assert.match(action, /branding:/);
   assert.match(action, /upload-sarif@v3/);
+  // GitHub refuses the whole action when a plain YAML value holds ": " (row 5906 first run): every description is quoted.
+  for (const l of action.split('\n').filter((x) => /^\s*description: /.test(x))) assert.match(l, /description: "/, l);
   const dir = fixture();
   const run = spawnSync(process.execPath, [join(dest, 'cli', 'bin.js'), 'scan', dir, '--offline'], { encoding: 'utf8' });
   assert.equal(run.status, 1, run.stdout + run.stderr);

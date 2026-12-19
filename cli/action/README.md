@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: OsakaSaul/scriptsold-action@v0
+      - uses: OsakaSaul/scriptsold-action@v0.1.1
         with:
           fail-on: scheduled   # ended | scheduled | deprecated
           days: 90             # a scheduled end fails only within this many days
