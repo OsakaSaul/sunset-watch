@@ -1,11 +1,23 @@
 {
   "name": "Scriptsold",
-  "url": "https://scriptsold.com/github/",
+  "url": "https://scriptsold.com",
   "description": "Read-only check on every push and pull request: calls to APIs that shut down, runtimes past end of life and deprecated packages, on the line where they are. Files are read in memory and not stored.",
-  "hook_attributes": { "url": "https://scriptsold.com/github/webhook", "active": true },
+  "hook_attributes": {
+    "url": "https://scriptsold.com/github/webhook",
+    "active": true
+  },
+  "redirect_url": "https://scriptsold.com/github/setup/done",
   "setup_url": "https://scriptsold.com/github/",
   "setup_on_update": true,
   "public": true,
-  "default_permissions": { "contents": "read", "metadata": "read", "pull_requests": "read", "checks": "write" },
-  "default_events": ["push", "pull_request"]
+  "default_permissions": {
+    "contents": "read",
+    "metadata": "read",
+    "pull_requests": "read",
+    "checks": "write"
+  },
+  "default_events": [
+    "push",
+    "pull_request"
+  ]
 }

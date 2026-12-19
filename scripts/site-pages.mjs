@@ -235,6 +235,7 @@ export const STORED = [
   ['scan_starts', 'How many scans were started each day from each Scriptsold page (for example /package/npm/request/). A count only: no address and nothing you scanned.'],
   ['vendor_risk', 'For the early warning on watched projects: each API vendor\'s website domain, the count of public warning signs (layoffs, an old last funding filing, departures, an acquisition, a silent changelog) with the dated public records and their links, and when it was looked up. Nothing about you.'],
   ['vendor_risk_calls', 'A log of those vendor look-ups: the domain, when, and what it cost us. Nothing about you.'],
+  ['github_app', 'One row: the Scriptsold GitHub App itself (its number, name and owner, and its key, stored encrypted). Nothing about you or your repositories.'],
   ['jobs', 'When the scheduled work last ran. Nothing about you.'],
 ];
 function privacyPage() {

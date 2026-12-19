@@ -175,6 +175,7 @@ export function connectPage(ctx, request) {
   const slug = String(ctx.env.GITHUB_APP_SLUG || '').trim();
   const ready = appConfigured(ctx.env) && /^[a-z0-9-]{1,60}$/.test(slug);
   const installed = url.searchParams.get('installation_id') && url.searchParams.get('setup_action');
+  const created = ready && !installed && url.searchParams.get('created') === '1';
   const button = ready
     ? `<a class="btn" href="https://github.com/apps/${slug}/installations/new" title="Opens GitHub, where you pick the repositories the App may read">Connect GitHub</a>`
     : '<span class="btn off" title="The App is being registered with GitHub; this button turns on when it is ready">Connect GitHub (coming soon)</span>';
@@ -184,6 +185,7 @@ export function connectPage(ctx, request) {
 <body><main class="gh">
 <p><a href="/projects/" title="Back to your projects">Projects</a></p>
 <h1>Check every push and pull request</h1>
+${created ? '<p class="note">The Scriptsold GitHub App is created and its keys are stored. Last step: press Connect GitHub and pick the repositories it may read.</p>' : ''}
 ${installed ? '<p class="note">Connected. The next push or pull request in the repositories you picked gets a Scriptsold check.</p>' : ''}
 <p>The Scriptsold GitHub App reads your repositories, including private ones you pick, and adds a check to each push and pull request. A call to an API that has shut down, a runtime past its end of life, or a deprecated package shows up on the line where it is, with the dated source and the options to replace it.</p>
 <p>${button}</p>

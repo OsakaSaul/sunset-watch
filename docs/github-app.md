@@ -1,4 +1,4 @@
-# Scriptsold GitHub App (row 5949)
+# Scriptsold GitHub App (row 5949; one-click creation row 5958)
 
 A read-only GitHub App. On every push and pull request it reads only the changed files and the dependency files, in
 memory, runs the same two engines as the Scriptsold command and Action, and writes one check run with an annotation per
@@ -17,7 +17,31 @@ Events: Push, Pull request.
 Limits per run (Workers free plan: 50 outside requests a run): 20 changed code files, 6 dependency files, 12 package
 lookups (packages in changed dependency files only), 6 runtimes. The check's summary names anything it skipped.
 
-## Registering the App (Saul, once, about 5 minutes)
+## Creating the App (Saul, one click, row 5958)
+
+GitHub's App manifest flow: the settings are filled in for you and the site stores the keys itself.
+
+1. Signed in to GitHub as OsakaSaul, open https://scriptsold.com/github/setup and press "Create GitHub App".
+2. GitHub shows the filled-in App. Press "Create GitHub App for OsakaSaul".
+3. GitHub brings you back to scriptsold.com/github/ with "keys are stored". Press "Connect GitHub", pick OsakaSaul,
+   "Only select repositories", `scriptsold-action-test`, Install.
+
+How it works (`src/lib/github-setup.js`):
+- The setup page posts `manifest()` (same settings as `docs/github-app-manifest.json`) to
+  https://github.com/settings/apps/new. GitHub redirects to `/github/setup/done?code=...`; the Worker exchanges the
+  code (`POST /app-manifests/{code}/conversions`, no key needed, single use, one hour).
+- Only an App whose owner is `GITHUB_APP_OWNER` (default OsakaSaul) is accepted, so the page needs no password: a
+  stranger who presses the button makes an App on their own account and is refused.
+- The App id, slug and owner go to the D1 table `github_app`; the private key and the webhook secret are stored only
+  sealed (AES-GCM, key derived from the existing `APP_SECRET`). The client secret is not kept (unused).
+  Not Worker secrets: writing those from the Worker would need a Cloudflare token that can edit Workers inside the
+  Worker, a bigger risk than the App key.
+- It works once. After an App is stored (or when the four `GITHUB_APP_*` Worker secrets are set, which win), the setup
+  page says it is turned off and `/github/setup/done` answers 409 without asking GitHub.
+- Nothing logs or returns the key, the secret or the code.
+- To start over: delete the App on GitHub, then `DELETE FROM github_app` in D1 (owner decision).
+
+## Registering the App by hand (old way, only if the one-click page fails)
 
 Claude Code does not create the App or its keys: they are credentials on your GitHub account.
 
