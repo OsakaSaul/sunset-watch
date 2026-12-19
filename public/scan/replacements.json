@@ -627,28 +627,6 @@
   ],
   "alexa-awis": [
    {
-    "kind": "foxapis",
-    "name": "FoxAPIs: Website traffic by domain",
-    "url": "https://foxapis.com/docs/",
-    "covers": "UrlInfo and TopSites: a FoxAPIs endpoint that takes the same input.",
-    "input": "domain",
-    "fields": [],
-    "missing": [],
-    "compared": false,
-    "effort": "small change",
-    "effort_why": "it also needs domain, which the old call did not send",
-    "endpoint": {
-     "id": "url_info",
-     "name": "UrlInfo and TopSites",
-     "method": "POST",
-     "path": "/v1/brand/similarweb/domain",
-     "async": false,
-     "sample": null
-    },
-    "trial": "https://foxapis.com/trial?from=scriptsold&return=https%3A%2F%2Fscriptsold.com%2Fscan%2F&utm_source=scriptsold&utm_medium=replacement&utm_campaign=alexa-awis",
-    "checked": null
-   },
-   {
     "kind": "vendor",
     "name": "Cloudflare Radar Domain Rank API",
     "url": "https://developers.cloudflare.com/api/resources/radar/subresources/ranking/subresources/domain/methods/get/",

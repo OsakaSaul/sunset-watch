@@ -24,6 +24,10 @@ export const SAMPLE_INPUT = {
   '/v1/enrich_person': { name: 'Patrick Collison', company: 'Stripe' },
 };
 
+// Row 5914 (2026-12-19): FoxAPIs endpoints whose source is down. They answer a plain 503 (nothing charged), so they are never offered.
+// Remove a path here when the FoxAPIs status page shows it working again.
+export const FOXAPIS_UNAVAILABLE = new Set(['/v1/brand/similarweb/domain']);
+
 const FOX_NAMES = { '/v1/enrich_person': 'Enrich person', '/v1/find_email': 'Find email', '/v1/get_company_snapshot': 'Company snapshot', '/v1/brand/similarweb/domain': 'Website traffic by domain' };
 
 function effortOf(ep) {
@@ -41,7 +45,7 @@ function effortOf(ep) {
 
 // One FoxAPIs option per API: the endpoint mapping with the most old fields that come back.
 function foxapisOption(api, links) {
-  const eps = (api.endpoints || []).filter((e) => e.mapping?.foxapis?.path);
+  const eps = (api.endpoints || []).filter((e) => e.mapping?.foxapis?.path && !FOXAPIS_UNAVAILABLE.has(e.mapping.foxapis.path));
   if (!eps.length) return null;
   const score = (e) => (e.mapping.result?.fieldMap || []).filter((r) => r.rule !== 'null').length;
   const ep = [...eps].sort((a, b) => score(b) - score(a))[0];
