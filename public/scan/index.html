@@ -71,6 +71,13 @@
 </article>
 </template>
 
+<section class="in-ci" aria-labelledby="ci-h">
+<h2 id="ci-h">In your build</h2>
+<p>The same check runs on your machine or in CI, and fails the build when a dead or dying API or an ended runtime turns up. Code stays where it is; only package names and versions are sent for the end-of-life check.</p>
+<pre class="mono"><code>npx scriptsold scan .</code></pre>
+<p class="muted small">Add <span class="mono">--json</span> or <span class="mono">--sarif file</span> for machines, <span class="mono">--fail-on ended</span> to fail only on what already ended. On GitHub, <a href="https://github.com/OsakaSaul/scriptsold-action" target="_blank" rel="noopener" title="The Scriptsold GitHub Action: one comment on each pull request and code scanning alerts">the Scriptsold Action</a> adds one comment on each pull request and code scanning alerts.</p>
+</section>
+
 <p class="muted small">End-of-life dates from <a href="https://endoflife.date/" target="_blank" rel="noopener" title="endoflife.date: community-maintained end-of-life dates">endoflife.date</a>. Package status from npm, PyPI, RubyGems, Packagist, crates.io, the Go module proxy and Maven Central, checked once a day.</p>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
 </main>

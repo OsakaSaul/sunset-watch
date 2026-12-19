@@ -129,7 +129,7 @@ test('the exported Action repository runs on its own', () => {
   const dest = mkdtempSync(join(tmpdir(), 'scriptsold-action-'));
   const ex = spawnSync(process.execPath, [join(root, 'scripts', 'export-action.mjs'), dest], { encoding: 'utf8' });
   assert.equal(ex.status, 0, ex.stderr);
-  for (const f of ['action.yml', 'README.md', 'LICENSE', 'package.json', 'cli/bin.js', 'cli/core.js', 'cli/comment.mjs', 'cli/registry.json', 'public/scan/engine/detect.js', 'public/scan/manifests.js']) assert.ok(existsSync(join(dest, f)), f);
+  for (const f of ['action.yml', 'README.md', 'LICENSE', 'package.json', 'cli/bin.js', 'cli/core.js', 'cli/comment.mjs', 'cli/registry.json', '.github/workflows/release.yml', 'public/scan/engine/detect.js', 'public/scan/manifests.js']) assert.ok(existsSync(join(dest, f)), f);
   const action = readFileSync(join(dest, 'action.yml'), 'utf8');
   assert.match(action, /branding:/);
   assert.match(action, /upload-sarif@v3/);

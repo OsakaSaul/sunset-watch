@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: OsakaSaul/scriptsold-action@v0.1.2
+      - uses: OsakaSaul/scriptsold-action@v0.1.3
         with:
           fail-on: scheduled   # ended | scheduled | deprecated
           days: 90             # a scheduled end fails only within this many days
@@ -49,10 +49,12 @@ Skip paths with a `.scriptsoldignore` file (one pattern per line, like `.gitigno
 
 ## On your own machine
 
+The CLI is the npm package [scriptsold](https://www.npmjs.com/package/scriptsold) (Node 20 or later, no install needed):
+
 ```sh
-npx github:OsakaSaul/scriptsold-action scan .
-npx github:OsakaSaul/scriptsold-action scan . --json
-npx github:OsakaSaul/scriptsold-action scan . --sarif scriptsold.sarif --fail-on ended
+npx scriptsold scan .
+npx scriptsold scan . --json
+npx scriptsold scan . --sarif scriptsold.sarif --fail-on ended
 ```
 
 Exit code 1 when a finding fails the build, 0 when none does, 2 when the scan could not run. `--offline` skips the end-of-life check, so nothing is sent anywhere.

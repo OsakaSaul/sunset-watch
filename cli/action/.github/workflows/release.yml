@@ -1,0 +1,47 @@
+name: Release
+
+# Publish the scriptsold CLI to npm with a provenance statement when an exact version tag (v1.2.3) is pushed.
+# The moving major tag (v0) never publishes. Auth: npm trusted publishing (GitHub OIDC), set up on npmjs.com
+# for the package "scriptsold". No token is used.
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  id-token: write # npm trusted publishing and provenance (OIDC)
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Update npm (trusted publishing needs npm 11.5 or later)
+        run: npm install -g npm@latest
+
+      - name: The tag must match package.json
+        run: |
+          v=$(node -p "require('./package.json').version")
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "::error::tag $GITHUB_REF_NAME but package.json says $v"; exit 1; }
+
+      - name: Smoke test (offline scan of a file with a dead API must exit 1)
+        run: |
+          # the URL is put together here so this file itself holds no dead API call
+          mkdir -p /tmp/t && printf 'fetch("https://nubela.co/%s/api/v2/linkedin")\n' "proxy""curl" > /tmp/t/a.js
+          set +e; node cli/bin.js scan /tmp/t --offline; c=$?; set -e
+          test "$c" = "1"
+
+      - name: Publish with provenance
+        run: npm publish --access public --provenance

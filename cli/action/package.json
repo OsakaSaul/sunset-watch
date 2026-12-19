@@ -1,6 +1,6 @@
 {
   "name": "scriptsold",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Fail the build on dead and dying APIs, ended runtimes and deprecated packages. CLI and GitHub Action.",
   "type": "module",
   "license": "MIT",

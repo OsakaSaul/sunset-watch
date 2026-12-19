@@ -73,3 +73,7 @@
 .run-fields { display: grid; grid-template-columns: minmax(7rem, 30%) 1fr; gap: 0.15rem 0.75rem; font-size: 0.85rem; margin: 0.35rem 0; }
 .run-fields dt { font-family: ui-monospace, monospace; opacity: 0.75; }
 .run-fields dd { margin: 0; word-break: break-word; }
+
+/* Row 5921: "In your build" (CLI and Action) */
+.in-ci { margin: 2.5rem 0 1.5rem; }
+.in-ci pre { overflow-x: auto; margin: 0.5rem 0; padding: 0.6rem 0.8rem; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; font-size: 0.9rem; }
