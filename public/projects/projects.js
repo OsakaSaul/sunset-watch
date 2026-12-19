@@ -56,7 +56,7 @@ function card(p) {
   if (p.check_error) box.append(el('p', { class: 'error small' }, `The last check did not finish: ${p.check_error}`));
   const c = el('p', { class: 'counts' });
   for (const k of ['ended', 'scheduled', 'vulnerable', 'deprecated', 'moved', 'behind', 'ok', 'unknown']) if (p.counts[k]) c.append(el('span', { class: `st-${k}` }, `${WORDS[k]}: ${p.counts[k]}`));
-  if (!p.items_total) c.append(el('span', { class: 'muted' }, p.checked_at ? 'Nothing found to list.' : 'Not checked yet.'));
+  if (!p.checked_at) c.append(el('span', { class: 'muted' }, 'Not checked yet.'));
   box.append(c);
   if (p.items.length) {
     const ul = el('ul', { class: 'items' });
