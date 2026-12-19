@@ -1,0 +1,160 @@
+// Scriptsold Scan v0.2.0 (row 5885): the dependency results. The page has already read the files; this sends only
+// package names and versions (8 at a time) to /scan/api/check and draws the answers. Every finding carries its source.
+import { callApi } from '/scan/lib/api.js';
+
+const MAX_CHECK = 160;
+const CHUNK = 8;
+// Rank: an ended runtime or framework first, then one ending within a year, a dead API, a deprecated package,
+// and last a package behind its latest major (not a problem by itself).
+const RANK = { runtimeEnded: 1, runtimeScheduled: 2, deadApi: 3, deprecated: 4, behind: 5 };
+const LABEL = {
+  ended: { word: 'Ended', cls: 'st-ended' },
+  scheduled: { word: 'Scheduled', cls: 'st-scheduled' },
+  moved: { word: 'Moved', cls: 'st-moved' },
+  deprecated: { word: 'Deprecated', cls: 'st-scheduled' },
+  behind: { word: 'Behind latest major', cls: 'st-behind' },
+};
+const PRODUCT_NAMES = { nodejs: 'Node.js', python: 'Python', ruby: 'Ruby', php: 'PHP', go: 'Go', 'eclipse-temurin': 'Java (Temurin)', postgresql: 'PostgreSQL', mysql: 'MySQL', mariadb: 'MariaDB', redis: 'Redis', mongodb: 'MongoDB', nginx: 'nginx', 'apache-http-server': 'Apache HTTP Server', 'alpine-linux': 'Alpine Linux', debian: 'Debian', ubuntu: 'Ubuntu', centos: 'CentOS', 'amazon-linux': 'Amazon Linux', elasticsearch: 'Elasticsearch', rabbitmq: 'RabbitMQ', react: 'React', vue: 'Vue', angular: 'Angular', angularjs: 'AngularJS', nextjs: 'Next.js', nuxt: 'Nuxt', electron: 'Electron', jquery: 'jQuery', bootstrap: 'Bootstrap', emberjs: 'Ember', django: 'Django', rails: 'Rails', laravel: 'Laravel', symfony: 'Symfony', drupal: 'Drupal', 'spring-boot': 'Spring Boot', 'spring-framework': 'Spring Framework', rust: 'Rust' };
+const ECO_NAMES = { npm: 'npm', pypi: 'PyPI', gem: 'RubyGems', composer: 'Packagist', cargo: 'crates.io', maven: 'Maven', go: 'Go' };
+
+function el(tag, attrs = {}, text) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function link(href, text, title) {
+  const a = el('a', { href, target: '_blank', rel: 'noopener', title: title || 'Opens the source in a new tab' }, text);
+  return a;
+}
+function badge(kind, extra) {
+  const l = LABEL[kind];
+  const s = el('span', { class: `st ${l.cls}` }, extra ? `${l.word} ${extra}` : l.word);
+  return s;
+}
+
+const normNpm = (n) => String(n).trim().toLowerCase();
+const normPypi = (n) => String(n).trim().toLowerCase().replace(/[-_.]+/g, '-');
+// Dead third-party API SDKs: package names Sunset Watch records for each API.
+function deadApis(manifest, watchRegistry) {
+  const out = [];
+  for (const api of watchRegistry.apis) {
+    if (!api.packages) continue;
+    for (const p of manifest.packages) {
+      const names = p.eco === 'npm' ? (api.packages.npm || []).map(normNpm) : p.eco === 'pypi' ? (api.packages.pypi || []).map(normPypi) : [];
+      if (names.includes(p.name)) out.push({ api, pkg: p });
+    }
+  }
+  return out;
+}
+
+async function checkAll(packages, runtimes, onProgress) {
+  const pk = packages.slice(0, MAX_CHECK);
+  const res = { packages: [], runtimes: [], failed: 0, skipped: Math.max(0, packages.length - MAX_CHECK), checkedOn: '' };
+  const jobs = [];
+  for (let i = 0; i < Math.max(pk.length, runtimes.length); i += CHUNK) jobs.push({ packages: pk.slice(i, i + CHUNK), runtimes: runtimes.slice(i, i + CHUNK) });
+  let done = 0;
+  const worker = async () => {
+    while (jobs.length) {
+      const job = jobs.shift();
+      const r = await callApi(window, 'POST', '/scan/api/check', job);
+      if (r.ok) { res.packages.push(...r.data.packages); res.runtimes.push(...r.data.runtimes); res.checkedOn = r.data.checked_on; } else res.failed += job.packages.length + job.runtimes.length;
+      done += 1;
+      onProgress(done);
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  return res;
+}
+
+// manifests: [{ file, kind, packages, runtimes }] -> a DOM section
+export async function dependencyResults(manifests, watchRegistry, setStatus) {
+  const section = el('section', { class: 'deps', 'aria-labelledby': 'deps-h' });
+  section.append(el('h2', { id: 'deps-h' }, 'Dependencies'));
+  const allPk = [];
+  const seenPk = new Set();
+  const allRt = [];
+  const seenRt = new Set();
+  for (const m of manifests) {
+    for (const p of m.packages) { const k = `${p.eco}:${p.name}:${p.version}`; if (!seenPk.has(k)) { seenPk.add(k); allPk.push(p); } }
+    for (const r of m.runtimes) { const k = `${r.product}:${r.version}`; if (!seenRt.has(k)) { seenRt.add(k); allRt.push(r); } }
+  }
+  const total = Math.ceil(Math.max(Math.min(allPk.length, MAX_CHECK), allRt.length) / CHUNK);
+  setStatus(`Checking ${Math.min(allPk.length, MAX_CHECK)} packages and ${allRt.length} runtimes...`);
+  const res = await checkAll(allPk, allRt, (n) => setStatus(`Checking... ${n} of ${total}`));
+  const pkInfo = new Map(res.packages.map((p) => [`${p.eco}:${p.name}:${p.version}`, p]));
+  const rtInfo = new Map(res.runtimes.map((r) => [`${r.product}:${r.version}`, r]));
+
+  // One row per finding, per file.
+  const findings = [];
+  for (const m of manifests) {
+    for (const r of m.runtimes) {
+      const i = rtInfo.get(`${r.product}:${r.version}`);
+      if (!i || !['ended', 'scheduled'].includes(i.status)) continue;
+      findings.push({ file: m.file, rank: i.status === 'ended' ? RANK.runtimeEnded : RANK.runtimeScheduled, label: i.status, what: `${PRODUCT_NAMES[r.product] || r.product} ${i.cycle}`, version: r.version, date: i.eol || '', note: `${r.from}.${i.latestCycle && i.latestCycle !== i.cycle ? ` Newest release line: ${i.latestCycle}.` : ''}`, sources: [[i.url, 'endoflife.date'], ...(i.link ? [[i.link, 'release notes']] : [])] });
+    }
+    for (const d of deadApis(m, watchRegistry)) {
+      findings.push({ file: m.file, rank: RANK.deadApi, label: d.api.status, what: `${d.pkg.name} (${d.api.name} API)`, version: d.pkg.version, date: d.api.date || '', note: d.api.summary || '', sources: [[d.api.source.url, 'vendor notice']] });
+    }
+    for (const p of m.packages) {
+      const i = pkInfo.get(`${p.eco}:${p.name}:${p.version}`);
+      if (!i || i.error) continue;
+      if (i.deprecated) findings.push({ file: m.file, rank: RANK.deprecated, label: 'deprecated', what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `${i.deprecated.message}${i.deprecated.replacement ? ` Suggested replacement: ${i.deprecated.replacement}.` : ''}`, sources: [[i.deprecated.source || i.url, ECO_NAMES[p.eco]]] });
+      else if (i.behindMajor) findings.push({ file: m.file, rank: RANK.behind, label: 'behind', what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `Latest is ${i.latest}. Not a problem by itself.`, sources: [[i.url, ECO_NAMES[p.eco]]] });
+    }
+  }
+  findings.sort((a, b) => a.rank - b.rank || String(a.date).localeCompare(String(b.date)));
+
+  const counts = `${manifests.length} file${manifests.length === 1 ? '' : 's'}: ${allPk.length} packages and ${allRt.length} runtimes or frameworks read.`;
+  section.append(el('p', { class: 'status-line' }, `${counts} ${findings.filter((f) => f.rank < 5).length} need attention, ${findings.filter((f) => f.rank === 5).length} are behind the latest major.`));
+  if (res.skipped) section.append(el('p', { class: 'muted' }, `Only the first ${MAX_CHECK} packages were checked; ${res.skipped} were left out.`));
+  if (res.failed) section.append(el('p', { class: 'muted' }, `${res.failed} could not be checked just now (a registry did not answer). Scan again in a minute.`));
+
+  // One line per problem: the same runtime named in two files (composer.json and its lock) counts once.
+  const seenTop = new Set();
+  const top = findings.filter((f) => {
+    if (f.rank >= 5) return false;
+    const k = `${f.label}|${f.what.replace(/ \d+(\.\d+)*$/, '')}`;
+    if (seenTop.has(k)) return false;
+    seenTop.add(k);
+    return true;
+  }).slice(0, 5);
+  if (top.length) {
+    section.append(el('h3', {}, `Fix ${top.length === 1 ? 'this' : `these ${top.length}`} first`));
+    const ol = el('ol', { class: 'fix-first' });
+    for (const f of top) {
+      const li = el('li');
+      li.append(badge(f.label, f.label === 'scheduled' && f.date ? `(${f.date})` : ''), document.createTextNode(` ${f.what} ${f.version} `), el('span', { class: 'muted' }, `in ${f.file}`));
+      ol.append(li);
+    }
+    section.append(ol);
+  }
+  if (!findings.length) section.append(el('p', {}, 'Nothing ended, scheduled to end, deprecated or behind its latest major among what was checked.'));
+
+  for (const m of manifests) {
+    const rows = findings.filter((f) => f.file === m.file);
+    if (!rows.length) continue;
+    section.append(el('h3', { class: 'file-h' }, m.file));
+    const wrap = el('div', { class: 'table-wrap' });
+    const table = el('table', { class: 'deps-table' });
+    const head = el('tr');
+    for (const h of ['Label', 'What', 'Version', 'Date', 'Why', 'Source']) head.append(el('th', { scope: 'col' }, h));
+    const thead = el('thead');
+    thead.append(head);
+    table.append(thead);
+    const tb = el('tbody');
+    for (const f of rows) {
+      const tr = el('tr');
+      const tdL = el('td');
+      tdL.append(badge(f.label));
+      const tdS = el('td');
+      f.sources.forEach(([href, text], i) => { if (i) tdS.append(document.createTextNode(' · ')); tdS.append(link(href, text)); });
+      tr.append(tdL, el('td', {}, f.what), el('td', { class: 'mono' }, f.version || '-'), el('td', { class: 'mono', title: f.dateNote ? 'The day the registry was checked' : 'The date the source gives' }, f.date ? `${f.dateNote ? `${f.dateNote} ` : ''}${f.date}` : '-'), el('td', {}, f.note), tdS);
+      tb.append(tr);
+    }
+    table.append(tb);
+    wrap.append(table);
+    section.append(wrap);
+  }
+  return { section, findings };
+}

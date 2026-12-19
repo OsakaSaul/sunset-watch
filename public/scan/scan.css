@@ -25,3 +25,13 @@
 .watch-email { width: 100%; box-sizing: border-box; font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
 .watch-result { flex-basis: 100%; margin: 0.25rem 0 0; }
 @media (max-width: 480px) { .finding { padding: 0.75rem; } .copy { margin-left: 0; } }
+/* row 5885: dependency results */
+.files-row { margin: 0.5rem 0; }
+.files-row input { font: inherit; max-width: 100%; }
+.deps h3 { margin: 1.25rem 0 0.5rem; }
+.fix-first li { margin: 0.35rem 0; }
+.table-wrap { overflow-x: auto; }
+.deps-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+.deps-table th, .deps-table td { text-align: left; vertical-align: top; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); }
+.deps-table td:nth-child(5) { min-width: 16rem; }
+.st-behind { color: var(--muted); }

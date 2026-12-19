@@ -1,4 +1,4 @@
-// Scriptsold Scan v0.1.0 (cc_tasks row 5884, 2026-12-19). One box that unites Resurrect (find dead and dying APIs in
+// Scriptsold Scan v0.2.0 (rows 5884-5885, 2026-12-19). One box that unites Resurrect (find dead and dying APIs in
 // pasted code, with replacement code) and Sunset Watch (an email before a shutdown).
 // The pasted code never leaves this page: detection runs here, on a copy of the Resurrect engine (public/scan/engine,
 // copied from the scriptsold repo, which stays frozen until the Kiroween results). The only request this page makes
@@ -6,6 +6,8 @@
 import { detect } from './engine/detect.js';
 import { emitJs, emitPy, emitCurl } from './engine/emit.js';
 import { callApi, loadJson } from '/scan/lib/api.js';
+import { parseManifest } from './manifests.js';
+import { dependencyResults } from './deps-ui.js';
 
 const $ = (id) => document.getElementById(id);
 let watchRegistry = null;   // Sunset Watch list: every API we track (detection + the ids "Watch this" sends)
@@ -116,22 +118,51 @@ function card(g) {
   return node;
 }
 
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
+// Everything to scan: the box (if filled) and every chosen file. Read here; nothing is uploaded.
+async function sources() {
+  const out = [];
+  const text = $('code').value;
+  if (text.trim()) out.push({ name: '', text });
+  for (const f of $('files').files || []) {
+    if (f.size > MAX_FILE_BYTES) { out.push({ name: f.name, text: '', tooBig: true }); continue; }
+    out.push({ name: f.name, text: await f.text() });
+  }
+  return out;
+}
+
 async function run(ev) {
   if (ev) ev.preventDefault();
-  const code = $('code').value;
   const out = $('findings');
   out.replaceChildren();
   $('results').hidden = false;
-  if (!code.trim()) { $('summary').textContent = 'Paste some code first.'; return; }
+  const items = await sources();
+  if (!items.length) { $('summary').textContent = 'Paste code or a dependency file, or choose files, first.'; return; }
   try { await load(); } catch { $('summary').textContent = 'The list of APIs did not load. Reload the page and try again.'; return; }
-  const groups = group(code);
-  if (!groups.length) {
-    $('summary').textContent = `No dead or dying API found among the ${watchRegistry.apis.length} we track. That is not a guarantee: only these are checked.`;
-    return;
+  const manifests = [];
+  const notes = [];
+  let code = '';
+  for (const it of items) {
+    if (it.tooBig) { notes.push(`${it.name} is over 5 MB and was skipped.`); continue; }
+    const m = parseManifest(it.name, it.text);
+    if (m) manifests.push({ file: it.name || `pasted ${m.kind}`, ...m });
+    else code += `${it.text}\n`;
   }
-  const cards = groups.map(card).filter(Boolean);
-  $('summary').textContent = `${cards.length} API${cards.length === 1 ? '' : 's'} found that shut down, will shut down or moved.`;
-  out.append(...cards);
+  const parts = [];
+  if (code.trim()) {
+    const cards = group(code).map(card).filter(Boolean);
+    parts.push(cards.length ? `${cards.length} API${cards.length === 1 ? '' : 's'} in your code shut down, will shut down or moved.` : `No dead or dying API in your code among the ${watchRegistry.apis.length} we track.`);
+    out.append(...cards);
+  }
+  $('summary').textContent = [...parts, ...notes].join(' ');
+  if (manifests.length) {
+    const status = el('p', { class: 'muted', role: 'status' });
+    out.append(status);
+    const { section } = await dependencyResults(manifests, watchRegistry, (t) => { status.textContent = t; });
+    status.remove();
+    out.append(section);
+  }
 }
 
 $('scan-form').addEventListener('submit', run);
@@ -139,4 +170,4 @@ $('example-btn').addEventListener('click', async () => {
   try { $('code').value = (await loadJson(window, '/scan/example.json')).code; } catch { return; }
   run();
 });
-$('clear-btn').addEventListener('click', () => { $('code').value = ''; $('findings').replaceChildren(); $('results').hidden = true; $('code').focus(); });
+$('clear-btn').addEventListener('click', () => { $('code').value = ''; $('files').value = ''; $('findings').replaceChildren(); $('results').hidden = true; $('code').focus(); });

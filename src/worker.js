@@ -5,6 +5,7 @@ import { confirm, changeWatches, createSessionFromLink, deleteAccount, logout, m
 import { signin, subscribe } from './api/links.js';
 import { rechecks } from './api/rechecks.js';
 import { handleBadge } from './api/badge.js';
+import { scanCheck } from './api/scan-check.js';
 import { handleUnsubscribe } from './api/unsubscribe.js';
 import { apiError, json } from './lib/http.js';
 import { formLimiter } from './lib/limits.js';
@@ -29,6 +30,8 @@ const routes = {
   'POST /api/requests': requestService,
   // Row 5884: the Scan page on scriptsold.com/scan sends "Watch this" here (same origin there, same handler).
   'POST /scan/api/subscribe': subscribe,
+  // Row 5885: the dependency check (package names and versions only; nothing stored).
+  'POST /scan/api/check': scanCheck,
 };
 
 // Row 5884: the Scan page is served on scriptsold.com/scan/* by this Worker; these two shared files keep one copy.

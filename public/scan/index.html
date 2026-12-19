@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scan your code for dead and dying APIs | Scriptsold</title>
-<meta name="description" content="Paste code. Scriptsold finds calls to APIs that shut down, are scheduled to end or moved, shows the vendor's notice and the date, gives replacement code, and can email you before a shutdown.">
+<meta name="description" content="Paste code or dependency files. Scriptsold finds APIs that shut down, end-of-life runtimes and frameworks, and deprecated packages, with dates, sources and replacement code, and can email you before a shutdown.">
 <link rel="canonical" href="https://scriptsold.com/scan/">
 <link rel="stylesheet" href="/scan/styles.css">
 <link rel="stylesheet" href="/scan/scan.css">
@@ -23,12 +23,14 @@
 </header>
 <main id="main-content">
 <h1>Scan your code for dead and dying APIs.</h1>
-<p class="sub">Paste code. Scriptsold finds calls to APIs that shut down, are scheduled to end or moved, with the date, the vendor's notice and replacement code. <span class="muted">Dependency files and a repository address come next.</span></p>
+<p class="sub">Paste code or a dependency file, or choose files. Scriptsold finds APIs that shut down, are scheduled to end or moved, runtimes and frameworks past or near end of life, and deprecated packages, each with its date and source. <span class="muted">A repository address comes next.</span></p>
 
 <form id="scan-form" class="scan" novalidate>
-<label for="code" class="field-label">Your code</label>
-<textarea id="code" rows="10" spellcheck="false" autocomplete="off" data-jump-step="1" placeholder="Paste JavaScript, TypeScript, Python or curl. It stays in your browser." title="Paste code here. Nothing you paste is sent anywhere: the scan runs in this page." aria-describedby="code-note"></textarea>
-<p id="code-note" class="muted small" title="The scan runs in this page with no network request for your code">Nothing you paste is sent anywhere: the scan runs in this page.</p>
+<label for="code" class="field-label">Your code or dependency file</label>
+<textarea id="code" rows="10" spellcheck="false" autocomplete="off" data-jump-step="1" placeholder="Paste JavaScript, TypeScript, Python or curl, or a package.json, requirements.txt, go.mod, Dockerfile..." title="Paste code or a dependency file here. Code never leaves this page." aria-describedby="code-note"></textarea>
+<p class="files-row"><label for="files" class="field-label">Or choose files</label>
+<input type="file" id="files" multiple title="package.json, package-lock.json, requirements.txt, pyproject.toml, Pipfile.lock, Gemfile.lock, composer.json or .lock, go.mod, Cargo.toml, pom.xml, build.gradle, Dockerfile, .nvmrc, .python-version, CycloneDX or SPDX JSON, or code files" aria-describedby="code-note"></p>
+<p id="code-note" class="muted small">Code you paste or choose is never sent anywhere: it is scanned in this page. Dependency files are read in this page too; to check them, only package names and version numbers go to our server, which asks the public registries and endoflife.date. Nothing is stored.</p>
 <p class="actions">
 <button type="submit" class="btn" id="scan-btn" title="Find dead and dying APIs in the pasted code" aria-label="Scan: find dead and dying APIs in the pasted code">Scan</button>
 <button type="button" class="btn-quiet" id="example-btn" title="Fill the box with a short example that calls an API that shut down" aria-label="Try an example: fill the box with a short example">Try an example</button>
@@ -64,6 +66,7 @@
 </article>
 </template>
 
+<p class="muted small">End-of-life dates from <a href="https://endoflife.date/" target="_blank" rel="noopener" title="endoflife.date: community-maintained end-of-life dates">endoflife.date</a>. Package status from npm, PyPI, RubyGems, Packagist, crates.io, the Go module proxy and Maven Central, checked once a day.</p>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
 </main>
 <script type="module" src="/scan/scan.js"></script>
