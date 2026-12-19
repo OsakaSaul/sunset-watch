@@ -123,7 +123,8 @@ export async function main(argv, log = console.log) {
   const failing = new Set(findings.filter((f) => failsBuild(f, o.failOn, o.days, todayIso)));
   const scanned = { code: code.length, manifests: manifests.length };
   const server = process.env.GITHUB_SERVER_URL || 'https://github.com';
-  const sha = process.env.GITHUB_SHA;
+  // On a pull request GITHUB_SHA is a temporary merge commit; the Action passes the head commit so links keep working.
+  const sha = process.env.SCRIPTSOLD_SHA || process.env.GITHUB_SHA;
   const fileLink = o.repo && sha ? (file, line) => `${server}/${o.repo}/blob/${sha}/${file.split('/').map(encodeURIComponent).join('/')}#L${line}` : () => null;
   if (o.sarif) writeFileSync(o.sarif, JSON.stringify(sarif(findings, { failing, todayIso }), null, 1));
   if (o.markdown) writeFileSync(o.markdown, `${markdownReport(findings, { failing, todayIso, scanned, fileLink, failOn: o.failOn, days: o.days })}\n`);

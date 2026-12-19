@@ -49,6 +49,7 @@ runs:
         SCAN_PATH: ${{ inputs.path }}
         FAIL_ON: ${{ inputs.fail-on }}
         DAYS: ${{ inputs.days }}
+        SCRIPTSOLD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       run: |
         set +e
         node "$GITHUB_ACTION_PATH/cli/bin.js" scan "$SCAN_PATH" --fail-on "$FAIL_ON" --days "$DAYS" \

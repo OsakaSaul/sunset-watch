@@ -4,7 +4,7 @@
 import { detect } from '../public/scan/engine/detect.js';
 import { kindOf, parseManifest } from '../public/scan/manifests.js';
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.1.2';
 export const SITE = 'https://scriptsold.com';
 export const CODE_EXT = /\.(m?[jt]sx?|cjs|cts|mts|py|ipynb|sh|bash|zsh|rb|php|go|java|kt|kts|cs|swift|rs|scala|ex|exs|pl|r|lua|dart|vue|svelte|astro|html?|ya?ml|tf|ini|cfg|conf)$/i;
 export const SKIP_DIR = /(^|\/)(node_modules|vendor|bower_components|third_party|site-packages|__pycache__|\.git|\.next|\.nuxt|dist|build|out|coverage|target|Pods|DerivedData|\.wrangler|\.venv|venv)(\/|$)/i;
@@ -153,7 +153,7 @@ export function markdownReport(findings, { failing, todayIso, scanned, fileLink 
     out.push(`No dead or dying APIs, ended runtimes or deprecated packages in ${scanned.code} code files and ${scanned.manifests} dependency files (${todayIso}).`);
     return out.join('\n');
   }
-  out.push(`${findings.length} finding${findings.length === 1 ? '' : 's'}, **${failing.size} failing the build** (fail on: ${failOn}${failOn !== 'ended' ? `, scheduled within ${days} days` : ''}). Read on ${todayIso}.`, '');
+  out.push(`${findings.length} finding${findings.length === 1 ? '' : 's'}, **${failing.size} failing the build** (fails on: ${failOn === 'ended' ? 'ended' : `ended, ending within ${days} days${failOn === 'deprecated' ? ', deprecated or moved' : ''}`}). Read on ${todayIso}.`, '');
   out.push('| | What | When | Where | Source | Replacement |', '|---|---|---|---|---|---|');
   const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
   for (const f of findings.slice(0, 50)) {
