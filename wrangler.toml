@@ -16,7 +16,7 @@ routes = [{ pattern = "watch.scriptsold.com", custom_domain = true }, { pattern 
 directory = "public"
 binding = "ASSETS"
 not_found_handling = "404-page"
-run_worker_first = ["/api/*", "/u/*", "/ses/*", "/badge/*", "/scan/api/*", "/scan/styles.css", "/package/styles.css", "/package/scan.css", "/scan/registry.json", "/scan/lib/api.js", "/site/*", "/repo/*", "/mcp", "/mcp/*", "/projects/api/*", "/projects/share/*", "/github", "/github/", "/github/webhook", "/github/setup", "/github/setup/done"]
+run_worker_first = ["/api/*", "/u/*", "/ses/*", "/badge/*", "/scan/api/*", "/scan/styles.css", "/package/styles.css", "/package/scan.css", "/scan/registry.json", "/scan/lib/api.js", "/site/*", "/repo/*", "/mcp", "/mcp/*", "/projects/api/*", "/projects/share/*", "/github", "/github/", "/github/webhook", "/github/setup", "/github/setup/done", "/github/fixit/webhook"]
 
 [[d1_databases]]
 binding = "DB"

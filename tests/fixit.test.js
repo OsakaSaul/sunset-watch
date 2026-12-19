@@ -255,3 +255,9 @@ test('a `return <call>.json()` keeps returning the same thing; other shapes are 
   assert.ok(p2, 'awaited JS call is rewritten');
   assert.ok(p2.changes[0].after.includes('return res.json();'), 'the owner\'s own return line stays');
 });
+
+test('wrangler: the Fix-it webhook reaches the Worker before the static files', async () => {
+  const { readFileSync } = await import('node:fs');
+  const toml = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  assert.match(/run_worker_first = \[([^\]]*)\]/.exec(toml)[1], /"\/github\/fixit\/webhook"/);
+});
