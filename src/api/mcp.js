@@ -219,7 +219,7 @@ async function rewriteCall(ctx, args) {
   if (!code.trim()) return toolError('Send the code that makes the old call in code.');
   if (code.length > MAX_CODE) return toolError('That snippet is longer than 100,000 characters. Send the part that makes the call.');
   const language = ['js', 'py', 'curl'].includes(args.language) ? args.language : 'js';
-  const { watchReg, fixReg } = await data(ctx);
+  const { watchReg, fixReg, options } = await data(ctx);
   let hits = [];
   try { hits = detect(code, watchReg); } catch { hits = []; }
   if (!hits.length) return text({ found: [], message: 'No call to a listed dead or retiring API was found in this snippet.' });
@@ -251,7 +251,9 @@ async function rewriteCall(ctx, args) {
       ...(api ? apiCard(api) : { id: apiId }),
       lines: [...g.lines].sort((a, b) => a - b),
       rewrites,
-      note: rewrites.length ? 'The code needs FOXAPIS_KEY in the environment; a free key: https://foxapis.com/trial' : 'No drop-in code for this one yet: call get_replacement for the options.',
+      // Row 5918: with no drop-in code, name what replaces it (the vendor's successor first) so the agent can move on.
+      ...(rewrites.length ? {} : { replace_with: (options.apis?.[apiId] || []).map((o) => ({ kind: o.kind, name: o.name, url: o.url, effort: o.effort || null })) }),
+      note: rewrites.length ? 'The code needs FOXAPIS_KEY in the environment; a free key: https://foxapis.com/trial' : 'No drop-in code for this one yet: replace_with lists what replaces it; get_replacement gives the fields each covers.',
     });
   }
   return text({ language, found });

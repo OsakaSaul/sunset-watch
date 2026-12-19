@@ -241,7 +241,7 @@
     ],
     "missing": [],
     "effort": "rewrite",
-    "effort_why": "a different answer shape (post.fields and expansions) and paid tiers",
+    "effort_why": "a different answer shape (post.fields and expansions) and paid tiers; X sells API access pay-per-use (each post or DM event read and each message sent is charged, per X's pricing page read on 2026-12-19)",
     "checked": "2026-12-19",
     "evidence": "x-api-endpoint-map; posts/search-recent-posts"
    }
@@ -265,7 +265,7 @@
     ],
     "missing": [],
     "effort": "rewrite",
-    "effort_why": "rules instead of track parameters, a different answer shape and paid tiers",
+    "effort_why": "rules instead of track parameters, a different answer shape and paid tiers; X sells API access pay-per-use (each post or DM event read and each message sent is charged, per X's pricing page read on 2026-12-19)",
     "checked": "2026-12-19",
     "evidence": "x-api-endpoint-map; filtered-stream/introduction"
    }
@@ -280,7 +280,7 @@
     "fields": [],
     "missing": [],
     "effort": "rewrite",
-    "effort_why": "a conversation and event model instead of the old message list",
+    "effort_why": "a conversation and event model instead of the old message list; X sells API access pay-per-use (each post or DM event read and each message sent is charged, per X's pricing page read on 2026-12-19)",
     "checked": "2026-12-19",
     "evidence": "x-api-endpoint-map; direct-messages/manage/introduction"
    }

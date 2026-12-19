@@ -875,7 +875,12 @@
           "mapping": null,
           "noEquivalentReason": "There is no web search endpoint in the FoxAPIs catalog. Follow Microsoft's own notice for what replaces it."
         }
-      ]
+      ],
+      "successor": {
+        "name": "Grounding with Bing Search (Azure AI Agents)",
+        "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/tools/bing-grounding",
+        "note": "Microsoft's retirement notice encourages customers to migrate to Grounding with Bing Search as part of Azure AI Agents. It gives search results to an AI agent, not a plain search answer; read on 2026-12-19."
+      }
     },
     {
       "id": "instagram-basic-display",
@@ -904,7 +909,12 @@
           "mapping": null,
           "noEquivalentReason": "FoxAPIs reads one public post by its address (POST /v1/social/instagram/post). It does not list a user's own media, so nothing is mapped."
         }
-      ]
+      ],
+      "successor": {
+        "name": "Instagram API with Instagram Login (or with Facebook Login)",
+        "url": "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login",
+        "note": "Meta's notice points business and creator use cases to these two. It also says there is no longer a set of Instagram APIs for consumer apps; read on 2026-12-19."
+      }
     },
     {
       "id": "reversecontact-legacy",
@@ -932,7 +942,12 @@
           "mapping": null,
           "noEquivalentReason": "FoxAPIs enrich_person needs a name and does not look people up by email. The old response layout was not verified, so no mapping is offered yet."
         }
-      ]
+      ],
+      "successor": {
+        "name": "Reverse Contact Enrich (POST /v2/enrich/persons) and People search (/v2/search/people)",
+        "url": "https://docs.reversecontact.com/changes",
+        "note": "The vendor's change log says to migrate to People search and Enrich; Enrich answers synchronously with the same input and cost. Read on 2026-12-19."
+      }
     },
     {
       "id": "reversecontact-activities",
@@ -1168,7 +1183,12 @@
           "mapping": null,
           "noEquivalentReason": "FoxAPIs has no endpoint for this. Nothing is mapped and your code is left alone."
         }
-      ]
+      ],
+      "successor": {
+        "name": "Google Sign-In and the Google People API",
+        "url": "https://developers.google.com/people",
+        "note": "Google's shutdown page advises moving to Google Sign-in and the Google People API; read on 2026-12-19."
+      }
     },
     {
       "id": "x-v11-search",
@@ -1227,7 +1247,12 @@
           "mapping": null,
           "noEquivalentReason": "FoxAPIs has no streaming endpoint. Nothing is mapped."
         }
-      ]
+      ],
+      "successor": {
+        "name": "X API v2 filtered stream",
+        "url": "https://docs.x.com/x-api/posts/filtered-stream/introduction",
+        "note": "The 14 March 2023 changelog entry says developers can use the filtered stream endpoint in the X API v2. No removal date for v1.1 was published."
+      }
     },
     {
       "id": "x-v11-legacy-dm",
@@ -1257,7 +1282,12 @@
           "mapping": null,
           "noEquivalentReason": "FoxAPIs has no direct message endpoint. Nothing is mapped."
         }
-      ]
+      ],
+      "successor": {
+        "name": "X Direct Message endpoints (X API v2 Direct Messages today)",
+        "url": "https://docs.x.com/x-api/direct-messages/manage/introduction",
+        "note": "The 17 September 2018 changelog entry links a page of replacements: the Direct Message events endpoints. X's Direct Message API today is the v2 one, paid per use (per DM event read and per message sent, on X's pricing page, 2026-12-19)."
+      }
     },
     {
       "id": "x-v11-help-configuration",
@@ -1314,7 +1344,12 @@
           "mapping": null,
           "noEquivalentReason": "FoxAPIs reads one Instagram post by its address (POST /v1/social/instagram/post). That is not the same call as the old user and tag listings, so nothing is mapped."
         }
-      ]
+      ],
+      "successor": {
+        "name": "Instagram Platform API (Graph API)",
+        "url": "https://developers.facebook.com/docs/instagram-platform",
+        "note": "Meta's notice told developers to rely on the Instagram Basic Display API and the Instagram Graph API. Basic Display itself ended on 4 December 2024, so the Graph API side (now the Instagram Platform) is what remains; read on 2026-12-19."
+      }
     },
     {
       "id": "crunchbase-v3",

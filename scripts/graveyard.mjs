@@ -1,3 +1,4 @@
+// v1.1 (row 5918, 2026-12-19): the held reason for an entry without a date no longer says "moved into another product" (X and Pinterest only deprecated).
 // Row 5895: the API graveyard. One sourced page per dead or dying API that passes the quality rule, a hub that also
 // lists the ones held back (with the reason), one /<vendor>-alternative page per vendor with a published entry, and
 // a calendar (/sunset-calendar.ics) and feed (/sunset-calendar.rss) of the published entries.
@@ -44,7 +45,7 @@ export function selectEntries(full, browser, checks, todayIso) {
     const reason =
       !c || !(c.live || c.archived) ? 'the notice link did not answer and has no archived copy'
         : b.source.official !== true ? 'the source is not the vendor\'s own notice'
-          : !b.date ? 'no date was published (moved into another product)'
+          : !b.date ? 'the vendor published no end date (it deprecated it or moved it, without a switch-off day)'
             : b.status === 'scheduled' && b.date < todayIso ? `the announced end date (${b.date}) has passed and the shutdown is not confirmed yet`
               : !mapped.length && !b.successor ? 'no replacement is recorded yet'
                 : null;

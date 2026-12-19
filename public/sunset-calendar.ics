@@ -88,6 +88,29 @@ URL:https://watch.scriptsold.com/graveyard/google-custom-search/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:graveyard-reversecontact-legacy@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20261013
+DTEND;VALUE=DATE:20261014
+SUMMARY:Reverse Contact legacy person routes: shut down
+DESCRIPTION:Official notice: https://docs.reversecontact.com/changes\nDetai
+ ls: https://watch.scriptsold.com/graveyard/reversecontact-legacy/
+URL:https://watch.scriptsold.com/graveyard/reversecontact-legacy/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-bing-search@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20250811
+DTEND;VALUE=DATE:20250812
+SUMMARY:Bing Search APIs: shut down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/lifecycle/an
+ nouncements/bing-search-api-retirement\nDetails: https://watch.scriptsold.
+ com/graveyard/bing-search/
+URL:https://watch.scriptsold.com/graveyard/bing-search/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:graveyard-proxycurl@watch.scriptsold.com
 DTSTAMP:20261219T000000Z
 DTSTART;VALUE=DATE:20250704
@@ -96,6 +119,18 @@ SUMMARY:Proxycurl: shut down
 DESCRIPTION:Official notice: https://nubela.co/blog/goodbye-proxycurl/\nDet
  ails: https://watch.scriptsold.com/graveyard/proxycurl/
 URL:https://watch.scriptsold.com/graveyard/proxycurl/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-instagram-basic-display@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20241204
+DTEND;VALUE=DATE:20241205
+SUMMARY:Instagram Basic Display API: shut down
+DESCRIPTION:Official notice: https://developers.facebook.com/blog/post/2024
+ /09/04/update-on-instagram-basic-display-api\nDetails: https://watch.scrip
+ tsold.com/graveyard/instagram-basic-display/
+URL:https://watch.scriptsold.com/graveyard/instagram-basic-display/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -119,6 +154,40 @@ SUMMARY:Crunchbase API v3.1: shut down
 DESCRIPTION:Official notice: https://data.crunchbase.com/docs/api-release-h
  istory\nDetails: https://watch.scriptsold.com/graveyard/crunchbase-v3/
 URL:https://watch.scriptsold.com/graveyard/crunchbase-v3/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-instagram-legacy-api@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20200629
+DTEND;VALUE=DATE:20200630
+SUMMARY:Instagram API Platform (legacy\, api.instagram.com/v1): shut down
+DESCRIPTION:Official notice: https://developers.facebook.com/blog/post/2020
+ /03/10/final-reminder-Instagram-legacy-api-platform-disabled-mar-31/\nDeta
+ ils: https://watch.scriptsold.com/graveyard/instagram-legacy-api/
+URL:https://watch.scriptsold.com/graveyard/instagram-legacy-api/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-google-plus-api@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20190307
+DTEND;VALUE=DATE:20190308
+SUMMARY:Google+ API: shut down
+DESCRIPTION:Official notice: https://developers.google.com/+/api-shutdown\n
+ Details: https://watch.scriptsold.com/graveyard/google-plus-api/
+URL:https://watch.scriptsold.com/graveyard/google-plus-api/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-x-v11-legacy-dm@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20180917
+DTEND;VALUE=DATE:20180918
+SUMMARY:X API v1.1 legacy Direct Message endpoints: shut down
+DESCRIPTION:Official notice: https://docs.x.com/changelog\nDetails: https:/
+ /watch.scriptsold.com/graveyard/x-v11-legacy-dm/
+URL:https://watch.scriptsold.com/graveyard/x-v11-legacy-dm/
 TRANSP:TRANSPARENT
 END:VEVENT
 END:VCALENDAR

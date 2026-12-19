@@ -270,6 +270,32 @@
   ],
   "bing-search": [
    {
+    "kind": "successor",
+    "name": "Grounding with Bing Search (Azure AI Agents)",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/tools/bing-grounding",
+    "covers": "Microsoft's retirement notice encourages customers to migrate to Grounding with Bing Search as part of Azure AI Agents. It gives search results to an AI agent, not a plain search answer; read on 2026-12-19.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   },
+   {
+    "kind": "open-source",
+    "name": "SearXNG",
+    "url": "https://github.com/searxng/searxng",
+    "covers": "A metasearch engine you host yourself; its /search address returns results as JSON.",
+    "input": "q and format=json, on your own instance",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "rewrite",
+    "effort_why": "you run your own instance and turn on the json format in settings.yml",
+    "checked": "2026-12-19"
+   },
+   {
     "kind": "vendor",
     "name": "Brave Search API (Web Search)",
     "url": "https://api-dashboard.search.brave.com/app/documentation/web-search/get-started",
@@ -286,19 +312,6 @@
     "compared": true,
     "effort": "small change",
     "effort_why": "same input (a query); a different host, auth header and field names (title, url, description instead of name, url, snippet)",
-    "checked": "2026-12-19"
-   },
-   {
-    "kind": "open-source",
-    "name": "SearXNG",
-    "url": "https://github.com/searxng/searxng",
-    "covers": "A metasearch engine you host yourself; its /search address returns results as JSON.",
-    "input": "q and format=json, on your own instance",
-    "fields": [],
-    "missing": [],
-    "compared": false,
-    "effort": "rewrite",
-    "effort_why": "you run your own instance and turn on the json format in settings.yml",
     "checked": "2026-12-19"
    }
   ],
@@ -455,7 +468,21 @@
     "checked": "2026-12-19"
    }
   ],
-  "google-plus-api": [],
+  "google-plus-api": [
+   {
+    "kind": "successor",
+    "name": "Google Sign-In and the Google People API",
+    "url": "https://developers.google.com/people",
+    "covers": "Google's shutdown page advises moving to Google Sign-in and the Google People API; read on 2026-12-19.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
   "x-v11-search": [
    {
     "kind": "successor",
@@ -476,7 +503,7 @@
     "missing": [],
     "compared": true,
     "effort": "rewrite",
-    "effort_why": "a different answer shape (post.fields and expansions) and paid tiers",
+    "effort_why": "a different answer shape (post.fields and expansions) and paid tiers; X sells API access pay-per-use (each post or DM event read and each message sent is charged, per X's pricing page read on 2026-12-19)",
     "checked": "2026-12-19"
    }
   ],
@@ -500,7 +527,7 @@
     "missing": [],
     "compared": true,
     "effort": "rewrite",
-    "effort_why": "rules instead of track parameters, a different answer shape and paid tiers",
+    "effort_why": "rules instead of track parameters, a different answer shape and paid tiers; X sells API access pay-per-use (each post or DM event read and each message sent is charged, per X's pricing page read on 2026-12-19)",
     "checked": "2026-12-19"
    }
   ],
@@ -515,7 +542,7 @@
     "missing": [],
     "compared": false,
     "effort": "rewrite",
-    "effort_why": "a conversation and event model instead of the old message list",
+    "effort_why": "a conversation and event model instead of the old message list; X sells API access pay-per-use (each post or DM event read and each message sent is charged, per X's pricing page read on 2026-12-19)",
     "checked": "2026-12-19"
    }
   ],
