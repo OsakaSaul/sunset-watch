@@ -121,3 +121,10 @@ test('the seal opens only with the same APP_SECRET', async () => {
   assert.deepEqual(await unseal('secret-one-not-real', s), { pem: 'p', webhook_secret: 'w' });
   await assert.rejects(unseal('secret-two-not-real', s));
 });
+
+test('both setup paths reach the Worker before the static 404 page', async () => {
+  const { readFileSync } = await import('node:fs');
+  const toml = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  const first = /run_worker_first = \[([^\]]*)\]/.exec(toml)[1];
+  for (const p of ['/github', '/github/', '/github/webhook', '/github/setup', '/github/setup/done']) assert.ok(first.includes(`"${p}"`), p);
+});
