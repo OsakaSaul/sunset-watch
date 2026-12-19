@@ -368,7 +368,7 @@ export async function mcp(ctx, request) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (request.method === 'GET') {
     // No server-to-client stream: a GET is answered with 405 (Streamable HTTP lets a server decline it).
-    return new Response(JSON.stringify({ name: 'scriptsold', mcp: 'POST JSON-RPC to this address', docs: 'https://scriptsold.com/scan/#mcp' }), { status: 405, headers: { ...CORS, allow: 'POST', 'content-type': 'application/json' } });
+    return new Response(JSON.stringify({ name: 'scriptsold', mcp: 'POST JSON-RPC to this address', docs: 'https://scriptsold.com/scan/' }), { status: 405, headers: { ...CORS, allow: 'POST', 'content-type': 'application/json' } });
   }
   if (request.method !== 'POST') return reply(rpcError(null, -32600, 'Use POST'), 405);
   const raw = await request.text();
