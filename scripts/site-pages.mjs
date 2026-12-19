@@ -80,7 +80,7 @@ ${heading ? `<h1>${esc(heading)}</h1>\n` : ''}${body}
 </main>
 <footer>
 <p class="disclaimer">${esc(DISCLAIMER)}</p>
-<p>${link('/privacy', 'Privacy', 'What Sunset Watch stores and for how long')} · ${link('/about', 'About', 'How Sunset Watch works and where its facts come from')} · ${link('/calendar.ics', 'Add to calendar', 'Subscribe to every announced API shutdown date in your calendar app (iCal)')} · ${link(`mailto:${CONTACT}`, CONTACT, 'Write to the person who runs Sunset Watch')}</p>
+<p>${link('/privacy', 'Privacy', 'What Sunset Watch stores and for how long')} · ${link('/about', 'About', 'How Sunset Watch works and where its facts come from')} · ${link('/calendar.ics', 'Add to calendar', 'Subscribe to every announced API shutdown date in your calendar app (iCal)')} · ${link(`mailto:${CONTACT}`, CONTACT, 'Write to the person who runs Sunset Watch')} · ${link('https://glama.ai/mcp/connectors/io.github.OsakaSaul/scriptsold', 'Listed on Glama', 'The Scriptsold MCP server on Glama, the directory of MCP servers')}</p>
 </footer>
 ${dialogs()}
 ${more ? `${moreDialog()}\n` : ''}<script type="module" src="${esc(script)}"></script>
