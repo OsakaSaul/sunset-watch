@@ -23,7 +23,7 @@
 </header>
 <main id="main-content">
 <h1>Scan your code for dead and dying APIs.</h1>
-<p class="sub">Paste code or a dependency file, or choose files. Scriptsold finds APIs that shut down, are scheduled to end or moved, runtimes and frameworks past or near end of life, and deprecated packages, each with its date and source. Or enter a website address to check the libraries and server versions it shows.</p>
+<p class="sub">Paste code or a dependency file, or choose files. Scriptsold finds APIs that shut down, are scheduled to end or moved, runtimes and frameworks past or near end of life, and deprecated packages, each with its date and source. Or paste a public GitHub address to scan a whole repository, or enter a website address to check the libraries and server versions it shows.</p>
 
 <form id="scan-form" class="scan" novalidate>
 <label for="code" class="field-label">Your code or dependency file</label>
@@ -32,6 +32,9 @@
 <input type="file" id="files" multiple title="package.json, package-lock.json, requirements.txt, pyproject.toml, Pipfile.lock, Gemfile.lock, composer.json or .lock, go.mod, Cargo.toml, pom.xml, build.gradle, Dockerfile, .nvmrc, .python-version, CycloneDX or SPDX JSON, or code files" aria-describedby="code-note"></p>
 <p class="files-row"><label for="site" class="field-label">Or a website address</label>
 <input type="text" id="site" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com" title="We read that one public page and its own scripts and stylesheets, following robots.txt. The result gets a shareable page that search engines do not index." class="site-input"></p>
+<p class="repo-row"><label for="repo" class="field-label">Or paste a public GitHub URL</label>
+<input type="url" id="repo" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/owner/repository" title="A public GitHub repository. Your browser reads it straight from GitHub; only the package names and versions in its dependency files reach our server. No sign-up." aria-describedby="repo-note"></p>
+<p id="repo-note" class="muted small">A repository scan reads only public code you point at, in your browser, straight from GitHub. Up to 800 code files and 40 dependency files.</p>
 <p id="code-note" class="muted small">Code you paste or choose is never sent anywhere: it is scanned in this page. Dependency files are read in this page too; to check them, only package names and version numbers go to our server, which asks the public registries and endoflife.date. Nothing is stored. A website scan reads one public page (robots.txt respected) and keeps the result for its shareable page; one new website scan a day per network.</p>
 <p class="actions">
 <button type="submit" class="btn" id="scan-btn" title="Find dead and dying APIs in the pasted code" aria-label="Scan: find dead and dying APIs in the pasted code">Scan</button>

@@ -8,6 +8,7 @@ import { handleBadge } from './api/badge.js';
 import { scanCheck } from './api/scan-check.js';
 import { siteScan } from './api/site-scan.js';
 import { sitePage } from './api/site-page.js';
+import { scanVulns } from './api/scan-vulns.js';
 import { handleUnsubscribe } from './api/unsubscribe.js';
 import { apiError, json } from './lib/http.js';
 import { formLimiter } from './lib/limits.js';
@@ -36,7 +37,30 @@ const routes = {
   'POST /scan/api/check': scanCheck,
   // Row 5886: the website scan and its shareable page /site/<domain>.
   'POST /scan/api/site': siteScan,
+  // Row 5894: known vulnerabilities (OSV.dev + CISA KEV) for exact package versions; names and versions only.
+  'POST /scan/api/vulns': scanVulns,
 };
+
+// Row 5894: the Scan page may read a public GitHub repository in the browser (file list from api.github.com, files from
+// raw.githubusercontent.com), so its pages allow those two hosts and nothing else. Same policy as public/_headers /scan/*.
+const SCAN_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+const REPO_PATH = /^\/repo\/([A-Za-z0-9_.-]{1,100})\/([A-Za-z0-9_.-]{1,100})\/?$/;
+
+// scriptsold.com/repo/<owner>/<repo>: the Scan page, which scans that repository on load. A share link, not indexed.
+async function repoPage(ctx, request) {
+  const u2 = new URL(request.url);
+  u2.pathname = '/scan/';
+  const asset = await ctx.env.ASSETS.fetch(new Request(u2.toString(), { method: 'GET', headers: request.headers }));
+  if (!asset.ok) return asset;
+  const headers = new Headers(asset.headers);
+  headers.set('content-security-policy', SCAN_CSP);
+  headers.set('x-robots-tag', 'noindex');
+  headers.set('cache-control', 'public, max-age=0, must-revalidate');
+  headers.set('referrer-policy', 'no-referrer');
+  headers.set('x-content-type-options', 'nosniff');
+  headers.set('x-frame-options', 'DENY');
+  return new Response(request.method === 'HEAD' ? null : asset.body, { status: 200, headers });
+}
 
 // Row 5884: the Scan page is served on scriptsold.com/scan/* by this Worker; these two shared files keep one copy.
 const SCAN_ALIASES = { '/scan/styles.css': '/styles.css', '/scan/registry.json': '/registry.json', '/scan/lib/api.js': '/lib/api.js' };
@@ -56,6 +80,8 @@ export async function handle(ctx, request) {
     }
     const site = /^\/site\/([^/]+)\/?$/.exec(path);
     if (site && (request.method === 'GET' || request.method === 'HEAD')) return await sitePage(ctx, request, decodeURIComponent(site[1]));
+    if (REPO_PATH.test(path) && ctx.env.ASSETS && (request.method === 'GET' || request.method === 'HEAD')) return await repoPage(ctx, request);
+    if (path.startsWith('/repo/')) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
     const b = /^\/badge\/([^/]+)\/([^/]+)\.svg$/.exec(path);
     if (b && (request.method === 'GET' || request.method === 'HEAD')) return await handleBadge(ctx, request, decodeURIComponent(b[1]), decodeURIComponent(b[2]));
     const u = /^\/u\/([^/]+)(?:\/(.+))?$/.exec(path);

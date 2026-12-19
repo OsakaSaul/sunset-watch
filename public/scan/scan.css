@@ -40,3 +40,11 @@
 .st-current { color: var(--ok); }
 .deps-table td.evidence { max-width: 22rem; word-break: break-all; }
 .deps-table td.evidence code { font-size: 0.78rem; }
+/* Row 5894: repository scan */
+.repo-row { margin: 0.5rem 0; }
+.repo-row input { font: inherit; width: 100%; max-width: 42rem; box-sizing: border-box; padding: 0.45rem 0.6rem; display: block; margin-top: 0.25rem; }
+.repo-share { margin: 1rem 0; }
+.repo-share a { word-break: break-all; }
+.repo-watch { display: block; }
+.repo-watch .watch-email { display: block; margin: 0.25rem 0 0.5rem; max-width: 24rem; width: 100%; box-sizing: border-box; }
+.finding-where a { word-break: break-all; }

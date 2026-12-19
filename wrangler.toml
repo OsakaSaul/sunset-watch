@@ -6,14 +6,14 @@ main = "src/worker.js"
 compatibility_date = "2026-11-30"
 workers_dev = true
 # Row 5884 (2026-12-19): scriptsold.com/scan* is served here too, so the Scan page lives on scriptsold.com while the
-# scriptsold Pages project stays frozen until the Kiroween results.
-routes = [{ pattern = "watch.scriptsold.com", custom_domain = true }, { pattern = "scriptsold.com/scan*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/site/*", zone_name = "scriptsold.com" }]
+# scriptsold Pages project stays frozen until the Kiroween results. Row 5894: scriptsold.com/repo/<owner>/<repo> share links too.
+routes = [{ pattern = "watch.scriptsold.com", custom_domain = true }, { pattern = "scriptsold.com/scan*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/site/*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/repo/*", zone_name = "scriptsold.com" }]
 
 [assets]
 directory = "public"
 binding = "ASSETS"
 not_found_handling = "404-page"
-run_worker_first = ["/api/*", "/u/*", "/ses/*", "/badge/*", "/scan/api/*", "/scan/styles.css", "/scan/registry.json", "/scan/lib/api.js", "/site/*"]
+run_worker_first = ["/api/*", "/u/*", "/ses/*", "/badge/*", "/scan/api/*", "/scan/styles.css", "/scan/registry.json", "/scan/lib/api.js", "/site/*", "/repo/*"]
 
 [[d1_databases]]
 binding = "DB"
