@@ -47,7 +47,11 @@ test('runtime: release-line distance; breaking changes unknown', () => {
   assert.equal(n16.band, 'more');
   assert.equal(n16.breaking, null);
   assert.match(n16.reasons[0], /9 major release lines behind \(16 to 25\)/);
-  assert.equal(estimateRuntime({ product: 'python', version: '3.8', latestCycle: '3.13', status: 'ended' }, TODAY).band, 'under 1 h');   // same major
+  const py = estimateRuntime({ product: 'python', version: '3.8', latestCycle: '3.15', status: 'ended' }, TODAY);   // same major: minor lines
+  assert.equal(py.band, '1-2 days');
+  assert.match(py.reasons[0], /7 minor release lines behind \(3\.8 to 3\.15\)/);
+  assert.equal(estimateRuntime({ product: 'python', version: '3.13', latestCycle: '3.15', status: 'scheduled' }, TODAY).band, 'under 1 h');
+  assert.match(estimateRuntime({ product: 'python', version: '3.15', latestCycle: '3.15', status: 'scheduled' }, TODAY).reasons[0], /already on the newest/);
   assert.match(estimateRuntime({ product: 'ubuntu', version: 'focal', latestCycle: 'noble', status: 'ended' }, TODAY).reasons[0], /not numbered/);
   assert.match(estimateLine(n16), /Breaking changes: unknown \(no changelog held\)/);
 });
@@ -57,6 +61,9 @@ test('package: deprecated 1-4 h, behind under 1 h or 1-4 h by distance; always o
   assert.equal(estimatePackage({ status: 'behind', version: '4.1.0', latest: '5.0.1' }).band, 'under 1 h');
   assert.equal(estimatePackage({ status: 'behind', version: '2.0.0', latest: '5.0.1' }).band, '1-4 h');
   assert.equal(estimatePackage({ status: 'behind', version: '1', latest: '2' }).oldButWorking, true);
+  const zero = estimatePackage({ status: 'behind', version: '0.0.18', latest: '0.1.0.post2' });
+  assert.match(zero.reasons[0], /^1 minor version behind \(0\.0\.18 to 0\.1\.0\.post2\)$/);
+  assert.equal(estimatePackage({ status: 'behind', version: '0.2.0', latest: '0.7.1' }).band, '1-4 h');
 });
 
 test('project total: hour ranges add up and say what must move now', () => {

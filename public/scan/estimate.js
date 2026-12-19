@@ -9,11 +9,22 @@ export const BANDS = [
   { id: 'more', label: 'more', lo: 16, hi: null },
 ];
 // The tooltip text: the rules, in full.
-export const RULES = 'How the estimate is made (rules and counts, nothing guessed): an API starts at under 1 h when drop-in code or a "small change" replacement exists, at 1-4 h when the replacement is a rewrite or none is on record. A runtime starts at under 1 h within its release line, 1-4 h one major line behind, 1-2 days two to four behind, more beyond. A package starts at under 1 h (newer major) or 1-4 h (deprecated). Then one band more for 3+ call lines or 2+ files, two more for 10+ lines or 5+ files, and one more when fields the old API returned have no equivalent. Breaking changes are listed only from data we hold; otherwise they say unknown.';
+export const RULES = 'How the estimate is made (rules and counts, nothing guessed): an API starts at under 1 h when drop-in code or a "small change" replacement exists, at 1-4 h when the replacement is a rewrite or none is on record. A runtime starts at under 1 h on its newest line, 1-4 h one major line behind, 1-2 days two to four behind, more beyond; when only the minor line differs (Python 3.8 to 3.15), under 1 h for one or two lines, 1-4 h for three to six, 1-2 days beyond. A package starts at under 1 h (one major behind; for 0.x versions a minor step counts as a major) or 1-4 h (two or more behind, or deprecated). Then one band more for 3+ call lines or 2+ files, two more for 10+ lines or 5+ files, and one more when fields the old API returned have no equivalent. Breaking changes are listed only from data we hold; otherwise they say unknown.';
 
 const clampBand = (i) => BANDS[Math.max(0, Math.min(BANDS.length - 1, i))];
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const major = (v) => { const m = /^v?(\d+)/.exec(String(v ?? '').trim()); return m ? Number(m[1]) : null; };
+const parts = (v) => { const m = /^v?(\d+)(?:\.(\d+))?/.exec(String(v ?? '').trim()); return m ? [Number(m[1]), m[2] === undefined ? null : Number(m[2])] : null; };
+// The distance between two versions: in major lines, or in minor lines when the major is the same (Python 3.8 to 3.15;
+// 0.x packages, where a minor step is a breaking one). null when either is not numbered.
+export function distance(from, to) {
+  const a = parts(from);
+  const b = parts(to);
+  if (!a || !b) return null;
+  if (b[0] !== a[0]) return { n: Math.max(0, b[0] - a[0]), unit: 'major' };
+  if (a[1] === null || b[1] === null) return { n: 0, unit: 'major' };
+  return { n: Math.max(0, b[1] - a[1]), unit: 'minor' };
+}
+const lines = (d, what) => `${plural(d.n, `${d.unit} ${what}`)} behind`;
 
 // Call sites -> extra bands. sites = { files, lines } or null when not counted.
 function siteStep(sites, what = 'call') {
@@ -59,14 +70,13 @@ export function estimateApi({ status, date, sites = null, options = [], dropIn =
 // A runtime or framework version. latestCycle: the newest release line (from endoflife.date).
 export function estimateRuntime({ product, version, latestCycle, status, eol }, todayIso) {
   const reasons = [];
-  const a = major(version);
-  const b = major(latestCycle);
+  const d = distance(version, latestCycle);
   let i;
-  if (a === null || b === null) { i = 1; reasons.push('release lines are not numbered, so the distance is not counted: 1-4 h to start'); }
+  if (!d) { i = 1; reasons.push('release lines are not numbered, so the distance is not counted: 1-4 h to start'); }
+  else if (d.n === 0) { i = 0; reasons.push(`already on the newest release line (${latestCycle})`); }
   else {
-    const d = Math.max(0, b - a);
-    i = d === 0 ? 0 : d === 1 ? 1 : d <= 4 ? 2 : 3;
-    reasons.push(d === 0 ? `already on the newest release line (${latestCycle})` : `${plural(d, 'major release line')} behind (${version} to ${latestCycle})`);
+    i = d.unit === 'major' ? (d.n === 1 ? 1 : d.n <= 4 ? 2 : 3) : d.n <= 2 ? 0 : d.n <= 6 ? 1 : 2;
+    reasons.push(`${lines(d, 'release line')} (${version} to ${latestCycle})`);
   }
   const breaking = null;   // unknown: no changelog held
   const ended = status === 'ended' || (eol && todayIso && eol <= todayIso);
@@ -82,11 +92,10 @@ export function estimatePackage({ status, version, latest, replacement = null, s
   let i;
   if (status === 'deprecated') { i = 1; reasons.push(replacement ? `deprecated; the maintainer names ${replacement} instead` : 'deprecated; no replacement named by the maintainer'); }
   else {
-    const a = major(version);
-    const b = major(latest);
-    const d = a !== null && b !== null ? Math.max(0, b - a) : null;
-    i = d !== null && d >= 2 ? 1 : 0;
-    reasons.push(d === null ? 'newer major available' : `${plural(d, 'major version')} behind (${version} to ${latest})`);
+    const d = distance(version, latest);
+    const n = d ? (d.unit === 'major' || parts(version)[0] === 0 ? d.n : 0) : null;
+    i = n !== null && n >= 2 ? 1 : 0;
+    reasons.push(!d ? 'newer major available' : `${lines(d, 'version')} (${version} to ${latest})`);
   }
   const s = siteStep(sites, 'import');
   i += s.step;
