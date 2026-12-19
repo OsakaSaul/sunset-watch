@@ -58,7 +58,7 @@ test('vendor-risk: first look is a baseline; a rise warns every watching project
   await vendorRiskJob.run(t.ctx);
   assert.equal(state.calls.length, 1, 'one lookup for the vendor, whatever the number of projects');
   assert.equal(state.calls[0].auth, 'Bearer internal-test-key');
-  assert.deepEqual(state.calls[0].body, { domain: 'stripe.com', company: 'Stripe' });
+  assert.deepEqual(state.calls[0].body, { domain: 'stripe.com' });
   assert.equal(t.db.rows('SELECT id FROM project_changes').length, 0, 'the first look sets the baseline only');
   assert.equal(await vendorRiskJob.due(t.ctx), false, 'not again inside the week');
   // a week later, still 0 signs: nothing

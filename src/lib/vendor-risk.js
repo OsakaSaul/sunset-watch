@@ -79,8 +79,9 @@ export async function lookupVendor(ctx, v) {
   const key = ctx.env.FOXAPIS_INTERNAL_KEY;
   if (!key) return { http: 0, credits: 0, error: 'no key' };
   let r;
+  // Domain only: sent with a company name, vendor_risk asked to choose between companies (live check 2026-12-19).
   try {
-    r = await ctx.fetch(VENDOR_API, { method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'user-agent': 'scriptsold-projects/0.1 (+https://scriptsold.com/projects/)' }, body: JSON.stringify({ domain: v.domain, company: v.company }), signal: AbortSignal.timeout(25000) });
+    r = await ctx.fetch(VENDOR_API, { method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'user-agent': 'scriptsold-projects/0.1 (+https://scriptsold.com/projects/)' }, body: JSON.stringify({ domain: v.domain }), signal: AbortSignal.timeout(25000) });
   } catch { return { http: 0, credits: 0, error: 'FoxAPIs did not answer' }; }
   const credits = Number(r.headers.get('x-credits-charged')) || 0;
   const body = await r.json().catch(() => null);
