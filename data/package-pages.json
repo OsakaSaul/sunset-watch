@@ -1,0 +1,223 @@
+{
+ "_about": "Row 5929: the editorial half of the 'is <package> deprecated?' pages. The facts (notice, dates, downloads, vulnerabilities) come from data/package-facts.json, written by scripts/package-facts.mjs. Every 'why' line here was checked against the registry on 2026-12-19 (the dependency named really depends on the package in the versions named).",
+ "pages": [
+  {
+   "eco": "npm", "name": "request",
+   "notice_link": "https://github.com/request/request/issues/3142",
+   "why": "Old builds of many tools still pull it in. request-promise and request-promise-native are deprecated with it, for the same reason.",
+   "replacements": [
+    { "name": "fetch (built in)", "href": "https://nodejs.org/api/globals.html#fetch", "line": "Built into Node.js 18 and later. No package to install." },
+    { "name": "undici", "href": "https://www.npmjs.com/package/undici", "line": "The HTTP client behind Node's own fetch, for pooling and finer control." },
+    { "name": "axios", "href": "https://www.npmjs.com/package/axios", "line": "Promise-based client with interceptors, for both Node and the browser." }
+   ],
+   "before": "const request = require('request');\nrequest({ url, json: true }, (err, res, body) => {\n  if (err) throw err;\n  console.log(body.name);\n});",
+   "after": "// Node.js 18 and later: no package needed\nconst res = await fetch(url);\nif (!res.ok) throw new Error(`HTTP ${res.status}`);\nconst body = await res.json();\nconsole.log(body.name);"
+  },
+  {
+   "eco": "npm", "name": "node-sass",
+   "why": "node-sass is a native addon: its last release ships prebuilt binaries only for the Node.js versions of 2023, and on newer ones it tries to compile itself, which needs a C++ build toolchain.",
+   "replacements": [
+    { "name": "sass", "href": "https://www.npmjs.com/package/sass", "line": "Dart Sass compiled to JavaScript. The one the deprecation notice names first." },
+    { "name": "sass-embedded", "href": "https://www.npmjs.com/package/sass-embedded", "line": "The same compiler run as a native binary, faster on large projects." }
+   ],
+   "before": "npm install --save-dev node-sass\n\nconst sass = require('node-sass');\nconst result = sass.renderSync({ file: 'style.scss' });\nconsole.log(result.css.toString());",
+   "after": "npm uninstall node-sass\nnpm install --save-dev sass\n\nconst sass = require('sass');\nconst result = sass.compile('style.scss');\nconsole.log(result.css);"
+  },
+  {
+   "eco": "npm", "name": "tslint",
+   "notice_link": "https://github.com/palantir/tslint/issues/4534",
+   "why": "Projects started before 2020 often still run it from a tslint.json file.",
+   "replacements": [
+    { "name": "eslint with typescript-eslint", "href": "https://typescript-eslint.io/getting-started/", "line": "The replacement the TSLint team named: ESLint with TypeScript rules." },
+    { "name": "Biome", "href": "https://www.npmjs.com/package/@biomejs/biome", "line": "A single fast linter and formatter that reads TypeScript directly." }
+   ],
+   "before": "// tslint.json\n{\n  \"extends\": \"tslint:recommended\"\n}",
+   "after": "npm uninstall tslint\nnpm install --save-dev eslint @eslint/js typescript-eslint\n\n// eslint.config.mjs\nimport eslint from '@eslint/js';\nimport tseslint from 'typescript-eslint';\nexport default tseslint.config(eslint.configs.recommended, tseslint.configs.recommended);"
+  },
+  {
+   "eco": "npm", "name": "inflight",
+   "why": "You almost never install it yourself: glob 7 and 8 depend on it, and glob 9 and later do not. Updating glob (or the tool that pulls in an old glob, such as an old rimraf) removes it.",
+   "replacements": [
+    { "name": "glob 9 or later", "href": "https://www.npmjs.com/package/glob", "line": "If inflight arrives through glob, as it usually does, update glob." },
+    { "name": "lru-cache", "href": "https://www.npmjs.com/package/lru-cache", "line": "What the notice itself suggests for coalescing async requests by key." },
+    { "name": "A Map of pending promises", "href": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map", "line": "A few lines of your own code, shown below." }
+   ],
+   "before": "const inflight = require('inflight');\nfunction load(key, cb) {\n  cb = inflight(key, cb);\n  if (!cb) return;\n  fetchIt(key, cb);\n}",
+   "after": "const pending = new Map();\nfunction load(key) {\n  if (!pending.has(key)) {\n    pending.set(key, fetchIt(key).finally(() => pending.delete(key)));\n  }\n  return pending.get(key);\n}"
+  },
+  {
+   "eco": "npm", "name": "@babel/polyfill",
+   "notice_link": "https://babeljs.io/docs/en/babel-polyfill",
+   "why": "Babel 7 setups from before 2020 imported it at the top of the entry file.",
+   "replacements": [
+    { "name": "core-js", "href": "https://www.npmjs.com/package/core-js", "line": "The polyfills @babel/polyfill wrapped, imported directly (version 3)." },
+    { "name": "regenerator-runtime", "href": "https://www.npmjs.com/package/regenerator-runtime", "line": "Only if your compiled code still uses generators or async functions through regenerator." },
+    { "name": "@babel/preset-env with useBuiltIns", "href": "https://babeljs.io/docs/babel-preset-env#usebuiltins", "line": "Lets Babel add only the polyfills your targets need." }
+   ],
+   "before": "import '@babel/polyfill';",
+   "after": "npm uninstall @babel/polyfill\nnpm install core-js regenerator-runtime\n\nimport 'core-js/stable';\nimport 'regenerator-runtime/runtime';"
+  },
+  {
+   "eco": "npm", "name": "babel-eslint",
+   "why": "ESLint configs written before 2020 name it as their parser.",
+   "replacements": [
+    { "name": "@babel/eslint-parser", "href": "https://www.npmjs.com/package/@babel/eslint-parser", "line": "The same parser under its new name, as the notice says. It needs @babel/core." },
+    { "name": "typescript-eslint's parser", "href": "https://typescript-eslint.io/packages/parser/", "line": "If babel-eslint was only there to read TypeScript or modern syntax." }
+   ],
+   "before": "// .eslintrc.json\n{\n  \"parser\": \"babel-eslint\"\n}",
+   "after": "npm uninstall babel-eslint\nnpm install --save-dev @babel/eslint-parser @babel/core\n\n// .eslintrc.json\n{\n  \"parser\": \"@babel/eslint-parser\"\n}"
+  },
+  {
+   "eco": "npm", "name": "querystring",
+   "why": "This npm package copies Node's own querystring module, which Node's documentation calls legacy.",
+   "replacements": [
+    { "name": "URLSearchParams (built in)", "href": "https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams", "line": "Built into browsers and Node.js. The notice names it." },
+    { "name": "qs", "href": "https://www.npmjs.com/package/qs", "line": "For nested objects and arrays in query strings." }
+   ],
+   "before": "const qs = require('querystring');\nconst text = qs.stringify({ q: 'dead apis', page: 2 });\nconst back = qs.parse('q=dead%20apis&page=2');",
+   "after": "const text = new URLSearchParams({ q: 'dead apis', page: '2' }).toString();\n// note: spaces become '+' here, '%20' with querystring\nconst back = Object.fromEntries(new URLSearchParams('q=dead%20apis&page=2'));"
+  },
+  {
+   "eco": "npm", "name": "abab",
+   "why": "jsdom 22 and earlier depend on it; jsdom 23 and later do not. Updating jsdom (or the test setup that pulls it in) removes it.",
+   "replacements": [
+    { "name": "atob and btoa (built in)", "href": "https://developer.mozilla.org/en-US/docs/Web/API/Window/atob", "line": "Built into browsers and Node.js 16 and later. The notice names them." },
+    { "name": "Buffer (Node.js)", "href": "https://nodejs.org/api/buffer.html#buffers-and-character-encodings", "line": "In Node.js code, Buffer handles base64 and binary data more precisely." },
+    { "name": "jsdom 23 or later", "href": "https://www.npmjs.com/package/jsdom", "line": "If abab arrives through jsdom, update jsdom." }
+   ],
+   "before": "const { atob, btoa } = require('abab');\nconst encoded = btoa('hello');",
+   "after": "const encoded = btoa('hello');           // built in\n// or, in Node.js:\nconst encoded2 = Buffer.from('hello').toString('base64');"
+  },
+  {
+   "eco": "npm", "name": "domexception",
+   "why": "jsdom 22 and earlier depend on it; jsdom 23 and later do not.",
+   "replacements": [
+    { "name": "DOMException (built in)", "href": "https://developer.mozilla.org/en-US/docs/Web/API/DOMException", "line": "A global in browsers and in Node.js 17 and later. The notice names it." },
+    { "name": "jsdom 23 or later", "href": "https://www.npmjs.com/package/jsdom", "line": "If domexception arrives through jsdom, update jsdom." }
+   ],
+   "before": "const DOMException = require('domexception');\nthrow new DOMException('Not allowed', 'NotAllowedError');",
+   "after": "// built in: no require\nthrow new DOMException('Not allowed', 'NotAllowedError');"
+  },
+  {
+   "eco": "npm", "name": "sourcemap-codec",
+   "why": "magic-string 0.26 and earlier depend on it; 0.27 and later use @jridgewell/sourcemap-codec. Bundler plugins that pin an old magic-string keep it installed.",
+   "replacements": [
+    { "name": "@jridgewell/sourcemap-codec", "href": "https://www.npmjs.com/package/@jridgewell/sourcemap-codec", "line": "The maintained fork the notice names, with the same encode and decode." },
+    { "name": "magic-string 0.27 or later", "href": "https://www.npmjs.com/package/magic-string", "line": "If sourcemap-codec arrives through magic-string, update it." }
+   ],
+   "before": "import { encode, decode } from 'sourcemap-codec';",
+   "after": "npm uninstall sourcemap-codec\nnpm install @jridgewell/sourcemap-codec\n\nimport { encode, decode } from '@jridgewell/sourcemap-codec';"
+  },
+  {
+   "eco": "npm", "name": "rollup-plugin-terser",
+   "why": "Rollup configs written before 2022 import it.",
+   "replacements": [
+    { "name": "@rollup/plugin-terser", "href": "https://www.npmjs.com/package/@rollup/plugin-terser", "line": "The official Rollup plugin the notice names. Note it is a default export." },
+    { "name": "rollup-plugin-esbuild", "href": "https://www.npmjs.com/package/rollup-plugin-esbuild", "line": "If you would rather minify with esbuild." }
+   ],
+   "before": "import { terser } from 'rollup-plugin-terser';\nexport default { input: 'src/main.js', plugins: [terser()] };",
+   "after": "import terser from '@rollup/plugin-terser';\nexport default { input: 'src/main.js', plugins: [terser()] };"
+  },
+  {
+   "eco": "npm", "name": "@humanwhocodes/config-array",
+   "why": "ESLint 8 depends on it; ESLint 9 uses @eslint/config-array instead. ESLint 8 itself reached end of life on 5 October 2024, so the fix is updating ESLint.",
+   "replacements": [
+    { "name": "ESLint 9 or later", "href": "https://eslint.org/docs/latest/use/migrate-to-9.0.0", "line": "Updating ESLint replaces this package with @eslint/config-array." },
+    { "name": "@eslint/config-array", "href": "https://www.npmjs.com/package/@eslint/config-array", "line": "The package the notice names, if you used config-array directly." }
+   ],
+   "before": "\"devDependencies\": {\n  \"eslint\": \"^8.57.0\"\n}",
+   "after": "npm install --save-dev eslint@latest @eslint/js\n# ESLint 9 reads eslint.config.js (flat config); see the migration guide\nnpx @eslint/migrate-config .eslintrc.json"
+  },
+  {
+   "eco": "npm", "name": "popper.js",
+   "why": "Bootstrap 4 needs it (bootstrap 4.6.2 lists popper.js ^1.16.1); Bootstrap 5 uses @popperjs/core.",
+   "replacements": [
+    { "name": "@popperjs/core", "href": "https://www.npmjs.com/package/@popperjs/core", "line": "Popper version 2, the package the notice names." },
+    { "name": "@floating-ui/dom", "href": "https://www.npmjs.com/package/@floating-ui/dom", "line": "From the same authors: the newer library that follows Popper." },
+    { "name": "Bootstrap 5", "href": "https://getbootstrap.com/docs/5.3/migration/", "line": "If popper.js arrives through Bootstrap 4." }
+   ],
+   "before": "import Popper from 'popper.js';\nnew Popper(button, tooltip, { placement: 'top' });",
+   "after": "import { createPopper } from '@popperjs/core';\ncreatePopper(button, tooltip, { placement: 'top' });"
+  },
+  {
+   "eco": "npm", "name": "lodash.get",
+   "why": "The single-method lodash packages have had no release since 2016 and 2017, and many small libraries still depend on them.",
+   "replacements": [
+    { "name": "Optional chaining (built in)", "href": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining", "line": "The ?. operator the notice names, with ?? for a default." },
+    { "name": "lodash (full package)", "href": "https://www.npmjs.com/package/lodash", "line": "If you need get with a path string built at run time." }
+   ],
+   "before": "const get = require('lodash.get');\nconst city = get(user, 'address.city', 'unknown');",
+   "after": "const city = user?.address?.city ?? 'unknown';"
+  },
+  {
+   "eco": "npm", "name": "lodash.isequal",
+   "why": "The single-method lodash packages have had no release since 2016 and 2017, and many small libraries still depend on them.",
+   "replacements": [
+    { "name": "util.isDeepStrictEqual (Node.js)", "href": "https://nodejs.org/api/util.html#utilisdeepstrictequalval1-val2", "line": "The built-in the notice names. It also compares prototypes, so check class instances." },
+    { "name": "lodash (full package)", "href": "https://www.npmjs.com/package/lodash", "line": "isEqual from the maintained full package, with the same behaviour." },
+    { "name": "dequal", "href": "https://www.npmjs.com/package/dequal", "line": "A tiny deep-equal for browser code." }
+   ],
+   "before": "const isEqual = require('lodash.isequal');\nif (isEqual(a, b)) save();",
+   "after": "const { isDeepStrictEqual } = require('node:util');\nif (isDeepStrictEqual(a, b)) save();"
+  },
+  {
+   "eco": "npm", "name": "left-pad",
+   "why": "The package from the 2016 unpublish incident. Old dependency trees still carry it.",
+   "replacements": [
+    { "name": "String.prototype.padStart (built in)", "href": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/padStart", "line": "The built-in the notice names." }
+   ],
+   "before": "const leftPad = require('left-pad');\nleftPad(5, 3, '0'); // '005'",
+   "after": "String(5).padStart(3, '0'); // '005'"
+  },
+  {
+   "eco": "npm", "name": "q",
+   "why": "Promise code from before native promises arrived in 2015 still uses it, often through old dependencies.",
+   "replacements": [
+    { "name": "Native Promise (built in)", "href": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise", "line": "What the notice suggests. Q.all and Q.defer map to Promise.all and new Promise." },
+    { "name": "util.promisify (Node.js)", "href": "https://nodejs.org/api/util.html#utilpromisifyoriginal", "line": "Replaces Q.nfcall and Q.denodeify for callback-style functions." }
+   ],
+   "before": "const Q = require('q');\nconst read = Q.denodeify(fs.readFile);\nQ.all([read('a.txt'), read('b.txt')]).then(([a, b]) => { /* ... */ });",
+   "after": "const { readFile } = require('node:fs/promises');\nconst [a, b] = await Promise.all([readFile('a.txt'), readFile('b.txt')]);"
+  },
+  {
+   "eco": "pypi", "name": "nose",
+   "notice": "Nose has been in maintenance mode for the past several years and will likely cease without a new person/team to take over maintainership. New projects should consider using Nose2, py.test, or just plain unittest/unittest2.",
+   "notice_link": "https://nose.readthedocs.io/en/latest/",
+   "notice_where": "the nose documentation",
+   "why": "Test suites written before 2016 run it with the nosetests command. pytest removed its support for running nose-style tests in pytest 8.",
+   "replacements": [
+    { "name": "pytest", "href": "https://pypi.org/project/pytest/", "line": "Runs unittest-style tests unchanged; plain assert replaces nose.tools." },
+    { "name": "nose2", "href": "https://pypi.org/project/nose2/", "line": "The successor the nose documentation names, closest to how nose works." },
+    { "name": "unittest (built in)", "href": "https://docs.python.org/3/library/unittest.html", "line": "No package at all: python -m unittest discover." }
+   ],
+   "before": "pip install nose\nnosetests tests/\n\nfrom nose.tools import assert_equal\nassert_equal(add(1, 2), 3)",
+   "after": "pip uninstall nose\npip install pytest\npytest tests/\n\nassert add(1, 2) == 3"
+  },
+  {
+   "eco": "pypi", "name": "sklearn",
+   "notice": "The sklearn PyPI package is deprecated use scikit-learn instead",
+   "notice_link": "https://pypi.org/project/sklearn/",
+   "notice_where": "the sklearn page on PyPI",
+   "why": "pip install sklearn looks right because the import name is sklearn, but the real package is scikit-learn. Its project page says installing it now raises an error unless an environment variable allows it.",
+   "replacements": [
+    { "name": "scikit-learn", "href": "https://pypi.org/project/scikit-learn/", "line": "The real package. Your code keeps import sklearn." }
+   ],
+   "before": "# requirements.txt\nsklearn",
+   "after": "# requirements.txt\nscikit-learn\n\n# your code does not change:\nfrom sklearn.linear_model import LogisticRegression"
+  },
+  {
+   "eco": "pypi", "name": "azure",
+   "notice": "This package was the Microsoft Azure bundle. Starting with v5.0.0, this package is deprecated. Please install the service specific packages prefixed by `azure` needed for your application.",
+   "notice_link": "https://pypi.org/project/azure/",
+   "notice_where": "the azure page on PyPI",
+   "why": "Older guides told you to pip install azure to get every service at once.",
+   "replacements": [
+    { "name": "azure-storage-blob", "href": "https://pypi.org/project/azure-storage-blob/", "line": "Blob storage, one of the service packages the notice points to." },
+    { "name": "azure-identity", "href": "https://pypi.org/project/azure-identity/", "line": "Sign-in for every current Azure package (DefaultAzureCredential)." },
+    { "name": "The full package list", "href": "https://aka.ms/azsdk/python/all", "line": "Every service-specific azure package, from the notice." }
+   ],
+   "before": "pip install azure",
+   "after": "pip uninstall azure\npip install azure-identity azure-storage-blob\n\nfrom azure.identity import DefaultAzureCredential\nfrom azure.storage.blob import BlobServiceClient\nclient = BlobServiceClient(account_url, credential=DefaultAzureCredential())"
+  }
+ ]
+}

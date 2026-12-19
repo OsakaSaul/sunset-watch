@@ -6,6 +6,7 @@ import { signin, subscribe } from './api/links.js';
 import { rechecks } from './api/rechecks.js';
 import { handleBadge } from './api/badge.js';
 import { scanCheck } from './api/scan-check.js';
+import { scanStart } from './api/scan-start.js';
 import { siteScan } from './api/site-scan.js';
 import { sitePage } from './api/site-page.js';
 import { scanVulns } from './api/scan-vulns.js';
@@ -37,6 +38,7 @@ const routes = {
   'POST /scan/api/subscribe': subscribe,
   // Row 5885: the dependency check (package names and versions only; nothing stored).
   'POST /scan/api/check': scanCheck,
+  'POST /scan/api/start': scanStart,
   // Row 5886: the website scan and its shareable page /site/<domain>.
   'POST /scan/api/site': siteScan,
   // Row 5894: known vulnerabilities (OSV.dev + CISA KEV) for exact package versions; names and versions only.
@@ -65,7 +67,8 @@ async function repoPage(ctx, request) {
 }
 
 // Row 5884: the Scan page is served on scriptsold.com/scan/* by this Worker; these two shared files keep one copy.
-const SCAN_ALIASES = { '/scan/styles.css': '/styles.css', '/scan/registry.json': '/registry.json', '/scan/lib/api.js': '/lib/api.js' };
+// Row 5929: the package pages (scriptsold.com/package/*) share the same two stylesheets.
+const SCAN_ALIASES = { '/scan/styles.css': '/styles.css', '/scan/registry.json': '/registry.json', '/scan/lib/api.js': '/lib/api.js', '/package/styles.css': '/styles.css', '/package/scan.css': '/scan/scan.css' };
 
 export async function handle(ctx, request) {
   const url = new URL(request.url);

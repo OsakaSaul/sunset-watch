@@ -179,8 +179,14 @@ async function sources() {
   return out;
 }
 
+// Row 5929: count the start by the page it was started from (a count only; nothing scanned is sent).
+function countStart() {
+  callApi(window, 'POST', '/scan/api/start', { from: location.pathname.replace(/\/?$/, '/') }).catch(() => {});
+}
+
 async function run(ev) {
   if (ev) ev.preventDefault();
+  countStart();
   const out = $('findings');
   out.replaceChildren();
   $('results').hidden = false;

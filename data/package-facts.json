@@ -1,0 +1,520 @@
+[
+ {
+  "ecosystem": "npm",
+  "name": "request",
+  "latest": "2.88.2",
+  "deprecated": "request has been deprecated, see https://github.com/request/request/issues/3142",
+  "deprecated_versions": 126,
+  "versions": 126,
+  "last_publish": "2020-02-11T16:35:36.122Z",
+  "first_publish": "2011-01-22T00:36:12.640Z",
+  "repository": "git+https://github.com/request/request.git",
+  "homepage": "https://github.com/request/request#readme",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 11884757,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 12927938
+  },
+  "osv": {
+   "checked": true,
+   "version": "2.88.2",
+   "vulns": [
+    {
+     "id": "GHSA-p8p7-x288-28g6",
+     "aliases": [
+      "CVE-2023-28155"
+     ],
+     "summary": "Server-Side Request Forgery in Request"
+    }
+   ]
+  },
+  "registry_url": "https://www.npmjs.com/package/request",
+  "fetched_at": "2026-12-19T07:19:21.531Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "node-sass",
+  "latest": "9.0.0",
+  "deprecated": "Node Sass is no longer supported. Please use `sass` or `sass-embedded` instead.",
+  "deprecated_versions": 148,
+  "versions": 148,
+  "last_publish": "2023-05-20T06:03:42.097Z",
+  "first_publish": "2012-06-12T19:49:43.331Z",
+  "repository": "git+https://github.com/sass/node-sass.git",
+  "homepage": "https://github.com/sass/node-sass",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 777733,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 990333
+  },
+  "osv": {
+   "checked": true,
+   "version": "9.0.0",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/node-sass",
+  "fetched_at": "2026-12-19T07:19:22.103Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "tslint",
+  "latest": "6.1.3",
+  "deprecated": "TSLint has been deprecated in favor of ESLint. Please see https://github.com/palantir/tslint/issues/4534 for more information.",
+  "deprecated_versions": 5,
+  "versions": 182,
+  "last_publish": "2020-07-31T17:25:07.479Z",
+  "first_publish": "2013-07-28T02:08:41.652Z",
+  "repository": "https://github.com/palantir/tslint.git",
+  "homepage": "https://palantir.github.io/tslint",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 1679771,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 1749718
+  },
+  "osv": {
+   "checked": true,
+   "version": "6.1.3",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/tslint",
+  "fetched_at": "2026-12-19T07:19:22.574Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "inflight",
+  "latest": "1.0.6",
+  "deprecated": "This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.",
+  "deprecated_versions": 7,
+  "versions": 7,
+  "last_publish": "2016-10-13T03:53:29.524Z",
+  "first_publish": "2014-05-05T03:04:32.021Z",
+  "repository": "git+https://github.com/npm/inflight.git",
+  "homepage": "https://github.com/isaacs/inflight",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 113656295,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 60272161
+  },
+  "osv": {
+   "checked": true,
+   "version": "1.0.6",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/inflight",
+  "fetched_at": "2026-12-19T07:19:22.908Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "@babel/polyfill",
+  "latest": "7.12.1",
+  "deprecated": "🚨 This package has been deprecated in favor of separate inclusion of a polyfill and regenerator-runtime (when needed). See the @babel/polyfill docs (https://babeljs.io/docs/en/babel-polyfill) for more information.",
+  "deprecated_versions": 48,
+  "versions": 48,
+  "last_publish": "2020-10-15T22:40:35.490Z",
+  "first_publish": "2017-10-30T18:34:54.509Z",
+  "repository": "https://github.com/babel/babel.git",
+  "homepage": "https://babeljs.io/",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 1973319,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 1585562
+  },
+  "osv": {
+   "checked": true,
+   "version": "7.12.1",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/@babel/polyfill",
+  "fetched_at": "2026-12-19T07:19:23.543Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "babel-eslint",
+  "latest": "10.1.0",
+  "deprecated": "babel-eslint is now @babel/eslint-parser. This package will no longer receive updates.",
+  "deprecated_versions": 112,
+  "versions": 135,
+  "last_publish": "2020-02-26T00:13:23.677Z",
+  "first_publish": "2015-02-27T05:30:47.161Z",
+  "repository": "git+https://github.com/babel/babel-eslint.git",
+  "homepage": "https://github.com/babel/babel-eslint",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 2994804,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 3584664
+  },
+  "osv": {
+   "checked": true,
+   "version": "10.1.0",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/babel-eslint",
+  "fetched_at": "2026-12-19T07:19:24.022Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "querystring",
+  "latest": "0.2.1",
+  "deprecated": "The querystring API is considered Legacy. new code should use the URLSearchParams API instead.",
+  "deprecated_versions": 5,
+  "versions": 5,
+  "last_publish": "2021-02-15T14:38:16.963Z",
+  "first_publish": "2011-04-15T13:01:20.436Z",
+  "repository": "git://github.com/Gozala/querystring.git",
+  "homepage": "https://github.com/Gozala/querystring#readme",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 15781028,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 14194735
+  },
+  "osv": {
+   "checked": true,
+   "version": "0.2.1",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/querystring",
+  "fetched_at": "2026-12-19T07:19:24.482Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "abab",
+  "latest": "2.0.6",
+  "deprecated": "Use your platform's native atob() and btoa() methods instead",
+  "deprecated_versions": 12,
+  "versions": 12,
+  "last_publish": "2022-04-17T03:36:42.573Z",
+  "first_publish": "2015-09-01T22:49:15.325Z",
+  "repository": "git+https://github.com/jsdom/abab.git",
+  "homepage": "https://github.com/jsdom/abab#readme",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 23603327,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 19186360
+  },
+  "osv": {
+   "checked": true,
+   "version": "2.0.6",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/abab",
+  "fetched_at": "2026-12-19T07:19:24.951Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "domexception",
+  "latest": "4.0.0",
+  "deprecated": "Use your platform's native DOMException instead",
+  "deprecated_versions": 6,
+  "versions": 6,
+  "last_publish": "2021-10-06T16:44:49.514Z",
+  "first_publish": "2017-08-14T03:16:40.561Z",
+  "repository": "git+https://github.com/jsdom/domexception.git",
+  "homepage": "https://github.com/jsdom/domexception#readme",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 24182880,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 19552737
+  },
+  "osv": {
+   "checked": true,
+   "version": "4.0.0",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/domexception",
+  "fetched_at": "2026-12-19T07:19:25.463Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "sourcemap-codec",
+  "latest": "1.4.8",
+  "deprecated": "Please use @jridgewell/sourcemap-codec instead",
+  "deprecated_versions": 15,
+  "versions": 15,
+  "last_publish": "2020-01-16T18:53:46.807Z",
+  "first_publish": "2015-10-10T04:50:15.664Z",
+  "repository": "git+https://github.com/Rich-Harris/sourcemap-codec.git",
+  "homepage": "https://github.com/Rich-Harris/sourcemap-codec",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 12922079,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 9363328
+  },
+  "osv": {
+   "checked": true,
+   "version": "1.4.8",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/sourcemap-codec",
+  "fetched_at": "2026-12-19T07:19:25.920Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "rollup-plugin-terser",
+  "latest": "7.0.2",
+  "deprecated": "This package has been deprecated and is no longer maintained. Please use @rollup/plugin-terser",
+  "deprecated_versions": 25,
+  "versions": 25,
+  "last_publish": "2020-09-04T18:39:17.900Z",
+  "first_publish": "2018-05-17T14:57:53.572Z",
+  "repository": "git+https://github.com/TrySound/rollup-plugin-terser.git",
+  "homepage": null,
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 3667953,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 3775069
+  },
+  "osv": {
+   "checked": true,
+   "version": "7.0.2",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/rollup-plugin-terser",
+  "fetched_at": "2026-12-19T07:19:26.415Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "@humanwhocodes/config-array",
+  "latest": "0.13.0",
+  "deprecated": "Use @eslint/config-array instead",
+  "deprecated_versions": 44,
+  "versions": 44,
+  "last_publish": "2024-04-17T18:23:32.678Z",
+  "first_publish": "2019-11-25T19:53:25.967Z",
+  "repository": "git+https://github.com/humanwhocodes/config-array.git",
+  "homepage": "https://github.com/humanwhocodes/config-array#readme",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 34843139,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 30672024
+  },
+  "osv": {
+   "checked": true,
+   "version": "0.13.0",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/@humanwhocodes/config-array",
+  "fetched_at": "2026-12-19T07:19:26.862Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "popper.js",
+  "latest": "1.16.1",
+  "deprecated": "You can find the new Popper v2 at @popperjs/core, this package is dedicated to the legacy v1",
+  "deprecated_versions": 92,
+  "versions": 114,
+  "last_publish": "2020-01-22T15:27:33.449Z",
+  "first_publish": "2016-03-31T09:12:22.676Z",
+  "repository": "git+https://github.com/FezVrasta/popper.js.git",
+  "homepage": "https://popper.js.org/",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 5440697,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 4427553
+  },
+  "osv": {
+   "checked": true,
+   "version": "1.16.1",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/popper.js",
+  "fetched_at": "2026-12-19T07:19:27.253Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "lodash.get",
+  "latest": "4.4.2",
+  "deprecated": "This package is deprecated. Use the optional chaining (?.) operator instead.",
+  "deprecated_versions": 13,
+  "versions": 13,
+  "last_publish": "2016-08-13T17:39:26.852Z",
+  "first_publish": "2015-04-16T16:30:47.000Z",
+  "repository": "git+https://github.com/lodash/lodash.git",
+  "homepage": "https://lodash.com/",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 20431856,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 14422090
+  },
+  "osv": {
+   "checked": true,
+   "version": "4.4.2",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/lodash.get",
+  "fetched_at": "2026-12-19T07:19:27.706Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "lodash.isequal",
+  "latest": "4.5.0",
+  "deprecated": "This package is deprecated. Use require('node:util').isDeepStrictEqual instead.",
+  "deprecated_versions": 23,
+  "versions": 23,
+  "last_publish": "2017-01-10T05:30:04.223Z",
+  "first_publish": "2013-09-23T06:34:06.916Z",
+  "repository": "git+https://github.com/lodash/lodash.git",
+  "homepage": "https://lodash.com/",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 47309580,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 13677492
+  },
+  "osv": {
+   "checked": true,
+   "version": "4.5.0",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/lodash.isequal",
+  "fetched_at": "2026-12-19T07:19:28.066Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "left-pad",
+  "latest": "1.3.0",
+  "deprecated": "use String.prototype.padStart()",
+  "deprecated_versions": 15,
+  "versions": 15,
+  "last_publish": "2018-04-09T01:10:45.796Z",
+  "first_publish": "2014-03-14T09:09:20.762Z",
+  "repository": "git+ssh://git@github.com/stevemao/left-pad.git",
+  "homepage": "https://github.com/stevemao/left-pad#readme",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 1725629,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 1346054
+  },
+  "osv": {
+   "checked": true,
+   "version": "1.3.0",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/left-pad",
+  "fetched_at": "2026-12-19T07:19:28.639Z"
+ },
+ {
+  "ecosystem": "npm",
+  "name": "q",
+  "latest": "1.5.1",
+  "deprecated": "You or someone you depend on is using Q, the JavaScript Promise library that gave JavaScript developers strong feelings about promises. They can almost certainly migrate to the native JavaScript promise now. Thank you literally everyone for joining me in this bet against the odds. Be excellent to each other.\n\n(For a CapTP with native promises, see @endo/eventual-send and @endo/captp)",
+  "deprecated_versions": 76,
+  "versions": 76,
+  "last_publish": "2017-10-19T17:55:37.072Z",
+  "first_publish": "2010-12-22T23:13:26.773Z",
+  "repository": "git://github.com/kriskowal/q.git",
+  "homepage": "https://github.com/kriskowal/q",
+  "downloads": {
+   "window": "2026-12-12:2026-12-18",
+   "count": 11818789,
+   "year_ago_window": "2025-12-12:2025-12-18",
+   "year_ago": 11039870
+  },
+  "osv": {
+   "checked": true,
+   "version": "1.5.1",
+   "vulns": []
+  },
+  "registry_url": "https://www.npmjs.com/package/q",
+  "fetched_at": "2026-12-19T07:19:29.145Z"
+ },
+ {
+  "ecosystem": "pypi",
+  "name": "nose",
+  "latest": "1.3.7",
+  "yanked": false,
+  "yanked_reason": null,
+  "inactive": false,
+  "summary": "nose extends unittest to make testing easier",
+  "last_publish": "2015-06-02T09:12:40.570975Z",
+  "first_publish": "2010-12-14T23:20:25.766733Z",
+  "versions": 14,
+  "requires_python": null,
+  "project_urls": {
+   "Homepage": "http://readthedocs.org/docs/nose/"
+  },
+  "downloads": {
+   "window": "last week (pypistats)",
+   "count": 1303616,
+   "year_ago": null,
+   "year_ago_note": "pypistats keeps 180 days, so a year-ago figure is not available"
+  },
+  "osv": {
+   "checked": true,
+   "version": "1.3.7",
+   "vulns": []
+  },
+  "registry_url": "https://pypi.org/project/nose/",
+  "fetched_at": "2026-12-19T07:19:30.528Z"
+ },
+ {
+  "ecosystem": "pypi",
+  "name": "sklearn",
+  "latest": "0.0.post12",
+  "yanked": false,
+  "yanked_reason": null,
+  "inactive": false,
+  "summary": "deprecated sklearn package, use scikit-learn instead",
+  "last_publish": "2023-12-01T14:30:39.945835Z",
+  "first_publish": "2015-07-15T14:17:46.609926Z",
+  "versions": 10,
+  "requires_python": null,
+  "project_urls": null,
+  "downloads": {
+   "window": "last week (pypistats)",
+   "count": 382903,
+   "year_ago": null,
+   "year_ago_note": "pypistats keeps 180 days, so a year-ago figure is not available"
+  },
+  "osv": {
+   "checked": true,
+   "version": "0.0.post12",
+   "vulns": []
+  },
+  "registry_url": "https://pypi.org/project/sklearn/",
+  "fetched_at": "2026-12-19T07:19:31.314Z"
+ },
+ {
+  "ecosystem": "pypi",
+  "name": "azure",
+  "latest": "5.0.0",
+  "yanked": false,
+  "yanked_reason": null,
+  "inactive": true,
+  "summary": "Microsoft Azure Client Libraries for Python",
+  "last_publish": "2020-04-08T21:30:53.369057Z",
+  "first_publish": "2012-05-31T04:29:42.452502Z",
+  "versions": 38,
+  "requires_python": null,
+  "project_urls": {
+   "Homepage": "https://github.com/Azure/azure-sdk-for-python"
+  },
+  "downloads": {
+   "window": "last week (pypistats)",
+   "count": 210330,
+   "year_ago": null,
+   "year_ago_note": "pypistats keeps 180 days, so a year-ago figure is not available"
+  },
+  "osv": {
+   "checked": true,
+   "version": "5.0.0",
+   "vulns": []
+  },
+  "registry_url": "https://pypi.org/project/azure/",
+  "fetched_at": "2026-12-19T07:19:31.845Z"
+ }
+]
