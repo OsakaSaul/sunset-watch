@@ -10,6 +10,7 @@ import { siteScan } from './api/site-scan.js';
 import { sitePage } from './api/site-page.js';
 import { scanVulns } from './api/scan-vulns.js';
 import { handleUnsubscribe } from './api/unsubscribe.js';
+import { mcp } from './api/mcp.js';
 import { apiError, json } from './lib/http.js';
 import { formLimiter } from './lib/limits.js';
 import { runTick } from './jobs/tick.js';
@@ -70,6 +71,8 @@ export async function handle(ctx, request) {
   const path = url.pathname;
   try {
     if (path === '/api/health' && request.method === 'GET') return json({ ok: true });
+    // Row 5905: the MCP server for coding agents (scriptsold.com/mcp and watch.scriptsold.com/mcp).
+    if (path === '/mcp' || path === '/mcp/') return await mcp(ctx, request);
     const fn = routes[`${request.method} ${path}`];
     if (fn) return await fn(ctx, request);
     if (path.startsWith('/api/') || path.startsWith('/scan/api/')) return apiError(404, 'There is no such address.');

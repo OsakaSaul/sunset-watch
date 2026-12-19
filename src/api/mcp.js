@@ -1,0 +1,384 @@
+// POST /mcp (row 5905): the Scriptsold MCP server for coding agents. Streamable HTTP, stateless: each POST carries one
+// JSON-RPC message (or a batch) and gets JSON back; there is no session and no stream. No key: free, limited per network
+// address. Five tools on the same engines and data as scriptsold.com/scan:
+//   api_status         is this API, endpoint, host or SDK shut down, scheduled to end, moved or deprecated?
+//   get_replacement    what replaces it: options with the fields each covers and misses, and the effort to switch
+//   rewrite_call       old call in, replacement code out (JavaScript, Python or curl); reads only the snippet sent
+//   scan_dependencies  a dependency file's text in, end-of-life runtimes and old or deprecated packages out
+//   watch              an email address and API ids in; a confirmation email starts Sunset Watch alerts for them
+// Nothing here logs a request, a body, an address or code. Code sent to rewrite_call is read, never run or stored.
+import { detect } from '../../public/scan/engine/detect.js';
+import { emitJs, emitPy, emitCurl } from '../../public/scan/engine/emit.js';
+import { parseManifest } from '../../public/scan/manifests.js';
+import { lookupPackage, runtimeStatus, behindMajor, get } from './scan-check.js';
+import { subscribe } from './links.js';
+import { createLimiter } from '../lib/limits.js';
+
+export const MCP_VERSION = '0.1.0';
+const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+const MAX_BODY = 200_000;
+const MAX_CODE = 100_000;
+const MAX_LOOKUPS = 40;
+// 300 tool calls an hour per network address, per Worker instance.
+export const mcpLimiter = createLimiter({ max: 300, windowMs: 3600 * 1000 });
+
+const STATUS_WORDS = {
+  ended: 'Ended: the vendor shut it down',
+  scheduled: 'Scheduled: the vendor announced an end date',
+  moved: 'Moved: the vendor moved it into another product',
+  deprecated: 'Deprecated: still answers, marked for removal',
+};
+
+const tools = [
+  {
+    name: 'api_status',
+    title: 'Is this API still alive?',
+    description:
+      'Checks a third-party API against the Scriptsold list of shut-down, retiring, moved and deprecated APIs. Send a URL, a host (api.example.com), an endpoint path, an SDK import line, a package name or an API name. Answers with the status, the date, a one-line summary and the link to the vendor\'s own notice. An API that is not on the list is reported as not listed, which is not proof that it works.',
+    inputSchema: {
+      type: 'object',
+      properties: { query: { type: 'string', description: 'A URL, host, endpoint path, SDK import, package name or API name', maxLength: 2000 } },
+      required: ['query'],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: 'get_replacement',
+    title: 'What replaces this API?',
+    description:
+      'Lists the replacement options for a listed API: FoxAPIs (with a free trial key link and the endpoint), the vendor\'s own successor, other vendors and open-source libraries. Each option says what it covers, which old fields it cannot fill and why, and the effort to switch (drop-in, small change or rewrite). Send the API id from api_status, or its name or host.',
+    inputSchema: {
+      type: 'object',
+      properties: { api: { type: 'string', description: 'The API id from api_status (for example proxycurl), or its name or host', maxLength: 200 } },
+      required: ['api'],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: 'rewrite_call',
+    title: 'Rewrite a dead API call',
+    description:
+      'Finds calls to listed dead or retiring APIs in the code snippet you send and writes the replacement call (JavaScript, Python or curl) with the field mapping and the fields that cannot be filled. Only the snippet you send is read; it is not run, stored or logged, and nothing else in your project is touched. Snippets up to 100,000 characters.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        code: { type: 'string', description: 'The code that makes the old call', maxLength: MAX_CODE },
+        language: { type: 'string', enum: ['js', 'py', 'curl'], description: 'The language to write the replacement in (default js)' },
+      },
+      required: ['code'],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: 'scan_dependencies',
+    title: 'Scan a dependency file',
+    description:
+      'Reads the text of one dependency file (package.json, package-lock.json, requirements.txt, pyproject.toml, Pipfile.lock, Gemfile.lock, composer.json, composer.lock, go.mod, Cargo.toml, pom.xml, build.gradle, Dockerfile, .nvmrc, .python-version or a CycloneDX/SPDX SBOM) and lists runtimes and frameworks past end of life, packages marked deprecated, and packages a major version or more behind. Only package names and versions are looked up; the file is not stored. At most 40 lookups a call.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        file_name: { type: 'string', description: 'The file name, for example package.json', maxLength: 200 },
+        text: { type: 'string', description: 'The file contents', maxLength: MAX_BODY - 10_000 },
+      },
+      required: ['file_name', 'text'],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  },
+  {
+    name: 'watch',
+    title: 'Email me before these APIs change',
+    description:
+      'Starts Sunset Watch alerts for listed APIs (ids from api_status) at an email address. Nothing starts until the person opens the confirmation link sent to that address; an address already watching gets a sign-in link instead. Use it only with the address of the person you are working for, and only when they ask.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        email: { type: 'string', description: 'The email address to alert', maxLength: 254 },
+        apis: { type: 'array', items: { type: 'string', maxLength: 100 }, maxItems: 100, description: 'API ids from api_status' },
+      },
+      required: ['email', 'apis'],
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+];
+
+// ── data, read once per Worker instance from the site's own published files ────────────────────────────────────────
+let cache = null;
+async function data(ctx) {
+  if (cache) return cache;
+  const read = async (path) => {
+    const r = await ctx.env.ASSETS.fetch(new Request(`https://assets.local${path}`));
+    if (!r.ok) throw new Error(`asset ${path} ${r.status}`);
+    return r.json();
+  };
+  const [watchReg, fixReg, options] = await Promise.all([read('/registry.json'), read('/scan/engine/resurrect-registry.json'), read('/scan/replacements.json')]);
+  // The APIs with a graveyard page (not every listed API has one).
+  const pages = new Set();
+  await Promise.all(watchReg.apis.map(async (a) => {
+    try { if ((await ctx.env.ASSETS.fetch(new Request(`https://assets.local/graveyard/${a.id}/`))).ok) pages.add(a.id); } catch { /* no page */ }
+  }));
+  cache = { watchReg, fixReg, options, pages };
+  pageIds = pages;
+  return cache;
+}
+
+const norm = (s) => String(s || '').trim().toLowerCase();
+const statusLine = (api) => STATUS_WORDS[api.status] || api.status;
+
+let pageIds = new Set();
+function apiCard(api) {
+  return {
+    id: api.id,
+    name: api.name,
+    status: api.status,
+    status_label: statusLine(api),
+    date: api.date || null,
+    summary: api.summary || '',
+    vendor_notice: api.source?.url || null,
+    page: pageIds.has(api.id) ? `https://watch.scriptsold.com/graveyard/${api.id}/` : null,
+  };
+}
+
+/** Listed APIs a free-text query names: detector hits (URLs, paths, SDK imports), then id, name, host and package matches. */
+function findApis(query, reg) {
+  const q = norm(query);
+  const out = new Map();
+  let hits = [];
+  try { hits = detect(String(query), reg); } catch { hits = []; }
+  for (const h of hits) {
+    const api = reg.apis.find((a) => a.id === h.apiId);
+    if (!api) continue;
+    const row = out.get(api.id) || { api, endpoints: new Set(), evidence: [] };
+    if (h.endpointId) row.endpoints.add(h.endpointId);
+    for (const e of h.evidence || []) if (!row.evidence.includes(e)) row.evidence.push(e);
+    out.set(api.id, row);
+  }
+  if (!out.size && q) {
+    for (const api of reg.apis) {
+      const names = [api.id, api.name, ...(api.hosts || []), ...Object.values(api.packages || {}).flat()].map(norm);
+      if (names.some((n) => n && (n === q || (q.length >= 4 && (n.includes(q) || q.includes(n)))))) out.set(api.id, { api, endpoints: new Set(), evidence: ['name'] });
+    }
+  }
+  return [...out.values()];
+}
+
+function text(obj) {
+  return { content: [{ type: 'text', text: JSON.stringify(obj, null, 2) }], structuredContent: obj };
+}
+function toolError(message) {
+  return { content: [{ type: 'text', text: message }], isError: true };
+}
+
+// ── the tools ───────────────────────────────────────────────────────────────────────────────────────────────────────
+async function apiStatus(ctx, args) {
+  const query = String(args.query || '').slice(0, 2000);
+  if (!query.trim()) return toolError('Send a URL, host, endpoint path, SDK import, package name or API name in query.');
+  const { watchReg } = await data(ctx);
+  const found = findApis(query, watchReg);
+  if (!found.length) {
+    return text({ query, listed: false, message: `Not on the Scriptsold list of ${watchReg.apis.length} shut-down, retiring, moved or deprecated APIs. That is not proof it works: check the vendor's status page and changelog.` });
+  }
+  return text({
+    query,
+    listed: true,
+    apis: found.map(({ api, endpoints, evidence }) => ({
+      ...apiCard(api),
+      matched_on: evidence,
+      endpoints: (api.endpoints || []).filter((e) => endpoints.has(e.id)).map((e) => ({ id: e.id, name: e.name, method: e.method || null, path: e.oldPath || null })),
+      next: 'Call get_replacement with this id for what replaces it, or rewrite_call with the code that calls it.',
+    })),
+  });
+}
+
+async function getReplacement(ctx, args) {
+  const { watchReg, options } = await data(ctx);
+  const found = findApis(String(args.api || ''), watchReg);
+  if (!found.length) return toolError('That API is not on the Scriptsold list. Call api_status first to find its id.');
+  return text({
+    apis: found.map(({ api }) => ({
+      ...apiCard(api),
+      free_trial_key: watchReg.foxapis_key_url || 'https://foxapis.com/trial',
+      options: (options.apis?.[api.id] || []).map((o) => ({
+        kind: o.kind,
+        name: o.name,
+        url: o.url,
+        covers: o.covers || '',
+        input: o.input || '',
+        fields: o.fields || [],
+        cannot_fill: (o.missing || []).map((m) => ({ field: m.field, why: m.why || '' })),
+        effort: o.effort || null,
+        effort_why: o.effort_why || '',
+        endpoint: o.endpoint || null,
+        checked_on: o.checked || null,
+      })),
+    })),
+  });
+}
+
+async function rewriteCall(ctx, args) {
+  const code = String(args.code || '');
+  if (!code.trim()) return toolError('Send the code that makes the old call in code.');
+  if (code.length > MAX_CODE) return toolError('That snippet is longer than 100,000 characters. Send the part that makes the call.');
+  const language = ['js', 'py', 'curl'].includes(args.language) ? args.language : 'js';
+  const { watchReg, fixReg } = await data(ctx);
+  let hits = [];
+  try { hits = detect(code, watchReg); } catch { hits = []; }
+  if (!hits.length) return text({ found: [], message: 'No call to a listed dead or retiring API was found in this snippet.' });
+  const byApi = new Map();
+  for (const h of hits) {
+    const g = byApi.get(h.apiId) || { lines: new Set(), endpoints: new Set() };
+    if (h.line !== undefined && h.line !== null) g.lines.add(Number(h.line) + 1);
+    if (h.endpointId) g.endpoints.add(h.endpointId);
+    byApi.set(h.apiId, g);
+  }
+  const emit = { js: emitJs, py: emitPy, curl: emitCurl }[language];
+  const found = [];
+  for (const [apiId, g] of byApi) {
+    const api = watchReg.apis.find((a) => a.id === apiId);
+    const fixApi = (fixReg.apis || []).find((a) => a.id === apiId);
+    const eps = (fixApi?.endpoints || []).filter((e) => e.mapping && (g.endpoints.size === 0 || g.endpoints.has(e.id)));
+    const rewrites = [];
+    for (const ep of eps) {
+      let out = null;
+      try { out = emit(fixApi, ep); } catch { out = null; }
+      rewrites.push({
+        endpoint: ep.name,
+        new_call: ep.mapping.foxapis ? `${ep.mapping.foxapis.method || 'POST'} https://api.foxapis.com${ep.mapping.foxapis.path}` : null,
+        code: out,
+        cannot_fill: (ep.mapping.result?.fieldMap || []).filter((r) => r.rule === 'null').map((r) => ({ field: r.old, why: r.reason || r.note || '' })),
+      });
+    }
+    found.push({
+      ...(api ? apiCard(api) : { id: apiId }),
+      lines: [...g.lines].sort((a, b) => a - b),
+      rewrites,
+      note: rewrites.length ? 'The code needs FOXAPIS_KEY in the environment; a free key: https://foxapis.com/trial' : 'No drop-in code for this one yet: call get_replacement for the options.',
+    });
+  }
+  return text({ language, found });
+}
+
+async function scanDependencies(ctx, args) {
+  const fileName = String(args.file_name || '').split(/[\\/]/).pop();
+  const body = String(args.text || '');
+  if (!fileName || !body.trim()) return toolError('Send file_name (for example package.json) and the file contents in text.');
+  let parsed = null;
+  try { parsed = parseManifest(fileName, body); } catch { parsed = null; }
+  if (!parsed) return toolError(`${fileName} is not a dependency file this tool reads. Send one of: package.json, package-lock.json, requirements.txt, pyproject.toml, Pipfile.lock, Gemfile.lock, composer.json, composer.lock, go.mod, Cargo.toml, pom.xml, build.gradle, Dockerfile, .nvmrc, .python-version, or an SBOM.`);
+  if (!parsed.packages.length && !parsed.runtimes.length) return toolError(`No packages or runtime versions were found in ${fileName}.`);
+  const pk = parsed.packages.slice(0, MAX_LOOKUPS);
+  const rt = parsed.runtimes.slice(0, 10);
+  const todayIso = new Date(ctx.now()).toISOString().slice(0, 10);
+  const packages = await Promise.all(pk.map(async (p) => {
+    const r = await lookupPackage(ctx, { eco: p.eco, name: p.name, version: String(p.version || ''), exact: Boolean(p.exact), abandoned: p.abandoned });
+    return { eco: p.eco, name: p.name, version: String(p.version || ''), ...r, behind_major: Boolean(r.latest && p.version && behindMajor(p.version, r.latest)) };
+  }));
+  const products = [...new Set(rt.map((r) => r.product))];
+  const cycles = Object.fromEntries(await Promise.all(products.map(async (prod) => [prod, await get(ctx, `https://endoflife.date/api/${prod}.json`)])));
+  const runtimes = rt.map((r) => {
+    const c = cycles[r.product];
+    if (!c || c.status !== 200 || !Array.isArray(c.data)) return { product: r.product, version: String(r.version), status: 'unknown' };
+    return { product: r.product, version: String(r.version), ...runtimeStatus(c.data, String(r.version), todayIso, r.product) };
+  });
+  const flagged = (p) => p.deprecated || p.behind_major || (p.status && !['ok', 'current', 'unknown'].includes(p.status));
+  return text({
+    file: fileName,
+    kind: parsed.kind,
+    checked_on: todayIso,
+    packages_in_file: parsed.packages.length,
+    packages_checked: pk.length,
+    runtimes,
+    packages_flagged: packages.filter(flagged),
+    packages_ok: packages.filter((p) => !flagged(p)).map((p) => `${p.name}@${p.version}`),
+    ...(parsed.packages.length > pk.length ? { note: `Only the first ${pk.length} packages were checked. Send the rest in another call, or scan the whole repository at https://scriptsold.com/scan/` } : {}),
+  });
+}
+
+async function watch(ctx, args, request) {
+  const email = String(args.email || '').trim();
+  const apis = Array.isArray(args.apis) ? args.apis.map(String) : [];
+  if (!apis.length) return toolError('Send at least one API id from api_status in apis.');
+  // The same path as the "Watch this" button (double opt-in, per-address and per-network limits), called from this site.
+  const origin = ctx.env.PUBLIC_ORIGIN || 'https://watch.scriptsold.com';
+  const inner = new Request(`${origin}/api/subscribe`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin, 'cf-connecting-ip': request.headers.get('cf-connecting-ip') || 'unknown' },
+    body: JSON.stringify({ email, services: apis }),
+  });
+  const r = await subscribe(ctx, inner);
+  let j = {};
+  try { j = await r.json(); } catch { j = {}; }
+  if (!r.ok) return toolError(j.error || 'The watch could not be started. Try again later.');
+  return text({ started: false, confirmation_sent_to: email, apis, message: `If ${email} can receive alerts, a link is on its way. Nothing starts until that link is opened; an address already watching gets a sign-in link to change its list.` });
+}
+
+const HANDLERS = { api_status: apiStatus, get_replacement: getReplacement, rewrite_call: rewriteCall, scan_dependencies: scanDependencies, watch };
+
+// ── JSON-RPC ────────────────────────────────────────────────────────────────────────────────────────────────────────
+const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
+const rpcResult = (id, result) => ({ jsonrpc: '2.0', id, result });
+
+async function handleMessage(ctx, msg, request) {
+  if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return rpcError(msg?.id, -32600, 'Invalid request');
+  const isNote = msg.id === undefined || msg.id === null;
+  if (isNote) return null;   // notifications (initialized, cancelled) need no answer
+  const p = msg.params || {};
+  switch (msg.method) {
+    case 'initialize':
+      return rpcResult(msg.id, {
+        protocolVersion: PROTOCOLS.includes(p.protocolVersion) ? p.protocolVersion : PROTOCOLS[0],
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: 'scriptsold', title: 'Scriptsold: dead API checks', version: MCP_VERSION },
+        instructions: 'Check whether a third-party API, endpoint or SDK has been shut down or is retiring (api_status), get what replaces it (get_replacement), rewrite the old call (rewrite_call), and check a dependency file for end-of-life runtimes and deprecated packages (scan_dependencies). Free, no key.',
+      });
+    case 'ping':
+      return rpcResult(msg.id, {});
+    case 'tools/list':
+      return rpcResult(msg.id, { tools });
+    case 'tools/call': {
+      const h = HANDLERS[p.name];
+      if (!h) return rpcError(msg.id, -32602, `Unknown tool: ${String(p.name).slice(0, 60)}`);
+      const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+      if (!(ctx.mcpLimiter || mcpLimiter).hit(ip, ctx.now())) return rpcResult(msg.id, toolError('Too many calls from this network. Try again in an hour.'));
+      try {
+        return rpcResult(msg.id, await h(ctx, p.arguments || {}, request));
+      } catch {
+        return rpcResult(msg.id, toolError('That check could not be finished just now. Try again in a minute.'));
+      }
+    }
+    case 'resources/list':
+      return rpcResult(msg.id, { resources: [] });
+    case 'prompts/list':
+      return rpcResult(msg.id, { prompts: [] });
+    default:
+      return rpcError(msg.id, -32601, `Method not found: ${msg.method.slice(0, 60)}`);
+  }
+}
+
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'POST, GET, OPTIONS',
+  'access-control-allow-headers': 'content-type, accept, mcp-protocol-version, mcp-session-id',
+};
+const reply = (body, status = 200) => new Response(body === null ? null : JSON.stringify(body), {
+  status,
+  headers: { ...CORS, ...(body === null ? {} : { 'content-type': 'application/json' }), 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
+});
+
+export async function mcp(ctx, request) {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+  if (request.method === 'GET') {
+    // No server-to-client stream: a GET is answered with 405 (Streamable HTTP lets a server decline it).
+    return new Response(JSON.stringify({ name: 'scriptsold', mcp: 'POST JSON-RPC to this address', docs: 'https://scriptsold.com/scan/#mcp' }), { status: 405, headers: { ...CORS, allow: 'POST', 'content-type': 'application/json' } });
+  }
+  if (request.method !== 'POST') return reply(rpcError(null, -32600, 'Use POST'), 405);
+  const raw = await request.text();
+  if (raw.length > MAX_BODY) return reply(rpcError(null, -32600, 'Request too large'), 413);
+  let msg;
+  try { msg = JSON.parse(raw); } catch { return reply(rpcError(null, -32700, 'Parse error'), 400); }
+  if (Array.isArray(msg)) {
+    const out = (await Promise.all(msg.slice(0, 20).map((m) => handleMessage(ctx, m, request)))).filter(Boolean);
+    return out.length ? reply(out) : reply(null, 202);
+  }
+  const out = await handleMessage(ctx, msg, request);
+  return out ? reply(out) : reply(null, 202);
+}
