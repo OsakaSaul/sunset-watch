@@ -88,7 +88,7 @@
    "live": true
   },
   "yahoo-boss": {
-   "url": "https://thenextweb.com/news/yahoo-killing-off-products-sidelining-search-access-developers",
+   "url": "https://web.archive.org/web/20160914184602/https://developer.yahoo.com/boss/search/",
    "status": 200,
    "live": true
   },
@@ -103,7 +103,7 @@
    "live": true
   },
   "linkedin-open-apis": {
-   "url": "https://www.computerworld.com/article/1637984/linkedin-restricts-api-usage.html",
+   "url": "https://web.archive.org/web/20150327015224/https://developer.linkedin.com/blog/posts/2015/developer-program-changes",
    "status": 200,
    "live": true
   },

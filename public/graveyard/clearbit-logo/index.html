@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clearbit Logo API: shut down 2025-12-08, and what replaces it | Graveyard</title>
+<meta name="description" content="Clearbit Logo API shut down on December 8, 2025. The official notice, what stops working, and replacement options with code."><link rel="canonical" href="https://watch.scriptsold.com/graveyard/clearbit-logo/">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/" title="Scriptsold home page" aria-label="Scriptsold: Scriptsold home page">Scriptsold</a> <span class="section">Sunset Watch</span></p>
+<nav aria-label="Main"><ul><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a></li></ul></nav>
+<div class="account">
+<span id="acct-out"><a href="/signin" id="open-signin" class="btn-quiet" title="Get a link by email that opens your list" aria-label="Sign in: Get a link by email that opens your list">Sign in</a> <a href="/signin" id="open-signup" class="btn" title="Get API shutdown alerts by email" aria-label="Sign up: Get API shutdown alerts by email">Sign up</a></span>
+<span id="acct-in" hidden><a href="/manage" id="acct-email" class="acct-email" title="See and change the APIs you watch" aria-label="Your list: See and change the APIs you watch">Your list</a> <button type="button" id="sign-out" class="btn-quiet" title="End this sign-in on this device" aria-label="Sign out: End this sign-in on this device">Sign out</button></span>
+</div>
+</div>
+</header>
+<main id="main-content">
+<h1>Clearbit Logo API</h1>
+<p class="status-line"><span class="st ended">Ended December 8, 2025</span> · <time class="d" datetime="2025-12-08">2025-12-08</time></p>
+<h2>What happened</h2>
+<p>The vendor's release notes say the public Logo API address is no longer available after 8 December 2025.</p>
+<p><a href="https://clearbit.com/changelog" rel="noopener" title="Clearbit Logo API's own notice" aria-label="Read the official notice: Clearbit Logo API's own notice">Read the official notice</a> <span class="muted">(the link answered on 2026-12-19)</span></p>
+<h2>What stops working</h2>
+<ul class="compact"><li>Logo <code>GET /&lt;domain&gt;</code></li></ul>
+
+
+<h2>Replacement options</h2>
+<h3>Named in the notice: logo.dev</h3>
+<p>HubSpot's sunset notice for the Clearbit Logo API (announced 18 March 2025, archived https://web.archive.org/web/20261001123735/https://developers.hubspot.com/changelog/upcoming-sunset-of-clearbits-free-logo-api) recommends logo.dev and links its migration guide. It needs a free account and an API key. Read on 2026-12-19. <a href="https://www.logo.dev/" rel="noopener" title="The replacement Clearbit Logo API's own notice names" aria-label="logo.dev: The replacement Clearbit Logo API's own notice names">logo.dev</a></p>
+<h3>Other options</h3>
+<ul>
+<li><strong><a href="https://www.logo.dev/docs/introduction" rel="noopener" title="Logo.dev: its docs" aria-label="Logo.dev: Logo.dev: its docs">Logo.dev</a></strong> <span class="muted">(Another vendor, small change)</span><br>Returns a company logo image for a domain, as an address you can put in an img tag. You send: the domain in the path: img.logo.dev/&lt;domain&gt;?token=&lt;publishable key&gt;. <span class="muted">Read on 2026-12-19.</span></li>
+</ul>
+
+<p class="actions"><a href="https://scriptsold.com/scan/" class="btn" title="Paste code or a dependency file and find calls to Clearbit Logo API" aria-label="Scan your code for Clearbit Logo API: Paste code or a dependency file and find calls to Clearbit Logo API">Scan your code for Clearbit Logo API</a> <a href="/#watch=clearbit-logo" class="btn-quiet" title="Get an email when Clearbit Logo API's notice or date changes" aria-label="Watch: Get an email when Clearbit Logo API's notice or date changes">Watch</a></p>
+<p class="muted"><a href="/graveyard/" title="The graveyard hub" aria-label="All dead and dying APIs: The graveyard hub">All dead and dying APIs</a></p>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+<p><a href="/privacy" title="What Scriptsold stores and for how long" aria-label="Privacy: What Scriptsold stores and for how long">Privacy</a> · <a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a> · <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Scriptsold" aria-label="hello@scriptsold.com: Write to the person who runs Scriptsold">hello@scriptsold.com</a> · <a href="https://glama.ai/mcp/connectors/io.github.OsakaSaul/scriptsold" title="The Scriptsold MCP server on Glama, the directory of MCP servers" aria-label="Listed on Glama: The Scriptsold MCP server on Glama, the directory of MCP servers">Listed on Glama</a></p>
+</footer>
+<dialog id="dlg-signup" class="dlg" aria-labelledby="dlg-signup-h">
+<form id="signup-form" class="dlg-form" novalidate>
+<h2 id="dlg-signup-h">Sign up</h2>
+<p class="muted" id="signup-intro">We email you a link. Open it to confirm, then choose the APIs to watch. No password.</p>
+<div class="field"><label for="signup-email">Email address</label>
+<input type="email" id="signup-email" name="signup-email" autocomplete="email" inputmode="email" required title="Where we send the confirmation link and the alerts" aria-label="Email address: Where we send the confirmation link and the alerts" aria-describedby="signup-error">
+<p class="error" id="signup-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signup-send" class="btn" title="Where we send the confirmation link and the alerts" aria-label="Send me a link: Where we send the confirmation link and the alerts">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signup" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signup-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<dialog id="dlg-signin" class="dlg" aria-labelledby="dlg-signin-h">
+<form id="signin-form" class="dlg-form" novalidate>
+<h2 id="dlg-signin-h">Sign in</h2>
+<p class="muted" id="signin-intro">We email you a link that opens your list. No password. No account yet? The link signs you up.</p>
+<div class="field"><label for="signin-email">Email address</label>
+<input type="email" id="signin-email" name="signin-email" autocomplete="email" inputmode="email" required title="The address you signed up with" aria-label="Email address: The address you signed up with" aria-describedby="signin-error">
+<p class="error" id="signin-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signin-send" class="btn" title="The address you signed up with" aria-label="Send me a link: The address you signed up with">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signin" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signin-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<script type="module" src="/header.js"></script>
+</body>
+</html>

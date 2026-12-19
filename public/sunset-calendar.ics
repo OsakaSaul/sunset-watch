@@ -99,6 +99,17 @@ URL:https://watch.scriptsold.com/graveyard/reversecontact-legacy/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:graveyard-clearbit-logo@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20251208
+DTEND;VALUE=DATE:20251209
+SUMMARY:Clearbit Logo API: shut down
+DESCRIPTION:Official notice: https://clearbit.com/changelog\nDetails: https
+ ://watch.scriptsold.com/graveyard/clearbit-logo/
+URL:https://watch.scriptsold.com/graveyard/clearbit-logo/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:graveyard-bing-search@watch.scriptsold.com
 DTSTAMP:20261219T000000Z
 DTSTART;VALUE=DATE:20250811
@@ -188,6 +199,18 @@ SUMMARY:X API v1.1 legacy Direct Message endpoints: shut down
 DESCRIPTION:Official notice: https://docs.x.com/changelog\nDetails: https:/
  /watch.scriptsold.com/graveyard/x-v11-legacy-dm/
 URL:https://watch.scriptsold.com/graveyard/x-v11-legacy-dm/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-yahoo-boss@watch.scriptsold.com
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20160331
+DTEND;VALUE=DATE:20160401
+SUMMARY:Yahoo BOSS Search API: shut down
+DESCRIPTION:Official notice: https://web.archive.org/web/20160914184602/htt
+ ps://developer.yahoo.com/boss/search/\nDetails: https://watch.scriptsold.c
+ om/graveyard/yahoo-boss/
+URL:https://watch.scriptsold.com/graveyard/yahoo-boss/
 TRANSP:TRANSPARENT
 END:VEVENT
 END:VCALENDAR

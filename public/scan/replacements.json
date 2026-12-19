@@ -160,6 +160,19 @@
   ],
   "clearbit-logo": [
    {
+    "kind": "successor",
+    "name": "logo.dev",
+    "url": "https://www.logo.dev/",
+    "covers": "HubSpot's sunset notice for the Clearbit Logo API (announced 18 March 2025, archived https://web.archive.org/web/20261001123735/https://developers.hubspot.com/changelog/upcoming-sunset-of-clearbits-free-logo-api) recommends logo.dev and links its migration guide. It needs a free account and an API key. Read on 2026-12-19.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   },
+   {
     "kind": "vendor",
     "name": "Logo.dev",
     "url": "https://www.logo.dev/docs/introduction",
@@ -620,6 +633,32 @@
   ],
   "yahoo-boss": [
    {
+    "kind": "successor",
+    "name": "Yahoo Partner Ads (YPA)",
+    "url": "https://web.archive.org/web/20160914184602/https://developer.yahoo.com/boss/search/",
+    "covers": "Yahoo's notice points BOSS JSON Search API customers to YPA, a JavaScript solution that shows web results with search ads on the publisher's page. It is not a JSON search API. Read on 2026-12-19.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   },
+   {
+    "kind": "open-source",
+    "name": "SearXNG",
+    "url": "https://github.com/searxng/searxng",
+    "covers": "A metasearch engine you host yourself; its /search address returns results as JSON.",
+    "input": "q and format=json, on your own instance",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "rewrite",
+    "effort_why": "you run your own instance and turn on the json format in settings.yml",
+    "checked": "2026-12-19"
+   },
+   {
     "kind": "vendor",
     "name": "Brave Search API (Web Search)",
     "url": "https://api-dashboard.search.brave.com/app/documentation/web-search/get-started",
@@ -636,19 +675,6 @@
     "compared": true,
     "effort": "small change",
     "effort_why": "same input (a query); a different host, auth and field names",
-    "checked": "2026-12-19"
-   },
-   {
-    "kind": "open-source",
-    "name": "SearXNG",
-    "url": "https://github.com/searxng/searxng",
-    "covers": "A metasearch engine you host yourself; its /search address returns results as JSON.",
-    "input": "q and format=json, on your own instance",
-    "fields": [],
-    "missing": [],
-    "compared": false,
-    "effort": "rewrite",
-    "effort_why": "you run your own instance and turn on the json format in settings.yml",
     "checked": "2026-12-19"
    }
   ],

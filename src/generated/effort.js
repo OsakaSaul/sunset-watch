@@ -38,6 +38,12 @@ export const EFFORT = {
   ],
   "clearbit-logo": [
     {
+      "name": "logo.dev",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    },
+    {
       "name": "Logo.dev",
       "effort": "small change",
       "effort_why": "same input (a domain) and an image back; change the host and add a publishable token",
@@ -199,15 +205,21 @@ export const EFFORT = {
   ],
   "yahoo-boss": [
     {
-      "name": "Brave Search API (Web Search)",
+      "name": "Yahoo Partner Ads (YPA)",
       "effort": "small change",
-      "effort_why": "same input (a query); a different host, auth and field names",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
       "missing": []
     },
     {
       "name": "SearXNG",
       "effort": "rewrite",
       "effort_why": "you run your own instance and turn on the json format in settings.yml",
+      "missing": []
+    },
+    {
+      "name": "Brave Search API (Web Search)",
+      "effort": "small change",
+      "effort_why": "same input (a query); a different host, auth and field names",
       "missing": []
     }
   ],

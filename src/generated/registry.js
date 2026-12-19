@@ -630,6 +630,11 @@ export const REGISTRY = {
         "moved_from": "https://clearbit.com/changelog/2025-10-22",
         "official": true
       },
+      "successor": {
+        "name": "logo.dev",
+        "url": "https://www.logo.dev/",
+        "note": "HubSpot's sunset notice for the Clearbit Logo API (announced 18 March 2025, archived https://web.archive.org/web/20261001123735/https://developers.hubspot.com/changelog/upcoming-sunset-of-clearbits-free-logo-api) recommends logo.dev and links its migration guide. It needs a free account and an API key. Read on 2026-12-19."
+      },
       "hosts": [
         "logo.clearbit.com"
       ],
@@ -1420,12 +1425,17 @@ export const REGISTRY = {
       "name": "Yahoo BOSS Search API",
       "status": "ended",
       "date": "2016-03-31",
-      "summary": "The Next Web (11 March 2016) reports Yahoo's notice that BOSS users must switch to Yahoo Partner Ads by 31 March 2016. The article does not use the word discontinued; the date is the vendor's switch-by date.",
+      "summary": "Yahoo's own BOSS page says the BOSS JSON Search API is discontinued on 31 March 2016, with access continuing until that day, and points customers to YPA, a JavaScript solution with web results and search ads.",
       "source": {
-        "url": "https://thenextweb.com/news/yahoo-killing-off-products-sidelining-search-access-developers",
-        "read_on": "2026-11-23",
-        "published": "2016-03-11",
-        "official": false
+        "url": "https://web.archive.org/web/20160914184602/https://developer.yahoo.com/boss/search/",
+        "read_on": "2026-12-19",
+        "via": "Wayback Machine copy of developer.yahoo.com/boss/search/ captured 14 September 2016 (row 5925); the earlier source was The Next Web, 11 March 2016",
+        "official": true
+      },
+      "successor": {
+        "name": "Yahoo Partner Ads (YPA)",
+        "url": "https://web.archive.org/web/20160914184602/https://developer.yahoo.com/boss/search/",
+        "note": "Yahoo's notice points BOSS JSON Search API customers to YPA, a JavaScript solution that shows web results with search ads on the publisher's page. It is not a JSON search API. Read on 2026-12-19."
       },
       "hosts": [
         "yboss.yahooapis.com"
@@ -1583,12 +1593,13 @@ export const REGISTRY = {
       "status": "moved",
       "date": null,
       "effective": "2015-05-12",
-      "summary": "Computerworld (12 February 2015) reports that from 12 May 2015 LinkedIn offered only a handful of APIs for general use, and that only companies in its partner program would have API access. This is an access restriction, not a shutdown, so it is shown as moved.",
+      "summary": "LinkedIn's own developer blog (12 February 2015) says that starting 12 May 2015 the open APIs support only profiles, Add to Profile, sharing and company pages, and every other API needs one of its partner programs. This is an access restriction, not a shutdown, so it is shown as moved.",
       "source": {
-        "url": "https://www.computerworld.com/article/1637984/linkedin-restricts-api-usage.html",
-        "read_on": "2026-11-23",
+        "url": "https://web.archive.org/web/20150327015224/https://developer.linkedin.com/blog/posts/2015/developer-program-changes",
+        "read_on": "2026-12-19",
         "published": "2015-02-12",
-        "official": false
+        "via": "Wayback Machine copy captured 27 March 2015 (row 5925); the earlier source was Computerworld, 12 February 2015",
+        "official": true
       },
       "hosts": [
         "api.linkedin.com"
@@ -1929,4 +1940,4 @@ export const REGISTRY = {
     }
   ]
 };
-export const REGISTRY_REV = "7929f4850fa57a01ea1d40cd0ade8dd91a57764192e66ac0f135c738007ae822";
+export const REGISTRY_REV = "52b1a99d612db3cb05655085f25193424d69c21675213660a948ff83e3455d5c";

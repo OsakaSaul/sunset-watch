@@ -251,9 +251,12 @@ test('home: More opens the details of that API from the registry, as text', asyn
   const links = $('more-body').querySelectorAll('a').map((x) => x.getAttribute('href'));
   for (const h of ['/service/lusha-person-v2/', '/calendar/lusha-person-v2/', '/calendar/lusha-person-v2.ics', 'https://foxapis.com/signup?from=scriptsold']) assert.ok(links.includes(h), h);
   for (const l of $('more-body').querySelectorAll('a')) assert.ok(l.getAttribute('title') && l.getAttribute('aria-label').includes(l.textContent), l.getAttribute('href'));
-  await doc.querySelectorAll('button[data-more]').find((b) => b.getAttribute('data-more') === 'yahoo-boss').dispatch('click');
+  // Row 5925: yahoo-boss now cites Yahoo's own notice and names YPA, so a press source is alexa-awis and no replacement is x-v11-search.
+  await doc.querySelectorAll('button[data-more]').find((b) => b.getAttribute('data-more') === 'alexa-awis').dispatch('click');
   await flush();
   assert.match($('more-body').textContent, /Source/);
+  await doc.querySelectorAll('button[data-more]').find((b) => b.getAttribute('data-more') === 'x-v11-search').dispatch('click');
+  await flush();
   assert.match($('more-body').textContent, /No FoxAPIs equivalent is known/);
 });
 
