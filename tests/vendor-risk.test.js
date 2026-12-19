@@ -41,6 +41,9 @@ function stubFoxapis(t, state) {
 test('vendor-risk: the vendors of a project come from official SDK packages, at most 5, npm and PyPI names normalised', () => {
   const r = JSON.parse(result([['npm', 'stripe'], ['npm', 'left-pad'], ['pypi', 'Slack_SDK'], ['npm', '@sendgrid/mail'], ['npm', 'stripe']]));
   assert.deepEqual(vendorsOfResult(r).map((v) => [v.domain, v.via]), [['sendgrid.com', 'package @sendgrid/mail'], ['slack.com', 'package Slack_SDK'], ['stripe.com', 'package stripe']]);
+  const reg = { apis: [{ id: 'old', name: 'Old', hosts: ['api.old.example'] }, { id: 'soon', name: 'Soon Graph', hosts: ['graph.soon.example'] }] };
+  const withApis = { items: [{ key: 'api:old', kind: 'api', status: 'ended' }, { key: 'api:soon', kind: 'api', status: 'scheduled' }] };
+  assert.deepEqual(vendorsOfResult(withApis, 5, reg).map((v) => [v.domain, v.via]), [['soon.example', 'the Soon Graph API']], 'an ended API is skipped');
   const many = JSON.parse(result(['stripe', 'twilio', 'algoliasearch', 'airtable', 'resend', 'pusher', 'square'].map((n) => ['npm', n])));
   assert.equal(vendorsOfResult(many, 5).length, 5);
 });

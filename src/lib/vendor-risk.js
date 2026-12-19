@@ -55,9 +55,18 @@ const normName = (eco, name) => (eco === 'pypi' ? String(name).trim().toLowerCas
 const PYPI = Object.fromEntries(Object.entries(VENDOR_PACKAGES.pypi).map(([k, v]) => [normName('pypi', k), v]));
 
 // The vendors a project's last check shows, at most `perProject`, in a stable order. -> [{ domain, name, company, via }]
-export function vendorsOfResult(result, perProject = 5) {
+// Registry APIs found in the code (kind 'api') count too, unless the API has already ended: its vendor is the API's first host,
+// cut to the registered domain (graph.facebook.com -> facebook.com).
+const baseDomain = (h) => String(h || '').toLowerCase().split('.').slice(-2).join('.');
+export function vendorsOfResult(result, perProject = 5, registry = null) {
   const out = new Map();
   for (const i of result?.items || []) {
+    if (i.kind === 'api' && registry && i.status !== 'ended') {
+      const a = (registry.apis || []).find((x) => `api:${x.id}` === i.key);
+      const domain = a && baseDomain(a.hosts?.[0]);
+      if (domain && domain.includes('.') && !out.has(domain)) out.set(domain, { name: a.name, domain, company: a.name, via: `the ${a.name} API` });
+      continue;
+    }
     if (i.kind !== 'package') continue;
     const v = i.eco === 'npm' ? VENDOR_PACKAGES.npm[normName('npm', i.name)] : i.eco === 'pypi' ? PYPI[normName('pypi', i.name)] : null;
     if (v && !out.has(v.domain)) out.set(v.domain, { ...v, via: `package ${i.name}` });

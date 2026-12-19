@@ -19,7 +19,7 @@ async function nextDue(ctx) {
   for (const p of await watchedProjects(ctx)) {
     let result = null;
     try { result = JSON.parse(p.result_json); } catch { continue; }
-    for (const v of vendorsOfResult(result, lim.perProject)) {
+    for (const v of vendorsOfResult(result, lim.perProject, ctx.registry)) {
       const e = byDomain.get(v.domain) || { vendor: v, projects: [] };
       e.projects.push({ ...p, via: v.via });
       byDomain.set(v.domain, e);
