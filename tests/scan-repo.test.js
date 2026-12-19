@@ -106,7 +106,7 @@ test('share page /repo/<owner>/<repo>: the Scan page, not indexed, GitHub allowe
   assert.equal(ok.status, 200);
   assert.equal(await ok.text(), '<html>scan</html>');
   assert.equal(ok.headers.get('x-robots-tag'), 'noindex');
-  assert.match(ok.headers.get('content-security-policy'), /connect-src 'self' https:\/\/api\.github\.com https:\/\/raw\.githubusercontent\.com;/);
+  assert.match(ok.headers.get('content-security-policy'), /connect-src 'self' https:\/\/api\.github\.com https:\/\/raw\.githubusercontent\.com https:\/\/api\.foxapis\.com;/);
   assert.equal((await handle(ctx, new Request('https://scriptsold.com/repo/a'))).status, 404);
   assert.equal((await handle(ctx, new Request('https://scriptsold.com/repo/a/b/c'))).status, 404);
 });

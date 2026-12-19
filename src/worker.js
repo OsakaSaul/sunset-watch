@@ -42,8 +42,8 @@ const routes = {
 };
 
 // Row 5894: the Scan page may read a public GitHub repository in the browser (file list from api.github.com, files from
-// raw.githubusercontent.com), so its pages allow those two hosts and nothing else. Same policy as public/_headers /scan/*.
-const SCAN_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+// raw.githubusercontent.com), so its pages allow those two hosts; row 5896 adds api.foxapis.com for the one free run of a replacement. Same policy as public/_headers /scan/*.
+const SCAN_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.foxapis.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 const REPO_PATH = /^\/repo\/([A-Za-z0-9_.-]{1,100})\/([A-Za-z0-9_.-]{1,100})\/?$/;
 
 // scriptsold.com/repo/<owner>/<repo>: the Scan page, which scans that repository on load. A share link, not indexed.

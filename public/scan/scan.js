@@ -11,10 +11,12 @@ import { dependencyResults } from './deps-ui.js';
 import { websiteResults } from './site-ui.js';
 import { parseRepoUrl, readRepo, blobUrl } from './repo.js';
 import { vulnResults } from './vulns-ui.js';
+import { snippet, foundCall, whyDead, sideBySide, unfillable, optionsList, runTest } from './card-extra.js';
 
 const $ = (id) => document.getElementById(id);
 let watchRegistry = null;   // Sunset Watch list: every API we track (detection + the ids "Watch this" sends)
 let fixRegistry = null;     // Resurrect list: endpoints with a drop-in replacement
+let optionTable = null;     // Row 5896: replacement options per API (public/scan/replacements.json)
 
 
 const STATUS = {
@@ -25,8 +27,8 @@ const STATUS = {
 };
 
 async function load() {
-  if (watchRegistry && fixRegistry) return;
-  [watchRegistry, fixRegistry] = await Promise.all([loadJson(window, '/scan/registry.json'), loadJson(window, '/scan/engine/resurrect-registry.json')]);
+  if (watchRegistry && fixRegistry && optionTable) return;
+  [watchRegistry, fixRegistry, optionTable] = await Promise.all([loadJson(window, '/scan/registry.json'), loadJson(window, '/scan/engine/resurrect-registry.json'), loadJson(window, '/scan/replacements.json').catch(() => ({ apis: {} }))]);
 }
 
 function el(tag, attrs = {}, text) {
@@ -43,8 +45,14 @@ function group(files) {
     let hits = [];
     try { hits = detect(f.text, watchRegistry); } catch { hits = []; }
     for (const hit of hits) {
-      const g = byApi.get(hit.apiId) || { apiId: hit.apiId, lines: [], locs: [], endpointIds: new Set(), evidence: [] };
-      if (hit.line !== undefined && hit.line !== null) { g.lines.push(Number(hit.line) + 1); g.locs.push({ path: f.path, line: Number(hit.line) + 1 }); }
+      const g = byApi.get(hit.apiId) || { apiId: hit.apiId, lines: [], locs: [], snips: [], endpointIds: new Set(), evidence: [] };
+      if (hit.line !== undefined && hit.line !== null) {
+        const line = Number(hit.line) + 1;
+        g.lines.push(line);
+        g.locs.push({ path: f.path, line });
+        // Row 5896: the exact call, with the lines around it (the first 2 places).
+        if (g.snips.length < 2 && !g.snips.some((x) => x.path === f.path && x.line === line)) { const sn = snippet(f.text, line); if (sn) g.snips.push({ path: f.path, ...sn }); }
+      }
       if (hit.endpointId) g.endpointIds.add(hit.endpointId);
       for (const e of hit.evidence || []) if (!g.evidence.includes(e)) g.evidence.push(e);
       byApi.set(hit.apiId, g);
@@ -119,8 +127,24 @@ function card(g, repo = null) {
   // endpoint of that API that has one.
   const box = node.querySelector('.finding-code');
   const eps = (fixApi?.endpoints || []).filter((e) => e.mapping && (g.endpointIds.size === 0 || g.endpointIds.has(e.id)));
-  if (eps.length) for (const ep of eps) box.append(codeTabs(fixApi, ep));
-  else box.append(el('p', { class: 'muted' }, 'No drop-in replacement yet. The vendor notice names the official way forward.'));
+  // Row 5896: the exact call, why it is dead, old beside new, the fields that cannot be filled, the options and a test.
+  const options = optionTable?.apis?.[api.id] || [];
+  const fox = options.find((o) => o.kind === 'foxapis');
+  const found = foundCall(g.snips, repo ? (s) => blobUrl(repo, s.path, s.line) : null);
+  box.append(whyDead(api, st.date(api.date).replace(/^./, (c) => c.toUpperCase())));
+  const newCode = el('div', {});
+  if (eps.length) for (const ep of eps) newCode.append(codeTabs(fixApi, ep));
+  else newCode.append(el('p', { class: 'muted' }, options.length ? 'No drop-in code for this one yet: the options below say what replaces it.' : 'No drop-in replacement yet. The vendor notice names the official way forward.'));
+  box.append(sideBySide(found, newCode));
+  // The fields that cannot be filled: from the endpoint the code calls when it has a table, else from the best FoxAPIs match.
+  const epFox = eps.length && fox ? { ...fox, missing: (eps[0].mapping.result?.fieldMap || []).filter((r) => r.rule === 'null').map((r) => ({ field: r.old, why: r.reason || r.note || '' })) } : fox;
+  const gap = unfillable(epFox);
+  if (gap) box.append(gap);
+  const opts = optionsList(options, api.name);
+  if (opts) box.append(opts);
+  const testOpt = fox && eps.length ? { ...fox, endpoint: { ...fox.endpoint, path: eps[0].mapping.foxapis.path, method: eps[0].mapping.foxapis.method, async: Boolean(eps[0].mapping.async || eps[0].mapping.result?.kind === 'snapshot'), sample: eps[0].mapping.foxapis.path === fox.endpoint.path ? fox.endpoint.sample : (optionTable?.samples?.[eps[0].mapping.foxapis.path] || null) } } : fox;
+  const test = runTest(testOpt, { repo: Boolean(repo) });
+  if (test) box.append(test);
 
   // Watch this: only the API id and the email address are sent.
   const open = node.querySelector('.watch-open');

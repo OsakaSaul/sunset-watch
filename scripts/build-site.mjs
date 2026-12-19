@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonicalJson } from '../src/lib/registry.js';
 import { browserRegistry } from '../src/lib/browser-registry.js';
+import { replacementTable } from '../src/lib/replacements.js';
 import { buildPages, sitemapXml, INDEXNOW_KEY, graveyardOf } from './site-pages.mjs';
 import { calendarAssets } from './calendar.mjs';
 
@@ -33,6 +34,8 @@ export function build() {
   write('src/generated/foxapis-links.js', generatedLinksModule(JSON.parse(read('data', 'foxapis-links.json'))));
   const browser = browserRegistry(registry);
   write('public/registry.json', JSON.stringify(browser, null, 1) + '\n');
+  // Row 5896: replacement options per API (FoxAPIs, the named successor, other vendors, open source), for the Scan page.
+  write('public/scan/replacements.json', JSON.stringify(replacementTable(registry, JSON.parse(read('data', 'replacements.json')), JSON.parse(read('data', 'foxapis-links.json'))), null, 1) + '\n');
   for (const [file, html] of Object.entries(buildPages(browser))) write(`public/${file}`, html);
   for (const [file, text] of Object.entries(calendarAssets(browser))) write(`public/${file}`, text);
   const g = graveyardOf(browser);

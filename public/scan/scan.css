@@ -48,3 +48,28 @@
 .repo-watch { display: block; }
 .repo-watch .watch-email { display: block; margin: 0.25rem 0 0.5rem; max-width: 24rem; width: 100%; box-sizing: border-box; }
 .finding-where a { word-break: break-all; }
+/* Row 5896: the exact call, why it is dead, old beside new, missing fields, options, the test */
+.finding-code h4 { font-size: 0.95rem; margin: 1rem 0 0.35rem; }
+.found-code { font-size: 0.8rem; }
+.found-code .hit { display: block; background: rgba(220, 120, 0, 0.18); color: inherit; font-weight: 600; }
+.found-code .ctx { display: block; opacity: 0.75; }
+.found-where { margin: 0.25rem 0; }
+.side-by-side { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+@media (min-width: 900px) { .side-by-side { grid-template-columns: 1fr 1fr; } }
+.side-by-side .side { min-width: 0; }
+.side-by-side pre { overflow-x: auto; }
+.unfillable ul, .why-dead ul { margin: 0.25rem 0 0.5rem 1.1rem; padding: 0; }
+.option-list { margin: 0.25rem 0 0.5rem 1.1rem; padding: 0; }
+.option { margin-bottom: 0.75rem; }
+.option p { margin: 0.15rem 0; }
+.option-head { font-weight: 600; }
+.option-kind { font-weight: 400; display: block; }
+.effort { font-size: 0.75rem; font-weight: 600; border: 1px solid var(--line); border-radius: 999px; padding: 0 0.45rem; white-space: nowrap; }
+.effort-drop-in { color: var(--ok, #2e7d32); }
+.effort-small-change { color: var(--muted); }
+.effort-rewrite { color: #b45309; }
+.trial-link { display: inline-block; margin: 0.35rem 0; }
+.run-test pre { overflow-x: auto; }
+.run-fields { display: grid; grid-template-columns: minmax(7rem, 30%) 1fr; gap: 0.15rem 0.75rem; font-size: 0.85rem; margin: 0.35rem 0; }
+.run-fields dt { font-family: ui-monospace, monospace; opacity: 0.75; }
+.run-fields dd { margin: 0; word-break: break-word; }

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { esc, link, shell, SITE_ORIGIN } from './site-pages.mjs';
 import { emitJs, emitPy, emitCurl } from '../public/scan/engine/emit.js';
 import { fold, longDate, rfc822 } from './calendar.mjs';
+import { replacementTable } from '../src/lib/replacements.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (...p) => JSON.parse(readFileSync(join(root, ...p), 'utf8'));
@@ -98,6 +99,18 @@ function foxapisLinkFor(ep, links) {
   return (links.endpoints || []).find((l) => l.path === path) || null;
 }
 
+// Row 5896: the other options from the same table as the Scan page (data/replacements.json via src/lib/replacements.js):
+// another vendor or open source, and the vendor's successor when the notice entry above does not already name it.
+const EFFORT_WORDS = { 'drop-in': 'drop-in', 'small change': 'small change', rewrite: 'rewrite' };
+function otherOptions(e) {
+  const shown = e.api.successor?.url;
+  const opts = (e.options || []).filter((o) => o.kind !== 'foxapis' && o.url !== shown);
+  if (!opts.length) return '';
+  const kind = { successor: 'The vendor\'s own replacement', vendor: 'Another vendor', 'open-source': 'Open source' };
+  const items = opts.map((o) => `<li><strong>${link(o.url, o.name, `${o.name}: its docs`, 'rel="noopener"')}</strong> <span class="muted">(${esc(kind[o.kind] || o.kind)}, ${esc(EFFORT_WORDS[o.effort] || o.effort)})</span><br>${esc(o.covers)}${o.input ? ` You send: ${esc(o.input)}.` : ''}${o.fields.length ? ` Fields its docs list: ${o.fields.slice(0, 8).map((f) => `<code>${esc(f)}</code>`).join(', ')}.` : ''}${o.missing.length ? ` Not returned: ${o.missing.map((m) => `<code>${esc(m.field)}</code>`).join(', ')}.` : ''}${o.checked ? ` <span class="muted">Read on ${esc(o.checked)}.</span>` : ''}</li>`).join('\n');
+  return `<h3>Other options</h3>\n<ul>\n${items}\n</ul>`;
+}
+
 function replacementSection(e, links, guides, brief = false) {
   const parts = [];
   const guide = guides.find((g) => g.id === e.api.id);
@@ -123,6 +136,8 @@ ${l ? `<p>${link(l.url, l.label, 'What comes back and what does not')}</p>` : ''
 <p>For ${e.mapped.length === 1 ? 'this call' : `these ${e.mapped.length} calls`}, FoxAPIs has an endpoint that takes the same input. The tables say which old fields come back. ${link(PRICING_URL, 'FoxAPIs plans', 'What each FoxAPIs plan includes', 'rel="noopener"')}.</p>
 ${eps}`);
   }
+  const other = otherOptions(e);
+  if (other) parts.push(other);
   return parts.join('\n');
 }
 
@@ -228,7 +243,8 @@ export function graveyardAssets(browser) {
   const links = readJson('data', 'foxapis-links.json');
   const guides = readJson('data', 'migrations.json').guides || [];
   const sel = selectEntries(full, browser, checks, checks.checked_on);
-  for (const e of sel.published) e.check = { ...e.check, checked_on: checks.checked_on };
+  const options = replacementTable(full, readJson('data', 'replacements.json'), links).apis;
+  for (const e of sel.published) { e.check = { ...e.check, checked_on: checks.checked_on }; e.options = options[e.api.id] || []; }
   const byVendor = new Map();
   for (const e of sel.published) { const k = e.vendor[0]; byVendor.set(k, [...(byVendor.get(k) || []), e]); }
   // A vendor page only where it adds something: field-by-field replacement detail (a FoxAPIs mapping).

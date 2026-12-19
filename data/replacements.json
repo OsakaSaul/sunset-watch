@@ -1,0 +1,473 @@
+{
+ "about": "Row 5896: replacement options beside FoxAPIs and the vendor's own successor. Each option was read on its own docs page on the date in `checked`; fields are listed only as that page lists them. An API with no solid option has none. Read by src/lib/replacements.js for the Scan page and the graveyard pages.",
+ "checked_on": "2026-12-19",
+ "apis": {
+  "proxycurl": [
+   {
+    "kind": "vendor",
+    "name": "People Data Labs Person Enrichment API",
+    "url": "https://docs.peopledatalabs.com/docs/input-parameters-person-enrichment-api",
+    "covers": "Matches one person from a social profile address, an email, a phone or a name with a company, and returns the person record.",
+    "input": "profile (a profile address), or email, phone, or name with company",
+    "fields": [
+     "full_name",
+     "first_name",
+     "last_name",
+     "headline",
+     "summary",
+     "job_title",
+     "job_company_name",
+     "linkedin_url",
+     "location_name",
+     "experience",
+     "education",
+     "skills"
+    ],
+    "missing": [
+     "profile_pic_url"
+    ],
+    "effort": "small change",
+    "effort_why": "same input (the profile address goes in profile); different field names and an API key in a parameter",
+    "checked": "2026-12-19",
+    "evidence": "input-parameters-person-enrichment-api lists profile, email, lid; docs/fields gives names and says profile picture is not in the schema"
+   }
+  ],
+  "clearbit-logo": [
+   {
+    "kind": "vendor",
+    "name": "Logo.dev",
+    "url": "https://www.logo.dev/docs/introduction",
+    "covers": "Returns a company logo image for a domain, as an address you can put in an img tag.",
+    "input": "the domain in the path: img.logo.dev/<domain>?token=<publishable key>",
+    "fields": [],
+    "missing": [],
+    "effort": "small change",
+    "effort_why": "same input (a domain) and an image back; change the host and add a publishable token",
+    "checked": "2026-12-19",
+    "evidence": "www.logo.dev/docs/introduction shows img.logo.dev/:domain?token="
+   }
+  ],
+  "clearbit-enrichment": [
+   {
+    "kind": "vendor",
+    "name": "People Data Labs Person and Company Enrichment APIs",
+    "url": "https://docs.peopledatalabs.com/docs/person-enrichment-api",
+    "covers": "Person Enrichment matches a person by email and Company Enrichment matches a company by website: the two lookups the old person and company calls made.",
+    "input": "email (person); website (company)",
+    "fields": [
+     "full_name",
+     "job_title",
+     "job_company_name",
+     "linkedin_url",
+     "location_name",
+     "name",
+     "website",
+     "industry",
+     "employee_count",
+     "founded",
+     "twitter_url",
+     "facebook_url"
+    ],
+    "missing": [],
+    "effort": "small change",
+    "effort_why": "same inputs (email, domain); different field names and an API key in a parameter",
+    "checked": "2026-12-19",
+    "evidence": "input-parameters pages for person (email) and company (website); docs/fields, docs/company-schema"
+   }
+  ],
+  "bing-search": [
+   {
+    "kind": "vendor",
+    "name": "Brave Search API (Web Search)",
+    "url": "https://api-dashboard.search.brave.com/app/documentation/web-search/get-started",
+    "covers": "An independent web search API that returns ranked web results for a query.",
+    "input": "q (the query), with the X-Subscription-Token header",
+    "fields": [
+     "web.results",
+     "title",
+     "url",
+     "description",
+     "extra_snippets"
+    ],
+    "missing": [],
+    "effort": "small change",
+    "effort_why": "same input (a query); a different host, auth header and field names (title, url, description instead of name, url, snippet)",
+    "checked": "2026-12-19",
+    "evidence": "Brave get-started page"
+   },
+   {
+    "kind": "open-source",
+    "name": "SearXNG",
+    "url": "https://github.com/searxng/searxng",
+    "covers": "A metasearch engine you host yourself; its /search address returns results as JSON.",
+    "input": "q and format=json, on your own instance",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "you run your own instance and turn on the json format in settings.yml",
+    "checked": "2026-12-19",
+    "evidence": "docs.searxng.org/dev/search_api.html; GitHub not archived, last commit 2026-12-18"
+   }
+  ],
+  "instagram-basic-display": [
+   {
+    "kind": "successor",
+    "name": "Instagram API with Instagram Login",
+    "url": "https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/get-started",
+    "covers": "Reads the signed-in user's own profile (/me) and media, for professional (business or creator) accounts.",
+    "input": "an Instagram user access token (the instagram business basic scope) on graph.instagram.com",
+    "fields": [
+     "id",
+     "user_id",
+     "username",
+     "account_type",
+     "media_count",
+     "profile_picture_url",
+     "media_type",
+     "media_url",
+     "permalink",
+     "thumbnail_url",
+     "timestamp"
+    ],
+    "missing": [],
+    "effort": "small change",
+    "effort_why": "similar /me and media calls, but a new login and scopes; the docs cover professional accounts only, so apps for personal accounts likely lose access",
+    "checked": "2026-12-19",
+    "evidence": "get-started page; reference/instagram-media"
+   }
+  ],
+  "reversecontact-legacy": [
+   {
+    "kind": "successor",
+    "name": "ReverseContact Enrich persons (POST /v2/enrich/persons)",
+    "url": "https://docs.reversecontact.com/endpoints/enrich-person",
+    "covers": "Finds a person's professional profile from a work email (or a name with a company) and returns the matched profile.",
+    "input": "a JSON body with email (or firstName, lastName, companyDomain, companyName)",
+    "fields": [
+     "linkedinUrl",
+     "publicId",
+     "firstName",
+     "lastName",
+     "headline",
+     "currentPosition",
+     "currentCompanyName",
+     "experience",
+     "education",
+     "skills"
+    ],
+    "missing": [],
+    "effort": "small change",
+    "effort_why": "same input (an email); now a POST with a JSON body, and the answer sits under data.person",
+    "checked": "2026-12-19",
+    "evidence": "docs.reversecontact.com/endpoints/enrich-person; /changes: resolve endpoint retired 2026-10-13, replaced by /v2/enrich/persons"
+   }
+  ],
+  "lusha-person-v2": [
+   {
+    "kind": "successor",
+    "name": "Lusha API V3 Search and Enrich Contacts",
+    "url": "https://docs.lusha.com/api-reference/search-and-enrich/search-and-enrich-contacts",
+    "covers": "Finds a contact and returns emails, phones, job and company in one call; the migration guide names it as the V2 person replacement.",
+    "input": "POST api.lusha.com/v3/contacts/search-and-enrich with contacts[] of a profile address, email, or first and last name with a company",
+    "fields": [
+     "id",
+     "firstName",
+     "lastName",
+     "fullName",
+     "jobTitle",
+     "location",
+     "emails",
+     "phones",
+     "company",
+     "socialLinks"
+    ],
+    "missing": [],
+    "effort": "small change",
+    "effort_why": "same inputs, but the GET becomes a POST with a list body and the answer moves under results[]",
+    "checked": "2026-12-19",
+    "evidence": "search-and-enrich reference; tutorials/v3-migration-guide"
+   }
+  ],
+  "google-custom-search": [
+   {
+    "kind": "vendor",
+    "name": "Brave Search API (Web Search)",
+    "url": "https://api-dashboard.search.brave.com/app/documentation/web-search/get-started",
+    "covers": "A web search API that returns ranked web results for a query; site: goes inside the query.",
+    "input": "q (site: allowed), with the X-Subscription-Token header",
+    "fields": [
+     "web.results",
+     "title",
+     "url",
+     "description",
+     "extra_snippets"
+    ],
+    "missing": [],
+    "effort": "small change",
+    "effort_why": "same input (a query); a different host, auth and field names (the old link and snippet fields become url and description); search engine settings do not carry over",
+    "checked": "2026-12-19",
+    "evidence": "Brave get-started page"
+   },
+   {
+    "kind": "open-source",
+    "name": "SearXNG",
+    "url": "https://github.com/searxng/searxng",
+    "covers": "A metasearch engine you host yourself; its /search address returns results as JSON.",
+    "input": "q and format=json, on your own instance",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "you run your own instance and turn on the json format",
+    "checked": "2026-12-19",
+    "evidence": "docs.searxng.org; GitHub not archived"
+   }
+  ],
+  "x-v11-search": [
+   {
+    "kind": "successor",
+    "name": "X API v2 (Search Posts)",
+    "url": "https://docs.x.com/x-api/migrate/x-api-endpoint-map",
+    "covers": "v2 replaces v1.1 search with GET /2/tweets/search/recent (and /all).",
+    "input": "query, with a bearer token or an OAuth 2.0 user token",
+    "fields": [
+     "id",
+     "text",
+     "created_at",
+     "conversation_id",
+     "entities",
+     "lang",
+     "public_metrics",
+     "attachments"
+    ],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "a different answer shape (post.fields and expansions) and paid tiers",
+    "checked": "2026-12-19",
+    "evidence": "x-api-endpoint-map; posts/search-recent-posts"
+   }
+  ],
+  "x-v11-statuses-filter": [
+   {
+    "kind": "successor",
+    "name": "X API v2 (Filtered stream)",
+    "url": "https://docs.x.com/x-api/migrate/x-api-endpoint-map",
+    "covers": "v2 replaces statuses/filter with a rules-based stream, GET /2/tweets/search/stream.",
+    "input": "stream rules set with POST /2/tweets/search/stream/rules; a bearer token",
+    "fields": [
+     "id",
+     "text",
+     "created_at",
+     "conversation_id",
+     "entities",
+     "lang",
+     "public_metrics",
+     "attachments"
+    ],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "rules instead of track parameters, a different answer shape and paid tiers",
+    "checked": "2026-12-19",
+    "evidence": "x-api-endpoint-map; filtered-stream/introduction"
+   }
+  ],
+  "x-v11-legacy-dm": [
+   {
+    "kind": "successor",
+    "name": "X API v2 (Direct Messages)",
+    "url": "https://docs.x.com/x-api/migrate/x-api-endpoint-map",
+    "covers": "v2 replaces the old direct message calls with the v2 conversation and event calls.",
+    "input": "an OAuth 2.0 user token with the dm scopes",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "a conversation and event model instead of the old message list",
+    "checked": "2026-12-19",
+    "evidence": "x-api-endpoint-map; direct-messages/manage/introduction"
+   }
+  ],
+  "instagram-legacy-api": [
+   {
+    "kind": "successor",
+    "name": "Instagram API with Instagram Login",
+    "url": "https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/get-started",
+    "covers": "Reads the signed-in user's own profile and media, for professional accounts.",
+    "input": "an Instagram user access token",
+    "fields": [
+     "id",
+     "username",
+     "media_count",
+     "profile_picture_url",
+     "followers_count",
+     "follows_count",
+     "media_type",
+     "media_url",
+     "permalink",
+     "timestamp"
+    ],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "a new host, login and scopes; professional accounts only, and no public search or tag reads like the old API",
+    "checked": "2026-12-19",
+    "evidence": "get-started page; reference/instagram-media"
+   }
+  ],
+  "crunchbase-v3": [
+   {
+    "kind": "successor",
+    "name": "Crunchbase API v4",
+    "url": "https://data.crunchbase.com/docs/using-the-api",
+    "covers": "Entity lookup and search for organizations and people at api.crunchbase.com/v4/data/.",
+    "input": "the organization permalink in /v4/data/entities/organizations/<permalink>; the X-cb-user-key header; the field and card ids",
+    "fields": [
+     "short_description",
+     "founded_on",
+     "categories",
+     "website",
+     "facebook",
+     "rank_org_company",
+     "created_at"
+    ],
+    "missing": [],
+    "effort": "small change",
+    "effort_why": "same permalink input, but you ask for the fields and cards you want, and names and the auth header changed",
+    "checked": "2026-12-19",
+    "evidence": "using-the-api; examples-entity-lookup-api"
+   }
+  ],
+  "alexa-awis": [
+   {
+    "kind": "vendor",
+    "name": "Cloudflare Radar Domain Rank API",
+    "url": "https://developers.cloudflare.com/api/resources/radar/subresources/ranking/subresources/domain/methods/get/",
+    "covers": "Returns a domain's popularity rank, rank bucket, categories and top-country ranks.",
+    "input": "the domain in GET /radar/ranking/domain/<domain>; an API token",
+    "fields": [
+     "rank",
+     "bucket",
+     "categories",
+     "top_locations"
+    ],
+    "missing": [],
+    "effort": "small change",
+    "effort_why": "same input (a domain); a different ranking, so the numbers do not compare with the old ranks",
+    "checked": "2026-12-19",
+    "evidence": "API reference page"
+   }
+  ],
+  "fullcontact-v2-company": [
+   {
+    "kind": "vendor",
+    "name": "People Data Labs Company Enrichment API",
+    "url": "https://docs.peopledatalabs.com/docs/input-parameters-company-enrichment-api",
+    "covers": "Matches one company from its website, a social profile, its name or its ticker and returns the company record.",
+    "input": "website (the domain), or profile, name, ticker",
+    "fields": [
+     "name",
+     "website",
+     "industry",
+     "size",
+     "employee_count",
+     "founded",
+     "location",
+     "linkedin_url",
+     "twitter_url",
+     "facebook_url",
+     "summary",
+     "tags"
+    ],
+    "missing": [],
+    "effort": "small change",
+    "effort_why": "same input (the domain goes in website); different field names and an API key in a parameter",
+    "checked": "2026-12-19",
+    "evidence": "input-parameters page; docs/company-schema"
+   }
+  ],
+  "linkedin-open-apis": [
+   {
+    "kind": "successor",
+    "name": "Sign In with LinkedIn using OpenID Connect (userinfo)",
+    "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+    "covers": "Returns the signed-in member's basic profile (name, photo, email) from GET api.linkedin.com/v2/userinfo.",
+    "input": "a member access token with the openid, profile and email scopes",
+    "fields": [
+     "sub",
+     "name",
+     "given_name",
+     "family_name",
+     "picture",
+     "locale",
+     "email",
+     "email_verified"
+    ],
+    "missing": [
+     "connections",
+     "headline"
+    ],
+    "effort": "small change",
+    "effort_why": "the same member sign-in flow with new scopes; only the signed-in member's basic profile",
+    "checked": "2026-12-19",
+    "evidence": "learn.microsoft.com sign-in-with-linkedin-v2"
+   }
+  ],
+  "pinterest-v3-v4": [
+   {
+    "kind": "successor",
+    "name": "Pinterest API v5",
+    "url": "https://dev.pinterest.com/docs/getting-started/make-an-api-call/",
+    "covers": "The current Pinterest API for pins, boards and accounts at api.pinterest.com/v5.",
+    "input": "an OAuth 2.0 bearer token; for example GET /v5/pins or /v5/boards/<board id>/pins",
+    "fields": [
+     "id",
+     "created_at",
+     "link",
+     "title",
+     "description",
+     "alt_text",
+     "board_id",
+     "board_section_id",
+     "media",
+     "dominant_color"
+    ],
+    "missing": [],
+    "effort": "small change",
+    "effort_why": "the same resources, with new paths, scopes and field names",
+    "checked": "2026-12-19",
+    "evidence": "make-an-api-call; github.com/pinterest/api-description OpenAPI"
+   }
+  ],
+  "yahoo-boss": [
+   {
+    "kind": "vendor",
+    "name": "Brave Search API (Web Search)",
+    "url": "https://api-dashboard.search.brave.com/app/documentation/web-search/get-started",
+    "covers": "An independent web search API that returns ranked web results for a query.",
+    "input": "q (the query), with the X-Subscription-Token header",
+    "fields": [
+     "web.results",
+     "title",
+     "url",
+     "description",
+     "extra_snippets"
+    ],
+    "missing": [],
+    "effort": "small change",
+    "effort_why": "same input (a query); a different host, auth and field names",
+    "checked": "2026-12-19",
+    "evidence": "Brave get-started page"
+   },
+   {
+    "kind": "open-source",
+    "name": "SearXNG",
+    "url": "https://github.com/searxng/searxng",
+    "covers": "A metasearch engine you host yourself; its /search address returns results as JSON.",
+    "input": "q and format=json, on your own instance",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "you run your own instance and turn on the json format in settings.yml",
+    "checked": "2026-12-19",
+    "evidence": "docs.searxng.org/dev/search_api.html; GitHub not archived, last commit 2026-12-18"
+   }
+  ]
+ }
+}
