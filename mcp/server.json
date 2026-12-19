@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.OsakaSaul/scriptsold",
+  "title": "Scriptsold: dead API checks",
+  "description": "Is this API dead? Replacements, rewritten calls and end-of-life dependency checks. Free, no key.",
+  "version": "0.1.0",
+  "websiteUrl": "https://scriptsold.com/scan/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://scriptsold.com/mcp"
+    }
+  ]
+}

@@ -18,6 +18,22 @@ Status: live at https://watch.scriptsold.com since 2026-11-30 with email sending
 - The list of watched services is `data/registry.json`: every entry has a source link and the date it was read. A person reads the notice and adds the entry with `npm run entry`. Alerts are made only from recorded changes to that list. A re-check of the source pages once a month only tells the maintainer to look.
 - Plain JavaScript, no runtime or development dependencies, Node 22.
 
+## MCP server for coding agents (row 5905)
+
+`https://scriptsold.com/mcp` (also on watch.scriptsold.com/mcp): a remote MCP server, Streamable HTTP, stateless, free, no key,
+300 tool calls an hour per network address. Code in `src/api/mcp.js`, tests in `tests/mcp-remote.test.js`, registry entry in
+`mcp/server.json` (io.github.OsakaSaul/scriptsold).
+
+| Tool | What it does |
+| --- | --- |
+| api_status | URL, host, endpoint path, SDK import, package or API name in; status (ended, scheduled, moved, deprecated), date and the vendor's notice out. Not listed is not proof it works. |
+| get_replacement | The options for a listed API (FoxAPIs with a free trial key, the vendor's successor, other vendors, open source), with fields covered, fields it cannot fill and the effort. |
+| rewrite_call | A code snippet in; the replacement call in JavaScript, Python or curl out. Reads only the snippet sent; nothing is run or stored. |
+| scan_dependencies | One dependency file's text in; end-of-life runtimes, deprecated packages and packages a major version behind out (40 lookups a call). |
+| watch | An email address and API ids in; the same double opt-in as the Watch this button. |
+
+Add it to Claude Code: `claude mcp add --transport http scriptsold https://scriptsold.com/mcp`
+
 ## Commands
 
 | Command | What it does |
