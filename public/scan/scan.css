@@ -35,3 +35,8 @@
 .deps-table th, .deps-table td { text-align: left; vertical-align: top; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); }
 .deps-table td:nth-child(5) { min-width: 16rem; }
 .st-behind { color: var(--muted); }
+/* row 5886: website scan */
+.site-input { width: 100%; box-sizing: border-box; font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.st-current { color: var(--ok); }
+.deps-table td.evidence { max-width: 22rem; word-break: break-all; }
+.deps-table td.evidence code { font-size: 0.78rem; }

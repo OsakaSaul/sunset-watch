@@ -227,6 +227,8 @@ export const STORED = [
   ['services', 'The list of watched services and their status, taken from public notices. Nothing about you.'],
   ['service_events', 'The recorded changes to those services. Nothing about you.'],
   ['source_checks', 'The monthly check of each public notice page. Nothing about you.'],
+  ['site_scans', 'For each website someone scanned on scriptsold.com/scan: the domain, when, and what was found on its public pages (library and server versions with their sources). Shown at scriptsold.com/site/ and the domain, not indexed by search engines; removed if the site owner asks. Nothing about the person who scanned.'],
+  ['scan_quota', 'For the limit of one new website scan a day: a keyed one-way hash of the day and the network address, and a count. It cannot be turned back into the address and is deleted after that day.'],
   ['jobs', 'When the scheduled work last ran. Nothing about you.'],
 ];
 function privacyPage() {
@@ -239,7 +241,7 @@ ${rows}
 <h2>What is not stored</h2>
 <ul class="compact">
 <li>The code or files you paste. The check runs in your browser and the text is never sent.</li>
-<li>IP addresses and browser details. The limit on how often a form can be used counts requests in short-lived memory and writes no log of addresses.</li>
+<li>IP addresses and browser details. The limit on how often a form can be used counts requests in short-lived memory and writes no log of addresses; the website scan limit keeps only the hash described above.</li>
 <li>Passwords. There are none.</li>
 </ul>
 <h2>Cookies, scripts and other sites</h2>

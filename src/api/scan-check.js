@@ -14,7 +14,7 @@ const PRODUCT_RE = /^[a-z0-9][a-z0-9-]{0,40}$/;
 // 600 lookups of 8 an hour per network address, per Worker instance (a big lock file is about 50).
 export const scanLimiter = createLimiter({ max: 600, windowMs: 3600 * 1000 });
 
-async function get(ctx, url, accept = 'application/json') {
+export async function get(ctx, url, accept = 'application/json') {
   try {
     const r = await ctx.fetch(url, { headers: { 'user-agent': UA, accept }, cf: { cacheTtl: 86400, cacheEverything: true }, signal: AbortSignal.timeout(8000) });
     if (r.status === 404) return { status: 404 };
@@ -40,7 +40,7 @@ export function behindMajor(used, latest) {
 const goEscape = (path) => path.replace(/[A-Z]/g, (c) => `!${c.toLowerCase()}`);
 
 // -> { latest, deprecated: { message, replacement, source } | null, url }
-async function lookupPackage(ctx, p) {
+export async function lookupPackage(ctx, p) {
   const { eco, name, version, exact } = p;
   const e = encodeURIComponent;
   if (eco === 'npm') {

@@ -8,6 +8,7 @@ import { emitJs, emitPy, emitCurl } from './engine/emit.js';
 import { callApi, loadJson } from '/scan/lib/api.js';
 import { parseManifest } from './manifests.js';
 import { dependencyResults } from './deps-ui.js';
+import { websiteResults } from './site-ui.js';
 
 const $ = (id) => document.getElementById(id);
 let watchRegistry = null;   // Sunset Watch list: every API we track (detection + the ids "Watch this" sends)
@@ -137,8 +138,9 @@ async function run(ev) {
   const out = $('findings');
   out.replaceChildren();
   $('results').hidden = false;
+  const address = $('site').value.trim();
   const items = await sources();
-  if (!items.length) { $('summary').textContent = 'Paste code or a dependency file, or choose files, first.'; return; }
+  if (!items.length && !address) { $('summary').textContent = 'Paste code or a dependency file, choose files, or enter a website address first.'; return; }
   try { await load(); } catch { $('summary').textContent = 'The list of APIs did not load. Reload the page and try again.'; return; }
   const manifests = [];
   const notes = [];
@@ -156,6 +158,14 @@ async function run(ev) {
     out.append(...cards);
   }
   $('summary').textContent = [...parts, ...notes].join(' ');
+  if (address) {
+    const status = el('p', { class: 'muted', role: 'status' });
+    out.append(status);
+    try {
+      out.append(await websiteResults(address, (t) => { status.textContent = t; }));
+      status.remove();
+    } catch (e) { status.textContent = e.message; }
+  }
   if (manifests.length) {
     const status = el('p', { class: 'muted', role: 'status' });
     out.append(status);
@@ -170,4 +180,4 @@ $('example-btn').addEventListener('click', async () => {
   try { $('code').value = (await loadJson(window, '/scan/example.json')).code; } catch { return; }
   run();
 });
-$('clear-btn').addEventListener('click', () => { $('code').value = ''; $('files').value = ''; $('findings').replaceChildren(); $('results').hidden = true; $('code').focus(); });
+$('clear-btn').addEventListener('click', () => { $('code').value = ''; $('files').value = ''; $('site').value = ''; $('findings').replaceChildren(); $('results').hidden = true; $('code').focus(); });

@@ -1,0 +1,337 @@
+// Scriptsold website scan (row 5886). POST /scan/api/site { url } reads one public page and the same-origin scripts
+// and stylesheets it links (robots.txt respected, no crawling), finds front-end libraries and server software with
+// their versions, and checks each against endoflife.date, the npm registry, OSV.dev and the WordPress plugin
+// directory. The result is kept for the shareable page /site/<domain> (noindex). Nothing about the visitor is kept
+// except a keyed hash of their network address for the one-scan-a-day limit, deleted after the day.
+import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
+import { get, lookupPackage, runtimeStatus, behindMajor } from './scan-check.js';
+
+export const SITE_SCAN_VERSION = '0.1.0';
+const UA = 'ScriptsoldScan/0.1 (+https://scriptsold.com/scan/; one page, respects robots.txt)';
+const ROBOT_NAMES = ['scriptsoldscan', 'scriptsold'];
+const MAX_HTML = 1_500_000;
+const MAX_ASSET = 600_000;
+const MAX_ASSETS = 10;
+const MAX_PLUGINS = 5;
+const FRESH_HOURS = 24;
+export const FREE_SCANS_PER_DAY = 1;
+
+// ---- address checks ----
+const PRIVATE_HOST = /^(localhost|.*\.(local|localhost|internal|lan|home|arpa|test|invalid|example))$/i;
+// -> { url: URL, domain } or { error }
+export function checkAddress(input) {
+  let s = String(input || '').trim();
+  if (!s) return { error: 'Enter a website address, for example example.com.' };
+  if (!/^https?:\/\//i.test(s)) s = `https://${s}`;
+  let u;
+  try { u = new URL(s); } catch { return { error: 'That is not a website address.' }; }
+  if (!['http:', 'https:'].includes(u.protocol)) return { error: 'Only http and https addresses can be scanned.' };
+  if (u.username || u.password) return { error: 'Leave the user name and password out of the address.' };
+  if (u.port && !['80', '443'].includes(u.port)) return { error: 'Only the standard web ports can be scanned.' };
+  const host = u.hostname.toLowerCase().replace(/\.$/, '');
+  if (/^[\d.]+$/.test(host) || host.includes(':') || host.startsWith('[')) return { error: 'Enter a domain name, not an IP address.' };
+  if (!host.includes('.') || PRIVATE_HOST.test(host) || host.length > 253) return { error: 'Only public websites can be scanned.' };
+  u.hash = '';
+  return { url: u, domain: host.replace(/^www\./, '') };
+}
+
+// ---- robots.txt: the group for our name, else "*"; longest matching rule wins, Allow on a tie ----
+export function robotsAllows(text, path) {
+  const groups = [];
+  let cur = null;
+  let lastWasAgent = false;
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, '').trim();
+    const m = /^([A-Za-z-]+)\s*:\s*(.*)$/.exec(line);
+    if (!m) continue;
+    const key = m[1].toLowerCase();
+    const val = m[2].trim();
+    if (key === 'user-agent') {
+      if (!lastWasAgent) { cur = { agents: [], rules: [] }; groups.push(cur); }
+      cur.agents.push(val.toLowerCase());
+      lastWasAgent = true;
+    } else {
+      lastWasAgent = false;
+      if (cur && (key === 'allow' || key === 'disallow')) cur.rules.push({ allow: key === 'allow', path: val });
+    }
+  }
+  const ours = groups.filter((g) => g.agents.some((a) => ROBOT_NAMES.includes(a)));
+  const pick = ours.length ? ours : groups.filter((g) => g.agents.includes('*'));
+  let best = null;
+  for (const g of pick) {
+    for (const r of g.rules) {
+      if (!r.path) continue;
+      const re = new RegExp(`^${r.path.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\\$$/, '$')}`);
+      if (!re.test(path)) continue;
+      if (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.allow)) best = r;
+    }
+  }
+  return !best || best.allow;
+}
+
+// ---- fetching ----
+async function fetchText(ctx, url, limit) {
+  let current = url;
+  for (let hop = 0; hop < 4; hop += 1) {
+    let r;
+    try {
+      r = await ctx.fetch(current, { redirect: 'manual', headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml,*/*;q=0.8' }, signal: AbortSignal.timeout(10000) });
+    } catch {
+      return { error: 'The site did not answer within 10 seconds.' };
+    }
+    if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
+      const next = checkAddress(new URL(r.headers.get('location'), current).toString());
+      if (next.error) return { error: `The site redirects somewhere we do not scan: ${next.error}` };
+      current = next.url.toString();
+      continue;
+    }
+    const text = (await r.text()).slice(0, limit);
+    return { status: r.status, headers: r.headers, text, finalUrl: current };
+  }
+  return { error: 'The site redirects too many times.' };
+}
+
+// ---- detection ----
+const V = '(\\d+\\.\\d+(?:\\.\\d+)?)';
+const re = (s, f = 'i') => new RegExp(s.replace(/VER/g, V), f);
+// id, display name, npm name (for latest, deprecated and OSV), endoflife.date product, rules on asset URLs and on file text
+export const LIBRARIES = [
+  { id: 'jquery', name: 'jQuery', npm: 'jquery', eol: 'jquery', url: [re('jquery[.-]vVER(?:\\.slim)?(?:\\.min)?\\.js'), re('jquery[.-]VER(?:\\.slim)?(?:\\.min)?\\.js'), re('/jquery@VER'), re('/jquery/VER/'), re('/wp-includes/js/jquery/jquery(?:\\.min)?\\.js\\?ver=VER')], body: [re('jQuery (?:JavaScript Library )?vVER')] },
+  { id: 'jquery-ui', name: 'jQuery UI', npm: 'jquery-ui', eol: null, url: [re('jquery-ui[.-]VER'), re('/jqueryui/VER/'), re('/jquery-ui@VER'), re('/wp-includes/js/jquery/ui/[a-z-]+(?:\\.min)?\\.js\\?ver=VER')], body: [re('jQuery UI - vVER')] },
+  { id: 'bootstrap', name: 'Bootstrap', npm: 'bootstrap', eol: 'bootstrap', url: [re('/bootstrap@VER'), re('/bootstrap/VER/'), re('bootstrap[.-]VER(?:\\.bundle)?(?:\\.min)?\\.(?:js|css)')], body: [re('Bootstrap vVER')] },
+  { id: 'react', name: 'React', npm: 'react', eol: 'react', url: [re('/react(?:-dom)?@VER'), re('/react(?:-dom)?/VER/')], body: [re('version:"VER",rendererPackageName:"react-dom"'), re('rendererPackageName:"react-dom",version:"VER"'), re('React vVER')] },
+  { id: 'vue', name: 'Vue', npm: 'vue', eol: 'vue', url: [re('/vue@VER'), re('/vue/VER/')], body: [re('Vue\\.js vVER')] },
+  { id: 'angularjs', name: 'AngularJS', npm: 'angular', eol: 'angularjs', url: [re('/angularjs/VER/'), re('/angular@(1\\.\\d+\\.\\d+)')], body: [re('AngularJS v(1\\.\\d+\\.\\d+)')] },
+  { id: 'moment', name: 'Moment.js', npm: 'moment', eol: null, url: [re('/moment@VER'), re('/moment\\.js/VER/')], body: [re('//! version : VER')] },
+  { id: 'lodash', name: 'Lodash', npm: 'lodash', eol: null, url: [re('/lodash@VER'), re('/lodash\\.js/VER/')], body: [re('@license\\s+(?:lodash|Lodash) VER')] },
+];
+
+const attr = (tag, name) => new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(tag)?.slice(2).find((x) => x !== undefined) ?? null;
+
+// HTML -> { assets: [url], generator, ngVersion }
+export function readHtml(html, baseUrl) {
+  const assets = [];
+  const add = (href) => { try { const u = new URL(href.replace(/&amp;/g, '&'), baseUrl); if (/^https?:$/.test(u.protocol)) assets.push(u.toString()); } catch { /* not an address */ } };
+  for (const m of html.matchAll(/<script\b[^>]*>/gi)) { const src = attr(m[0], 'src'); if (src) add(src); }
+  for (const m of html.matchAll(/<link\b[^>]*>/gi)) {
+    const rel = (attr(m[0], 'rel') || '').toLowerCase();
+    const href = attr(m[0], 'href');
+    if (href && /stylesheet|preload|modulepreload/.test(rel)) add(href);
+  }
+  let generator = null;
+  for (const m of html.matchAll(/<meta\b[^>]*>/gi)) if ((attr(m[0], 'name') || '').toLowerCase() === 'generator') generator = generator || attr(m[0], 'content');
+  const ng = /\sng-version="(\d+\.\d+\.\d+)"/.exec(html);
+  return { assets: [...new Set(assets)], generator, ngVersion: ng ? ng[1] : null };
+}
+
+// One hit per (library, version): [{ id, version, evidence: [text] }]
+export function detectLibraries(sources) {
+  const found = new Map();
+  const hit = (lib, version, evidence) => {
+    const k = `${lib.id}@${version}`;
+    const e = found.get(k) || { id: lib.id, name: lib.name, npm: lib.npm, eol: lib.eol, version, evidence: [] };
+    if (!e.evidence.includes(evidence) && e.evidence.length < 3) e.evidence.push(evidence);
+    found.set(k, e);
+  };
+  for (const s of sources) {
+    for (const lib of LIBRARIES) {
+      if (s.kind === 'url') for (const r of lib.url) { const m = r.exec(s.url); if (m) { hit(lib, m[1], s.url); break; } }
+      if (s.kind === 'text') for (const r of lib.body) { const m = r.exec(s.text); if (m) { hit(lib, m[1], `${s.url} (version comment in the file)`); break; } }
+    }
+  }
+  return [...found.values()];
+}
+
+// WordPress: generator tag, core asset ver=, plugins and themes from asset paths
+export function detectWordPress(html, assets, generator) {
+  const out = { core: null, plugins: [], themes: [] };
+  const g = /^WordPress\s+(\d+\.\d+(?:\.\d+)?)/i.exec(generator || '');
+  if (g) out.core = { version: g[1], evidence: `<meta name="generator" content="${generator}">` };
+  const plugins = new Map();
+  const themes = new Set();
+  for (const a of [...assets, ...[...html.matchAll(/https?:\/\/[^"'\s)]+\/wp-content\/[^"'\s)]+/g)].map((m) => m[0])]) {
+    const p = /\/wp-content\/plugins\/([a-z0-9-]+)\/[^?#]*(?:\?ver=(\d+(?:\.\d+)+))?/i.exec(a);
+    if (p && !plugins.has(p[1])) plugins.set(p[1], { slug: p[1], version: p[2] || null, evidence: a });
+    else if (p && p[2] && !plugins.get(p[1]).version) plugins.set(p[1], { slug: p[1], version: p[2], evidence: a });
+    const t = /\/wp-content\/themes\/([a-z0-9-]+)\//i.exec(a);
+    if (t) themes.add(t[1]);
+    if (!out.core) {
+      const c = /\/wp-includes\/[^?#]+\?ver=(\d+\.\d+(?:\.\d+)?)$/.exec(a);
+      if (c && !/\/js\/jquery\//.test(a)) out.core = { version: c[1], evidence: a, guessed: true };
+    }
+  }
+  out.plugins = [...plugins.values()];
+  out.themes = [...themes];
+  return out;
+}
+
+// Headers -> server software with versions, and the CDN in front
+export function detectHeaders(headers) {
+  const h = (n) => headers.get(n) || '';
+  const software = [];
+  const php = /PHP\/(\d+\.\d+(?:\.\d+)?)/i.exec(h('x-powered-by'));
+  if (php) software.push({ id: 'php', name: 'PHP', eol: 'php', version: php[1], evidence: `X-Powered-By: ${h('x-powered-by')}` });
+  const nginx = /nginx\/(\d+\.\d+(?:\.\d+)?)/i.exec(h('server'));
+  if (nginx) software.push({ id: 'nginx', name: 'nginx', eol: 'nginx', version: nginx[1], evidence: `Server: ${h('server')}` });
+  const apache = /Apache\/(\d+\.\d+(?:\.\d+)?)/i.exec(h('server'));
+  if (apache) software.push({ id: 'apache', name: 'Apache HTTP Server', eol: 'apache-http-server', version: apache[1], evidence: `Server: ${h('server')}` });
+  const cdn = [];
+  if (h('cf-ray')) cdn.push({ name: 'Cloudflare', evidence: 'CF-Ray header' });
+  if (h('x-vercel-id')) cdn.push({ name: 'Vercel', evidence: 'X-Vercel-Id header' });
+  if (h('x-amz-cf-id')) cdn.push({ name: 'Amazon CloudFront', evidence: 'X-Amz-Cf-Id header' });
+  if (/fastly/i.test(h('x-served-by') + h('via')) || h('x-fastly-request-id')) cdn.push({ name: 'Fastly', evidence: 'Fastly in X-Served-By or Via' });
+  if (h('x-nf-request-id')) cdn.push({ name: 'Netlify', evidence: 'X-Nf-Request-Id header' });
+  if (/akamai/i.test(h('server'))) cdn.push({ name: 'Akamai', evidence: `Server: ${h('server')}` });
+  if (h('x-github-request-id')) cdn.push({ name: 'GitHub Pages', evidence: 'X-GitHub-Request-Id header' });
+  return { software, cdn };
+}
+
+// ---- vulnerability data: OSV.dev, npm ecosystem ----
+const cmp = (a, b) => { const x = String(a).split('.').map(Number); const y = String(b).split('.').map(Number); for (let i = 0; i < 3; i += 1) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+// -> { count, ids: [..], fixVersion } ; fixVersion = the lowest version that leaves every advisory found
+export function summariseOsv(vulns, name, version) {
+  const ids = [];
+  let fix = null;
+  for (const v of vulns || []) {
+    ids.push(v.aliases?.find((a) => a.startsWith('CVE-')) || v.id);
+    let mine = null;
+    for (const a of v.affected || []) {
+      if (a.package?.name !== name) continue;
+      for (const r of a.ranges || []) for (const e of r.events || []) if (e.fixed && cmp(e.fixed, version) > 0 && (!mine || cmp(e.fixed, mine) < 0)) mine = e.fixed;
+    }
+    if (mine && (!fix || cmp(mine, fix) > 0)) fix = mine;
+  }
+  return { count: ids.length, ids: ids.slice(0, 6), fixVersion: fix };
+}
+async function osv(ctx, name, version) {
+  try {
+    const r = await ctx.fetch('https://api.osv.dev/v1/query', { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': UA }, body: JSON.stringify({ package: { name, ecosystem: 'npm' }, version }), signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return null;
+    return summariseOsv((await r.json()).vulns, name, version);
+  } catch { return null; }
+}
+
+// ---- the checks on what was found ----
+async function judge(ctx, item, todayIso, eolCache) {
+  const out = { ...item, status: 'current', sources: [] };
+  if (item.eol) {
+    eolCache[item.eol] = eolCache[item.eol] || get(ctx, `https://endoflife.date/api/${item.eol}.json`);
+    const c = await eolCache[item.eol];
+    if (c.status === 200 && Array.isArray(c.data)) {
+      const s = runtimeStatus(c.data, item.version, todayIso, item.eol);
+      out.eolStatus = s.status;
+      out.eolDate = s.eol || null;
+      out.latestLine = s.latestCycle || null;
+      if (s.status === 'ended' || s.status === 'scheduled') { out.status = s.status; out.sources.push([s.url, 'endoflife.date']); }
+      if (!out.fixVersion && (s.status === 'ended' || s.status === 'scheduled') && c.data[0]?.latest) out.fixVersion = c.data[0].latest;
+    }
+  }
+  if (item.npm) {
+    const [pkg, vul] = await Promise.all([lookupPackage(ctx, { eco: 'npm', name: item.npm, version: item.version, exact: false }), osv(ctx, item.npm, item.version)]);
+    if (!pkg.error) {
+      out.latest = pkg.latest;
+      if (pkg.deprecated) { out.deprecated = pkg.deprecated.message; if (out.status === 'current') out.status = 'deprecated'; out.sources.push([pkg.url, 'npm']); }
+      if (behindMajor(item.version, pkg.latest)) { out.behindMajor = true; if (out.status === 'current') { out.status = 'behind'; out.sources.push([pkg.url, 'npm']); } }
+    }
+    if (vul && vul.count) {
+      out.vulns = vul;
+      out.status = out.status === 'ended' ? 'ended' : 'vulnerable';
+      out.fixVersion = vul.fixVersion || out.fixVersion || null;
+      out.sources.push([`https://osv.dev/list?ecosystem=npm&q=${encodeURIComponent(item.npm)}`, 'OSV.dev']);
+    }
+    if (!out.fixVersion && out.status !== 'current') out.fixVersion = pkg.latest || null;
+  }
+  return out;
+}
+const PLUGIN_FIELDS = ['sections', 'description', 'reviews', 'screenshots', 'versions', 'contributors', 'ratings', 'tags', 'banners', 'icons'].map((f) => `&request[fields][${f}]=0`).join('');
+// One request to the WordPress.org plugin directory. A closed plugin answers 404 with error "closed" and the reason.
+async function judgePlugin(ctx, p) {
+  const url = `https://wordpress.org/plugins/${p.slug}/`;
+  let r;
+  let data = null;
+  try {
+    r = await ctx.fetch(`https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=${encodeURIComponent(p.slug)}${PLUGIN_FIELDS}`, { headers: { 'user-agent': UA }, cf: { cacheTtl: 86400, cacheEverything: true }, signal: AbortSignal.timeout(8000) });
+    data = await r.json().catch(() => null);
+  } catch { return { ...p, status: 'unknown', note: 'The plugin directory did not answer.', sources: [] }; }
+  if (data && data.error === 'closed') return { ...p, status: 'deprecated', note: String(data.description || 'Closed on WordPress.org.').slice(0, 300), sources: [[url, 'WordPress.org']] };
+  if (!r.ok || !data || data.error) return { ...p, status: 'unknown', note: 'Not in the WordPress.org plugin directory (premium or custom).', sources: [] };
+  const latest = data.version;
+  const behind = Boolean(p.version && latest && behindMajor(p.version, latest));
+  return { ...p, latest, status: behind ? 'behind' : 'current', fixVersion: behind ? latest : null, note: p.version ? 'Version read from the asset address (?ver=), usually the plugin version.' : 'Version not shown on the page.', sources: [[url, 'WordPress.org']] };
+}
+
+// The whole scan for one address. -> result object (stored and shown)
+export async function scanSite(ctx, url, domain) {
+  const todayIso = new Date(ctx.now()).toISOString().slice(0, 10);
+  const origin = url.origin;
+  const robots = await fetchText(ctx, `${origin}/robots.txt`, 200000);
+  const robotsText = robots.status === 200 ? robots.text : '';
+  if (!robotsAllows(robotsText, url.pathname + url.search)) return { refused: 'robots', message: 'This site\'s robots.txt asks robots not to read that page, so we did not.' };
+  const page = await fetchText(ctx, url.toString(), MAX_HTML);
+  if (page.error) return { refused: 'fetch', message: page.error };
+  if (page.status >= 400) return { refused: 'fetch', message: `The site answered ${page.status}.` };
+  const final = new URL(page.finalUrl);
+  const html = page.text;
+  const { assets, generator, ngVersion } = readHtml(html, final);
+  const sameOriginAssets = assets.filter((a) => { const u = new URL(a); return u.host === final.host && robotsAllows(robotsText, u.pathname + u.search) && !/\/(wp-admin|admin|account|login|user)\//i.test(u.pathname); }).filter((a) => /\.(js|css|mjs)(\?|$)/i.test(a)).slice(0, MAX_ASSETS);
+  const sources = assets.map((a) => ({ kind: 'url', url: a }));
+  const bodies = await Promise.all(sameOriginAssets.map(async (a) => { const r = await fetchText(ctx, a, MAX_ASSET); return r.status === 200 ? { kind: 'text', url: a, text: r.text } : null; }));
+  sources.push(...bodies.filter(Boolean), { kind: 'text', url: final.toString(), text: html });
+  const libs = detectLibraries(sources);
+  if (ngVersion) libs.push({ id: 'angular', name: 'Angular', npm: '@angular/core', eol: 'angular', version: ngVersion, evidence: [`ng-version="${ngVersion}" on the page`] });
+  const wp = detectWordPress(html, assets, generator);
+  const { software, cdn } = detectHeaders(page.headers);
+  const items = [...libs, ...software.map((s) => ({ ...s, npm: null, evidence: [s.evidence] }))];
+  if (wp.core) items.push({ id: 'wordpress', name: 'WordPress', npm: null, eol: 'wordpress', version: wp.core.version, evidence: [wp.core.evidence], guessed: Boolean(wp.core.guessed) });
+  const drupal = /^Drupal\s+(\d+(?:\.\d+)?)/i.exec(generator || '');
+  if (drupal) items.push({ id: 'drupal', name: 'Drupal', npm: null, eol: 'drupal', version: drupal[1], evidence: [`<meta name="generator" content="${generator}">`] });
+  const eolCache = {};
+  const judged = await Promise.all(items.map((i) => judge(ctx, i, todayIso, eolCache)));
+  const plugins = await Promise.all(wp.plugins.slice(0, MAX_PLUGINS).map((p) => judgePlugin(ctx, p)));
+  return {
+    version: SITE_SCAN_VERSION,
+    domain,
+    url: final.toString(),
+    scanned_at: new Date(ctx.now()).toISOString(),
+    http_status: page.status,
+    assets_seen: assets.length,
+    assets_read: sameOriginAssets.length,
+    findings: judged,
+    plugins,
+    plugins_more: Math.max(0, wp.plugins.length - MAX_PLUGINS),
+    themes: wp.themes.slice(0, 5),
+    cdn,
+  };
+}
+
+// ---- the limit: one fresh scan a day per network address (a keyed hash, kept for the day) ----
+async function hmacHex(secret, text) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function siteScan(ctx, request) {
+  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Scriptsold site.');
+  const body = await readJson(request, 2000);
+  if (body.response) return body.response;
+  const addr = checkAddress(body.value.url);
+  if (addr.error) return apiError(400, addr.error);
+  const nowIso = new Date(ctx.now()).toISOString();
+  const row = await ctx.db.prepare('SELECT scanned_at, result_json, removed FROM site_scans WHERE domain = ?').bind(addr.domain).first();
+  if (row && row.removed) return apiError(410, 'The owner of this site asked us not to scan it or show a page for it.');
+  const fresh = row && Date.parse(row.scanned_at) > ctx.now() - FRESH_HOURS * 3600 * 1000;
+  if (fresh && body.value.fresh !== true) return json({ cached: true, page: `/site/${addr.domain}`, result: JSON.parse(row.result_json) });
+  const day = nowIso.slice(0, 10);
+  const who = await hmacHex(ctx.env.APP_SECRET || 'no-secret', `${day}|${request.headers.get('cf-connecting-ip') || 'unknown'}`);
+  await ctx.db.prepare('DELETE FROM scan_quota WHERE day < ?').bind(day).run();
+  const q = await ctx.db.prepare('SELECT n FROM scan_quota WHERE who = ? AND day = ?').bind(who, day).first();
+  if (q && q.n >= FREE_SCANS_PER_DAY) return apiError(429, `One new website scan a day without an account; this network has used today's. Sites scanned in the last ${FRESH_HOURS} hours open without counting.`, { 'retry-after': '3600' });
+  const result = await scanSite(ctx, addr.url, addr.domain);
+  if (result.refused) return apiError(422, result.message);
+  await ctx.db.batch([
+    ctx.db.prepare('INSERT INTO scan_quota (who, day, n) VALUES (?, ?, 1) ON CONFLICT (who, day) DO UPDATE SET n = n + 1').bind(who, day),
+    ctx.db.prepare('INSERT INTO site_scans (domain, scanned_at, result_json, reviewed, removed) VALUES (?, ?, ?, 0, 0) ON CONFLICT (domain) DO UPDATE SET scanned_at = excluded.scanned_at, result_json = excluded.result_json').bind(addr.domain, nowIso, JSON.stringify(result)),
+  ]);
+  return json({ cached: false, page: `/site/${addr.domain}`, result });
+}

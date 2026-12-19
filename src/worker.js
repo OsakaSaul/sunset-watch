@@ -6,6 +6,8 @@ import { signin, subscribe } from './api/links.js';
 import { rechecks } from './api/rechecks.js';
 import { handleBadge } from './api/badge.js';
 import { scanCheck } from './api/scan-check.js';
+import { siteScan } from './api/site-scan.js';
+import { sitePage } from './api/site-page.js';
 import { handleUnsubscribe } from './api/unsubscribe.js';
 import { apiError, json } from './lib/http.js';
 import { formLimiter } from './lib/limits.js';
@@ -32,6 +34,8 @@ const routes = {
   'POST /scan/api/subscribe': subscribe,
   // Row 5885: the dependency check (package names and versions only; nothing stored).
   'POST /scan/api/check': scanCheck,
+  // Row 5886: the website scan and its shareable page /site/<domain>.
+  'POST /scan/api/site': siteScan,
 };
 
 // Row 5884: the Scan page is served on scriptsold.com/scan/* by this Worker; these two shared files keep one copy.
@@ -50,6 +54,8 @@ export async function handle(ctx, request) {
       u2.pathname = SCAN_ALIASES[path];
       return await ctx.env.ASSETS.fetch(new Request(u2.toString(), request));
     }
+    const site = /^\/site\/([^/]+)\/?$/.exec(path);
+    if (site && (request.method === 'GET' || request.method === 'HEAD')) return await sitePage(ctx, request, decodeURIComponent(site[1]));
     const b = /^\/badge\/([^/]+)\/([^/]+)\.svg$/.exec(path);
     if (b && (request.method === 'GET' || request.method === 'HEAD')) return await handleBadge(ctx, request, decodeURIComponent(b[1]), decodeURIComponent(b[2]));
     const u = /^\/u\/([^/]+)(?:\/(.+))?$/.exec(path);
