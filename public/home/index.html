@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scriptsold: your APIs die, your code doesn't have to</title>
+<meta name="description" content="Find the dead and dying APIs, end-of-life runtimes and deprecated packages in your code, with the vendor's dated notice, what replaces each one and the rewritten call. Free scan in your browser.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://scriptsold.com/">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/scan/scan.css">
+<link rel="stylesheet" href="/home/home.css">
+</head>
+<body class="home">
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/home/" title="Scriptsold home page" aria-label="Scriptsold: home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul>
+<li><a href="/scan/" title="Paste code and find dead or dying APIs in it" aria-label="Scan: paste code and find dead or dying APIs in it">Scan</a></li>
+<li><a href="https://watch.scriptsold.com/graveyard/" title="Every dead and dying API we have a dated notice for" aria-label="Graveyard: every dead and dying API with a dated notice">Graveyard</a></li>
+<li><a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: every announced API shutdown date, soonest first">Calendar</a></li>
+<li><a href="https://watch.scriptsold.com/" title="Sunset Watch: email before an API you use shuts down" aria-label="Sunset Watch: email before an API you use shuts down">Watch</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main-content">
+<section class="hero" aria-labelledby="hero-h">
+<h1 id="hero-h">Your APIs die. Your code doesn't have to.</h1>
+<p class="lede">Scriptsold finds the calls in your code to APIs that have shut down or are about to, shows the vendor's own dated notice, and hands you the replacement call. Your code stays in your browser.</p>
+<ul class="moat" aria-label="Why Scriptsold">
+<li title="Every finding links the vendor's own notice and the date it gives"><strong>Dated proof</strong> Each dead API comes with the vendor's notice and its date, never a guess.</li>
+<li title="Replacement options with the fields each one covers, and rewritten code"><strong>The fix, not just the alarm</strong> What replaces it, which fields come back, and the new call in JavaScript, Python or curl.</li>
+<li title="Pasted code is scanned in this page and never uploaded"><strong>Code stays with you</strong> The scan runs in this page. Nothing you paste is uploaded.</li>
+<li title="An email when a date is announced or changes, before the switch-off"><strong>Early warning</strong> Watch an API and get an email when its end date is announced or moves.</li>
+</ul>
+</section>
+
+<section class="scanbox" aria-labelledby="scan-h">
+<h2 id="scan-h">Scan now, free</h2>
+<form id="scan-form" class="scan" novalidate>
+<label for="code" class="field-label">Your code or dependency file</label>
+<textarea id="code" rows="10" spellcheck="false" autocomplete="off" data-jump-step="1" placeholder="Paste JavaScript, TypeScript, Python or curl, or a package.json, requirements.txt, go.mod, Dockerfile..." title="Paste code or a dependency file here. Code never leaves this page." aria-describedby="code-note"></textarea>
+<p class="files-row"><label for="files" class="field-label">Or choose files</label>
+<input type="file" id="files" multiple title="package.json, package-lock.json, requirements.txt, pyproject.toml, Pipfile.lock, Gemfile.lock, composer.json or .lock, go.mod, Cargo.toml, pom.xml, build.gradle, Dockerfile, .nvmrc, .python-version, CycloneDX or SPDX JSON, or code files" aria-describedby="code-note"></p>
+<p class="files-row"><label for="site" class="field-label">Or a website address</label>
+<input type="text" id="site" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com" title="We read that one public page and its own scripts and stylesheets, following robots.txt. The result gets a shareable page that search engines do not index." class="site-input"></p>
+<p class="repo-row"><label for="repo" class="field-label">Or paste a public GitHub URL</label>
+<input type="url" id="repo" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/owner/repository" title="A public GitHub repository. Your browser reads it straight from GitHub; only the package names and versions in its dependency files reach our server. No sign-up." aria-describedby="repo-note"></p>
+<p id="repo-note" class="muted small">A repository scan reads only public code you point at, in your browser, straight from GitHub. Up to 800 code files and 40 dependency files.</p>
+<p id="code-note" class="muted small">Code you paste or choose is scanned in this page and never sent anywhere. For dependency files, only package names and version numbers reach our server, to check end-of-life and deprecation dates. Nothing is stored. A repository scan reads public code straight from GitHub in your browser. A website scan reads one public page (robots.txt respected); one new website scan a day per network.</p>
+<p class="actions">
+<button type="submit" class="btn" id="scan-btn" title="Find dead and dying APIs in the pasted code" aria-label="Scan: find dead and dying APIs in the pasted code">Scan</button>
+<button type="button" class="btn-quiet" id="example-btn" title="Fill the box with a short example that calls an API that shut down" aria-label="Try an example: fill the box with a short example">Try an example</button>
+<button type="button" class="btn-quiet" id="clear-btn" title="Empty the box and the results" aria-label="Clear: empty the box and the results">Clear</button>
+</p>
+</form>
+
+<section id="results" aria-live="polite" aria-labelledby="results-h" hidden>
+<h2 id="results-h">Results</h2>
+<p id="summary" class="status-line"></p>
+<div id="findings"></div>
+</section>
+
+<template id="card-tpl">
+<article class="finding">
+<header class="finding-head">
+<h3 class="finding-name"></h3>
+<span class="st" title=""></span>
+<span class="finding-date mono" title="The date the vendor gave"></span>
+<a class="finding-notice" target="_blank" rel="noopener" title="Open the vendor's own notice in a new tab">Vendor notice</a>
+</header>
+<p class="finding-where muted"></p>
+<div class="finding-code"></div>
+<div class="watch">
+<button type="button" class="btn watch-open" title="Get an email before this API shuts down or its date changes. Sends only this API's name and your email address; your code never leaves this page.">Watch this</button>
+<form class="watch-form" novalidate hidden>
+<label class="field-label">Email for the alert<input type="email" class="watch-email" autocomplete="email" required placeholder="name@example.com" title="We send a link to confirm first. Only this API's name and this address are sent."></label>
+<button type="submit" class="btn" title="Send a confirmation link to this address. Only this API's name and your email address are sent." aria-label="Email me before shutdown: send a confirmation link">Email me before shutdown</button>
+<button type="button" class="btn-quiet watch-cancel" title="Close this form" aria-label="Cancel: close this form">Cancel</button>
+<p class="watch-result" role="status"></p>
+</form>
+</div>
+</article>
+</template>
+</section>
+
+<section aria-labelledby="finds-h" class="band">
+<h2 id="finds-h">What it finds</h2>
+<p class="sub">Real cases from the 28 dated entries we track. Each links its page.</p>
+<ul class="examples">
+<li class="ex k-dead"><a href="https://watch.scriptsold.com/graveyard/proxycurl/" title="The Proxycurl shutdown: what happened, the vendor's notice and what replaces it"><span class="ex-kind">Shut down</span><strong>Proxycurl</strong><span class="ex-line">Ended 4 July 2025. The whole service was shut down. The vendor's founder post says LinkedIn filed a lawsuit in January 2025 and that closing Proxycurl was needed to comply with the settlement.</span></a></li>
+<li class="ex k-soon"><a href="https://watch.scriptsold.com/calendar/" title="Every announced API end date, soonest first"><span class="ex-kind">Shutting down</span><strong>Google Custom Search JSON API</strong><span class="ex-line">Ends 1 January 2027. Google's overview page says the API is closed to new customers and that existing customers have until 1 January 2027 to move to another solution. It still answers today.</span></a></li>
+<li class="ex k-moved"><a href="https://watch.scriptsold.com/graveyard/" title="All dead and dying APIs, with the ones still waiting for a date"><span class="ex-kind">Deprecated</span><strong>X API v1.1 search endpoints</strong><span class="ex-line">The X changelog entry of 28 September 2023 says the v1.1 search/tweets, users/search and geo/search endpoints were deprecated. The notice gives no removal date, so this is shown as moved, not as shut down.</span></a></li>
+<li class="ex k-eol"><a href="/scan/" title="Scan a dependency file for runtimes past end of life"><span class="ex-kind">End of life</span><strong>Node.js 18</strong><span class="ex-line">Its end of life was 30 April 2025: no more security fixes. A package.json, .nvmrc or Dockerfile that pins it is flagged with the date.</span></a></li>
+<li class="ex k-vuln"><a href="/scan/" title="Scan a lockfile for packages with published security advisories"><span class="ex-kind">Vulnerable</span><strong>lodash below 4.17.21</strong><span class="ex-line">Versions before 4.17.21 have a published command-injection advisory (CVE-2021-23337). A lockfile that pins one is flagged with the advisory.</span></a></li>
+</ul>
+</section>
+
+<section aria-labelledby="fix-h" class="band two">
+<div>
+<h2 id="fix-h">Fix it</h2>
+<p>For every dead call: the vendor's own successor, other options with the fields each one covers and the ones it cannot fill, and how big the change is (drop-in, small change or rewrite). Where a one-call replacement takes the same input, the scan writes the new call for you.</p>
+<p><a class="cta" href="https://watch.scriptsold.com/migrate/" title="Step-by-step guides from a dead API to the replacement its vendor names">Migration guides</a></p>
+</div>
+<div>
+<h2 id="watch-h">Watch</h2>
+<p>Pick the APIs you depend on, confirm your address once, and get one email per change: a new end date, a date that moves, a shutdown. Each email links the source and the replacement.</p>
+<p><a class="cta" href="https://watch.scriptsold.com/" title="Sunset Watch: choose APIs and get an email before they shut down">Start watching</a></p>
+</div>
+</section>
+
+<section aria-labelledby="agents-h" class="band">
+<h2 id="agents-h">For coding agents and CI</h2>
+<p class="sub">The same checks where your code is written and merged. Free, no key.</p>
+<div class="snips">
+<div><h3>MCP server</h3><p>Your coding agent asks whether an API is dead, what replaces it, and gets the rewritten call. Add this to its MCP settings:</p><div class="snip"><div class="snip-head"><span>MCP settings (JSON)</span><button type="button" class="copy" data-copy="snip-mcp" title="Copy the MCP server settings" aria-label="Copy: Copy the MCP server settings">Copy</button></div><pre id="snip-mcp"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;scriptsold&quot;: { &quot;type&quot;: &quot;http&quot;, &quot;url&quot;: &quot;https://scriptsold.com/mcp&quot; }
+  }
+}</code></pre></div></div>
+<div><h3>GitHub Action</h3><p>Fails a pull request that adds a dead or dying API, with one comment and code scanning alerts.</p><div class="snip"><div class="snip-head"><span>.github/workflows/scriptsold.yml</span><button type="button" class="copy" data-copy="snip-action" title="Copy the GitHub Action workflow" aria-label="Copy: Copy the GitHub Action workflow">Copy</button></div><pre id="snip-action"><code># .github/workflows/scriptsold.yml
+name: Dead API check
+on: [pull_request]
+permissions:
+  contents: read
+  pull-requests: write
+  security-events: write
+jobs:
+  scriptsold:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: OsakaSaul/scriptsold-action@v0.1.2
+        with:
+          fail-on: scheduled</code></pre></div></div>
+<div><h3>Command line</h3><p>Scan a folder on your own machine. Your code is read locally and never sent.</p><div class="snip"><div class="snip-head"><span>Terminal</span><button type="button" class="copy" data-copy="snip-cli" title="Copy the command" aria-label="Copy: Copy the command">Copy</button></div><pre id="snip-cli"><code>npx github:OsakaSaul/scriptsold-action scan .</code></pre></div></div>
+</div>
+</section>
+
+<section aria-labelledby="more-h" class="band links">
+<h2 id="more-h">Browse the record</h2>
+<ul class="tiles">
+<li><a href="https://watch.scriptsold.com/graveyard/" title="Every dead and dying API with a dated notice and its replacements"><strong>API Graveyard</strong><span>Every shutdown we can source, with what replaces it.</span></a></li>
+<li><a href="https://watch.scriptsold.com/calendar/" title="Announced API end dates, soonest first"><strong>Sunset Calendar</strong><span>Coming end dates, soonest first.</span></a></li>
+<li><a href="https://watch.scriptsold.com/sunset-calendar.ics" title="Add the shutdown dates to your calendar app (iCal feed)"><strong>Add to your calendar</strong><span>One feed with every dated shutdown.</span></a></li>
+</ul>
+</section>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+</main>
+<script type="module" src="/scan/scan.js"></script>
+<script type="module" src="/home/home.js"></script>
+</body>
+</html>

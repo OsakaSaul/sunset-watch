@@ -26,3 +26,8 @@
 /scan/*
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.foxapis.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+# Row 5920: the suite home carries the Scan page's form, so it gets the same policy; noindex until the swap (docs/home-swap.md).
+/home/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.foxapis.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  X-Robots-Tag: noindex

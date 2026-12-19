@@ -11,6 +11,7 @@ import { canonicalJson } from '../src/lib/registry.js';
 import { browserRegistry } from '../src/lib/browser-registry.js';
 import { replacementTable } from '../src/lib/replacements.js';
 import { buildPages, sitemapXml, INDEXNOW_KEY, graveyardOf } from './site-pages.mjs';
+import { homeAssets } from './home-page.mjs';
 import { calendarAssets } from './calendar.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -42,6 +43,8 @@ export function build() {
   write('public/sunset-calendar.ics', g.files['sunset-calendar.ics']);
   write('public/sunset-calendar.rss', g.files['sunset-calendar.rss']);
   write('public/sitemap.xml', sitemapXml(browser));
+  // Row 5920: the suite home at scriptsold.com/home/ (noindex until the swap; not in the sitemap).
+  for (const [file, html] of Object.entries(homeAssets())) write(`public/${file}`, html);
   write(`public/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
 }
 
