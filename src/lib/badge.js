@@ -1,6 +1,6 @@
 // The badge image: "0 dead APIs" on a coloured block and "checked by Sunset Watch" on a dark one. Flat colours, no
 // gradient, no icon, no script; the text is also the image's accessible name. Pure functions.
-export const LABEL = 'checked by Sunset Watch';
+export const LABEL = 'checked by Scriptsold';
 export const COLORS = { ok: '#2e7d32', warn: '#8a5200', bad: '#b3261e', none: '#616161', label: '#333333' };
 const escXml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const widthOf = (text) => Math.round(String(text).length * 6.9) + 18;

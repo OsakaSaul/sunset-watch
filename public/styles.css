@@ -58,6 +58,7 @@ code { background: var(--code-bg); padding: 0 4px; overflow-wrap: anywhere; }
 .bar-in { display: flex; align-items: center; gap: 4px 20px; flex-wrap: wrap; min-height: 48px; }
 .brand { margin: 0; font-weight: 600; font-size: 15px; }
 .brand a { text-decoration: none; }
+.brand .section, .brand span { font-weight: 400; color: var(--muted, #555); margin-left: 4px; }
 nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 16px; }
 nav a { text-decoration: none; color: var(--muted); }
 nav a:hover { color: var(--fg); }

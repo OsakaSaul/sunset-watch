@@ -12,7 +12,7 @@ export const LINKS_PER_DAY = 3;
 
 // Checks every form request the same way: same origin, then the per-network limit, then a JSON body.
 export async function formPrelude(ctx, request) {
-  if (!sameOrigin(request)) return { response: apiError(403, 'This request did not come from the Sunset Watch site.') };
+  if (!sameOrigin(request)) return { response: apiError(403, 'This request did not come from the Scriptsold site.') };
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   if (!(ctx.limiter || formLimiter).hit(ip, ctx.now())) return { response: apiError(429, 'Too many requests from this network. Try again in an hour.', { 'retry-after': '3600' }) };
   const body = await readJson(request);

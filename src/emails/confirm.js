@@ -11,8 +11,8 @@ export function confirmEmail({ origin, today, services, confirmUrl, notMeUrl }) 
     return parts;
   });
   const blocks = [
-    { h: 'Confirm your Sunset Watch list' },
-    { p: `Someone, hopefully you, asked Sunset Watch to tell this address when ${services.length === 1 ? 'this service' : 'any of these services'} announces a shutdown or a change of date.` },
+    { h: 'Confirm your Scriptsold watch list' },
+    { p: `Someone, hopefully you, asked Scriptsold to tell this address when ${services.length === 1 ? 'this service' : 'any of these services'} announces a shutdown or a change of date.` },
     { ul: list },
     { p: ['Nothing is watched until you confirm. ', { href: confirmUrl, label: 'Confirm my list' }, ' (the link opens a page with one button; it works once and expires in 48 hours).'] },
     ...footerBlocks({
@@ -21,15 +21,15 @@ export function confirmEmail({ origin, today, services, confirmUrl, notMeUrl }) 
       notMe: ['This was not me: ', { href: notMeUrl, label: 'do not email this address again' }, '.'],
     }),
   ];
-  const { text, html } = render({ title: 'Confirm your Sunset Watch list', blocks });
-  return { subject: oneLine('Confirm your Sunset Watch list'), text, html };
+  const { text, html } = render({ title: 'Confirm your Scriptsold watch list', blocks });
+  return { subject: oneLine('Confirm your Scriptsold watch list'), text, html };
 }
 
 // Signing up from the header sends only the address; the services are chosen on the list page after confirming.
 function confirmEmailNoList({ origin, confirmUrl, notMeUrl }) {
   const blocks = [
-    { h: 'Confirm your email for Sunset Watch' },
-    { p: 'Someone, hopefully you, asked Sunset Watch to send API shutdown alerts to this address.' },
+    { h: 'Confirm your email for Scriptsold' },
+    { p: 'Someone, hopefully you, asked Scriptsold to send API shutdown alerts to this address.' },
     { p: ['Nothing is sent until you confirm. ', { href: confirmUrl, label: 'Confirm my email' }, ' (the link opens a page with one button; it works once and expires in 48 hours). After that you choose which services to watch.'] },
     ...footerBlocks({
       origin,
@@ -37,7 +37,7 @@ function confirmEmailNoList({ origin, confirmUrl, notMeUrl }) {
       notMe: ['This was not me: ', { href: notMeUrl, label: 'do not email this address again' }, '.'],
     }),
   ];
-  const { text, html } = render({ title: 'Confirm your email for Sunset Watch', blocks });
-  return { subject: oneLine('Confirm your email for Sunset Watch'), text, html };
+  const { text, html } = render({ title: 'Confirm your email for Scriptsold', blocks });
+  return { subject: oneLine('Confirm your email for Scriptsold'), text, html };
 }
 export const confirmLinks = (origin, token) => ({ confirmUrl: `${url(origin, '/confirm')}#${token}` });

@@ -46,7 +46,7 @@ export function guidePage(reg, g) {
     `<p class="muted">${rich(g.tested)}</p>`,
     `<h2>Gotchas</h2>\n<ul>\n${g.gotchas.map((s) => `<li>${rich(s)}</li>`).join('\n')}\n</ul>`,
     `<h2>Sources</h2>\n<ul>\n${[{ label: `${a.name}: the notice`, url: a.source.url }, ...g.sources.filter((s) => s.url !== a.source.url)].map((s) => `<li>${link(s.url, s.label, `Open ${s.label}`, 'rel="noopener"')}</li>`).join('\n')}\n</ul>`,
-    `<p class="actions">${link(`/calendar/${a.id}/`, 'Shutdown date and steps', `The ${a.name} shutdown page in the API Sunset Calendar`)} · ${link(`/service/${a.id}/`, 'Status and source', `${a.name}: status and dated source`)} · ${link('/migrate/', 'All migration guides', 'Every migration guide on Sunset Watch')}</p>`,
+    `<p class="actions">${link(`/calendar/${a.id}/`, 'Shutdown date and steps', `The ${a.name} shutdown page in the API Sunset Calendar`)} · ${link(`/service/${a.id}/`, 'Status and source', `${a.name}: status and dated source`)} · ${link('/migrate/', 'All migration guides', 'Every migration guide on Scriptsold')}</p>`,
   ];
   const heading = `Migrate from ${a.name} to ${g.to}`;
   const first = String(g.lede).split(/(?<=[.!?])\s/)[0].replace(/`/g, '');

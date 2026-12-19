@@ -9,7 +9,7 @@ import { DISCLAIMER, FOXAPIS_KEY_URL, POSTAL_ADDRESS } from '../src/emails/commo
 import { calendarPages, hasPage as hasCalendarPage, pageFile as calendarPageFile, pagesOf as calendarPagesOf } from './calendar.mjs';
 import { guideFor, guideHref, migrateFiles, migratePages } from './migrate.mjs';
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-export const SITE_NAME = 'Sunset Watch';
+export const SITE_NAME = 'Scriptsold';
 export const CONTACT = 'hello@scriptsold.com';
 export const RECHECK_UA = 'SunsetWatch/1.0 (+https://watch.scriptsold.com/about; hello@scriptsold.com)';
 export function link(href, text, tip, extra = '') {
@@ -67,7 +67,7 @@ export function shell({ title, description, heading, body, script = '/header.js'
 <a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
 <header class="bar">
 <div class="bar-in">
-<p class="brand">${link('/', SITE_NAME, 'Sunset Watch home page')}</p>
+<p class="brand">${link('/', SITE_NAME, 'Scriptsold home page')} <span class="section">Sunset Watch</span></p>
 <nav aria-label="Main"><ul>${nav}</ul></nav>
 <div class="account">
 <span id="acct-out">${link('/signin', 'Sign in', 'Get a link by email that opens your list', 'id="open-signin" class="btn-quiet"')} ${link('/signin', 'Sign up', 'Get API shutdown alerts by email', 'id="open-signup" class="btn"')}</span>
@@ -80,7 +80,7 @@ ${heading ? `<h1>${esc(heading)}</h1>\n` : ''}${body}
 </main>
 <footer>
 <p class="disclaimer">${esc(DISCLAIMER)}</p>
-<p>${link('/privacy', 'Privacy', 'What Sunset Watch stores and for how long')} · ${link('/about', 'About', 'How Sunset Watch works and where its facts come from')} · ${link('/calendar.ics', 'Add to calendar', 'Subscribe to every announced API shutdown date in your calendar app (iCal)')} · ${link(`mailto:${CONTACT}`, CONTACT, 'Write to the person who runs Sunset Watch')} · ${link('https://glama.ai/mcp/connectors/io.github.OsakaSaul/scriptsold', 'Listed on Glama', 'The Scriptsold MCP server on Glama, the directory of MCP servers')}</p>
+<p>${link('/privacy', 'Privacy', 'What Scriptsold stores and for how long')} · ${link('/about', 'About', 'How Sunset Watch works and where its facts come from')} · ${link('/calendar.ics', 'Add to calendar', 'Subscribe to every announced API shutdown date in your calendar app (iCal)')} · ${link(`mailto:${CONTACT}`, CONTACT, 'Write to the person who runs Scriptsold')} · ${link('https://glama.ai/mcp/connectors/io.github.OsakaSaul/scriptsold', 'Listed on Glama', 'The Scriptsold MCP server on Glama, the directory of MCP servers')}</p>
 </footer>
 ${dialogs()}
 ${more ? `${moreDialog()}\n` : ''}<script type="module" src="${esc(script)}"></script>
@@ -161,7 +161,7 @@ ${serviceTable(reg, { idPrefix: 'w', caption: 'Every watched API, with its statu
 <span class="request-label">Missing an API?</span>
 ${field({ id: 'req-name', label: 'API name', tip: 'The name of the API you want watched', extra: 'maxlength="100" autocomplete="off" placeholder="API name"', errorId: 'req-name-error', hideLabel: true })}
 ${field({ id: 'req-url', label: 'Address of its notice (optional)', tip: 'An https address of the notice, if you have one', type: 'url', extra: 'maxlength="200" autocomplete="off" placeholder="Notice address (optional)"', errorId: 'req-url-error', hideLabel: true })}
-${submit('Ask for it', 'Send the name and address to the person who runs Sunset Watch', 'id="request-btn" class="btn-quiet"')}
+${submit('Ask for it', 'Send the name and address to the person who runs Scriptsold', 'id="request-btn" class="btn-quiet"')}
 <span id="request-result" aria-live="polite" tabindex="-1"></span>
 </form>
 <noscript><p class="muted">Search, paste and sign-up need JavaScript. Every API also has its own page: open "More" on any row.</p></noscript>`;
@@ -173,7 +173,7 @@ function confirmPage() {
 <p>${button('Confirm my email address', 'Confirm, then choose the APIs to watch', 'id="confirm-btn" class="btn" hidden')}</p>
 <p id="confirm-result" aria-live="polite" tabindex="-1"></p>
 <p id="confirm-missing" hidden>This page needs the link from your email. Open the link in the email again, or use Sign up at the top of the page for a new link.</p>`;
-  return shell({ title: `Confirm your email | ${SITE_NAME}`, description: 'Confirm your email address for Sunset Watch.', heading: 'Confirm your email', body, script: '/confirm.js' });
+  return shell({ title: `Confirm your email | ${SITE_NAME}`, description: 'Confirm your email address for Scriptsold.', heading: 'Confirm your email', body, script: '/confirm.js' });
 }
 // Works without JavaScript too: it is where the header's links go when scripts are off. Old sign-in links
 // (/signin#<token>) are sent on to /manage by signin.js.
@@ -184,7 +184,7 @@ ${field({ id: 'page-signin-email', label: 'Your email address', tip: 'Where we s
 <p>${submit('Send me a link', 'Send a link that opens your list', 'id="page-signin-btn" class="btn"')}</p>
 </form>
 <p id="page-signin-result" aria-live="polite" tabindex="-1"></p>`;
-  return shell({ title: `Sign in | ${SITE_NAME}`, description: 'Sign in to Sunset Watch with an emailed link.', heading: 'Sign in or sign up', body, script: '/signin.js' });
+  return shell({ title: `Sign in | ${SITE_NAME}`, description: 'Sign in to Scriptsold with an emailed link.', heading: 'Sign in or sign up', body, script: '/signin.js' });
 }
 function managePage(reg) {
   const body = `<p id="manage-loading" class="muted">Loading your list.</p>
@@ -239,7 +239,7 @@ export const STORED = [
 ];
 function privacyPage() {
   const rows = STORED.map(([name, text]) => `<li><code>${esc(name)}</code>: ${esc(text)}</li>`).join('\n');
-  const body = `<p>This page says what Sunset Watch stores about you and what it does not. It is the same list as the database tables, one line each.</p>
+  const body = `<p>This page says what Scriptsold stores about you and what it does not. It is the same list as the database tables, one line each.</p>
 <h2>What is stored</h2>
 <ul class="compact" id="stored">
 ${rows}
@@ -257,13 +257,13 @@ ${rows}
 <h2>Leaving</h2>
 <p>Every alert has an unsubscribe link that works in one click without signing in. ${link('/manage', 'Your list', 'Sign in to delete your account and everything stored with it')} lets you delete your account and everything stored with it.</p>
 <h2>Who runs this</h2>
-<p>Sunset Watch is run by Scriptsold, ${esc(POSTAL_ADDRESS)}. Write to ${link(`mailto:${CONTACT}`, CONTACT, 'Write to the person who runs Sunset Watch')}.</p>`;
-  return shell({ title: `Privacy | ${SITE_NAME}`, description: 'What Sunset Watch stores about you and for how long.', heading: 'Privacy', body });
+<p>Scriptsold and its Sunset Watch alerts are run from ${esc(POSTAL_ADDRESS)}. Write to ${link(`mailto:${CONTACT}`, CONTACT, 'Write to the person who runs Scriptsold')}.</p>`;
+  return shell({ title: `Privacy | ${SITE_NAME}`, description: 'What Scriptsold stores about you and for how long.', heading: 'Privacy', body });
 }
 function aboutPage(reg) {
   const c = reg.counts;
   const withPackages = reg.apis.filter((a) => a.packages);
-  const body = `<p>Sunset Watch tells you when an API you depend on announces its shutdown, a new end date, or a move. It is made by Scriptsold, the people behind a tool that rewrites old API calls.</p>
+  const body = `<p>Sunset Watch is the Scriptsold feature that tells you when an API you depend on announces its shutdown, a new end date, or a move. Scriptsold also scans code for those calls and rewrites them.</p>
 <h2>How it works</h2>
 <ol class="compact">
 <li>Sign up with your email address. We send one link. Nothing is sent to you until you open it.</li>
@@ -278,8 +278,8 @@ function aboutPage(reg) {
 <h2>How the list is checked</h2>
 <p>Once a month the notice pages are read once each, to see whether a page has gone, moved or changed. This check only tells the person who runs the list to look. It does not change a status or a date and sends nothing to you. The check identifies itself as <code>${esc(RECHECK_UA)}</code> and stops if a site asks it to slow down.</p>
 <h2>Contact</h2>
-<p>${link(`mailto:${CONTACT}`, CONTACT, 'Write to the person who runs Sunset Watch')}. ${esc(POSTAL_ADDRESS)}.</p>`;
-  return shell({ title: `About | ${SITE_NAME}`, description: 'How Sunset Watch works, where its facts come from and how it checks them.', heading: 'About Sunset Watch', body });
+<p>${link(`mailto:${CONTACT}`, CONTACT, 'Write to the person who runs Scriptsold')}. ${esc(POSTAL_ADDRESS)}.</p>`;
+  return shell({ title: `About | ${SITE_NAME}`, description: 'How Scriptsold Sunset Watch works, where its facts come from and how it checks them.', heading: 'About Sunset Watch', body });
 }
 function notFoundPage() {
   const body = `<p>There is no page at this address.</p>

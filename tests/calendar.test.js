@@ -55,7 +55,7 @@ test('each page is titled "<name> shuts down on <date>: what to do" and carries 
   for (const a of announced(reg)) {
     const html = pages[`calendar/${a.id}/index.html`];
     assert.ok(html.includes(`<h1>${a.name.replace(/&/g, '&amp;')} shuts down on ${longDate(a.date)}: what to do</h1>`), a.id);
-    assert.ok(html.includes(`<title>${a.name} shuts down on ${longDate(a.date)}: what to do | Sunset Watch</title>`) || html.includes(`${longDate(a.date)}: what to do | Sunset Watch</title>`), a.id);
+    assert.ok(html.includes(`<title>${a.name} shuts down on ${longDate(a.date)}: what to do | Scriptsold</title>`) || html.includes(`${longDate(a.date)}: what to do | Scriptsold</title>`), a.id);
     assert.ok(html.includes(`<time datetime="${a.date}">`), `${a.id}: date`);
     assert.ok(html.includes(`href="${a.source.url}"`), `${a.id}: notice link`);
     assert.ok(html.includes(`<dt>Notice read on</dt><dd><time datetime="${a.source.read_on}">`), `${a.id}: read date`);

@@ -82,7 +82,7 @@ export async function me(ctx, request) {
 }
 
 export async function changeWatches(ctx, request) {
-  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Sunset Watch site.');
+  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Scriptsold site.');
   const s = await requireSession(ctx, request);
   if (s.response) return s.response;
   const body = await readJson(request);
@@ -101,7 +101,7 @@ export async function changeWatches(ctx, request) {
 }
 
 export async function deleteAccount(ctx, request) {
-  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Sunset Watch site.');
+  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Scriptsold site.');
   const s = await requireSession(ctx, request);
   if (s.response) return s.response;
   const body = await readJson(request);
@@ -122,7 +122,7 @@ export async function deleteAccount(ctx, request) {
 }
 
 export async function logout(ctx, request) {
-  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Sunset Watch site.');
+  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Scriptsold site.');
   await destroySession(ctx, request);
   return json({ ok: true }, 200, { 'set-cookie': clearSessionCookieFor(request) });
 }

@@ -52,7 +52,7 @@ export function footerBlocks({ origin, why, unsubUrl, notMe }) {
   blocks.push(
     { small: ['Privacy: ', { href: url(origin, '/privacy'), label: url(origin, '/privacy') }] },
     { small: DISCLAIMER },
-    { small: `Sunset Watch by Scriptsold, hello@scriptsold.com. ${POSTAL_ADDRESS}` },
+    { small: `Scriptsold (Sunset Watch alerts), hello@scriptsold.com. ${POSTAL_ADDRESS}` },
   );
   return blocks;
 }

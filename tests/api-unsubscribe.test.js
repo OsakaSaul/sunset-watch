@@ -85,7 +85,7 @@ test('an unsubscribed address gets no alerts and no sign-in link; signing in or 
   await t.flush();
   // "Sign in" for an address with no active account sends a sign-up link, never a sign-in link, and restores nothing
   assert.equal(t.ses.count, before + 1);
-  assert.equal(t.ses.last().body.Content.Simple.Subject.Data, 'Confirm your email for Sunset Watch');
+  assert.equal(t.ses.last().body.Content.Simple.Subject.Data, 'Confirm your email for Scriptsold');
   assert.equal(await isSuppressed(t.ctx, EMAIL), true, 'still suppressed until a new link is used');
   assert.equal(status(t).status, 'pending');
 
@@ -94,7 +94,7 @@ test('an unsubscribed address gets no alerts and no sign-in link; signing in or 
   assert.equal(res.status, 202);
   await t.flush();
   assert.equal(t.ses.count, before + 2);
-  assert.match(t.ses.last().body.Content.Simple.Subject.Data, /Confirm your Sunset Watch list/);
+  assert.match(t.ses.last().body.Content.Simple.Subject.Data, /Confirm your Scriptsold watch list/);
   assert.equal(status(t).status, 'pending');
   assert.deepEqual(t.db.rows('SELECT service_id FROM watches WHERE subscriber_id = ?', id).map((r) => r.service_id), ['bing-search']);
   const token = tokenFromText(t.ses.last().body.Content.Simple.Body.Text.Data, '/confirm');

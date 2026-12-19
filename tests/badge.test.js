@@ -69,45 +69,45 @@ const run = async (files, { cache = fakeCache(), owner = 'o', repo = 'r', served
 };
 const title = (svg) => /<title>([^<]*)<\/title>/.exec(svg)[1];
 
-test('the badge says "0 dead APIs" for a clean repository, in green, with the label "checked by Sunset Watch"', async () => {
+test('the badge says "0 dead APIs" for a clean repository, in green, with the label "checked by Scriptsold"', async () => {
   const { res, svg, calls } = await run([['src/app.js', 'const express = require("express");\napp.get("/", (q, r) => r.send("ok"));\n'], ['README.md', '# hello\n']]);
   assert.equal(res.status, 200);
-  assert.equal(title(svg), '0 dead APIs - checked by Sunset Watch');
+  assert.equal(title(svg), '0 dead APIs - checked by Scriptsold');
   assert.ok(svg.includes(`fill="${COLORS.ok}"`) && svg.includes('>0 dead APIs<') && svg.includes(`>${LABEL}<`));
   assert.deepEqual(calls, ['https://raw.githubusercontent.com/o/r/HEAD/.deadapiguardignore', 'https://codeload.github.com/o/r/tar.gz/HEAD'], 'the two addresses fetched, both on GitHub');
 });
 
 test('one dead call makes it red and counts services, not lines; deprecated ones are shown separately', async () => {
   const a = await run([['a.py', DEAD_PY], ['b.py', DEAD_PY.repeat(3)]]);
-  assert.equal(title(a.svg), '1 dead API - checked by Sunset Watch');
+  assert.equal(title(a.svg), '1 dead API - checked by Scriptsold');
   assert.ok(a.svg.includes(`fill="${COLORS.bad}"`));
   const b = await run([['a.py', DEAD_PY], ['x.js', 'const r = await fetch("https://api.x.com/1.1/help/configuration.json");\n'], ['l.js', DEP_JS]]);
-  assert.match(title(b.svg), /^2 dead APIs, 1 deprecated - checked by Sunset Watch$/);
+  assert.match(title(b.svg), /^2 dead APIs, 1 deprecated - checked by Scriptsold$/);
   const c = await run([['l.js', DEP_JS]]);
-  assert.equal(title(c.svg), '0 dead, 1 deprecated - checked by Sunset Watch');
+  assert.equal(title(c.svg), '0 dead, 1 deprecated - checked by Scriptsold');
   assert.ok(c.svg.includes(`fill="${COLORS.warn}"`));
 });
 
 test('the ignore file and the ignore mark are honoured, whichever comes first in the archive', async () => {
   const files = [['tests/fixtures/old.py', DEAD_PY], ['src/ok.py', 'print(1)\n'], ['.deadapiguardignore', '# fixtures name dead APIs on purpose\ntests/fixtures/\n']];
-  assert.equal(title((await run(files)).svg), '0 dead APIs - checked by Sunset Watch', 'ignore file after the fixtures');
-  assert.equal(title((await run([files[2], files[0], files[1]])).svg), '0 dead APIs - checked by Sunset Watch', 'ignore file first');
-  assert.equal(title((await run([['a.py', 'import requests\nr = requests.get("https://nubela.co/proxycurl/api/v2/linkedin")  # dead-api-guard-ignore\n']])).svg), '0 dead APIs - checked by Sunset Watch');
-  assert.equal(title((await run([['tests/fixtures/old.py', DEAD_PY]])).svg), '1 dead API - checked by Sunset Watch', 'without the file it counts');
+  assert.equal(title((await run(files)).svg), '0 dead APIs - checked by Scriptsold', 'ignore file after the fixtures');
+  assert.equal(title((await run([files[2], files[0], files[1]])).svg), '0 dead APIs - checked by Scriptsold', 'ignore file first');
+  assert.equal(title((await run([['a.py', 'import requests\nr = requests.get("https://nubela.co/proxycurl/api/v2/linkedin")  # dead-api-guard-ignore\n']])).svg), '0 dead APIs - checked by Scriptsold');
+  assert.equal(title((await run([['tests/fixtures/old.py', DEAD_PY]])).svg), '1 dead API - checked by Scriptsold', 'without the file it counts');
 });
 
 test('skipped: node_modules, lock files, minified files, binaries, empty and oversized files', async () => {
   const { svg } = await run([['node_modules/x/index.js', DEAD_PY], ['package-lock.json', DEAD_PY], ['dist/app.min.js', DEAD_PY], ['logo.png', Buffer.concat([Buffer.from([0]), Buffer.from(DEAD_PY)])], ['empty.py', ''], ['big.py', `${DEAD_PY}${'#'.repeat(300000)}`], ['data/registry.json', DEAD_PY]]);
-  assert.equal(title(svg), '0 dead APIs - checked by Sunset Watch');
+  assert.equal(title(svg), '0 dead APIs - checked by Scriptsold');
 });
 
 test('a long path carried by a tar extended header is read, and the ignore file applies to it', async () => {
   const long = `${'deep/'.repeat(30)}fixtures/old.py`;
   assert.ok(long.length > 100);
   const found = await run([[long, DEAD_PY, { pax: true }]]);
-  assert.equal(title(found.svg), '1 dead API - checked by Sunset Watch');
+  assert.equal(title(found.svg), '1 dead API - checked by Scriptsold');
   const ignored = await run([[long, DEAD_PY, { pax: true }], ['.deadapiguardignore', 'deep/\n']]);
-  assert.equal(title(ignored.svg), '0 dead APIs - checked by Sunset Watch');
+  assert.equal(title(ignored.svg), '0 dead APIs - checked by Scriptsold');
   const out = await scanTarball(asBody(tarball([[long, DEAD_PY, { pax: true }]])), data, { today: TODAY });
   assert.equal(out.findings[0].file, long);
 });
@@ -117,7 +117,7 @@ test('a repository over a limit is "not checked", never "0 dead APIs"', async ()
   try {
     LIMITS.scannedBytes = 1000;
     const big = await run([['a.js', 'x'.repeat(2000)], ['b.py', DEAD_PY]]);
-    assert.equal(title(big.svg), 'not checked - checked by Sunset Watch (too large to check)');
+    assert.equal(title(big.svg), 'not checked - checked by Scriptsold (too large to check)');
     assert.ok(big.svg.includes(`fill="${COLORS.none}"`));
     Object.assign(LIMITS, saved);
     LIMITS.entries = 3;
@@ -137,7 +137,7 @@ test('private, missing, unreachable and broken answers are "not checked" with th
   for (const [status, why] of cases) {
     const { ctx } = await ctxWith(() => new Response('no', { status }));
     const res = await handleBadge(ctx, req(), 'o', `r${status}`, { cache: fakeCache() });
-    assert.equal(title(await res.text()), `not checked - checked by Sunset Watch (${why})`);
+    assert.equal(title(await res.text()), `not checked - checked by Scriptsold (${why})`);
     assert.match(res.headers.get('cache-control'), /max-age=300/);
   }
   const { ctx: down } = await ctxWith(() => { throw new TypeError('fetch failed'); });
@@ -272,7 +272,7 @@ test('when the ignore file can be read first, ignored files are skipped unread; 
   assert.equal(early.scannedFiles, 1, 'only the file that is not ignored was read');
   assert.equal(late.scannedFiles, 3);
   const served = await run(files, { served: true });
-  assert.equal(title(served.svg), '0 dead APIs - checked by Sunset Watch');
+  assert.equal(title(served.svg), '0 dead APIs - checked by Scriptsold');
 });
 
 test('files over 256 KB are skipped by the badge scan and counted; the hook still scans files up to 1 MB', async () => {

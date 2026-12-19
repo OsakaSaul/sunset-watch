@@ -16,7 +16,7 @@ export function page({ title, heading, body, status = 200 }) {
 <body>
 <a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content">Skip to the page</a>
 <header class="top">
-<p class="brand"><a href="/" title="Sunset Watch home page" aria-label="Sunset Watch home page">Sunset Watch</a> <span>by Scriptsold</span></p>
+<p class="brand"><a href="/" title="Scriptsold home page" aria-label="Scriptsold home page">Scriptsold</a> <span>Sunset Watch</span></p>
 </header>
 <main id="main-content">
 <h1>${esc(heading)}</h1>
@@ -24,7 +24,7 @@ ${body}
 </main>
 <footer>
 <p class="disclaimer">${esc(DISCLAIMER)}</p>
-<p><a href="/privacy" title="What Sunset Watch stores and for how long" aria-label="Privacy: what Sunset Watch stores and for how long">Privacy</a></p>
+<p><a href="/privacy" title="What Scriptsold stores and for how long" aria-label="Privacy: what Scriptsold stores and for how long">Privacy</a></p>
 </footer>
 </body>
 </html>

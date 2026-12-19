@@ -45,7 +45,7 @@ export async function handleUnsubscribe(ctx, request, token, rest) {
     return page({
       title: 'You are unsubscribed',
       heading: 'You are unsubscribed',
-      body: `<p>We will not email this address again. Your watch list stays for 24 hours in case this was a mistake.</p>\n${button(`${base}/undo`, 'Undo: keep sending me alerts', 'Undo the unsubscribe and keep your watch list')}\n<p><a href="/" title="Back to the Sunset Watch home page" aria-label="Back to the Sunset Watch home page">Back to the home page</a></p>`,
+      body: `<p>We will not email this address again. Your watch list stays for 24 hours in case this was a mistake.</p>\n${button(`${base}/undo`, 'Undo: keep sending me alerts', 'Undo the unsubscribe and keep your watch list')}\n<p><a href="/" title="Back to the Scriptsold home page" aria-label="Back to the Scriptsold home page">Back to the home page</a></p>`,
     });
   }
 

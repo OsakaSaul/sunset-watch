@@ -179,7 +179,7 @@ test('a maintainer email goes to the maintainer address without a subscriber', a
   await queue(t, 'maintainer', { payload: { subject: 'Needs a look', intro: 'One thing.', lines: ['a', ['b: ', { href: 'https://example.com', label: 'link' }]] } });
   await drainOutbox(t.ctx);
   assert.deepEqual(t.ses.recipients(), ['hello@scriptsold.com']);
-  assert.equal(t.ses.last().body.Content.Simple.Subject.Data, 'Sunset Watch: Needs a look');
+  assert.equal(t.ses.last().body.Content.Simple.Subject.Data, 'Scriptsold: Needs a look');
 });
 
 test('attemptNow (the inline try after a request) sends a due row once and skips one already taken', async () => {

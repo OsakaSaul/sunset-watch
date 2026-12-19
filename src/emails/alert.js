@@ -67,7 +67,7 @@ function itemBlocks({ service: s, event }, { today, stopUrl }) {
 
 export function alertSubject(items) {
   if (items.length === 1) return oneLine(`${items[0].service.name}: ${headline(items[0].event)}`).slice(0, 150);
-  return `Sunset Watch: ${items.length} updates on services you watch`;
+  return `Scriptsold: ${items.length} updates on services you watch`;
 }
 
 export function alertEmail({ origin, today, items, unsubUrl, stopUrl }) {

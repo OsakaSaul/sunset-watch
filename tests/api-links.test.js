@@ -41,7 +41,7 @@ test('subscribing queues one confirmation email and answers "sending", never "se
   assert.deepEqual(t.ses.recipients(), [EMAIL]);
   assert.equal(t.db.row('SELECT status, attempts FROM outbox').status, 'accepted');
   const mail = t.ses.last().body.Content.Simple;
-  assert.equal(mail.Subject.Data, 'Confirm your Sunset Watch list');
+  assert.equal(mail.Subject.Data, 'Confirm your Scriptsold watch list');
   assert.ok(mail.Body.Text.Data.includes('Proxycurl: ended 2025-07-04.'));
 });
 
@@ -221,7 +221,7 @@ test('signing in with an address that has no account sends a sign-up link instea
   await t.flush();
   assert.equal(t.ses.count, 1);
   const mail = t.ses.last().body.Content.Simple;
-  assert.equal(mail.Subject.Data, 'Confirm your email for Sunset Watch');
+  assert.equal(mail.Subject.Data, 'Confirm your email for Scriptsold');
   assert.match(mail.Body.Text.Data, /After that you choose which services to watch/);
   assert.equal(t.db.row("SELECT status FROM subscribers WHERE email = 'nobody@example.com'").status, 'pending');
   assert.equal(t.db.count('watches'), 0);
@@ -240,7 +240,7 @@ test('signing in with a pending address sends its confirmation again and keeps t
   await handle(t.ctx, req('/api/signin', { body: { email: 'p@example.com' } }));
   await t.flush();
   assert.equal(t.ses.count, 2);
-  assert.equal(t.ses.last().body.Content.Simple.Subject.Data, 'Confirm your Sunset Watch list');
+  assert.equal(t.ses.last().body.Content.Simple.Subject.Data, 'Confirm your Scriptsold watch list');
   assert.deepEqual(t.db.rows("SELECT service_id FROM watches ORDER BY service_id").map((r) => r.service_id), ['bing-search', 'proxycurl']);
 });
 
@@ -252,7 +252,7 @@ test('signing up with no services is allowed: one confirmation email, nothing wa
   }
   await t.flush();
   assert.equal(t.ses.count, 2);
-  assert.ok(t.ses.requests.every((r) => r.body.Content.Simple.Subject.Data === 'Confirm your email for Sunset Watch'));
+  assert.ok(t.ses.requests.every((r) => r.body.Content.Simple.Subject.Data === 'Confirm your email for Scriptsold'));
   assert.equal(t.db.count('watches'), 0);
 });
 

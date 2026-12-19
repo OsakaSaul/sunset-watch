@@ -122,8 +122,8 @@ test('hostile text in a service is escaped in HTML, and a subject can never hold
 
 test('several items give one email with a count in the subject and one block per service', () => {
   const m = make([NEW_SCHEDULED(row('proxycurl')), NEW_SCHEDULED(row('bing-search')), NEW_SCHEDULED(row('x-v11-search'))]);
-  assert.equal(m.subject, 'Sunset Watch: 3 updates on services you watch');
-  assert.equal(alertSubject([1, 2].map(() => NEW_SCHEDULED(row('proxycurl')))), 'Sunset Watch: 2 updates on services you watch');
+  assert.equal(m.subject, 'Scriptsold: 3 updates on services you watch');
+  assert.equal(alertSubject([1, 2].map(() => NEW_SCHEDULED(row('proxycurl')))), 'Scriptsold: 2 updates on services you watch');
   assert.equal((m.text.match(/Stop watching this service/g) || []).length, 3);
   assert.ok(m.text.includes('3 updates on services on your watch list.'));
 });
@@ -148,7 +148,7 @@ test('every email ends with who sent it, why, privacy, the disclaimer and the po
 
 test('the confirmation email lists each service with its status and dated notice, and says nothing is watched until confirmed', () => {
   const m = confirmEmail({ origin: ORIGIN, today: TODAY, services: [row('proxycurl'), row('google-custom-search')], confirmUrl: `${ORIGIN}/confirm#3.${'A'.repeat(43)}`, notMeUrl: unsub });
-  assert.equal(m.subject, 'Confirm your Sunset Watch list');
+  assert.equal(m.subject, 'Confirm your Scriptsold watch list');
   assert.ok(m.text.includes('Proxycurl: ended 2025-07-04.'));
   assert.ok(m.text.includes('Google Custom Search JSON API: scheduled, ends 2027-01-01.'));
   assert.ok(m.text.includes('31 days left, counted in UTC.'));
@@ -161,7 +161,7 @@ test('the confirmation email lists each service with its status and dated notice
 
 test('the sign-in email has the link in the fragment, the 15 minute and single-use words, and a way to cancel', () => {
   const m = signinEmail({ origin: ORIGIN, signinUrl: `${ORIGIN}/signin#4.${'B'.repeat(43)}`, discardUrl: `${ORIGIN}/u/4.x/discard` });
-  assert.equal(m.subject, 'Your Sunset Watch sign-in link');
+  assert.equal(m.subject, 'Your Scriptsold sign-in link');
   assert.ok(m.text.includes('works once and expires in 15 minutes'));
   assert.ok(m.text.includes('There is no password.'));
   assert.ok(m.text.includes('cancel this sign-in link'));
@@ -169,7 +169,7 @@ test('the sign-in email has the link in the fragment, the 15 minute and single-u
 
 test('the maintainer email names its subject and says subscribers were not told', () => {
   const m = maintainerEmail({ subject: 'Re-check results', lines: ['Proxycurl: unchanged'] });
-  assert.equal(m.subject, 'Sunset Watch: Re-check results');
+  assert.equal(m.subject, 'Scriptsold: Re-check results');
   assert.ok(m.text.includes('- Proxycurl: unchanged'));
   assert.ok(m.text.includes('Nothing here was sent to subscribers.'));
 });

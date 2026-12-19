@@ -52,7 +52,7 @@ export function indexPage(reg) {
 ${table('cal-next', 'Announced API shutdowns, soonest first', next, true)}
 <h2 id="happened">Already shut down, most recent first</h2>
 ${table('cal-done', 'API shutdowns that already happened, most recent first', done, false)}`;
-  return shell({ title: 'API Sunset Calendar | Sunset Watch', description: `${next.length} announced API shutdown dates, soonest first, and ${done.length} that already happened. Each links to its notice.`, heading: 'API Sunset Calendar', body, head: feedHead, script: '/calendar.js' });
+  return shell({ title: 'API Sunset Calendar | Scriptsold', description: `${next.length} announced API shutdown dates, soonest first, and ${done.length} that already happened. Each links to its notice.`, heading: 'API Sunset Calendar', body, head: feedHead, script: '/calendar.js' });
 }
 // ---- one page per announced shutdown ----
 function replacementItems(a) {
@@ -88,7 +88,7 @@ export function shutdownPage(a) {
   if (a.quote) parts.push(`<h2>What the notice says</h2>\n<blockquote>${esc(a.quote)}</blockquote>`);
   parts.push(`<p class="actions">${link(`/calendar/${a.id}.ics`, 'Add to calendar', `Add the ${a.name} shutdown date to your calendar app (iCal)`)} · ${link('/calendar/', 'All announced shutdowns', 'The list of every announced API shutdown date')} · ${link(`/#watch=${a.id}`, 'Watch this service', `Get an email when the ${a.name} notice changes`)}</p>`);
   const first = String(a.summary).split(/(?<=[.!?])\s/)[0];
-  return shell({ title: `${a.name} shuts down on ${longDate(a.date)}: what to do | Sunset Watch`, description: first, heading: `${a.name} shuts down on ${longDate(a.date)}: what to do`, body: parts.join('\n'), script: '/calendar.js' });
+  return shell({ title: `${a.name} shuts down on ${longDate(a.date)}: what to do | Scriptsold`, description: first, heading: `${a.name} shuts down on ${longDate(a.date)}: what to do`, body: parts.join('\n'), script: '/calendar.js' });
 }
 export function calendarPages(reg) {
   const out = { 'calendar/index.html': indexPage(reg) };
@@ -121,7 +121,7 @@ export function vevent(a) {
   return ['BEGIN:VEVENT', `UID:${a.id}@watch.scriptsold.com`, `DTSTAMP:${compact(a.source.read_on)}T000000Z`, `DTSTART;VALUE=DATE:${compact(a.date)}`, `DTEND;VALUE=DATE:${compact(nextDay(a.date))}`, `SUMMARY:${icsEscape(`${a.name} shuts down`)}`, `DESCRIPTION:${icsEscape(desc)}`, `URL:${hasPage(a) ? pageUrl(a.id) : `${SITE_ORIGIN}/service/${a.id}/`}`, 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(`${a.name} shuts down in 7 days`)}`, 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT'];
 }
 export function ics(entries, name = 'API shutdown dates') {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sunset Watch//API Sunset Calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${icsEscape(name)}`, ...entries.flatMap(vevent), 'END:VCALENDAR'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Scriptsold//API Sunset Calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${icsEscape(name)}`, ...entries.flatMap(vevent), 'END:VCALENDAR'];
   return `${lines.map(fold).join('\r\n')}\r\n`;
 }
 // ---- RSS ----
