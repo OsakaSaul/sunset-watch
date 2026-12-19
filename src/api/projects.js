@@ -1,0 +1,263 @@
+// Row 5919: Scriptsold projects. Served on scriptsold.com/projects/ (and watch.scriptsold.com/projects/, same code).
+//   GET    /projects/api/me                          the signed-in address, the limits and the projects
+//   POST   /projects/api/signin | session | confirm | logout   the Sunset Watch sign-in, with links back to /projects/
+//   POST   /projects/api/projects                    save a project { kind: repo|site|manifest, target, files, packages, runtimes }
+//   POST   /projects/api/projects/<id>/rescan        check it again now (at most every PROJECT_RESCAN_MINUTES)
+//   POST   /projects/api/projects/<id>/watch         { on } email when something in it changes (free plan: PROJECTS_WATCH_FREE)
+//   POST   /projects/api/projects/<id>/share         { on } a public read-only link, not indexed
+//   DELETE /projects/api/projects/<id>
+//   GET    /projects/api/projects/<id>/export.csv | export.pdf | export.cdx.json
+//   GET    /projects/share/<token>  and  /projects/share/<token>/export.*   the shared page and its exports
+// Pasted code is never sent here: a manifest project keeps the file names and the package names and versions only.
+import { apiError, htmlResponse, json, readJson, sameOrigin } from '../lib/http.js';
+import { sessionSubscriber } from '../lib/session.js';
+import { createLimiter } from '../lib/limits.js';
+import { randomToken } from '../lib/crypto.js';
+import { nowIso } from '../lib/time.js';
+import { checkAddress } from './site-scan.js';
+import { validName } from './badge.js';
+import { counts, projectLimits, ATTENTION } from '../lib/project-check.js';
+import { recheckAndRecord } from '../jobs/projects.js';
+import { fileBase, projectCsv, projectCycloneDx, projectPdf } from '../lib/project-export.js';
+import { esc } from '../emails/common.js';
+
+export const SHARE_ORIGIN = 'https://scriptsold.com';
+// Checks that reach other sites (GitHub, registries, a website) per person per hour, per Worker instance.
+export const checkLimiter = createLimiter({ max: 30, windowMs: 3600 * 1000 });
+const ECOS = new Set(['npm', 'pypi', 'gem', 'composer', 'cargo', 'maven', 'go']);
+const NAME_RE = /^[A-Za-z0-9@][A-Za-z0-9@._/:~+-]{0,213}$/;
+const VERSION_RE = /^[0-9A-Za-z.+_-]{0,64}$/;
+const PRODUCT_RE = /^[a-z0-9][a-z0-9-]{0,40}$/;
+const FILE_RE = /^[^\u0000-\u001f<>]{1,200}$/;
+
+async function signedIn(ctx, request) {
+  const sub = await sessionSubscriber(ctx, request);
+  return sub ? { sub } : { response: apiError(401, 'Sign in to see your projects.') };
+}
+
+export function parseRepoTarget(input) {
+  const s = String(input || '').trim().replace(/\.git$/, '').replace(/\/+$/, '');
+  const m = /^(?:https?:\/\/(?:www\.)?github\.com\/)?([A-Za-z0-9-]+)\/([A-Za-z0-9_.-]+)(?:\/.*)?$/.exec(s);
+  if (!m || !validName(m[1], m[2])) return null;
+  return `${m[1]}/${m[2]}`;
+}
+
+export function summary(p, { full = false } = {}) {
+  const r = p.result_json ? JSON.parse(p.result_json) : null;
+  const items = r ? r.items : [];
+  const shown = full ? items : items.filter((i) => ATTENTION.has(i.status) || i.status === 'behind');
+  return {
+    id: p.id,
+    kind: p.kind,
+    name: p.name,
+    target: p.target,
+    files: p.kind === 'manifest' ? (JSON.parse(p.inputs_json || '{}').files || []) : undefined,
+    checked_at: p.checked_at,
+    check_error: p.check_error,
+    watched: Boolean(p.watched),
+    share_url: p.share_token ? `${SHARE_ORIGIN}/projects/share/${p.share_token}` : null,
+    counts: counts(items),
+    items_total: items.length,
+    items: shown,
+    notes: r ? r.notes : [],
+    partial: Boolean(r && r.partial),
+  };
+}
+
+const listProjects = async (ctx, subId) => (await ctx.db.prepare('SELECT * FROM projects WHERE subscriber_id = ? ORDER BY id DESC').bind(subId).all()).results;
+
+export async function projectsMe(ctx, request) {
+  const s = await signedIn(ctx, request);
+  if (s.response) return s.response;
+  const limits = projectLimits(ctx.env);
+  return json({ email: s.sub.email, limits: { projects: limits.maxProjects, watched: limits.freeWatched }, projects: (await listProjects(ctx, s.sub.id)).map((p) => summary(p)) });
+}
+
+function readManifestInputs(v) {
+  const files = Array.isArray(v.files) ? v.files : [];
+  const packages = Array.isArray(v.packages) ? v.packages : [];
+  const runtimes = Array.isArray(v.runtimes) ? v.runtimes : [];
+  if (!files.length || files.length > 40 || files.some((f) => typeof f !== 'string' || !FILE_RE.test(f))) return { error: 'Choose 1 to 40 dependency files.' };
+  if (packages.length > 400 || runtimes.length > 50) return { error: 'At most 400 packages and 50 runtimes in one project.' };
+  if (!packages.length && !runtimes.length) return { error: 'No packages or runtimes were read from those files.' };
+  for (const p of packages) if (!p || !ECOS.has(p.eco) || typeof p.name !== 'string' || !NAME_RE.test(p.name) || !VERSION_RE.test(String(p.version ?? ''))) return { error: 'One package name is not readable.' };
+  for (const r of runtimes) if (!r || typeof r.product !== 'string' || !PRODUCT_RE.test(r.product) || !VERSION_RE.test(String(r.version ?? ''))) return { error: 'One runtime is not readable.' };
+  return {
+    files: [...new Set(files)],
+    packages: packages.map((p) => ({ eco: p.eco, name: p.name, version: String(p.version || ''), exact: Boolean(p.exact) })),
+    runtimes: runtimes.map((r) => ({ product: r.product, version: String(r.version || '') })),
+  };
+}
+
+export async function createProject(ctx, request) {
+  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Scriptsold site.');
+  const s = await signedIn(ctx, request);
+  if (s.response) return s.response;
+  const body = await readJson(request, 60000);
+  if (body.response) return body.response;
+  const v = body.value;
+  const limits = projectLimits(ctx.env);
+  const have = Number(await ctx.db.prepare('SELECT count(*) AS n FROM projects WHERE subscriber_id = ?').bind(s.sub.id).first('n'));
+  if (have >= limits.maxProjects) return apiError(403, `An account keeps up to ${limits.maxProjects} projects. Delete one to add another.`);
+  let kind = v.kind;
+  let name;
+  let target;
+  let inputs = {};
+  if (kind === 'repo') {
+    target = parseRepoTarget(v.target);
+    if (!target) return apiError(400, 'Enter a public GitHub repository, for example https://github.com/owner/repository.');
+    name = target;
+  } else if (kind === 'site') {
+    const addr = checkAddress(v.target);
+    if (addr.error) return apiError(400, addr.error);
+    target = addr.url.toString();
+    name = addr.domain;
+  } else if (kind === 'manifest') {
+    inputs = readManifestInputs(v);
+    if (inputs.error) return apiError(400, inputs.error);
+    target = '';
+    const n = typeof v.name === 'string' && v.name.trim() ? v.name.trim().slice(0, 120) : inputs.files.join(', ');
+    name = n.length > 120 ? `${n.slice(0, 117)}...` : n;
+  } else return apiError(400, 'Choose what to save: a GitHub repository, a website or dependency files.');
+  if (kind !== 'manifest') {
+    const dup = await ctx.db.prepare('SELECT id FROM projects WHERE subscriber_id = ? AND kind = ? AND target = ?').bind(s.sub.id, kind, target).first();
+    if (dup) return apiError(409, 'This is already one of your projects.');
+  }
+  if (!checkLimiter.hit(`sub:${s.sub.id}`, ctx.now())) return apiError(429, 'Too many checks this hour. Try again later.', { 'retry-after': '3600' });
+  const iso = nowIso(ctx);
+  const r = await ctx.db.prepare('INSERT INTO projects (subscriber_id, kind, name, target, inputs_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING *').bind(s.sub.id, kind, name, target, JSON.stringify(inputs), iso, iso).all();
+  const project = r.results[0];
+  await recheckAndRecord(ctx, project);
+  const fresh = await ctx.db.prepare('SELECT * FROM projects WHERE id = ?').bind(project.id).first();
+  return json({ ok: true, project: summary(fresh) }, 201);
+}
+
+async function ownProject(ctx, request, id, { write = true } = {}) {
+  if (write && !sameOrigin(request)) return { response: apiError(403, 'This request did not come from the Scriptsold site.') };
+  const s = await signedIn(ctx, request);
+  if (s.response) return s;
+  const p = await ctx.db.prepare('SELECT * FROM projects WHERE id = ? AND subscriber_id = ?').bind(Number(id), s.sub.id).first();
+  return p ? { sub: s.sub, p } : { response: apiError(404, 'There is no such project in your account.') };
+}
+
+export async function rescanProject(ctx, request, id) {
+  const o = await ownProject(ctx, request, id);
+  if (o.response) return o.response;
+  const limits = projectLimits(ctx.env);
+  if (o.p.checked_at && Date.parse(o.p.checked_at) > ctx.now() - limits.rescanMinutes * 60000) return apiError(429, `This project was checked less than ${limits.rescanMinutes} minutes ago. Try again a little later.`);
+  if (!checkLimiter.hit(`sub:${o.sub.id}`, ctx.now())) return apiError(429, 'Too many checks this hour. Try again later.', { 'retry-after': '3600' });
+  const r = await recheckAndRecord(ctx, o.p);
+  const fresh = await ctx.db.prepare('SELECT * FROM projects WHERE id = ?').bind(o.p.id).first();
+  return json({ ok: !r.error, error: r.error || undefined, changes: r.changes, project: summary(fresh) }, r.error ? 422 : 200);
+}
+
+export async function watchProject(ctx, request, id) {
+  const o = await ownProject(ctx, request, id);
+  if (o.response) return o.response;
+  const body = await readJson(request);
+  if (body.response) return body.response;
+  const on = body.value.on === true;
+  if (on && !o.p.watched) {
+    const limits = projectLimits(ctx.env);
+    const others = (await ctx.db.prepare('SELECT name FROM projects WHERE subscriber_id = ? AND watched = 1 AND id != ?').bind(o.sub.id, o.p.id).all()).results;
+    if (others.length >= limits.freeWatched) return apiError(403, `The free plan watches ${limits.freeWatched} project${limits.freeWatched === 1 ? '' : 's'} at a time. Turn Watch off on ${others.map((x) => x.name).join(', ')} first.`);
+  }
+  await ctx.db.prepare('UPDATE projects SET watched = ?, updated_at = ? WHERE id = ?').bind(on ? 1 : 0, nowIso(ctx), o.p.id).run();
+  return json({ ok: true, project: summary({ ...o.p, watched: on ? 1 : 0 }) });
+}
+
+export async function shareProject(ctx, request, id) {
+  const o = await ownProject(ctx, request, id);
+  if (o.response) return o.response;
+  const body = await readJson(request);
+  if (body.response) return body.response;
+  const token = body.value.on === true ? (o.p.share_token || randomToken()) : null;
+  await ctx.db.prepare('UPDATE projects SET share_token = ?, updated_at = ? WHERE id = ?').bind(token, nowIso(ctx), o.p.id).run();
+  return json({ ok: true, project: summary({ ...o.p, share_token: token }) });
+}
+
+export async function deleteProject(ctx, request, id) {
+  const o = await ownProject(ctx, request, id);
+  if (o.response) return o.response;
+  await ctx.db.batch([
+    ctx.db.prepare('DELETE FROM projects WHERE id = ?').bind(o.p.id),
+    ctx.db.prepare('DELETE FROM project_changes WHERE project_id = ? AND outbox_id IS NULL').bind(o.p.id),
+  ]);
+  return json({ ok: true });
+}
+
+export function exportResponse(p, format) {
+  const r = p.result_json ? JSON.parse(p.result_json) : { items: [], notes: [], checked_at: null };
+  const base = fileBase(p);
+  const common = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' };
+  if (format === 'csv') return new Response(projectCsv(p, r), { headers: { ...common, 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="${base}.csv"` } });
+  if (format === 'cdx.json') return new Response(JSON.stringify(projectCycloneDx(p, r), null, 2), { headers: { ...common, 'content-type': 'application/vnd.cyclonedx+json; charset=utf-8', 'content-disposition': `attachment; filename="${base}.cdx.json"` } });
+  if (format === 'pdf') return new Response(projectPdf(p, r), { headers: { ...common, 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${base}.pdf"` } });
+  return apiError(404, 'There is no such export.');
+}
+
+export async function exportProject(ctx, request, id, format) {
+  const o = await ownProject(ctx, request, id, { write: false });
+  if (o.response) return o.response;
+  return exportResponse(o.p, format);
+}
+
+const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
+const STATUS_WORDS = { ended: 'Ended', scheduled: 'Ending', moved: 'Moved', deprecated: 'Deprecated', vulnerable: 'Vulnerable', behind: 'Behind', ok: 'OK', unknown: 'Not checked' };
+
+export function renderSharePage(p, token) {
+  const s = summary(p, { full: true });
+  const rows = s.items.filter((i) => i.status !== 'ok' && i.status !== 'unknown');
+  const fine = s.items.length - rows.length;
+  const where = p.kind === 'repo' ? `<a href="https://github.com/${esc(p.target)}" rel="noopener nofollow">github.com/${esc(p.target)}</a>` : p.kind === 'site' ? esc(p.target) : esc((s.files || []).join(', '));
+  const exp = (f, label) => `<a class="btn-quiet" href="/projects/share/${token}/export.${f}" download title="Download this report as ${label}">${label}</a>`;
+  const table = rows.length
+    ? `<div class="table-wrap"><table class="deps-table"><thead><tr><th scope="col">Status</th><th scope="col">What</th><th scope="col">Date</th><th scope="col">Detail</th></tr></thead><tbody>${rows.map((i) => `<tr><td><span class="st st-${esc(i.status)}">${esc(STATUS_WORDS[i.status] || i.status)}</span></td><td>${esc(i.name)}${i.version ? ` ${esc(i.version)}` : ''}</td><td>${esc(i.date || '')}</td><td>${esc(i.note || '')}${i.where ? ` <span class="muted">(${esc(i.where)})</span>` : ''}${i.url ? ` <a href="${esc(i.url)}" rel="noopener nofollow">Source</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+    : '<p>Nothing ended, ending, moved, deprecated, vulnerable or behind its latest major among what was checked.</p>';
+  const body = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>${esc(p.name)}: Scriptsold report</title>
+<link rel="stylesheet" href="/scan/styles.css"><link rel="stylesheet" href="/scan/scan.css"><link rel="stylesheet" href="/projects/projects.css"></head>
+<body><header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/projects/" title="Your saved projects">Projects</a></li></ul></nav></div></header>
+<main id="main-content"><h1>${esc(p.name)}</h1>
+<p class="sub">${where}. Checked ${esc(s.checked_at ? `${s.checked_at.slice(0, 16).replace('T', ' ')} UTC` : 'not yet')}. ${rows.length} finding${rows.length === 1 ? '' : 's'}, ${fine} item${fine === 1 ? '' : 's'} fine or not checked.</p>
+<p class="actions">${exp('pdf', 'PDF')} ${exp('csv', 'CSV')} ${exp('cdx.json', 'CycloneDX SBOM')}</p>
+${table}
+${(s.notes || []).map((n) => `<p class="muted small">${esc(n)}</p>`).join('')}
+<p class="muted small">A read-only page its owner shared. Statuses come from vendor notices, package registries, endoflife.date and OSV.dev, as linked. <a href="/scan/">Scan your own code</a>.</p>
+</main></body></html>`;
+  return htmlResponse(body, 200, { 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' });
+}
+
+export async function sharedProject(ctx, request, token, format) {
+  if (!TOKEN_RE.test(token)) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+  const p = await ctx.db.prepare('SELECT * FROM projects WHERE share_token = ?').bind(token).first();
+  if (!p) return htmlResponse('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not shared</title></head><body><p>This link is not shared any more, or never was.</p></body></html>', 404, { 'x-robots-tag': 'noindex' });
+  return format ? exportResponse(p, format) : renderSharePage(p, token);
+}
+
+// Path dispatch for /projects/api/* and /projects/share/*. -> a Response, or null when the path is not one of these.
+export async function routeProjects(ctx, request, path, account) {
+  const m = request.method;
+  if (path === '/projects/api/me' && m === 'GET') return projectsMe(ctx, request);
+  if (path === '/projects/api/signin' && m === 'POST') return account.signin(ctx, request);
+  if (path === '/projects/api/session' && m === 'POST') return account.createSessionFromLink(ctx, request);
+  if (path === '/projects/api/confirm' && m === 'POST') return account.confirm(ctx, request);
+  if (path === '/projects/api/logout' && m === 'POST') return account.logout(ctx, request);
+  if (path === '/projects/api/projects' && m === 'POST') return createProject(ctx, request);
+  let x = /^\/projects\/api\/projects\/(\d{1,12})(?:\/(rescan|watch|share|export\.csv|export\.pdf|export\.cdx\.json))?$/.exec(path);
+  if (x) {
+    const [, id, action] = x;
+    if (!action && m === 'DELETE') return deleteProject(ctx, request, id);
+    if (action === 'rescan' && m === 'POST') return rescanProject(ctx, request, id);
+    if (action === 'watch' && m === 'POST') return watchProject(ctx, request, id);
+    if (action === 'share' && m === 'POST') return shareProject(ctx, request, id);
+    if (action && action.startsWith('export.') && m === 'GET') return exportProject(ctx, request, id, action.slice(7));
+    return apiError(405, 'That method is not allowed here.');
+  }
+  x = /^\/projects\/share\/([^/]+)(?:\/export\.(csv|pdf|cdx\.json))?\/?$/.exec(path);
+  if (x && (m === 'GET' || m === 'HEAD')) return sharedProject(ctx, request, x[1], x[2] || null);
+  if (path.startsWith('/projects/api/')) return apiError(404, 'There is no such address.');
+  return null;
+}

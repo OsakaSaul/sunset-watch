@@ -12,6 +12,7 @@ import { websiteResults } from './site-ui.js';
 import { parseRepoUrl, readRepo, blobUrl } from './repo.js';
 import { vulnResults } from './vulns-ui.js';
 import { snippet, foundCall, whyDead, sideBySide, unfillable, optionsList, runTest } from './card-extra.js';
+import { saveBlock } from './save-project.js';
 
 const $ = (id) => document.getElementById(id);
 let watchRegistry = null;   // Sunset Watch list: every API we track (detection + the ids "Watch this" sends)
@@ -210,6 +211,7 @@ async function run(ev) {
     try {
       out.append(await websiteResults(address, (t) => { status.textContent = t; }));
       status.remove();
+      out.append(saveBlock({ kind: 'site', target: address }, 'this website'));
     } catch (e) { status.textContent = e.message; }
   }
   if (manifests.length) {
@@ -218,6 +220,9 @@ async function run(ev) {
     const { section } = await dependencyResults(manifests, watchRegistry, (t) => { status.textContent = t; });
     status.remove();
     out.append(section);
+    const packages = manifests.flatMap((m) => m.packages).slice(0, 400);
+    const runtimes = manifests.flatMap((m) => m.runtimes).map((r) => ({ product: r.product, version: r.version })).slice(0, 50);
+    out.append(saveBlock({ kind: 'manifest', files: [...new Set(manifests.map((m) => m.file))].slice(0, 40), packages, runtimes }, 'these dependency files'));
   }
 }
 
@@ -341,6 +346,7 @@ async function runRepo(input) {
   const behind = depFindings.filter((f) => f.rank === 5).length;
   summary.textContent = `Scanned in ${Math.max(1, Math.round((Date.now() - started) / 1000))} s: ${counts.dead} dead API${counts.dead === 1 ? '' : 's'}, ${counts.ending} shutting down, ${eol} end-of-life runtime${eol === 1 ? '' : 's'} or framework${eol === 1 ? '' : 's'}, ${depr} deprecated or abandoned package${depr === 1 ? '' : 's'}, ${vulnFindings.length} known vulnerabilit${vulnFindings.length === 1 ? 'y' : 'ies'}, ${behind} just behind the latest major.`;
   topSlot.append(shareBlock(repo, groups.map((g) => g.apiId)));
+  topSlot.append(saveBlock({ kind: 'repo', target: `${repo.owner}/${repo.repo}` }, 'this repository'));
 }
 
 // A share link (scriptsold.com/repo/<owner>/<repo>) scans that repository when the page opens.

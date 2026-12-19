@@ -1,0 +1,96 @@
+// Project exports (row 5919): CSV, a CycloneDX 1.5 SBOM (JSON) and a PDF report, all built from the stored check.
+import { textPdf } from './pdf.js';
+import { counts } from './project-check.js';
+
+export const EXPORT_VERSION = '0.1.0';
+const STATUS_WORDS = { ended: 'Ended', scheduled: 'Ending', moved: 'Moved', deprecated: 'Deprecated', vulnerable: 'Vulnerable', behind: 'Behind latest major', ok: 'OK', unknown: 'Not checked' };
+const KIND_WORDS = { repo: 'GitHub repository', site: 'Website', manifest: 'Dependency files' };
+export const fileBase = (p) => `scriptsold-${String(p.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'project'}`;
+
+// A cell that starts with = + - @ (or a tab or return) is read as a formula by spreadsheets; a leading ' stops that.
+const cell = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+
+export function projectCsv(p, result) {
+  const rows = [['project', 'type', 'item', 'version', 'status', 'date', 'detail', 'where', 'source', 'checked_at']];
+  for (const i of result?.items || []) rows.push([p.name, i.kind, i.name, i.version, i.status, i.date, i.note, i.where || '', i.url, result.checked_at]);
+  return `${rows.map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`;
+}
+
+// Package URLs (purl spec) for the ecosystems the scan reads.
+export function purlOf(eco, name, version) {
+  const v = version ? `@${encodeURIComponent(version)}` : '';
+  const seg = (s) => encodeURIComponent(s);
+  if (eco === 'npm') { const m = /^@([^/]+)\/(.+)$/.exec(name); return m ? `pkg:npm/%40${seg(m[1])}/${seg(m[2])}${v}` : `pkg:npm/${seg(name)}${v}`; }
+  if (eco === 'pypi') return `pkg:pypi/${seg(String(name).toLowerCase().replace(/[-_.]+/g, '-'))}${v}`;
+  if (eco === 'gem') return `pkg:gem/${seg(name)}${v}`;
+  if (eco === 'cargo') return `pkg:cargo/${seg(name)}${v}`;
+  if (eco === 'composer') { const [a, b] = String(name).split('/'); return b ? `pkg:composer/${seg(a)}/${seg(b)}${v}` : `pkg:composer/${seg(a)}${v}`; }
+  if (eco === 'go') return `pkg:golang/${String(name).split('/').map(seg).join('/')}${v}`;
+  if (eco === 'maven') { const [g, a] = String(name).split(':'); return a ? `pkg:maven/${seg(g)}/${seg(a)}${v}` : null; }
+  return null;
+}
+
+const props = (i) => [
+  { name: 'scriptsold:status', value: i.status },
+  ...(i.date ? [{ name: 'scriptsold:date', value: i.date }] : []),
+  ...(i.note ? [{ name: 'scriptsold:detail', value: String(i.note).slice(0, 500) }] : []),
+  ...(i.url ? [{ name: 'scriptsold:source', value: i.url }] : []),
+];
+
+export function projectCycloneDx(p, result, { uuid = crypto.randomUUID() } = {}) {
+  const components = [];
+  const services = [];
+  const refs = new Set();
+  const ref = (k) => { let r = k; let n = 2; while (refs.has(r)) r = `${k}#${n++}`; refs.add(r); return r; };
+  for (const i of result?.items || []) {
+    if (i.kind === 'api') { services.push({ 'bom-ref': ref(i.key), name: i.name, ...(i.url ? { externalReferences: [{ type: 'documentation', url: i.url }] } : {}), properties: props(i) }); continue; }
+    const purl = i.kind === 'package' ? purlOf(i.eco, i.name, i.version) : i.npm ? purlOf('npm', i.npm, i.version) : null;
+    components.push({
+      type: i.kind === 'runtime' ? 'platform' : i.kind === 'library' && !i.npm ? 'application' : 'library',
+      'bom-ref': ref(i.key),
+      name: i.name,
+      ...(i.version ? { version: String(i.version) } : {}),
+      ...(purl ? { purl } : {}),
+      properties: props(i),
+    });
+  }
+  return {
+    bomFormat: 'CycloneDX',
+    specVersion: '1.5',
+    serialNumber: `urn:uuid:${uuid}`,
+    version: 1,
+    metadata: {
+      timestamp: result?.checked_at || new Date().toISOString(),
+      tools: { components: [{ type: 'application', name: 'Scriptsold', version: EXPORT_VERSION, externalReferences: [{ type: 'website', url: 'https://scriptsold.com/' }] }] },
+      component: { type: 'application', 'bom-ref': 'project', name: p.name, properties: [{ name: 'scriptsold:project-type', value: p.kind }, ...(p.kind === 'site' ? [{ name: 'scriptsold:address', value: p.target }] : [])] },
+    },
+    components,
+    services,
+  };
+}
+
+export function projectPdf(p, result) {
+  const items = result?.items || [];
+  const c = counts(items);
+  const blocks = [
+    { text: `Scriptsold report: ${p.name}`, size: 16, bold: true, gap: 6 },
+    { text: `${KIND_WORDS[p.kind] || p.kind}${p.kind === 'site' ? `: ${p.target}` : p.kind === 'repo' ? `: https://github.com/${p.target}` : ''}`, size: 10 },
+    { text: `Checked ${result?.checked_at ? `${result.checked_at.slice(0, 16).replace('T', ' ')} UTC` : 'not yet'}. ${Object.entries(c).map(([k, n]) => `${STATUS_WORDS[k] || k}: ${n}`).join(', ') || 'Nothing found.'}`, size: 10, gap: 10 },
+    ...(result?.notes || []).map((n) => ({ text: n, size: 9 })),
+    { text: 'Findings', size: 13, bold: true, gap: 4 },
+  ];
+  const attention = items.filter((i) => !['ok', 'unknown'].includes(i.status));
+  if (!attention.length) blocks.push({ text: 'Nothing ended, ending, moved, deprecated, vulnerable or behind its latest major among what was checked.', size: 10 });
+  for (const i of attention) {
+    blocks.push({ text: `${STATUS_WORDS[i.status] || i.status}${i.date ? ` (${i.date})` : ''}: ${i.name}${i.version ? ` ${i.version}` : ''}`, size: 10, bold: true, gap: 1 });
+    const detail = [i.note, i.where ? `Found in ${i.where}.` : '', i.url ? `Source: ${i.url}` : ''].filter(Boolean).join(' ');
+    if (detail) blocks.push({ text: detail, size: 9, gap: 5 });
+  }
+  const fine = items.filter((i) => ['ok', 'unknown'].includes(i.status));
+  if (fine.length) {
+    blocks.push({ text: `Also checked (${fine.length})`, size: 13, bold: true, gap: 4 });
+    blocks.push({ text: fine.map((i) => `${i.name}${i.version ? ` ${i.version}` : ''}${i.status === 'unknown' ? ' (not checked)' : ''}`).join(', '), size: 9 });
+  }
+  blocks.push({ text: 'Statuses come from vendor notices, package registries, endoflife.date and OSV.dev, as linked. Scriptsold, hello@scriptsold.com.', size: 8, gap: 0 });
+  return textPdf({ title: `Scriptsold report: ${p.name}`, blocks });
+}

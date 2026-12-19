@@ -53,3 +53,15 @@ export const SESSION_COOKIE = '__Host-sw';
 export const SESSION_SECONDS = 30 * 24 * 3600;
 export const sessionCookie = (value) => `${SESSION_COOKIE}=${value}; Max-Age=${SESSION_SECONDS}; Path=/; Secure; HttpOnly; SameSite=Lax`;
 export const clearSessionCookie = () => `${SESSION_COOKIE}=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Lax`;
+// Row 5919: on scriptsold.com the Worker serves only some paths (the rest is the Scriptsold app), so the session cookie
+// there is limited to /projects (the Projects page and its API, which the Scan page also calls). Host-only, like __Host-.
+export const PROJECTS_COOKIE = '__Secure-sp';
+export const PROJECTS_HOST = 'scriptsold.com';
+const onProjectsHost = (request) => new URL(request.url).host === PROJECTS_HOST;
+export const sessionCookieFor = (request, value) => (onProjectsHost(request) ? `${PROJECTS_COOKIE}=${value}; Max-Age=${SESSION_SECONDS}; Path=/projects; Secure; HttpOnly; SameSite=Lax` : sessionCookie(value));
+export const clearSessionCookieFor = (request) => (onProjectsHost(request) ? `${PROJECTS_COOKIE}=; Max-Age=0; Path=/projects; Secure; HttpOnly; SameSite=Lax` : clearSessionCookie());
+// The session value of this request, from either cookie.
+export function sessionValue(request) {
+  const c = parseCookies(request.headers.get('cookie'));
+  return c[SESSION_COOKIE] || c[PROJECTS_COOKIE] || null;
+}

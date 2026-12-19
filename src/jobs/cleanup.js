@@ -15,7 +15,7 @@ export const cleanupJob = {
     const results = await ctx.db.batch([
       ctx.db.prepare('DELETE FROM tokens WHERE expires_at < ?').bind(dayAgo),
       ctx.db.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(iso),
-      ...[['watches', 'subscriber_id'], ['tokens', 'subscriber_id'], ['outbox', 'subscriber_id'], ['delivered_events', 'subscriber_id'], ['sessions', 'subscriber_id']].flatMap(([t, c]) => [sweep(t, c, pending, iso), sweep(t, c, gone, dayAgo)]),
+      ...[['watches', 'subscriber_id'], ['projects', 'subscriber_id'], ['project_changes', 'subscriber_id'], ['tokens', 'subscriber_id'], ['outbox', 'subscriber_id'], ['delivered_events', 'subscriber_id'], ['sessions', 'subscriber_id']].flatMap(([t, c]) => [sweep(t, c, pending, iso), sweep(t, c, gone, dayAgo)]),
       ctx.db.prepare("DELETE FROM subscribers WHERE status = 'pending' AND pending_until < ?").bind(iso),
       ctx.db.prepare("DELETE FROM subscribers WHERE status IN ('unsubscribed', 'bounced', 'complained') AND unsubscribed_at < ?").bind(dayAgo),
     ]);

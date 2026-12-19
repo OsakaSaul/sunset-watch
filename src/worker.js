@@ -11,6 +11,7 @@ import { sitePage } from './api/site-page.js';
 import { scanVulns } from './api/scan-vulns.js';
 import { handleUnsubscribe } from './api/unsubscribe.js';
 import { mcp } from './api/mcp.js';
+import { routeProjects } from './api/projects.js';
 import { apiError, json } from './lib/http.js';
 import { formLimiter } from './lib/limits.js';
 import { runTick } from './jobs/tick.js';
@@ -73,6 +74,11 @@ export async function handle(ctx, request) {
     if (path === '/api/health' && request.method === 'GET') return json({ ok: true });
     // Row 5905: the MCP server for coding agents (scriptsold.com/mcp and watch.scriptsold.com/mcp).
     if (path === '/mcp' || path === '/mcp/') return await mcp(ctx, request);
+    // Row 5919: Scriptsold projects (scriptsold.com/projects/ and watch.scriptsold.com/projects/).
+    if (path.startsWith('/projects/api/') || path.startsWith('/projects/share/')) {
+      const r = await routeProjects(ctx, request, path, { signin, createSessionFromLink, confirm, logout });
+      if (r) return r;
+    }
     const fn = routes[`${request.method} ${path}`];
     if (fn) return await fn(ctx, request);
     if (path.startsWith('/api/') || path.startsWith('/scan/api/')) return apiError(404, 'There is no such address.');

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your projects | Scriptsold</title>
+<meta name="description" content="Save repositories, websites and dependency files as projects, scan them again, watch them for changes and export reports.">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/scan/scan.css">
+<link rel="stylesheet" href="/projects/projects.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page" aria-label="Scriptsold: home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul>
+<li><a href="/scan/" title="Scan code, dependency files, a repository or a website" aria-label="Scan: scan code, dependency files, a repository or a website">Scan</a></li>
+<li><a href="/projects/" aria-current="page" title="Your saved projects" aria-label="Projects: your saved projects">Projects</a></li>
+<li><a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first (Sunset Watch)" aria-label="Calendar: every announced API shutdown date, soonest first">Calendar</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main-content">
+<h1>Your projects</h1>
+<p class="sub">Save a GitHub repository, a website or your dependency files as a project. Scan it again with one click, get an email when something in it changes, and export a PDF, a CSV or a CycloneDX SBOM.</p>
+
+<section id="link-box" class="panel" hidden>
+<h2 id="link-h">Sign in</h2>
+<p id="link-text">Press the button to finish signing in on this device.</p>
+<button type="button" class="btn" id="link-btn" title="Use the link from your email once" aria-label="Sign in with the link from your email">Sign in</button>
+<p id="link-error" class="error" role="alert" hidden></p>
+</section>
+
+<section id="signin-box" class="panel" hidden aria-labelledby="signin-h">
+<h2 id="signin-h">Sign in or create an account</h2>
+<p>There is no password: we email you a link. New addresses get a link to confirm first.</p>
+<form id="signin-form" novalidate>
+<label for="signin-email" class="field-label">Email</label>
+<input type="email" id="signin-email" autocomplete="email" required placeholder="name@example.com" title="The address we send the sign-in link to">
+<button type="submit" class="btn" title="Email me a sign-in link" aria-label="Email me a sign-in link">Email me a link</button>
+<p id="signin-result" role="status"></p>
+</form>
+</section>
+
+<section id="account" hidden>
+<p id="whoami" class="muted"></p>
+<section class="panel" aria-labelledby="add-h">
+<h2 id="add-h">Add a project</h2>
+<form id="add-form" novalidate>
+<fieldset class="kinds"><legend class="field-label">What to save</legend>
+<label title="A public GitHub repository: its code is read from GitHub at each check, and only the results are kept"><input type="radio" name="kind" value="repo" checked> GitHub repository</label>
+<label title="A website: its page and its own scripts are read at each check, following robots.txt"><input type="radio" name="kind" value="site"> Website</label>
+<label title="Dependency files: read in this page; only the file names and package names and versions are saved"><input type="radio" name="kind" value="manifest"> Dependency files</label>
+</fieldset>
+<p id="target-row"><label for="target" class="field-label" id="target-label">GitHub repository address</label>
+<input type="text" id="target" spellcheck="false" autocomplete="off" placeholder="https://github.com/owner/repository" title="The address to save"></p>
+<p id="files-row" hidden><label for="files" class="field-label">Dependency files</label>
+<input type="file" id="files" multiple title="package.json, package-lock.json, requirements.txt, pyproject.toml, Gemfile.lock, composer.json, go.mod, Cargo.toml, pom.xml, Dockerfile and the others the Scan page reads"></p>
+<p class="muted small" id="add-note">A repository or website is checked now and then once a day while you watch it. Dependency files never leave this page: only their names and the package names and versions in them are saved.</p>
+<button type="submit" class="btn" id="add-btn" title="Save and check this project now" aria-label="Save this project and check it now">Save project</button>
+<p id="add-result" role="status"></p>
+</form>
+</section>
+<p id="limits" class="muted small"></p>
+<div id="list" aria-live="polite"></div>
+<p class="actions"><button type="button" class="btn-quiet" id="signout-btn" title="Sign out on this device" aria-label="Sign out on this device">Sign out</button></p>
+</section>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+</main>
+<script type="module" src="/projects/projects.js"></script>
+</body>
+</html>

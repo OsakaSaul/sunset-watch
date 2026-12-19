@@ -6,6 +6,7 @@ import { alertEmail, stopUrlFor, unsubUrlFor } from '../emails/alert.js';
 import { confirmEmail } from '../emails/confirm.js';
 import { maintainerEmail } from '../emails/maintainer.js';
 import { signinEmail, signinLink } from '../emails/signin.js';
+import { projectDigestEmail, projectsConfirmEmail, projectsSigninEmail } from '../emails/project.js';
 import { BLOCKS_EVERYTHING, suppressionKey } from './email-address.js';
 import { sendEmail } from './ses.js';
 import { mintToken } from './tokens.js';
@@ -14,7 +15,9 @@ import { isoDate, minusHours, nowIso, plusMinutes } from './time.js';
 export const ALERT_RESERVE = 30; // the last 30 sends of a day are kept for confirmation, sign-in and maintainer mail
 export const MAX_ATTEMPTS = 5;
 export const BACKOFF_MINUTES = [5, 30, 180, 1440];
-export const KINDS = ['confirm', 'signin', 'alert', 'maintainer'];
+export const KINDS = ['confirm', 'signin', 'alert', 'maintainer', 'project'];
+// Row 5919: links in an email may point back to these origins (the Projects page); anything else gets PUBLIC_ORIGIN.
+export const LINK_ORIGINS = ['https://scriptsold.com'];
 
 export function dailyCap(env) {
   const n = Math.floor(Number(env.DAILY_SEND_CAP));
@@ -29,7 +32,7 @@ export async function acceptedInLast24h(ctx) {
 export async function remainingBudget(ctx, kind) {
   // the cron drain counts once at the start of a tick and keeps ctx.sentToday up to date, to save a query per email
   const used = ctx.sentToday !== undefined ? ctx.sentToday : await acceptedInLast24h(ctx);
-  const limit = kind === 'alert' ? dailyCap(ctx.env) - ALERT_RESERVE : dailyCap(ctx.env);
+  const limit = kind === 'alert' || kind === 'project' ? dailyCap(ctx.env) - ALERT_RESERVE : dailyCap(ctx.env);
   return Math.max(0, limit - used);
 }
 
@@ -74,6 +77,29 @@ export async function renderRow(ctx, row) {
   if (row.kind === 'maintainer') return { ...maintainerEmail({ subject: p.subject, intro: p.intro, lines: p.lines }), headers: {} };
   const unsubToken = await mintToken(secret, 'unsub', row.subscriber_id);
   const unsubUrl = unsubUrlFor(origin, unsubToken);
+  const linkOrigin = LINK_ORIGINS.includes(p.origin) ? p.origin : null;
+  if (row.kind === 'confirm' && linkOrigin) {
+    const token = await mintToken(secret, 'confirm', p.tokenId, row.subscriber_id);
+    return { ...projectsConfirmEmail({ origin: linkOrigin, footerOrigin: origin, confirmUrl: `${linkOrigin}/projects/#confirm=${token}`, notMeUrl: unsubUrl }), headers: {} };
+  }
+  if (row.kind === 'signin' && linkOrigin) {
+    const token = await mintToken(secret, 'signin', p.tokenId, row.subscriber_id);
+    return { ...projectsSigninEmail({ origin: linkOrigin, footerOrigin: origin, signinUrl: `${linkOrigin}/projects/#signin=${token}`, discardUrl: `${origin}/u/${unsubToken}/discard` }), headers: {} };
+  }
+  if (row.kind === 'project') {
+    const ids = p.changeIds || [];
+    const rows = ids.length ? (await ctx.db.prepare(`SELECT * FROM project_changes WHERE id IN (${placeholders(ids.length)}) ORDER BY id`).bind(...ids).all()).results : [];
+    if (!rows.length) throw Object.assign(new Error('changes missing'), { render: true });
+    const groups = new Map();
+    for (const r of rows) {
+      const c = JSON.parse(r.change_json);
+      const g = groups.get(r.project_id) || { project: { id: r.project_id, name: c.project }, changes: [] };
+      g.changes.push(...c.changes);
+      groups.set(r.project_id, g);
+    }
+    const mail = projectDigestEmail({ origin: 'https://scriptsold.com', footerOrigin: origin, groups: [...groups.values()], unsubUrl });
+    return { ...mail, headers: { 'List-Unsubscribe': `<${unsubUrl}>, <mailto:hello@scriptsold.com?subject=unsubscribe>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
+  }
   if (row.kind === 'confirm') {
     const services = await loadServices(ctx, p.serviceIds);
     const token = await mintToken(secret, 'confirm', p.tokenId, row.subscriber_id);

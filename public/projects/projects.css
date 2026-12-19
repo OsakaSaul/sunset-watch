@@ -1,0 +1,20 @@
+/* Row 5919: the Projects page. Built on /scan/styles.css and /scan/scan.css. */
+.panel { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 16px 0; }
+.panel h2 { margin-top: 0; }
+.kinds { border: 0; padding: 0; margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.kinds label { display: inline-flex; gap: 6px; align-items: center; }
+#target, #signin-email { width: 100%; max-width: 32rem; }
+.project { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 14px 0; }
+.project h3 { margin: 0 0 4px; font-size: 1.05rem; overflow-wrap: anywhere; }
+.project .meta { margin: 0 0 8px; }
+.project .counts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; font-size: 0.9rem; }
+.project .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 0; }
+.project .tools a.btn-quiet { text-decoration: none; }
+.project ul.items { margin: 6px 0; padding-left: 1.2rem; }
+.project ul.items li { margin: 0 0 4px; overflow-wrap: anywhere; }
+.share-url { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; overflow-wrap: anywhere; }
+.st-deprecated, .st-vulnerable { color: var(--amber); }
+.st-behind, .st-unknown, .st-ok { color: var(--muted); }
+.error { color: var(--red); }
+.saved-box { margin: 14px 0; }
+@media (max-width: 480px) { .project { padding: 10px 12px; } .project .tools { gap: 6px; } }

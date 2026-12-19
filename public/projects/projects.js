@@ -1,0 +1,181 @@
+// Row 5919: the Projects page. Signs in with an emailed link (token in the URL fragment, used only by the button),
+// lists the projects, adds one, scans again, turns Watch and the share link on and off, and links the exports.
+// Dependency files are read in this page with the Scan page's own parser; only names and versions are sent.
+import { callApi } from '/scan/lib/api.js';
+import { parseManifest } from '/scan/manifests.js';
+
+const $ = (id) => document.getElementById(id);
+const API = '/projects/api';
+const WORDS = { ended: 'Ended', scheduled: 'Ending', moved: 'Moved', deprecated: 'Deprecated', vulnerable: 'Vulnerable', behind: 'Behind', ok: 'OK', unknown: 'Not checked' };
+const KIND = { repo: 'GitHub repository', site: 'Website', manifest: 'Dependency files' };
+const LINK_RE = /^#(signin|confirm)=(\d+\.[A-Za-z0-9_-]{43})$/;
+
+function el(tag, attrs = {}, text) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== null) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+const when = (iso) => (iso ? `${iso.slice(0, 16).replace('T', ' ')} UTC` : 'not yet');
+const clearHash = () => history.replaceState(null, '', location.pathname + location.search);
+let limits = { projects: 25, watched: 1 };
+
+function linkStep(kind, token) {
+  $('link-box').hidden = false;
+  $('signin-box').hidden = true;
+  $('link-h').textContent = kind === 'confirm' ? 'Confirm your email' : 'Sign in';
+  $('link-text').textContent = kind === 'confirm' ? 'Press the button to confirm this address and sign in.' : 'Press the button to finish signing in on this device.';
+  $('link-btn').textContent = kind === 'confirm' ? 'Confirm my email' : 'Sign in';
+  $('link-btn').addEventListener('click', async () => {
+    $('link-btn').disabled = true;
+    const r = await callApi(window, 'POST', `${API}/${kind === 'confirm' ? 'confirm' : 'session'}`, { token });
+    clearHash();
+    if (!r.ok) { $('link-error').textContent = r.error; $('link-error').hidden = false; $('link-btn').disabled = false; return; }
+    $('link-box').hidden = true;
+    load();
+  }, { once: true });
+}
+
+function itemLine(i) {
+  const li = el('li');
+  li.append(el('span', { class: `st st-${i.status}` }, WORDS[i.status] || i.status), document.createTextNode(` ${i.name}${i.version ? ` ${i.version}` : ''}${i.date ? ` (${i.date})` : ''}`));
+  if (i.note) li.append(el('span', { class: 'muted' }, ` ${i.note}`));
+  if (i.where) li.append(el('span', { class: 'muted' }, ` Found in ${i.where}.`));
+  if (i.url) { li.append(document.createTextNode(' ')); li.append(el('a', { href: i.url, target: '_blank', rel: 'noopener', title: 'Open the source in a new tab' }, 'Source')); }
+  return li;
+}
+
+function card(p) {
+  const box = el('article', { class: 'project', 'data-id': String(p.id) });
+  const h = el('h3');
+  if (p.kind === 'repo') h.append(el('a', { href: `https://github.com/${p.target}`, target: '_blank', rel: 'noopener', title: 'Open the repository on GitHub in a new tab' }, p.name));
+  else if (p.kind === 'site') h.append(el('a', { href: p.target, target: '_blank', rel: 'noopener', title: 'Open the website in a new tab' }, p.name));
+  else h.textContent = p.name;
+  box.append(h);
+  box.append(el('p', { class: 'meta muted small' }, `${KIND[p.kind]}. Checked ${when(p.checked_at)}.${p.watched ? ' Watched: you get an email when something changes (at most one a week).' : ''}`));
+  if (p.check_error) box.append(el('p', { class: 'error small' }, `The last check did not finish: ${p.check_error}`));
+  const c = el('p', { class: 'counts' });
+  for (const k of ['ended', 'scheduled', 'vulnerable', 'deprecated', 'moved', 'behind', 'ok', 'unknown']) if (p.counts[k]) c.append(el('span', { class: `st-${k}` }, `${WORDS[k]}: ${p.counts[k]}`));
+  if (!p.items_total) c.append(el('span', { class: 'muted' }, p.checked_at ? 'Nothing found to list.' : 'Not checked yet.'));
+  box.append(c);
+  if (p.items.length) {
+    const ul = el('ul', { class: 'items' });
+    for (const i of p.items.slice(0, 12)) ul.append(itemLine(i));
+    box.append(ul);
+    if (p.items.length > 12) box.append(el('p', { class: 'muted small' }, `And ${p.items.length - 12} more in the PDF and CSV.`));
+  } else if (p.checked_at && !p.check_error) box.append(el('p', { class: 'small' }, 'Nothing ended, ending, moved, deprecated, vulnerable or behind its latest major.'));
+  for (const n of p.notes || []) box.append(el('p', { class: 'muted small' }, n));
+
+  const tools = el('div', { class: 'tools' });
+  const status = el('p', { class: 'small', role: 'status' });
+  const act = async (path, body, busy) => {
+    status.textContent = busy;
+    const r = await callApi(window, 'POST', `${API}/projects/${p.id}/${path}`, body);
+    if (!r.ok && !r.data?.project) { status.textContent = r.error; return; }
+    box.replaceWith(card(r.data.project));
+    if (r.data.error) document.querySelector(`.project[data-id="${p.id}"] .error`)?.focus();
+  };
+  if (p.kind !== 'manifest') {
+    const re = el('button', { type: 'button', class: 'btn', title: 'Check this project again now', 'aria-label': `Scan ${p.name} again now` }, 'Scan again');
+    re.addEventListener('click', () => act('rescan', {}, 'Checking... this can take up to a minute.'));
+    tools.append(re);
+  } else {
+    const re = el('button', { type: 'button', class: 'btn', title: 'Check these packages and runtimes again now', 'aria-label': `Check ${p.name} again now` }, 'Check again');
+    re.addEventListener('click', () => act('rescan', {}, 'Checking...'));
+    tools.append(re);
+  }
+  const w = el('button', { type: 'button', class: 'btn-quiet', 'aria-pressed': String(p.watched), title: p.watched ? 'Stop the emails for this project' : `Email me when something in this project changes (the free plan watches ${limits.watched} project${limits.watched === 1 ? '' : 's'})`, 'aria-label': p.watched ? `Stop watching ${p.name}` : `Watch ${p.name}` }, p.watched ? 'Stop watching' : 'Watch');
+  w.addEventListener('click', () => act('watch', { on: !p.watched }, 'Saving...'));
+  tools.append(w);
+  for (const [f, label, tip] of [['pdf', 'PDF', 'Download a PDF report'], ['csv', 'CSV', 'Download every item as CSV'], ['cdx.json', 'SBOM', 'Download a CycloneDX 1.5 SBOM (JSON)']]) {
+    tools.append(el('a', { class: 'btn-quiet', href: `${API}/projects/${p.id}/export.${f}`, download: '', title: tip, 'aria-label': `${tip} for ${p.name}` }, label));
+  }
+  const sh = el('button', { type: 'button', class: 'btn-quiet', title: p.share_url ? 'Turn the public link off: it stops working at once' : 'Make a public read-only link to this report (search engines do not index it)', 'aria-label': p.share_url ? `Stop sharing ${p.name}` : `Share ${p.name}` }, p.share_url ? 'Stop sharing' : 'Share link');
+  sh.addEventListener('click', () => act('share', { on: !p.share_url }, 'Saving...'));
+  tools.append(sh);
+  const del = el('button', { type: 'button', class: 'btn-quiet', title: 'Delete this project and its results', 'aria-label': `Delete ${p.name}` }, 'Delete');
+  del.addEventListener('click', async () => {
+    if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'Press again to delete'; return; }
+    const r = await callApi(window, 'DELETE', `${API}/projects/${p.id}`);
+    if (r.ok) { box.remove(); load(); } else status.textContent = r.error;
+  });
+  tools.append(del);
+  box.append(tools);
+  if (p.share_url) {
+    const s = el('p', { class: 'small' });
+    s.append(document.createTextNode('Public link: '), el('a', { href: p.share_url, class: 'share-url', target: '_blank', rel: 'noopener', title: 'Open the shared page in a new tab' }, p.share_url));
+    box.append(s);
+  }
+  box.append(status);
+  return box;
+}
+
+function render(data) {
+  limits = data.limits;
+  $('account').hidden = false;
+  $('signin-box').hidden = true;
+  $('whoami').textContent = `Signed in as ${data.email}.`;
+  const watched = data.projects.filter((p) => p.watched).length;
+  $('limits').textContent = `${data.projects.length} of ${limits.projects} projects. Watching ${watched} of ${limits.watched} on the free plan.`;
+  const list = $('list');
+  list.replaceChildren();
+  if (!data.projects.length) list.append(el('p', { class: 'muted' }, 'No projects yet. Add one above, or press "Save as project" after a scan on the Scan page.'));
+  for (const p of data.projects) list.append(card(p));
+}
+
+async function load() {
+  const r = await callApi(window, 'GET', `${API}/me`);
+  if (r.status === 401) { $('account').hidden = true; $('signin-box').hidden = false; return; }
+  if (!r.ok) { $('list').textContent = r.error; $('account').hidden = false; return; }
+  render(r.data);
+}
+
+function kindChanged() {
+  const k = document.querySelector('input[name="kind"]:checked').value;
+  $('files-row').hidden = k !== 'manifest';
+  $('target-row').hidden = k === 'manifest';
+  $('target-label').textContent = k === 'site' ? 'Website address' : 'GitHub repository address';
+  $('target').placeholder = k === 'site' ? 'example.com' : 'https://github.com/owner/repository';
+}
+
+async function manifestBody() {
+  const files = [];
+  const packages = [];
+  const runtimes = [];
+  for (const f of $('files').files || []) {
+    if (f.size > 5 * 1024 * 1024) continue;
+    let m = null;
+    try { m = parseManifest(f.name, await f.text()); } catch { m = null; }
+    if (!m) continue;
+    files.push(f.name);
+    packages.push(...m.packages);
+    runtimes.push(...m.runtimes.map((r) => ({ product: r.product, version: r.version })));
+  }
+  return { kind: 'manifest', files, packages: packages.slice(0, 400), runtimes: runtimes.slice(0, 50) };
+}
+
+$('signin-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const email = $('signin-email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('signin-result').textContent = 'Enter a valid email address, for example name@example.com.'; return; }
+  $('signin-result').textContent = 'Sending...';
+  const r = await callApi(window, 'POST', `${API}/signin`, { email });
+  $('signin-result').textContent = r.ok ? r.data.message : r.error;
+});
+for (const r of document.querySelectorAll('input[name="kind"]')) r.addEventListener('change', kindChanged);
+$('add-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const k = document.querySelector('input[name="kind"]:checked').value;
+  const body = k === 'manifest' ? await manifestBody() : { kind: k, target: $('target').value.trim() };
+  if (k === 'manifest' && !body.files.length) { $('add-result').textContent = 'Choose at least one dependency file the Scan page reads (package.json, requirements.txt, go.mod and the others).'; return; }
+  $('add-btn').disabled = true;
+  $('add-result').textContent = 'Saving and checking... this can take up to a minute.';
+  const r = await callApi(window, 'POST', `${API}/projects`, body);
+  $('add-btn').disabled = false;
+  $('add-result').textContent = r.ok ? `Saved ${r.data.project.name}.` : r.error;
+  if (r.ok) { $('target').value = ''; $('files').value = ''; load(); }
+});
+$('signout-btn').addEventListener('click', async () => { await callApi(window, 'POST', `${API}/logout`, {}); location.reload(); });
+
+const m = LINK_RE.exec(location.hash || '');
+if (m) linkStep(m[1], m[2]); else load();

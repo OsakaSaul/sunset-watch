@@ -1,5 +1,5 @@
 // Using a link, the account page's data, changing the list, deleting the account, and the "request a service" form.
-import { apiError, clearSessionCookie, json, readJson, sameOrigin, sessionCookie } from '../lib/http.js';
+import { apiError, clearSessionCookieFor, json, readJson, sameOrigin, sessionCookieFor } from '../lib/http.js';
 import { headline } from '../emails/alert.js';
 import { formPrelude } from './links.js';
 import { createSession, destroySession, sessionSubscriber } from '../lib/session.js';
@@ -39,9 +39,9 @@ async function sentList(ctx, subscriberId) {
   return out;
 }
 
-async function startSession(ctx, subscriber, extra) {
+async function startSession(ctx, request, subscriber, extra) {
   const value = await createSession(ctx, subscriber.id);
-  return json({ ok: true, ...extra }, 200, { 'set-cookie': sessionCookie(value) });
+  return json({ ok: true, ...extra }, 200, { 'set-cookie': sessionCookieFor(request, value) });
 }
 
 export async function confirm(ctx, request) {
@@ -53,7 +53,7 @@ export async function confirm(ctx, request) {
     await ctx.db.prepare("UPDATE subscribers SET status = 'confirmed', confirmed_at = ?, pending_until = NULL WHERE id = ? AND status = 'pending'").bind(nowIso(ctx), sub.id).run();
     await unsuppress(ctx, sub.email); // a person who unsubscribed and now confirmed again asked for this twice
   }
-  return startSession(ctx, sub, { watches: await watchList(ctx, sub.id) });
+  return startSession(ctx, request, sub, { watches: await watchList(ctx, sub.id) });
 }
 
 export async function createSessionFromLink(ctx, request) {
@@ -61,7 +61,7 @@ export async function createSessionFromLink(ctx, request) {
   if (pre.response) return pre.response;
   const sub = await consume(ctx, 'signin', pre.body.token);
   if (!sub || sub.status !== 'confirmed') return apiError(400, BAD_LINK);
-  return startSession(ctx, sub, {});
+  return startSession(ctx, request, sub, {});
 }
 
 async function requireSession(ctx, request) {
@@ -114,15 +114,17 @@ export async function deleteAccount(ctx, request) {
     ctx.db.prepare('DELETE FROM watches WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM delivered_events WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM outbox WHERE subscriber_id = ?').bind(id),
+    ctx.db.prepare('DELETE FROM projects WHERE subscriber_id = ?').bind(id),
+    ctx.db.prepare('DELETE FROM project_changes WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM subscribers WHERE id = ?').bind(id),
   ]);
-  return json({ ok: true }, 200, { 'set-cookie': clearSessionCookie() });
+  return json({ ok: true }, 200, { 'set-cookie': clearSessionCookieFor(request) });
 }
 
 export async function logout(ctx, request) {
   if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Sunset Watch site.');
   await destroySession(ctx, request);
-  return json({ ok: true }, 200, { 'set-cookie': clearSessionCookie() });
+  return json({ ok: true }, 200, { 'set-cookie': clearSessionCookieFor(request) });
 }
 
 // The "request a service" form: a name and an optional https address, no email, at most 50 a day in all.

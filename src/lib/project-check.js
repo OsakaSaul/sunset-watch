@@ -1,0 +1,194 @@
+// Scriptsold projects (row 5919): one server-side check of a saved project, and the difference between two checks.
+// A check turns the project into a list of items, each with a status:
+//   api       an API from the registry that the code or a package uses       ended | scheduled | moved
+//   runtime   a runtime or framework version pinned in a dependency file     ended | scheduled | ok | unknown
+//   package   a package and version from a dependency file                   deprecated | behind | ok | unknown
+//   library   a library, server or CMS version a website shows               ended | scheduled | deprecated | vulnerable | behind | ok | unknown
+// Nothing here stores code: a repository is read from GitHub's archive in memory, the same way as the badge, and only
+// dependency names and versions and the API ids found are kept in the result.
+import { behindMajor, get, lookupPackage, runtimeStatus } from '../api/scan-check.js';
+import { checkAddress, scanSite } from '../api/site-scan.js';
+import { validName, MAX_DOWNLOAD } from '../api/badge.js';
+import { scanTarball } from '../../guard/lib/tar-scan.js';
+import { makeData } from '../../guard/lib/core.js';
+import { FOXAPIS_LINKS } from '../generated/foxapis-links.js';
+import { kindOf, parseManifest } from '../../public/scan/manifests.js';
+
+export const ATTENTION = new Set(['ended', 'scheduled', 'moved', 'deprecated', 'vulnerable']);
+export const STATUS_ORDER = ['ended', 'scheduled', 'vulnerable', 'deprecated', 'moved', 'behind', 'unknown', 'ok'];
+// Settings (wrangler.toml [vars]); the defaults are used when a value is missing or not a number.
+export function projectLimits(env = {}) {
+  const n = (v, d) => { const x = Math.floor(Number(v)); return Number.isFinite(x) && x > 0 ? x : d; };
+  return {
+    maxProjects: n(env.PROJECTS_MAX, 25),
+    freeWatched: n(env.PROJECTS_WATCH_FREE, 1),
+    recheckHours: n(env.PROJECT_RECHECK_HOURS, 24),
+    packagesPerCheck: n(env.PROJECT_PACKAGES_PER_CHECK, 15),
+    rescanMinutes: n(env.PROJECT_RESCAN_MINUTES, 10),
+  };
+}
+
+const UA = { 'user-agent': 'scriptsold-projects/0.1 (+https://scriptsold.com/projects/)' };
+const SKIP_DIRS = /(^|\/)(node_modules|vendor|\.git|third_party|bower_components|dist|build)\//;
+let dataCache = null;
+const guardData = (registry) => (dataCache && dataCache.registry === registry ? dataCache.data : (dataCache = { registry, data: makeData(registry, FOXAPIS_LINKS) }).data);
+const apiStatus = (a) => (a.status === 'ended' ? 'ended' : a.status === 'scheduled' ? 'scheduled' : 'moved');
+
+// A dependency file name the project check reads from a repository archive.
+export const isManifestPath = (rel) => !SKIP_DIRS.test(rel) && Boolean(kindOf(rel.split('/').pop(), ''));
+
+// [{ file, packages, runtimes }] -> one de-duplicated list of each
+export function mergeManifests(list) {
+  const packages = [];
+  const runtimes = [];
+  const seenP = new Set();
+  const seenR = new Set();
+  for (const m of list) {
+    for (const p of m.packages || []) { const k = `${p.eco}:${p.name}@${p.version}`; if (!seenP.has(k)) { seenP.add(k); packages.push({ eco: p.eco, name: p.name, version: String(p.version || ''), exact: Boolean(p.exact) }); } }
+    for (const r of m.runtimes || []) { const k = `${r.product}@${r.version}`; if (!seenR.has(k)) { seenR.add(k); runtimes.push({ product: r.product, version: String(r.version || '') }); } }
+  }
+  return { packages, runtimes };
+}
+
+// The registry's APIs whose package names appear among these packages (npm and PyPI names are recorded in the registry).
+export function apisFromPackages(packages, registry) {
+  const norm = { npm: (n) => String(n).trim().toLowerCase(), pypi: (n) => String(n).trim().toLowerCase().replace(/[-_.]+/g, '-') };
+  const have = { npm: new Set(), pypi: new Set() };
+  for (const p of packages) if (have[p.eco]) have[p.eco].add(norm[p.eco](p.name));
+  const out = [];
+  for (const a of registry.apis) {
+    if (!a.packages) continue;
+    const hit = ['npm', 'pypi'].map((eco) => (a.packages[eco] || []).map(norm[eco]).find((n) => have[eco].has(n))).find(Boolean);
+    if (hit) out.push({ api: a, via: `package ${hit}` });
+  }
+  return out;
+}
+
+const apiItem = (a, where) => ({ key: `api:${a.id}`, kind: 'api', name: /\bAPIs?\b/.test(a.name) ? a.name : `${a.name} API`, version: '', status: apiStatus(a), date: a.date || '', note: a.summary || '', url: a.source?.url || '', where });
+
+// Package and runtime items. Packages are looked up packagesPerCheck at a time, in turn: the rest keep the status from the
+// previous check (carried), so a big lock file is fully covered over a few days without passing the Worker's limits.
+async function dependencyItems(ctx, { packages, runtimes }, prevItems, cursor, limits) {
+  const items = [];
+  const todayIso = new Date(ctx.now()).toISOString().slice(0, 10);
+  const prev = new Map((prevItems || []).map((i) => [i.key, i]));
+  const sorted = [...packages].sort((a, b) => `${a.eco}:${a.name}`.localeCompare(`${b.eco}:${b.name}`));
+  const n = Math.min(limits.packagesPerCheck, sorted.length);
+  const start = sorted.length ? cursor % sorted.length : 0;
+  const now = new Set(Array.from({ length: n }, (_, i) => (start + i) % sorted.length));
+  const looked = await Promise.all(sorted.map((p, i) => (now.has(i) ? lookupPackage(ctx, p).catch(() => ({ error: 'lookup failed' })) : null)));
+  sorted.forEach((p, i) => {
+    const key = `pkg:${p.eco}:${p.name}@${p.version}`;
+    const base = { key, kind: 'package', name: p.name, eco: p.eco, version: p.version, date: '', note: '', url: '' };
+    const r = looked[i];
+    if (!r) { const old = prev.get(key); items.push(old ? { ...old, carried: true } : { ...base, status: 'unknown', note: 'Not looked up yet; checked in turn.' }); return; }
+    if (r.error) { const old = prev.get(key); items.push(old ? { ...old, carried: true } : { ...base, status: 'unknown', note: r.error, url: r.url || '' }); return; }
+    if (r.deprecated) items.push({ ...base, status: 'deprecated', date: todayIso, note: `${r.deprecated.message}${r.deprecated.replacement ? ` Suggested replacement: ${r.deprecated.replacement}.` : ''}`, url: r.deprecated.source || r.url, latest: r.latest || '' });
+    else if (r.latest && p.version && behindMajor(p.version, r.latest)) items.push({ ...base, status: 'behind', note: `Latest is ${r.latest}.`, url: r.url, latest: r.latest });
+    else items.push({ ...base, status: 'ok', url: r.url, latest: r.latest || '' });
+  });
+  const products = [...new Set(runtimes.map((r) => r.product))].slice(0, 8);
+  const cycles = Object.fromEntries(await Promise.all(products.map(async (prod) => [prod, await get(ctx, `https://endoflife.date/api/${prod}.json`).catch(() => ({ status: 0 }))])));
+  for (const r of runtimes) {
+    const key = `rt:${r.product}@${r.version}`;
+    const c = cycles[r.product];
+    if (!c || c.status !== 200 || !Array.isArray(c.data)) { const old = prev.get(key); items.push(old ? { ...old, carried: true } : { key, kind: 'runtime', name: r.product, version: r.version, status: 'unknown', date: '', note: 'endoflife.date did not answer.', url: `https://endoflife.date/${r.product}` }); continue; }
+    const s = runtimeStatus(c.data, r.version, todayIso, r.product);
+    items.push({ key, kind: 'runtime', name: r.product, version: r.version, status: s.status === 'supported' ? 'ok' : s.status, date: s.eol || '', note: s.cycle ? `Release line ${s.cycle}${s.latestCycle && s.latestCycle !== s.cycle ? `; newest is ${s.latestCycle}` : ''}.` : '', url: s.url });
+  }
+  return { items, nextCursor: sorted.length ? (start + n) % sorted.length : 0 };
+}
+
+async function readRepository(ctx, owner, repo) {
+  let ignoreText = null;
+  try {
+    const ig = await ctx.fetch(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/.deadapiguardignore`, { headers: UA, signal: AbortSignal.timeout(5000) });
+    if (ig.ok) ignoreText = (await ig.text()).slice(0, 20000); else await ig.body?.cancel().catch(() => {});
+  } catch { /* none */ }
+  let res;
+  try { res = await ctx.fetch(`https://codeload.github.com/${owner}/${repo}/tar.gz/HEAD`, { headers: UA, signal: AbortSignal.timeout(15000) }); } catch { return { error: 'GitHub did not answer. The next check tries again.' }; }
+  if ([403, 404, 451].includes(res.status)) { await res.body?.cancel().catch(() => {}); return { error: 'The repository is not found or not public.' }; }
+  if (!res.ok || !res.body) { await res.body?.cancel().catch(() => {}); return { error: 'GitHub did not answer. The next check tries again.' }; }
+  if (Number(res.headers.get('content-length') || 0) > MAX_DOWNLOAD) { await res.body.cancel().catch(() => {}); return { error: 'The repository is too large to check here.' }; }
+  const out = await scanTarball(res.body, guardData(ctx.registry), { today: new Date(ctx.now()).toISOString().slice(0, 10), ignoreText, collect: isManifestPath });
+  return { out };
+}
+
+// -> { result } or { error }. prev is the project's previous result (or null).
+export async function checkProject(ctx, project, prev) {
+  const limits = projectLimits(ctx.env);
+  const checked_at = new Date(ctx.now()).toISOString();
+  const notes = [];
+  let items = [];
+  let cursor = prev?.package_cursor || 0;
+  let partial = false;
+  const inputs = JSON.parse(project.inputs_json || '{}');
+  if (project.kind === 'site') {
+    const addr = checkAddress(project.target);
+    if (addr.error) return { error: addr.error };
+    const row = await ctx.db.prepare('SELECT removed FROM site_scans WHERE domain = ?').bind(addr.domain).first();
+    if (row && row.removed) return { error: 'The owner of this site asked us not to scan it.' };
+    const r = await scanSite(ctx, addr.url, addr.domain);
+    if (r.refused) return { error: r.message };
+    for (const f of r.findings) items.push({ key: `lib:${f.id}@${f.version || ''}`, kind: 'library', name: f.name, version: f.version || '', status: f.status === 'current' ? 'ok' : f.status, date: f.eolDate || '', note: [f.deprecated, f.vulns?.count ? `${f.vulns.count} known vulnerabilit${f.vulns.count === 1 ? 'y' : 'ies'}` : '', f.guessed ? 'version guessed' : ''].filter(Boolean).join('; '), url: f.sources?.[0]?.[0] || '', npm: f.npm || null });
+    for (const p of r.plugins || []) if (p.status !== 'unknown') items.push({ key: `plugin:${p.slug}@${p.version || ''}`, kind: 'library', name: `WordPress plugin ${p.slug}`, version: p.version || '', status: p.status === 'current' ? 'ok' : p.status, date: '', note: p.note || '', url: p.sources?.[0]?.[0] || '' });
+    notes.push(`Read ${r.url}: ${r.assets_read} of ${r.assets_seen} scripts and stylesheets.`);
+  } else if (project.kind === 'repo') {
+    const [owner, repo] = String(project.target).split('/');
+    if (!validName(owner || '', repo || '')) return { error: 'That is not a GitHub repository name.' };
+    const got = await readRepository(ctx, owner, repo);
+    if (got.error) return { error: got.error };
+    const { out } = got;
+    if (out.partial) { partial = true; notes.push('The repository is large: only part of its code was read, so an API call may be missing.'); }
+    const seen = new Set();
+    for (const f of out.findings) {
+      if (seen.has(f.id)) continue;
+      seen.add(f.id);
+      const a = ctx.registry.apis.find((x) => x.id === f.id);
+      if (a) items.push(apiItem(a, `${f.file}${f.line ? `:${f.line}` : ''}`));
+    }
+    const parsed = out.collected.map((c) => { try { const m = parseManifest(c.path.split('/').pop(), c.text); return m ? { file: c.path, ...m } : null; } catch { return null; } }).filter(Boolean);
+    const deps = mergeManifests(parsed);
+    for (const hit of apisFromPackages(deps.packages, ctx.registry)) if (!seen.has(hit.api.id)) { seen.add(hit.api.id); items.push(apiItem(hit.api, hit.via)); }
+    const d = await dependencyItems(ctx, deps, prev?.items, cursor, limits);
+    items.push(...d.items);
+    cursor = d.nextCursor;
+    notes.push(`${out.scannedFiles} code files and ${parsed.length} dependency file${parsed.length === 1 ? '' : 's'} read (${parsed.map((m) => m.file).slice(0, 8).join(', ')}${parsed.length > 8 ? ', ...' : ''}).`);
+  } else if (project.kind === 'manifest') {
+    const deps = { packages: inputs.packages || [], runtimes: inputs.runtimes || [] };
+    for (const hit of apisFromPackages(deps.packages, ctx.registry)) items.push(apiItem(hit.api, hit.via));
+    const d = await dependencyItems(ctx, deps, prev?.items, cursor, limits);
+    items.push(...d.items);
+    cursor = d.nextCursor;
+  } else return { error: 'Unknown project type.' };
+  const pk = items.filter((i) => i.kind === 'package');
+  const waiting = pk.filter((i) => i.status === 'unknown' && !i.url).length;
+  if (waiting) notes.push(`${waiting} of ${pk.length} packages are not looked up yet: ${limits.packagesPerCheck} are looked up per check, in turn.`);
+  items.sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) || a.name.localeCompare(b.name));
+  return { result: { checked_at, items, notes, partial, package_cursor: cursor } };
+}
+
+// What changed between two checks, for the watch email. Only changes that matter are kept: an item reaching or leaving
+// one of the ATTENTION states, a new end date, or a problem that went away. "unknown" on either side is not a change
+// (a registry that did not answer once must not send an email).
+export function diffItems(prevItems, nextItems) {
+  const prev = new Map((prevItems || []).map((i) => [i.key, i]));
+  const next = new Map((nextItems || []).map((i) => [i.key, i]));
+  const out = [];
+  const label = (i) => `${i.name}${i.version ? ` ${i.version}` : ''}`;
+  for (const [k, n] of next) {
+    const p = prev.get(k);
+    if (!p) { if (ATTENTION.has(n.status)) out.push({ type: 'new', key: k, what: label(n), to: n.status, date: n.date || '', url: n.url || '' }); continue; }
+    if (p.status === 'unknown' || n.status === 'unknown') continue;
+    if (p.status !== n.status && (ATTENTION.has(p.status) || ATTENTION.has(n.status))) out.push({ type: 'status', key: k, what: label(n), from: p.status, to: n.status, date: n.date || '', url: n.url || '' });
+    else if (ATTENTION.has(n.status) && (p.date || '') !== (n.date || '')) out.push({ type: 'date', key: k, what: label(n), to: n.status, from_date: p.date || '', date: n.date || '', url: n.url || '' });
+  }
+  for (const [k, p] of prev) if (!next.has(k) && ATTENTION.has(p.status)) out.push({ type: 'gone', key: k, what: label(p), from: p.status });
+  return out;
+}
+
+export function counts(items) {
+  const c = {};
+  for (const i of items || []) c[i.status] = (c[i.status] || 0) + 1;
+  return c;
+}
