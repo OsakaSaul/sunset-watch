@@ -1,6 +1,7 @@
 // Row 6043: the Fleet report drawer on /projects: every project on one page, the white-label PDF, the share link and the
 // company name, colour and logo. Opens in place (a drawer); links to sources open in a new tab.
 import { callApi } from '/scan/lib/api.js';
+import { renderFutures } from '/scan/futures-ui.js';   // row 6067
 
 const API = '/projects/api';
 const $ = (id) => document.getElementById(id);
@@ -87,6 +88,8 @@ function render(report) {
     }
     body.append(ul);
   }
+  // Row 6067: Futures across the fleet: what dies for sure, what is likely, what is safe for now, what breaks first.
+  if (report.futures) body.append(renderFutures(report.futures, { heading: 'Futures across the fleet', level: 'h3' }));
   // Row 6047: Vendor health across the fleet, the most at risk first.
   if (report.vendors && report.vendors.length) {
     body.append(el('h3', { title: 'The companies behind the APIs and SDKs your projects call, checked once a week in public filings and company signals' }, 'Vendor health'));

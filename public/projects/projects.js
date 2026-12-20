@@ -4,6 +4,7 @@
 // Dependency files are read in this page with the Scan page's own parser; only names and versions are sent.
 import { callApi } from '/scan/lib/api.js';
 import { parseManifest } from '/scan/manifests.js';
+import { renderFutures } from '/scan/futures-ui.js';   // row 6067: Prescience
 
 const $ = (id) => document.getElementById(id);
 const API = '/projects/api';
@@ -169,6 +170,7 @@ function card(p) {
     if (p.items.length > 12) box.append(el('p', { class: 'muted small' }, `And ${p.items.length - 12} more in the PDF and CSV.`));
   } else if (p.checked_at && !p.check_error) box.append(el('p', { class: 'small' }, 'Nothing ended, ending, moved, deprecated, vulnerable or behind its latest major.'));
   for (const n of p.notes || []) box.append(el('p', { class: 'muted small' }, n));
+  if (p.futures && (p.futures.lanes.sure.total || p.futures.lanes.likely.total || p.futures.lanes.safe.total)) box.append(renderFutures(p.futures));   // row 6067
   if (p.vendors && p.vendors.length) box.append(vendorSection(p));
   if (p.runtime) box.append(runtimeSection(p));
 

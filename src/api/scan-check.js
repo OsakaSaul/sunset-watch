@@ -88,7 +88,9 @@ async function lookupPackageRaw(ctx, p) {
     if (files && files.length && files.every((f) => f.yanked)) deprecated = { message: `Version ${version} was yanked by its maintainer${files[0].yanked_reason ? `: ${files[0].yanked_reason}` : '.'}`, source: url };
     else if ((info.classifiers || []).includes('Development Status :: 7 - Inactive')) deprecated = { message: 'The maintainer marks this project "Development Status :: 7 - Inactive".', source: `https://pypi.org/project/${name}/` };
     const pu = info.project_urls || {};
-    return { latest: info.version, deprecated, url, notes: notesLink(Object.values(pu).find((v) => /github\.com/.test(String(v))) || info.home_page, pu) };
+    // Row 6067: the day the latest release was uploaded (already in this answer), for the forecast's no-release sign.
+    const released = String((r.data.urls || [])[0]?.upload_time || '').slice(0, 10) || null;
+    return { latest: info.version, deprecated, url, released, notes: notesLink(Object.values(pu).find((v) => /github\.com/.test(String(v))) || info.home_page, pu) };
   }
   if (eco === 'gem') {
     const url = `https://rubygems.org/gems/${name}${exact && version ? `/versions/${version}` : ''}`;

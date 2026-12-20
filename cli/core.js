@@ -4,8 +4,9 @@
 import { detect } from '../public/scan/engine/detect.js';
 import { kindOf, parseManifest, transitiveNote } from '../public/scan/manifests.js';
 import { riskScore, itemsFromAnswers, viaMap, scoreText, lineText, FORMULA } from '../public/scan/score.js';
+import { reasonText } from '../public/scan/forecast.js';   // row 6067
 
-export const VERSION = '0.1.7';
+export const VERSION = '0.1.8';   // row 6067: scriptsold forecast
 export const SITE = 'https://scriptsold.com';
 export const CODE_EXT = /\.(m?[jt]sx?|cjs|cts|mts|py|ipynb|sh|bash|zsh|rb|php|go|java|kt|kts|cs|swift|rs|scala|ex|exs|pl|r|lua|dart|vue|svelte|astro|html?|ya?ml|tf|ini|cfg|conf)$/i;
 export const SKIP_DIR = /(^|\/)(node_modules|vendor|bower_components|third_party|site-packages|__pycache__|\.git|\.next|\.nuxt|dist|build|out|coverage|target|Pods|DerivedData|\.wrangler|\.venv|venv)(\/|$)/i;
@@ -264,4 +265,27 @@ export function sarif(findings, { failing, todayIso, risk = null }) {
       })),
     }],
   };
+}
+
+// Row 6067: `scriptsold forecast` as text. f: forecastFiles() (public/scan/forecast-run.js).
+const pctText = (x) => `${Math.round(x * 100)}%`;
+export function forecastText(f, { safeMax = 10 } = {}) {
+  const out = [`${f.model}, as of ${f.today}. Chance something here stops working or stops being supported: ${pctText(f.project.m6)} in 6 months, ${pctText(f.project.m12)} in 12, ${pctText(f.project.m24)} in 24.`];
+  const lane = (title, list, max = Infinity) => {
+    out.push('', `${title} (${list.length})`);
+    if (!list.length) out.push('  nothing');
+    for (const i of list.slice(0, max)) {
+      out.push(`  ${i.name}${i.version ? ` ${i.version}` : ''}  ${pctText(i.m6)} / ${pctText(i.m12)} / ${pctText(i.m24)}${i.breaks_on ? `  breaks ${i.breaks_on}` : ''}`);
+      for (const r of i.reasons) out.push(`    ${reasonText(r)}${r.url ? ` ${r.url}` : ''}`);
+      if (i.fix) out.push(`    fix: ${i.fix}`);
+    }
+    if (list.length > max) out.push(`  and ${list.length - max} more`);
+  };
+  lane('DIES FOR SURE', f.lanes.sure);
+  lane('LIKELY', f.lanes.likely);
+  lane('SAFE FOR NOW', f.lanes.safe, safeMax);
+  const r = f.read || {};
+  out.push('', `${f.quiet} more with no sign. Read: ${r.files || 0} dependency files, ${r.code_files || 0} code files, ${r.packages || 0} packages, ${r.runtimes || 0} runtimes, ${r.apis || 0} listed APIs.${r.not_checked ? ` ${r.not_checked} packages not looked up.` : ''}${r.failed ? ` ${r.failed} could not be checked this time.` : ''}`);
+  out.push('Chances for 6 / 12 / 24 months. How it works: https://scriptsold.com/prescience#method', 'The API must flow.');
+  return out.join('\n');
 }

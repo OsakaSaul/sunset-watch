@@ -1,0 +1,43 @@
+/* Row 6067: /prescience. Dark, bold, three lanes. Shares /scan/styles.css for the bar and the base. */
+body.prescience{background:#0b0f19;color:#e5e7eb}
+.prescience .bar{background:#0b0f19;border-bottom:1px solid #1f2937}
+.prescience .bar a{color:#e5e7eb}
+.prescience main{max-width:1040px;margin:0 auto;padding:24px 18px 40px}
+.prescience a{color:#fbbf24}
+.prescience .eyebrow{letter-spacing:.35em;text-transform:uppercase;color:#fbbf24;font-weight:800;margin:8px 0}
+.prescience h1{font-size:clamp(2.4rem,7vw,4.4rem);line-height:1.02;margin:.1em 0;font-weight:900;color:#f8fafc}
+.prescience .tagline{font-style:italic;color:#fbbf24;font-size:1.25rem;margin:.2em 0 .8em}
+.prescience .lead{font-size:1.15rem;color:#cbd5e1;max-width:60ch}
+.pf{background:#111827;border:1px solid #1f2937;border-radius:18px;padding:18px;margin:18px 0}
+.pf .field-label{display:block;font-weight:700;margin:6px 0 6px;color:#e5e7eb}
+.pf input,.pf textarea{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:12px 14px;border-radius:12px;border:2px solid #374151;background:#0f1422;color:#f8fafc}
+.pf textarea{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem}
+.pf input:focus,.pf textarea:focus{outline:none;border-color:#f59e0b}
+.pf .or{margin:10px 0 0;color:#9ca3af;font-weight:700}
+.prescience .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+.prescience .go{font:inherit;font-weight:800;font-size:1.05rem;padding:13px 22px;border-radius:12px;border:0;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#0b0f19;cursor:pointer;text-decoration:none;display:inline-block}
+.prescience .ghost{font:inherit;font-weight:700;padding:12px 18px;border-radius:12px;border:2px solid #374151;background:transparent;color:#e5e7eb;cursor:pointer;text-decoration:none;display:inline-block}
+.prescience .muted{color:#9ca3af}.prescience .small{font-size:.9rem}
+.shared{border-left:4px solid #f59e0b;background:#1a1f2e;padding:10px 14px;border-radius:8px;font-weight:600}
+.out{margin:26px 0}
+.big-n{font-size:clamp(2.2rem,7vw,4rem);font-weight:900;margin:0;line-height:1.05}
+.big-n.bad{color:#ef4444}.big-n.good{color:#22c55e}
+.big-sub{font-size:1.25rem;font-weight:700;margin:.3em 0;color:#f8fafc}
+.share{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:14px 18px;margin:20px 0}
+.share-line{font-weight:700;margin:0}
+.prescience .futures-view h2{font-size:1.6rem;color:#f8fafc}
+.prescience .futures{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.prescience .futures .lane{background:#111827;border:1px solid #1f2937;border-radius:14px;padding:12px 14px;border-top:6px solid #9aa3b5}
+.prescience .futures .lane-sure{border-top-color:#ef4444}.prescience .futures .lane-likely{border-top-color:#f59e0b}.prescience .futures .lane-safe{border-top-color:#22c55e}
+.prescience .futures h5{font-size:1.15rem;margin:.2em 0 .5em;color:#f8fafc}
+.prescience .futures ul{list-style:none;margin:0;padding:0}
+.prescience .futures li{padding:.55rem 0;border-bottom:1px solid #1f2937}.prescience .futures li:last-child{border-bottom:0}
+.prescience .futures .f-top{margin:0}.prescience .futures .chance{font-variant-numeric:tabular-nums;font-weight:800;color:#fbbf24}
+.prescience .fbar{display:block;height:7px;background:#1f2937;border-radius:4px;margin:.35rem 0;overflow:hidden}
+.prescience .fbar-fill{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.prescience .lane-safe .fbar-fill{background:#22c55e}
+.prescience .f-why,.prescience .f-fix{margin:.15rem 0;color:#cbd5e1}
+.how,.more{border-top:1px solid #1f2937;margin-top:34px;padding-top:10px;max-width:78ch}
+.how h2,.more h2{color:#f8fafc}
+.bt li{margin:.5em 0;color:#cbd5e1}
+.prescience .foot{max-width:1040px;margin:0 auto;padding:0 18px 30px}

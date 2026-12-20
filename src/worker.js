@@ -100,6 +100,22 @@ async function mainSitePrivacy(ctx, request) {
 
 // Row 5884: the Scan page is served on scriptsold.com/scan/* by this Worker; these two shared files keep one copy.
 // Row 5929: the package pages (scriptsold.com/package/*) share the same two stylesheets.
+// Row 6067: the /prescience page with the share card of a shared result (sure-0 to sure-5) in place of the plain one.
+export async function prescienceShare(ctx, request, url) {
+  const u2 = new URL(url);
+  u2.pathname = '/prescience';
+  u2.search = '';
+  const asset = await ctx.env.ASSETS.fetch(new Request(u2.toString(), { method: 'GET', headers: request.headers }));
+  const s = url.searchParams.get('s');
+  if (!asset.ok || s === null || !/^\d{1,3}$/.test(s)) return asset;
+  const card = `sure-${Math.min(5, Number(s))}`;
+  const html = (await asset.text()).replaceAll('/prescience/og/plain.png', `/prescience/og/${card}.png`);
+  const headers = new Headers(asset.headers);
+  headers.delete('content-length');
+  headers.set('cache-control', 'public, max-age=300');
+  return new Response(request.method === 'HEAD' ? null : html, { status: 200, headers });
+}
+
 const SCAN_ALIASES = { '/scan/styles.css': '/styles.css', '/scan/registry.json': '/registry.json', '/scan/lib/api.js': '/lib/api.js', '/package/styles.css': '/styles.css', '/package/scan.css': '/scan/scan.css' };
 
 export async function handle(ctx, request) {
@@ -115,6 +131,11 @@ export async function handle(ctx, request) {
     if (path === '/doomsday' || path.startsWith('/doomsday/')) {
       if (url.hostname === 'watch.scriptsold.com') return new Response(null, { status: 301, headers: { location: `https://scriptsold.com${path}${url.search}` } });
       return await doomsday(ctx, request, path);
+    }
+    // Row 6067: scriptsold.com/prescience. The page is a static asset; a share link (?s=<dies for sure>) gets its own card.
+    if (path === '/prescience' && (request.method === 'GET' || request.method === 'HEAD')) {
+      if (url.hostname === 'watch.scriptsold.com') return new Response(null, { status: 301, headers: { location: `https://scriptsold.com/prescience${url.search}` } });
+      return await prescienceShare(ctx, request, url);
     }
     // Row 5905: the MCP server for coding agents (scriptsold.com/mcp and watch.scriptsold.com/mcp).
     if (path === '/mcp' || path === '/mcp/') return await mcp(ctx, request);

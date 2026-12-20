@@ -2,6 +2,8 @@
 // scriptsold: fail the build on dead APIs, ended runtimes, deprecated packages and exploited vulnerabilities (rows 5906, 6001).
 //   npx scriptsold scan [path | https://github.com/o/r | https://gitlab.com/group/project | https://bitbucket.org/ws/r | https://dev.azure.com/org/project/_git/r] [--fail-on kev|ended|scheduled|deprecated] [--days 90] [--json] [--sarif FILE]
 //                       [--markdown FILE] [--repo owner/name] [--offline]
+//   npx scriptsold forecast [path | address | file]  Prescience (row 6067): what dies for sure, what is likely, what is safe,
+//                                                with the chance for 6, 12 and 24 months (never fails the build)
 //   npx scriptsold scan --files a.js b.py ...   only these files (pre-commit passes the staged file names)
 //   npx scriptsold scan --staged                 only the staged copy of staged files, read through git (husky, lint-staged)
 //   npx scriptsold scan --fix                    also print the rewrite for each dead API call it can replace (row 6033),
@@ -16,8 +18,9 @@ import { join, relative, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   VERSION, SITE, MAX_FILE_BYTES, IGNORE_FILES, makeIgnore, fileRole, apiFindings, readManifests, checkJobs,
-  dependencyFindings, sortFindings, failsBuild, textReport, markdownReport, sarif, FAIL_ON, cliRisk, riskJson,
+  dependencyFindings, sortFindings, failsBuild, textReport, markdownReport, sarif, FAIL_ON, cliRisk, riskJson, forecastText,
 } from './core.js';
+import { forecastFiles } from '../public/scan/forecast-run.js';   // row 6067
 import { kindOf } from '../public/scan/manifests.js';
 import { rewriteFile } from '../src/lib/fixit-engine/preview.js';
 import { simpleDiff } from '../src/lib/fixit-engine/diff.js';
@@ -211,6 +214,8 @@ const HELP = `scriptsold ${VERSION}: find dead and dying APIs, ended runtimes an
   scriptsold scan https://gitlab.com/group/project   scan a public GitLab project (subgroups too)
   scriptsold scan https://bitbucket.org/workspace/repo          scan a public Bitbucket repository
   scriptsold scan https://dev.azure.com/org/project/_git/repo   scan a public Azure DevOps repository
+  scriptsold forecast [path|address|file]   what dies for sure, what is likely and what is safe for now, with the
+                                         chance for 6, 12 and 24 months and the dated source of each (exit 0)
   scriptsold scan --files a.js b.py   scan only these files (pre-commit)
   scriptsold scan --staged            scan what is staged for the next commit
 
@@ -235,7 +240,7 @@ export async function main(argv, log = console.log) {
   let o;
   try { o = parseArgs(argv); } catch (e) { log(`scriptsold: ${e.message}`); return 2; }
   if (o.version) { log(VERSION); return 0; }
-  if (o.help || o.cmd !== 'scan') { log(HELP); return o.help ? 0 : 2; }
+  if (o.help || !['scan', 'forecast'].includes(o.cmd)) { log(HELP); return o.help ? 0 : 2; }
   const picked = o.staged || o.files;
   const remote = picked ? null : remoteTarget(o.path);
   if (remote) return scanRemote(o, remote, log);
@@ -295,7 +300,19 @@ async function scanRemote(o, t, log) {
 }
 
 // Everything after the files are read: the same for a folder, --files, --staged and an address.
+// Row 6067: `scriptsold forecast`, the same files read the same way, the forecast of public/scan/forecast.js.
+async function forecastReport(o, code, mf, log) {
+  const { registry } = await loadRegistry(o.offline);
+  const today = new Date().toISOString().slice(0, 10);
+  const one = async (job) => { const r = await check([job]); return r.failed ? null : { packages: r.packages, runtimes: r.runtimes, checked_on: r.checked_on }; };
+  const f = await forecastFiles([...mf, ...code], { registry, today, max: 400, check: o.offline ? async () => ({ packages: [], runtimes: [], checked_on: today }) : one });
+  if (o.json) log(JSON.stringify({ version: VERSION, model: f.model, checked_on: f.today, project: f.project, dies_for_sure: f.lanes.sure, likely: f.lanes.likely, safe_for_now: f.lanes.safe, no_sign: f.quiet, read: f.read }, null, 1));
+  else log(forecastText(f));
+  return 0;
+}
+
 async function report(o, code, mf, log, remoteLink, workflows = []) {
+  if (o.cmd === 'forecast') return forecastReport(o, code, mf, log);
   const { registry } = await loadRegistry(o.offline);
   const todayIso = new Date().toISOString().slice(0, 10);
   const manifests = readManifests(mf);

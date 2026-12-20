@@ -12,6 +12,7 @@ import { browserRegistry } from '../src/lib/browser-registry.js';
 import { replacementTable } from '../src/lib/replacements.js';
 import { buildPages, sitemapXml, INDEXNOW_KEY, graveyardOf, apiOnly } from './site-pages.mjs';
 import { homeAssets } from './home-page.mjs';
+import { prescienceAssets } from './prescience-page.mjs';   // row 6067
 import { calendarAssets } from './calendar.mjs';
 import { packageAssets } from './package-pages.mjs';
 import { ciAssets } from './ci-pages.mjs';
@@ -82,6 +83,8 @@ export function build() {
   for (const [file, text] of Object.entries(packageAssets())) write(`public/${file}`, text);
   // Row 5970: scriptsold.com/ci/ (CI and commit-hook set-up) and scriptsold.com/bot (ScriptsoldBot).
   for (const [file, text] of Object.entries(ciAssets())) write(`public/${file}`, text);
+  // Row 6067: scriptsold.com/prescience (its back-test numbers come from data/forecast-backtest.json).
+  for (const [file, html] of Object.entries(prescienceAssets())) write(`public/${file}`, html);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

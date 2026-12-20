@@ -13,6 +13,7 @@ import { randomToken } from '../lib/crypto.js';
 import { nowIso } from '../lib/time.js';
 import { esc } from '../emails/common.js';
 import { textPdf, jpegInfo } from '../lib/pdf.js';
+import { futuresBlocks } from '../lib/project-futures.js';   // row 6067
 import { fleetReport, CATEGORIES, hoursRange } from '../lib/fleet.js';
 import { FORMULA } from '../../public/scan/score.js';
 import { fleetVendors, vendorHealthFor } from '../lib/vendor-risk.js';
@@ -106,6 +107,7 @@ export function fleetPdf(report, brand, { sample = false } = {}) {
   h('Dates in the next 12 months');
   if (!report.timeline.length) blocks.push({ text: 'No shutdown or end-of-life date falls in the next 12 months.', size: 10 });
   for (const t of report.timeline) blocks.push({ text: `${t.date}  ${t.what} (${t.project}): ${STATUS_WORDS[t.status] || t.status}.${t.fix ? ` Fix: ${t.fix}.` : ''}${t.url ? ` Source: ${t.url}` : ''}`, size: 9, gap: 3 });
+  blocks.push(...futuresBlocks(report.futures));   // row 6067: Futures across the fleet
   if (report.vendors && report.vendors.length) {
     h('Vendor health');
     for (const v of report.vendors) {

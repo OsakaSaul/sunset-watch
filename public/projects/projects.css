@@ -57,3 +57,22 @@
 .vendor-health h4 { margin: 0 0 6px; font-size: 0.95rem; }
 .vendor-list { margin: 0 0 4px; padding-left: 18px; font-size: 0.85rem; }
 .vendor-list li { margin: 2px 0; }
+
+/* Row 6067: Prescience futures (same rules as public/scan/futures-ui.js) */
+.futures-view{margin:1rem 0}
+.futures{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem}
+.futures .lane{border:1px solid var(--line,#d8dbe3);border-radius:10px;padding:.7rem .8rem;border-top:5px solid #9aa3b5}
+.futures .lane-sure{border-top-color:#d93025}
+.futures .lane-likely{border-top-color:#e8a100}
+.futures .lane-safe{border-top-color:#1e8e3e}
+.futures ul{list-style:none;margin:0;padding:0}
+.futures li{padding:.45rem 0;border-bottom:1px solid var(--line,#eceef3)}
+.futures li:last-child{border-bottom:0}
+.futures .f-top{margin:0}
+.futures .chance{font-variant-numeric:tabular-nums;font-weight:600}
+.fbar{display:block;height:6px;background:#eceef3;border-radius:3px;margin:.3rem 0;overflow:hidden}
+.fbar-fill{display:block;height:100%;background:linear-gradient(90deg,#e8a100,#d93025)}
+.lane-safe .fbar-fill{background:#1e8e3e}
+.f-why,.f-fix{margin:.15rem 0}
+.futures-head{margin:.3rem 0 .7rem}
+

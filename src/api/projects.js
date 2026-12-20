@@ -28,6 +28,7 @@ import { parseRepoTarget, isGitHubTarget, repoHostName, repoWebUrl } from '../li
 import { fixitConfigured } from '../lib/fixit-github.js';
 import { setRuntimeKey, signalsByProject } from './runtime.js';
 import { projectRisk, openFindings } from '../lib/project-risk.js';
+import { projectFutures, futuresHtml } from '../lib/project-futures.js';   // row 6067
 import { routeFleet, brandForPdf } from './fleet.js';
 
 export const SHARE_ORIGIN = 'https://scriptsold.com';
@@ -79,6 +80,8 @@ export function summary(p, { full = false, fixit = false, signals, vendors } = {
     runtime: signals ? { has_key: Boolean(p.runtime_key_hash), signals } : undefined,
     // Row 6047: the health of the vendors behind the APIs and SDKs it calls.
     vendors: vendors || undefined,
+    // Row 6067: Prescience, the chance each thing stops working within 6, 12 and 24 months (Dies for sure / Likely / Safe).
+    futures: r ? projectFutures(items, { checked_at: r.checked_at || p.checked_at, vendors, signals }) : null,
   };
 }
 
@@ -271,7 +274,7 @@ const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const STATUS_WORDS = { ended: 'Ended', scheduled: 'Ending', moved: 'Moved', deprecated: 'Deprecated', vulnerable: 'Vulnerable', behind: 'Behind', ok: 'OK', unknown: 'Not checked' };
 
 export function renderSharePage(p, token, vendors = null) {
-  const s = summary(p, { full: true });
+  const s = summary(p, { full: true, vendors });   // row 6067: vendor health feeds the futures too
   const rows = s.items.filter((i) => i.status !== 'ok' && i.status !== 'unknown');
   const fine = s.items.length - rows.length;
   const where = p.kind === 'vendor' ? esc(p.target) : p.kind === 'repo' ? `<a href="${esc(repoWebUrl(p.target))}" rel="noopener nofollow">${esc(repoWebUrl(p.target).replace(/^https:\/\//, ''))}</a>` : p.kind === 'site' ? esc(p.target) : esc((s.files || []).join(', '));
@@ -290,6 +293,7 @@ export function renderSharePage(p, token, vendors = null) {
 ${s.estimate_total ? `<p class="estimate-total" title="${esc(RULES)}">${esc(s.estimate_total.text)}</p>` : ''}
 <p class="actions">${exp('pdf', 'PDF')} ${exp('csv', 'CSV')} ${exp('cdx.json', 'CycloneDX SBOM')}</p>
 ${table}
+${futuresHtml(s.futures)}
 ${vendorHealthHtml(vendors)}
 ${(s.notes || []).map((n) => `<p class="muted small">${esc(n)}</p>`).join('')}
 <p class="muted small">A read-only page its owner shared. Statuses come from vendor notices, package registries, endoflife.date and OSV.dev, as linked. <a href="/scan/">Scan your own code</a>.</p>

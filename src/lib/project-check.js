@@ -103,9 +103,9 @@ async function dependencyItems(ctx, { packages, runtimes }, prevItems, cursor, l
     if (!r) { const old = prev.get(key); items.push(old ? { ...old, carried: true } : { ...base, status: 'unknown', note: 'Not looked up yet; checked in turn.' }); return; }
     if (r.error) { const old = prev.get(key); items.push(old ? { ...old, carried: true } : { ...base, status: 'unknown', note: r.error, url: r.url || '' }); return; }
     if (r.notes) base.notes = r.notes;
-    if (r.deprecated) items.push({ ...base, status: 'deprecated', date: todayIso, note: `${r.deprecated.message}${r.deprecated.replacement ? ` Suggested replacement: ${r.deprecated.replacement}.` : ''}`, url: r.deprecated.source || r.url, latest: r.latest || '', fix: r.deprecated.replacement ? `use ${r.deprecated.replacement}` : '' });
-    else if (r.latest && p.version && behindMajor(p.version, r.latest)) items.push({ ...base, status: 'behind', note: `Latest is ${r.latest}.`, url: r.url, latest: r.latest, fix: `update to ${r.latest}` });
-    else items.push({ ...base, status: 'ok', url: r.url, latest: r.latest || '' });
+    if (r.deprecated) items.push({ ...base, ...(r.released ? { released: r.released } : {}), status: 'deprecated', date: todayIso, note: `${r.deprecated.message}${r.deprecated.replacement ? ` Suggested replacement: ${r.deprecated.replacement}.` : ''}`, url: r.deprecated.source || r.url, latest: r.latest || '', fix: r.deprecated.replacement ? `use ${r.deprecated.replacement}` : '' });
+    else if (r.latest && p.version && behindMajor(p.version, r.latest)) items.push({ ...base, ...(r.released ? { released: r.released } : {}), status: 'behind', note: `Latest is ${r.latest}.`, url: r.url, latest: r.latest, fix: `update to ${r.latest}` });
+    else items.push({ ...base, ...(r.released ? { released: r.released } : {}), status: 'ok', url: r.url, latest: r.latest || '' });
   });
   const products = [...new Set(runtimes.map((r) => r.product))].slice(0, 8);
   const cycles = Object.fromEntries(await Promise.all(products.map(async (prod) => [prod, await get(ctx, `https://endoflife.date/api/${prod}.json`).catch(() => ({ status: 0 }))])));

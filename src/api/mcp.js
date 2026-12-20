@@ -27,8 +27,9 @@ import { lookupAndStore } from '../jobs/vendor-risk.js';
 import { isoDate, minusHours } from '../lib/time.js';
 import { checkProject } from '../lib/project-check.js';
 import { parseRepoTarget, repoWebUrl, scanPageUrl } from '../lib/repo-host.js';
+import { forecast, fromProject, METHOD, pct } from '../../public/scan/forecast.js';   // row 6067
 
-export const MCP_VERSION = '0.4.1';   // row 6032: scan_repository; row 6041: upgrade estimates in its answer; row 6042: scan_sbom; row 6047: vendor_health; row 6046: Bitbucket and Azure DevOps
+export const MCP_VERSION = '0.5.0';   // row 6067: forecast (Prescience); row 6032: scan_repository; row 6041: upgrade estimates in its answer; row 6042: scan_sbom; row 6047: vendor_health; row 6046: Bitbucket and Azure DevOps
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const MAX_BODY = 200_000;
 const MAX_CODE = 100_000;
@@ -151,6 +152,21 @@ const tools = [
       type: 'object',
       properties: { domain: { type: 'string', description: 'The vendor\'s domain, for example stripe.com (a URL or a subdomain is cut to the domain)', maxLength: 300 } },
       required: ['domain'],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  },
+  {
+    name: 'forecast',
+    title: 'What dies first (Prescience)',
+    description:
+      'Forecasts what in a project stops working or stops being supported, and when. Send a public repository address in repo (GitHub, GitLab, Bitbucket or Azure DevOps), or a dependency file or SBOM in text with its file_name. Every API, runtime and package found gets the chance it breaks within 6, 12 and 24 months, in three lanes: dies_for_sure (a published end date inside 24 months, or already ended), likely (no date yet, but the signs put the 24-month chance at 30% or more) and safe_for_now, sorted by what breaks first, each with its reasons, their dates and source links, and the fix. Things with no sign are counted, not listed. The rules and their weights are in method; nothing is guessed. The code is not stored. Repository forecasts share the 30-an-hour limit of scan_repository.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        repo: { type: 'string', description: 'A public GitHub, GitLab, Bitbucket or Azure DevOps repository address', maxLength: 500 },
+        file_name: { type: 'string', description: 'With text: the file name, for example package.json or bom.json', maxLength: 200 },
+        text: { type: 'string', description: 'A dependency file or a CycloneDX or SPDX JSON SBOM', maxLength: MAX_BODY - 10_000 },
+      },
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
   },
@@ -520,7 +536,51 @@ async function vendorHealth(ctx, args, request) {
   });
 }
 
-const HANDLERS = { api_status: apiStatus, get_replacement: getReplacement, rewrite_call: rewriteCall, scan_dependencies: scanDependencies, watch, scan_repository: scanRepository, scan_sbom: scanSbom, vendor_health: vendorHealth };
+// Row 6067: Prescience. The saved-project check (a repository, or a dependency file as a 'manifest' project) and the
+// forecast of public/scan/forecast.js, the same as the project page, the Fleet report and scriptsold.com/prescience.
+const forecastOut = (i) => ({ name: i.name, ...(i.version ? { version: i.version } : {}), kind: i.kind, chance: { m6: i.m6, m12: i.m12, m24: i.m24, text: `${pct(i.m6)} in 6 months, ${pct(i.m12)} in 12, ${pct(i.m24)} in 24` }, breaks_on: i.breaks_on || null, reasons: i.reasons, fix: i.fix || null, ...(i.where ? { found_in: i.where } : {}) });
+async function forecastTool(ctx, args, request) {
+  const repoArg = String(args.repo || '').trim();
+  const body = String(args.text || '');
+  let r;
+  let source;
+  if (repoArg) {
+    const target = parseRepoTarget(repoArg);
+    if (!target) return toolError('That is not a public GitHub, GitLab, Bitbucket or Azure DevOps repository address. Send https://github.com/owner/repository, https://gitlab.com/group/project, https://bitbucket.org/workspace/repository or https://dev.azure.com/org/project/_git/repository.');
+    const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+    if (!(ctx.repoScanLimiter || repoScanLimiter).hit(ip, ctx.now())) return toolError('30 repository scans an hour from one network. Try again in an hour.');
+    r = await checkProject(ctx, { kind: 'repo', target, inputs_json: '{}' }, null);
+    source = { repository: repoWebUrl(target) };
+  } else if (body.trim()) {
+    const fileName = String(args.file_name || '').split(/[\\/]/).pop() || (/^\s*\{/.test(body) ? 'bom.json' : '');
+    let parsed = null;
+    try { parsed = parseManifest(fileName, body); } catch { parsed = null; }
+    if (!parsed) return toolError('Send file_name with text (for example package.json, requirements.txt, go.mod or bom.json), or a repository address in repo.');
+    if (!parsed.packages.length && !parsed.runtimes.length) return toolError(`No packages or runtime versions were found in ${fileName}.`);
+    r = await checkProject(ctx, { kind: 'manifest', target: fileName, inputs_json: JSON.stringify({ packages: parsed.packages, runtimes: parsed.runtimes }) }, null);
+    source = { file: fileName, kind: parsed.kind };
+  } else return toolError('Send a repository address in repo, or a dependency file or SBOM in text with its file_name.');
+  if (r.error) return toolError(r.error);
+  const today = r.result.checked_at.slice(0, 10);
+  const est = withEstimates(r.result.items, today);
+  const f = forecast(fromProject({ items: est.items, checked_at: r.result.checked_at }), { today });
+  return text({
+    ...source,
+    checked_on: today,
+    model: f.model,
+    project: { m6: f.project.m6, m12: f.project.m12, m24: f.project.m24, text: `Chance something here stops working or stops being supported: ${pct(f.project.m6)} in 6 months, ${pct(f.project.m12)} in 12, ${pct(f.project.m24)} in 24` },
+    dies_for_sure: f.lanes.sure.map(forecastOut),
+    likely: f.lanes.likely.map(forecastOut),
+    safe_for_now: f.lanes.safe.slice(0, 25).map(forecastOut),
+    ...(f.lanes.safe.length > 25 ? { safe_for_now_more: f.lanes.safe.length - 25 } : {}),
+    no_sign: f.quiet,
+    notes: r.result.notes,
+    method: METHOD,
+    page: 'https://scriptsold.com/prescience',
+  });
+}
+
+const HANDLERS = { api_status: apiStatus, get_replacement: getReplacement, rewrite_call: rewriteCall, scan_dependencies: scanDependencies, watch, scan_repository: scanRepository, scan_sbom: scanSbom, vendor_health: vendorHealth, forecast: forecastTool };
 
 // ── JSON-RPC ────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
@@ -601,5 +661,5 @@ export const mcp = makeMcpServer({
   limiter: mcpLimiter,
   docs: 'https://scriptsold.com/scan/',
   serverInfo: { name: 'scriptsold', title: 'Scriptsold: dead API checks', version: MCP_VERSION },
-  instructions: 'Check whether a third-party API, endpoint or SDK has been shut down or is retiring (api_status), get what replaces it (get_replacement), rewrite the old call (rewrite_call), check a dependency file for end-of-life runtimes and deprecated packages (scan_dependencies), scan a whole public GitHub, GitLab, Bitbucket or Azure DevOps repository (scan_repository), check a CycloneDX or SPDX SBOM (scan_sbom), and get an early warning on the company behind an API (vendor_health). Free, no key.',
+  instructions: 'Check whether a third-party API, endpoint or SDK has been shut down or is retiring (api_status), get what replaces it (get_replacement), rewrite the old call (rewrite_call), check a dependency file for end-of-life runtimes and deprecated packages (scan_dependencies), scan a whole public GitHub, GitLab, Bitbucket or Azure DevOps repository (scan_repository), check a CycloneDX or SPDX SBOM (scan_sbom), get an early warning on the company behind an API (vendor_health), and forecast what in a project dies first and when (forecast). Free, no key.',
 });

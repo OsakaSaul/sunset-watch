@@ -3,6 +3,7 @@ import { textPdf } from './pdf.js';
 import { withEstimates, estimateLine } from './project-estimate.js';
 import { counts } from './project-check.js';
 import { repoWebUrl } from './repo-host.js';   // row 6032
+import { projectFutures, futuresBlocks } from './project-futures.js';   // row 6067
 
 export const EXPORT_VERSION = '0.1.0';
 const STATUS_WORDS = { ended: 'Ended', scheduled: 'Ending', moved: 'Moved', deprecated: 'Deprecated', vulnerable: 'Vulnerable', behind: 'Behind latest major', ok: 'OK', unknown: 'Not checked' };
@@ -95,6 +96,8 @@ export function projectPdf(p, result, brand = null, vendors = null) {
     blocks.push({ text: `Also checked (${fine.length})`, size: 13, bold: true, gap: 4 });
     blocks.push({ text: fine.map((i) => `${i.name}${i.version ? ` ${i.version}` : ''}${i.status === 'unknown' ? ' (not checked)' : ''}`).join(', '), size: 9 });
   }
+  // Row 6067: Futures (Dies for sure / Likely / Safe for now), sorted by what breaks first.
+  blocks.push(...futuresBlocks(projectFutures(items, { checked_at: result?.checked_at, vendors })));
   // Row 6047: Vendor health, one block per vendor.
   if (vendors && vendors.length) {
     blocks.push({ text: 'Vendor health', size: 13, bold: true, gap: 4 });

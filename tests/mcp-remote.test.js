@@ -50,10 +50,10 @@ test('initialize, tools/list, notifications and GET', async () => {
   const note = await mcp(ctx, post({ jsonrpc: '2.0', method: 'notifications/initialized' }));
   assert.equal(note.status, 202);
   const list = await (await mcp(ctx, post(rpc('tools/list', {})))).json();
-  assert.deepEqual(list.result.tools.map((t) => t.name), ['api_status', 'get_replacement', 'rewrite_call', 'scan_dependencies', 'watch', 'scan_repository', 'scan_sbom', 'vendor_health']);
+  assert.deepEqual(list.result.tools.map((t) => t.name), ['api_status', 'get_replacement', 'rewrite_call', 'scan_dependencies', 'watch', 'scan_repository', 'scan_sbom', 'vendor_health', 'forecast']);
   // descriptions name no model and no data source. Row 6032: scan_repository names GitHub and GitLab, because those are
   // the addresses it takes; every other source word is still refused there.
-  const all = JSON.stringify(list.result.tools.map((t) => (t.name === 'scan_repository' ? { ...t, description: t.description.replace(/github|gitlab/gi, 'HOST'), inputSchema: JSON.parse(JSON.stringify(t.inputSchema).replace(/github|gitlab/gi, 'HOST')) } : t)));
+  const all = JSON.stringify(list.result.tools.map((t) => (t.name === 'scan_repository' || t.name === 'forecast' ? { ...t, description: t.description.replace(/github|gitlab/gi, 'HOST'), inputSchema: JSON.parse(JSON.stringify(t.inputSchema).replace(/github|gitlab/gi, 'HOST')) } : t)));
   assert.ok(!/claude|gpt|gemini|openai|anthropic|endoflife|osv\.dev|npmjs|pypi\.org|github/i.test(all), 'a tool description names a source');
   assert.match(list.result.tools.find((t) => t.name === 'rewrite_call').description, /Only the snippet you send is read/);
   assert.equal((await mcp(ctx, new Request('https://scriptsold.com/mcp'))).status, 405);
@@ -97,6 +97,21 @@ test('rewrite_call writes the replacement in the language asked, only for the sn
   assert.match(f.rewrites[0].new_call, /^POST https:\/\/api\.foxapis\.com\/v1\/enrich_person$/);
   const none = await call(ctx, 'rewrite_call', { code: 'console.log(1)' });
   assert.deepEqual(none.structuredContent.found, []);
+});
+
+// Row 6067: forecast (Prescience): the ended runtime dies for sure, the deprecated package is likely or safe, in lanes.
+test('forecast: a package.json gives the lanes, sorted by what breaks first, with the method', async () => {
+  const { ctx } = await setup();
+  const text = JSON.stringify({ engines: { node: '14' }, dependencies: { request: '^2.88.0', express: '^4.17.1' } });
+  const s = (await call(ctx, 'forecast', { file_name: 'package.json', text })).structuredContent;
+  assert.equal(s.kind, 'package.json');
+  assert.ok(s.dies_for_sure.some((x) => x.kind === 'runtime' && x.chance.m6 === 1), JSON.stringify(s.dies_for_sure));
+  const req = [...s.likely, ...s.safe_for_now].find((x) => x.name === 'request');
+  assert.ok(req && req.reasons.length && req.chance.m24 > 0 && req.chance.m24 < 1);
+  assert.match(s.method, /6, 12 and 24 months/);
+  assert.match(s.project.text, /in 6 months/);
+  assert.equal((await call(ctx, 'forecast', {})).isError, true);
+  assert.equal((await call(ctx, 'forecast', { repo: 'not a repo' })).isError, true);
 });
 
 test('scan_dependencies: an old package.json gives the end-of-life runtime and the deprecated package', async () => {

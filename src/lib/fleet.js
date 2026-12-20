@@ -4,6 +4,8 @@
 import { withEstimates } from './project-estimate.js';
 import { projectRisk, openFindings } from './project-risk.js';
 import { RULES as SCORE_RULES } from '../../public/scan/score.js';
+import { forecast, fromProject } from '../../public/scan/forecast.js';   // row 6067: Prescience across the fleet
+import { lanesOfForecast } from './project-futures.js';
 
 // [key, column title, tooltip]. Each finding counts in one column only.
 export const CATEGORIES = [
@@ -42,6 +44,7 @@ export function fleetReport(projects, today) {
   let hi = 0;
   let open = false;
   let anyEstimate = false;
+  const futureItems = [];   // row 6067
   for (const p of projects) {
     const r = p.result_json ? JSON.parse(p.result_json) : null;
     const est = withEstimates(r ? r.items : [], r?.checked_at);
@@ -57,6 +60,7 @@ export function fleetReport(projects, today) {
       findings.push({ project: p.name, project_id: p.id, category: c, status: i.status, what: label(i), date: i.date || '', url: i.url || '', note: i.note || '', fix: i.fix || '', points: risk.points, why: line ? WHY[line.rule] || line.why : '' });
       if (i.date && /^\d{4}-\d{2}-\d{2}$/.test(i.date) && i.date >= today && i.date <= until) timeline.push({ date: i.date, project: p.name, project_id: p.id, what: label(i), status: i.status, url: i.url || '', fix: i.fix || '' });
     }
+    if (r) for (const it of fromProject({ items, checked_at: r.checked_at || p.checked_at })) futureItems.push({ ...it, key: `${p.id}:${it.key}`, name: `${it.name}`, where: p.name });
     if (est.total) { anyEstimate = true; lo += est.total.lo; if (est.total.hi === null) open = true; else hi += est.total.hi; }
     rows.push({
       id: p.id, name: p.name, kind: p.kind, kind_label: KIND[p.kind] || p.kind, target: p.target,
@@ -79,6 +83,8 @@ export function fleetReport(projects, today) {
     fleet_score: scored.length ? Math.round(scored.reduce((s, x) => s + x.risk_score, 0) / scored.length) : null,
     top: findings.filter((f) => f.points > 0).slice(0, 10),
     timeline,
+    // Row 6067: the chance each thing across the fleet stops working within 6, 12 and 24 months, in three lanes.
+    futures: futureItems.length ? lanesOfForecast(forecast(futureItems, { today })) : null,
     // Only when at least one project has an estimate (row 6041); otherwise the column is left out.
     estimate: anyEstimate ? { lo, hi: open ? null : hi, text: hoursRange(lo, open ? null : hi) } : null,
   };

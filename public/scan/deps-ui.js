@@ -16,7 +16,7 @@ const LABEL = {
   deprecated: { word: 'Deprecated', cls: 'st-scheduled' },
   behind: { word: 'Behind latest major', cls: 'st-behind' },
 };
-const PRODUCT_NAMES = { nodejs: 'Node.js', python: 'Python', ruby: 'Ruby', php: 'PHP', go: 'Go', 'eclipse-temurin': 'Java (Temurin)', postgresql: 'PostgreSQL', mysql: 'MySQL', mariadb: 'MariaDB', redis: 'Redis', mongodb: 'MongoDB', nginx: 'nginx', 'apache-http-server': 'Apache HTTP Server', 'alpine-linux': 'Alpine Linux', debian: 'Debian', ubuntu: 'Ubuntu', centos: 'CentOS', 'amazon-linux': 'Amazon Linux', elasticsearch: 'Elasticsearch', rabbitmq: 'RabbitMQ', react: 'React', vue: 'Vue', angular: 'Angular', angularjs: 'AngularJS', nextjs: 'Next.js', nuxt: 'Nuxt', electron: 'Electron', jquery: 'jQuery', bootstrap: 'Bootstrap', emberjs: 'Ember', django: 'Django', rails: 'Rails', laravel: 'Laravel', symfony: 'Symfony', drupal: 'Drupal', 'spring-boot': 'Spring Boot', 'spring-framework': 'Spring Framework', rust: 'Rust' };
+import { PRODUCT_NAMES } from './product-names.js';   // row 6067: shared with the forecast
 const ECO_NAMES = { npm: 'npm', pypi: 'PyPI', gem: 'RubyGems', composer: 'Packagist', cargo: 'crates.io', maven: 'Maven', go: 'Go' };
 
 // Row 6004: the replacement only as a source names it (the maintainer's deprecation message, Packagist, or the reviewed
