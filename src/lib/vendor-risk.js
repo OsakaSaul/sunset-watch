@@ -82,7 +82,7 @@ export async function lookupVendor(ctx, v) {
   // Domain only: sent with a company name, vendor_risk asked to choose between companies (live check 2026-12-19).
   try {
     r = await ctx.fetch(VENDOR_API, { method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'user-agent': 'scriptsold-projects/0.1 (+https://scriptsold.com/projects/)' }, body: JSON.stringify({ domain: v.domain }), signal: AbortSignal.timeout(25000) });
-  } catch { return { http: 0, credits: 0, error: 'FoxAPIs did not answer' }; }
+  } catch (e) { return { http: 0, credits: 0, error: `FoxAPIs did not answer (${String(e?.name || 'error').slice(0, 40)}: ${String(e?.message || '').slice(0, 120)})` }; }
   const credits = Number(r.headers.get('x-credits-charged')) || 0;
   const body = await r.json().catch(() => null);
   if (!r.ok || !body) return { http: r.status, credits, error: `FoxAPIs answered ${r.status}` };

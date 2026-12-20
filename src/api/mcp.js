@@ -493,7 +493,8 @@ async function vendorHealth(ctx, args, request) {
   const api = (watchReg.apis || []).find((a) => (a.hosts || []).some((h) => cleanVendorDomain(h) === domain));
   const vendor = { domain, name: known?.name || api?.name || domain };
   let row = await ctx.db.prepare('SELECT * FROM vendor_risk WHERE domain = ?').bind(domain).first();
-  const fresh = row && row.checked_at >= minusHours(ctx, lim.days * 24);
+  // a failed lookup is not an answer: it may be tried again (inside the same caps)
+  const fresh = row && !row.error && row.checked_at >= minusHours(ctx, lim.days * 24);
   let note = null;
   if (!fresh) {
     const ip = request?.headers?.get('cf-connecting-ip') || 'unknown';
