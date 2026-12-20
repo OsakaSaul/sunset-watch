@@ -2,7 +2,7 @@
 // Likely / Safe for now, with the chance for 6, 12 and 24 months), a share link and card, and the way to keep watching.
 // The repository is read from this page (repo.js); only package names and versions go to /scan/api/check.
 import { callApi, loadJson, boot } from '/scan/lib/api.js';
-import { forecastFiles, headline } from '/scan/forecast-run.js';
+import { forecastFiles, headline, firstToBreak } from '/scan/forecast-run.js';
 import { renderFutures, lanesOf } from '/scan/futures-ui.js';
 import { parseRepoUrl, readRepo, projectTarget, repoLabel, treeUrl } from '/scan/repo.js';
 
@@ -36,9 +36,9 @@ export function init(doc, win) {
     const likely = f.lanes.likely.length;
     const big = $('big');
     big.replaceChildren();
-    const first = f.lanes.sure.find((i) => i.breaks_on) || null;
+    const first = firstToBreak(f);
     big.append(el(doc, 'p', { class: `big-n ${sure ? 'bad' : 'good'}`, title: 'Things with a published end date inside 24 months, or already ended' }, sure ? `${sure} ${sure === 1 ? 'thing dies' : 'things die'} for sure` : 'Nothing dies for sure'));
-    big.append(el(doc, 'p', { class: 'big-sub' }, `${likely} likely, ${f.lanes.safe.length} safe for now${f.quiet ? `, ${f.quiet} with no sign` : ''}.${first ? ` First to break: ${first.name} on ${first.breaks_on}.` : ''}`));
+    big.append(el(doc, 'p', { class: 'big-sub' }, `${likely} likely, ${f.lanes.safe.length} safe for now${f.quiet ? `, ${f.quiet} with no sign` : ''}.${first ? ` ${first[0].toUpperCase()}${first.slice(1)}.` : ''}`));
     big.append(el(doc, 'p', { class: 'tagline' }, 'The API must flow.'));
     $('lanes').replaceChildren(renderFutures(lanesOf(f), { heading: 'The futures', level: 'h2', moreHref: '#method' }));
     const q = new URLSearchParams();

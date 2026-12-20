@@ -82,8 +82,18 @@ export async function forecastFiles(files, { registry, check, today, max = 120, 
   return { ...f, read: { files: read.manifests.length, code_files: read.code.length, packages: read.packages.length, runtimes: read.runtimes.length, apis: read.apis.length, not_checked: left, failed } };
 }
 
+// What breaks first, in words: "first to break: Node.js 22 on 2027-04-30", or for a date already past "already past its
+// date: Node.js 18 (2025-04-30)". '' when nothing has a date or a lane.
+export function firstToBreak(f) {
+  const i = f.lanes.sure.find((x) => x.breaks_on) || f.lanes.sure[0] || f.lanes.likely[0] || null;
+  if (!i) return '';
+  const name = `${i.name}${i.version ? ` ${i.version}` : ''}`;
+  if (!i.breaks_on) return `first to break: ${name}`;
+  return i.breaks_on < f.today ? `already past its date: ${name} (${i.breaks_on})` : `first to break: ${name} on ${i.breaks_on}`;
+}
+
 // A short share line: "3 die for sure, 2 likely, 14 safe for now; first to break: X on 2027-01-11".
 export function headline(f) {
-  const first = f.lanes.sure.find((i) => i.breaks_on) || f.lanes.sure[0] || f.lanes.likely[0] || null;
-  return `${f.lanes.sure.length} die for sure, ${f.lanes.likely.length} likely, ${f.lanes.safe.length} safe for now${first ? `; first to break: ${first.name}${first.breaks_on ? ` on ${first.breaks_on}` : ''}` : ''}`;
+  const first = firstToBreak(f);
+  return `${f.lanes.sure.length} die for sure, ${f.lanes.likely.length} likely, ${f.lanes.safe.length} safe for now${first ? `; ${first}` : ''}`;
 }
