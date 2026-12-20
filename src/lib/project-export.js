@@ -71,7 +71,7 @@ export function projectCycloneDx(p, result, { uuid = crypto.randomUUID() } = {})
   };
 }
 
-export function projectPdf(p, result) {
+export function projectPdf(p, result, brand = null) {
   const est = withEstimates(result?.items || [], result?.checked_at);
   const items = est.items;
   const c = counts(items);
@@ -97,5 +97,11 @@ export function projectPdf(p, result) {
   }
   if (est.total) blocks.push({ text: 'Estimates are rules and counts, never guessed: the band comes from the replacement on record (or the version distance), one or two bands more for many call lines or files, one more for fields with no equivalent. Breaking changes say unknown where we hold no changelog.', size: 8, gap: 4 });
   blocks.push({ text: 'Statuses come from vendor notices, package registries, endoflife.date and OSV.dev, as linked. Scriptsold, hello@scriptsold.com.', size: 8, gap: 0 });
+  // Row 6043: white-label: the account's company, logo and accent on a cover page; "Made with Scriptsold" stays in the footer.
+  if (brand) {
+    blocks[0] = { ...blocks[0], text: `Report: ${p.name}`, accent: true };
+    const cover = { title: `Report: ${p.name}`, lines: [blocks[1].text, blocks[2].text, ...(est.total ? [est.total.text] : [])] };
+    return textPdf({ title: `Report: ${p.name}`, blocks, brand, cover });
+  }
   return textPdf({ title: `Scriptsold report: ${p.name}`, blocks });
 }

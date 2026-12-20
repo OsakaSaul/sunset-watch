@@ -118,8 +118,11 @@ export async function deleteAccount(ctx, request) {
     ctx.db.prepare('DELETE FROM projects WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM project_changes WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM webhooks WHERE subscriber_id = ?').bind(id),
+    ctx.db.prepare('DELETE FROM brands WHERE subscriber_id = ?').bind(id),   // row 6043
     ctx.db.prepare('DELETE FROM subscribers WHERE id = ?').bind(id),
   ]);
+  // Row 6043: the white-label logo (BRAND KV) goes with the account.
+  if (ctx.env.BRAND) { await ctx.env.BRAND.delete(`logo:${id}:png`); await ctx.env.BRAND.delete(`logo:${id}:jpg`); }
   return json({ ok: true }, 200, { 'set-cookie': clearSessionCookieFor(request) });
 }
 

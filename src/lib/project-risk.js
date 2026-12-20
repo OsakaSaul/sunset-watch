@@ -17,6 +17,7 @@ export function projectRisk(items) {
   return riskScore((items || []).map((i) => {
     if (i.kind === 'api') return { type: 'api', id: String(i.key || '').slice(4), name: String(i.name || '').replace(/ API$/, ''), status: i.status };
     if (i.kind === 'runtime' && RT.has(i.status)) return { type: 'runtime', product: i.name, version: i.version, name: `${i.name} ${i.version}`, status: i.status };
+    if (i.kind === 'package' && i.status === 'vulnerable') return { type: 'package', eco: i.eco, name: i.name, version: i.version, vulns: [{ severity: 'medium' }] };   // row 6043
     if (i.kind === 'package' && (i.status === 'deprecated' || i.status === 'behind')) return { type: 'package', eco: i.eco, name: i.name, version: i.version, deprecated: i.status === 'deprecated', behind: i.status === 'behind' };
     if (i.kind === 'library') {
       if (RT.has(i.status)) return { type: 'runtime', product: i.name, version: i.version, name: `${i.name}${i.version ? ` ${i.version}` : ''}`, status: i.status };

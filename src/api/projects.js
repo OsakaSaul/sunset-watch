@@ -27,6 +27,7 @@ import { parseRepoTarget, isGitLabTarget, repoWebUrl } from '../lib/repo-host.js
 import { fixitConfigured } from '../lib/fixit-github.js';
 import { setRuntimeKey, signalsByProject } from './runtime.js';
 import { projectRisk, openFindings } from '../lib/project-risk.js';
+import { routeFleet, brandForPdf } from './fleet.js';
 
 export const SHARE_ORIGIN = 'https://scriptsold.com';
 // Checks that reach other sites (GitHub, registries, a website) per person per hour, per Worker instance.
@@ -229,20 +230,21 @@ export async function deleteProject(ctx, request, id) {
   return json({ ok: true });
 }
 
-export function exportResponse(p, format) {
+export function exportResponse(p, format, brand = null) {
   const r = p.result_json ? JSON.parse(p.result_json) : { items: [], notes: [], checked_at: null };
   const base = fileBase(p);
   const common = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' };
   if (format === 'csv') return new Response(projectCsv(p, r), { headers: { ...common, 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="${base}.csv"` } });
   if (format === 'cdx.json') return new Response(JSON.stringify(projectCycloneDx(p, r), null, 2), { headers: { ...common, 'content-type': 'application/vnd.cyclonedx+json; charset=utf-8', 'content-disposition': `attachment; filename="${base}.cdx.json"` } });
-  if (format === 'pdf') return new Response(projectPdf(p, r), { headers: { ...common, 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${base}.pdf"` } });
+  if (format === 'pdf') return new Response(projectPdf(p, r, brand), { headers: { ...common, 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${base}.pdf"` } });
   return apiError(404, 'There is no such export.');
 }
 
 export async function exportProject(ctx, request, id, format) {
   const o = await ownProject(ctx, request, id, { write: false });
   if (o.response) return o.response;
-  return exportResponse(o.p, format);
+  // Row 6043: the PDF carries the account's white-label settings when it has any.
+  return exportResponse(o.p, format, format === 'pdf' ? await brandForPdf(ctx, o.sub.id) : null);
 }
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
@@ -278,7 +280,7 @@ export async function sharedProject(ctx, request, token, format) {
   if (!TOKEN_RE.test(token)) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
   const p = await ctx.db.prepare('SELECT * FROM projects WHERE share_token = ?').bind(token).first();
   if (!p) return htmlResponse('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not shared</title></head><body><p>This link is not shared any more, or never was.</p></body></html>', 404, { 'x-robots-tag': 'noindex' });
-  return format ? exportResponse(p, format) : renderSharePage(p, token);
+  return format ? exportResponse(p, format, format === 'pdf' ? await brandForPdf(ctx, p.subscriber_id) : null) : renderSharePage(p, token);
 }
 
 // Path dispatch for /projects/api/* and /projects/share/*. -> a Response, or null when the path is not one of these.
@@ -304,6 +306,9 @@ export async function routeProjects(ctx, request, path, account) {
   }
   x = /^\/projects\/share\/([^/]+)(?:\/export\.(csv|pdf|cdx\.json))?\/?$/.exec(path);
   if (x && (m === 'GET' || m === 'HEAD')) return sharedProject(ctx, request, x[1], x[2] || null);
+  // Row 6043: the Fleet report, white-label settings and the fleet share link (src/api/fleet.js).
+  const f = await routeFleet(ctx, request, path);
+  if (f) return f;
   if (path.startsWith('/projects/api/')) return apiError(404, 'There is no such address.');
   return null;
 }

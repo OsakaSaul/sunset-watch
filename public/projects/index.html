@@ -65,6 +65,7 @@
 </form>
 </section>
 <p id="limits" class="muted small"></p>
+<p class="actions"><button type="button" class="btn" id="fleet-btn" aria-controls="fleet-drawer" aria-expanded="false" title="One report over all your projects: risk scores, totals, the 10 riskiest findings and the dates ahead, with a PDF under your own name and logo">Fleet report</button></p>
 <div id="overview"></div>
 <div id="list" aria-live="polite"></div>
 <p class="actions"><button type="button" class="btn-quiet" id="signout-btn" title="Sign out on this device" aria-label="Sign out on this device">Sign out</button></p>
@@ -73,6 +74,35 @@
 <p class="small"><a href="/github/" title="Add a Scriptsold check to every push and pull request, private repositories included (read-only GitHub App)" aria-label="Connect GitHub: a read-only check on every push and pull request">Connect GitHub</a>: a read-only check on every push and pull request, private repositories included.</p>
 <p class="muted small">Scriptsold's MCP server is <a href="https://glama.ai/mcp/connectors/io.github.OsakaSaul/scriptsold" target="_blank" rel="noopener" title="The Scriptsold MCP server on Glama, the directory of MCP servers">listed on Glama</a>.</p>
 </main>
+<aside id="fleet-drawer" class="drawer" role="dialog" aria-modal="false" aria-labelledby="fleet-h" hidden>
+<div class="drawer-head"><h2 id="fleet-h">Fleet report</h2>
+<button type="button" class="btn-quiet" id="fleet-close" title="Close the Fleet report (Esc)" aria-label="Close the Fleet report">Close</button></div>
+<p id="fleet-status" role="status" class="muted small"></p>
+<div id="fleet-body"></div>
+<section class="fleet-tools" aria-labelledby="fleet-out-h">
+<h3 id="fleet-out-h">Send it to a client</h3>
+<p class="actions"><a class="btn" id="fleet-pdf" href="/projects/api/fleet/export.pdf" download title="Download the Fleet report as a PDF with your company name, logo and colour on the cover and in the footer">Download PDF</a>
+<button type="button" class="btn-quiet" id="fleet-share" title="Make a read-only link anyone can open without signing in; turn it off and the link stops working at once">Make share link</button></p>
+<p id="fleet-share-row" class="small" hidden>Read-only link: <a id="fleet-share-url" target="_blank" rel="noopener" title="Open the shared Fleet report in a new tab"></a></p>
+</section>
+<section class="fleet-tools" aria-labelledby="fleet-brand-h">
+<h3 id="fleet-brand-h">Your name on the report</h3>
+<form id="brand-form" novalidate>
+<p><label for="brand-company" class="field-label">Company name</label>
+<input type="text" id="brand-company" maxlength="80" autocomplete="organization" title="Shown on the PDF cover, in every PDF footer and on the shared page"></p>
+<p><label for="brand-accent" class="field-label">Accent colour</label>
+<input type="color" id="brand-accent" value="#0969da" title="The colour of the cover band and the headings in the PDF and on the shared page"></p>
+<p><label for="brand-logo" class="field-label">Logo (PNG or SVG, up to 200 KB)</label>
+<input type="file" id="brand-logo" accept="image/png,image/svg+xml,.png,.svg" title="Your logo for the PDF cover and the shared page. It is drawn in this page, then saved on Scriptsold."></p>
+<p id="brand-logo-now" hidden><img id="brand-logo-img" alt="Your logo as saved" class="brand-logo-preview">
+<button type="button" class="btn-quiet" id="brand-logo-remove" title="Remove the saved logo from your reports">Remove logo</button></p>
+<button type="submit" class="btn" id="brand-save" title="Save the company name, colour and logo for your PDFs and shared pages">Save</button>
+<p id="brand-result" role="status"></p>
+</form>
+<p class="muted small">A small "Made with Scriptsold" line stays in the footer. Every finding keeps its dated source link.</p>
+</section>
+</aside>
 <script type="module" src="/projects/projects.js"></script>
+<script type="module" src="/projects/fleet.js"></script>
 </body>
 </html>

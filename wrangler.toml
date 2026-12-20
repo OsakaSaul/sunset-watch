@@ -11,14 +11,14 @@ workers_dev = true
 # Row 5884 (2026-12-19): scriptsold.com/scan* is served here too, so the Scan page lives on scriptsold.com while the
 # scriptsold Pages project stays frozen until the Kiroween results. Row 5894: scriptsold.com/repo/<owner>/<repo> share links too.
 # Row 6011: isitdead.scriptsold.com (custom domain) is the one-box "is this API dead?" site and its own MCP server.
-routes = [{ pattern = "watch.scriptsold.com", custom_domain = true }, { pattern = "isitdead.scriptsold.com", custom_domain = true }, { pattern = "scriptsold.com/scan*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/site/*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/repo/*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/mcp", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/mcp/*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/home*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/projects", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/projects/*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/package*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/github", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/github/*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/ci", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/ci/*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/bot", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/privacy", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/runtime", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/runtime/*", zone_name = "scriptsold.com" }]
+routes = [{ pattern = "watch.scriptsold.com", custom_domain = true }, { pattern = "isitdead.scriptsold.com", custom_domain = true }, { pattern = "scriptsold.com/scan*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/site/*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/repo/*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/mcp", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/mcp/*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/home*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/projects", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/projects/*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/package*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/github", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/github/*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/ci", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/ci/*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/bot", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/privacy", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/runtime", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/runtime/*", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/for-agencies", zone_name = "scriptsold.com" }, { pattern = "scriptsold.com/for-agencies/*", zone_name = "scriptsold.com" }]
 
 [assets]
 directory = "public"
 binding = "ASSETS"
 not_found_handling = "404-page"
 # Row 6011: "/", "/robots.txt" and "/llms.txt" run the Worker first so isitdead.scriptsold.com answers them; on other hosts the Worker hands them straight to the assets.
-run_worker_first = ["/", "/robots.txt", "/llms.txt", "/api/*", "/u/*", "/ses/*", "/badge/*", "/scan/api/*", "/scan/styles.css", "/package/styles.css", "/package/scan.css", "/scan/registry.json", "/scan/lib/api.js", "/site/*", "/repo/*", "/mcp", "/mcp/*", "/projects/api/*", "/projects/share/*", "/github", "/github/", "/github/webhook", "/github/setup", "/github/setup/done", "/github/fixit/webhook", "/privacy", "/runtime/api/*"]
+run_worker_first = ["/", "/robots.txt", "/llms.txt", "/api/*", "/u/*", "/ses/*", "/badge/*", "/scan/api/*", "/scan/styles.css", "/package/styles.css", "/package/scan.css", "/scan/registry.json", "/scan/lib/api.js", "/site/*", "/repo/*", "/mcp", "/mcp/*", "/projects/api/*", "/projects/share/*", "/projects/fleet/*", "/github", "/github/", "/github/webhook", "/github/setup", "/github/setup/done", "/github/fixit/webhook", "/privacy", "/runtime/api/*"]
 
 [[d1_databases]]
 binding = "DB"
@@ -26,6 +26,11 @@ database_name = "sunset-watch"
 # Created 2026-11-30 (T3463).
 database_id = "29f44792-5a1a-426f-8709-970496d080c2"
 migrations_dir = "migrations"
+
+# Row 6043 (2026-12-20): white-label logos for the Fleet report (src/api/fleet.js), PNG for pages and JPEG for PDFs.
+[[kv_namespaces]]
+binding = "BRAND"
+id = "d45509c11c804da4820577f0f76670c1"
 
 [triggers]
 crons = ["*/5 * * * *"]

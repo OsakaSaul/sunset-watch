@@ -121,7 +121,7 @@ export async function handle(ctx, request) {
     // Row 6010: Runtime Watch reports from the open-source watchers and log hookups (key-authorized, server to server).
     if (path.startsWith('/runtime/api/')) return await routeRuntime(ctx, request, path);
     // Row 5919: Scriptsold projects (scriptsold.com/projects/ and watch.scriptsold.com/projects/).
-    if (path.startsWith('/projects/api/') || path.startsWith('/projects/share/')) {
+    if (path.startsWith('/projects/api/') || path.startsWith('/projects/share/') || path.startsWith('/projects/fleet/')) {
       const r = await routeProjects(ctx, request, path, { signin, createSessionFromLink, confirm, logout });
       if (r) return r;
     }

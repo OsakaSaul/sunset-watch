@@ -82,11 +82,11 @@ export async function renderRow(ctx, row) {
   const linkOrigin = LINK_ORIGINS.includes(p.origin) ? p.origin : null;
   if (row.kind === 'confirm' && linkOrigin) {
     const token = await mintToken(secret, 'confirm', p.tokenId, row.subscriber_id);
-    return { ...projectsConfirmEmail({ origin: linkOrigin, footerOrigin: origin, confirmUrl: `${linkOrigin}/projects/#confirm=${token}`, notMeUrl: unsubUrl }), headers: {} };
+    return { ...projectsConfirmEmail({ origin: linkOrigin, footerOrigin: origin, confirmUrl: `${linkOrigin}/projects/${p.next === 'fleet' ? '?open=fleet' : ''}#confirm=${token}`, notMeUrl: unsubUrl }), headers: {} };
   }
   if (row.kind === 'signin' && linkOrigin) {
     const token = await mintToken(secret, 'signin', p.tokenId, row.subscriber_id);
-    return { ...projectsSigninEmail({ origin: linkOrigin, footerOrigin: origin, signinUrl: `${linkOrigin}/projects/#signin=${token}`, discardUrl: `${origin}/u/${unsubToken}/discard` }), headers: {} };
+    return { ...projectsSigninEmail({ origin: linkOrigin, footerOrigin: origin, signinUrl: `${linkOrigin}/projects/${p.next === 'fleet' ? '?open=fleet' : ''}#signin=${token}`, discardUrl: `${origin}/u/${unsubToken}/discard` }), headers: {} };
   }
   if (row.kind === 'webhook_paused') return { ...webhookPausedEmail({ origin, host: p.host, failures: p.failures, error: p.error, unsubUrl }), headers: {} };
   if (row.kind === 'project') {

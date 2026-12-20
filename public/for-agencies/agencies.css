@@ -1,0 +1,41 @@
+/* Row 6043: scriptsold.com/for-agencies. Big, bright, and readable in light and dark. */
+.agencies main { max-width: 1100px; margin: 0 auto; padding: 0 18px 40px; }
+.agencies .hero { margin: 24px -18px 30px; padding: 56px 28px 48px; border-radius: 0 0 28px 28px; color: #fff;
+  background: linear-gradient(120deg, #7c3aed 0%, #db2777 45%, #f97316 100%); }
+.agencies .eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; font-size: 0.85rem; margin: 0 0 8px; opacity: 0.92; }
+.agencies .hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.08; margin: 0 0 16px; max-width: 900px; color: #fff; }
+.agencies .lead { font-size: 1.2rem; max-width: 800px; line-height: 1.5; margin: 0 0 24px; }
+.agencies .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.agencies .cta { display: inline-block; background: #fde047; color: #1f1147; font-weight: 800; font-size: 1.15rem; padding: 14px 28px; border-radius: 999px; text-decoration: none; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
+.agencies .cta:hover, .agencies .cta:focus { background: #facc15; }
+.agencies .cta-ghost { display: inline-block; color: #fff; border: 2px solid rgba(255, 255, 255, 0.85); padding: 12px 22px; border-radius: 999px; text-decoration: none; font-weight: 700; }
+.agencies h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 36px 0 14px; }
+.agencies .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.agencies .card { border-radius: 18px; padding: 20px; color: #fff; }
+.agencies .card h3 { margin: 0 0 8px; color: #fff; }
+.agencies .c1 { background: #2563eb; }
+.agencies .c2 { background: #059669; }
+.agencies .c3 { background: #c026d3; }
+.agencies .ticks { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px 24px; }
+.agencies .ticks li { padding-left: 30px; position: relative; line-height: 1.45; }
+.agencies .ticks li::before { content: "\2714"; position: absolute; left: 0; top: 0; color: #db2777; font-weight: 800; }
+.agencies .sample { margin-top: 36px; border: 3px dashed #7c3aed; border-radius: 22px; padding: 22px; }
+.agencies .badge { display: inline-block; background: #7c3aed; color: #fff; font-weight: 800; letter-spacing: 0.06em; padding: 6px 12px; border-radius: 999px; margin: 0; }
+.agencies .sample h2 { margin-top: 12px; color: #7c3aed; }
+.agencies .totals { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 12px 0 18px; }
+.agencies .totals li { border-radius: 14px; padding: 12px; color: #fff; font-weight: 600; }
+.agencies .totals .n { display: block; font-size: 2rem; font-weight: 800; }
+.agencies .t0 { background: #dc2626; } .agencies .t1 { background: #ea580c; } .agencies .t2 { background: #b45309; }
+.agencies .t3 { background: #be123c; } .agencies .t4 { background: #7c3aed; } .agencies .t5 { background: #2563eb; }
+.agencies table.fleet { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.agencies table.fleet th, .agencies table.fleet td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); }
+.agencies table.fleet .num { text-align: center; }
+.agencies .score { display: inline-block; min-width: 2.6em; text-align: center; border-radius: 999px; padding: 2px 8px; color: #fff; font-weight: 800; }
+.agencies .sok { background: #059669; } .agencies .smid { background: #d97706; } .agencies .sbad { background: #dc2626; }
+.agencies .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+.agencies .top li, .agencies .timeline li { margin-bottom: 6px; }
+.agencies .timeline { list-style: none; padding: 0; }
+.agencies .timeline time, .agencies .top time { font-weight: 700; color: #db2777; margin-right: 4px; }
+.agencies .final { margin-top: 40px; text-align: center; padding: 36px 20px; border-radius: 22px; background: linear-gradient(120deg, #2563eb, #7c3aed); color: #fff; }
+.agencies .final h2 { margin-top: 0; color: #fff; }
+.agencies .foot { max-width: 1100px; margin: 0 auto; padding: 0 18px 30px; }

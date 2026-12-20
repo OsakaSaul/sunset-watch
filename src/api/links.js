@@ -55,14 +55,14 @@ export const PROJECTS_ORIGIN = 'https://scriptsold.com';
 export const linkOrigin = (ctx, request) => (request.headers.get('origin') === PROJECTS_ORIGIN ? PROJECTS_ORIGIN : null);
 // The one path both forms end in. A confirmed address gets a sign-in link (its list is never changed without signing
 // in, 3.6); anyone else who may be mailed gets a confirmation link. serviceIds null keeps a pending list as it is.
-async function startOrSignIn(ctx, email, serviceIds, origin = null) {
+async function startOrSignIn(ctx, email, serviceIds, origin = null, next = null) {
   // An address that unsubscribed may sign up again (a new, explicit request, with a new double opt-in).
   // One that said "this was not me", bounced or complained is never mailed.
   if (BLOCKS_EVERYTHING.includes(await suppressionReason(ctx, email))) return accepted(ctx, null);
   if ((await linkEmailsLast24h(ctx, email)) >= LINKS_PER_DAY) return accepted(ctx, null);
   const iso = nowIso(ctx);
   let sub = await ctx.db.prepare('SELECT * FROM subscribers WHERE email = ?').bind(email).first();
-  if (sub && sub.status === 'confirmed') return signinLink(ctx, sub, origin);
+  if (sub && sub.status === 'confirmed') return signinLink(ctx, sub, origin, next);
   if (sub && !['pending', 'unsubscribed'].includes(sub.status)) return accepted(ctx, null); // bounced or complained
   if (!sub) {
     const r = await ctx.db.prepare("INSERT INTO subscribers (email, status, created_at, pending_until) VALUES (?, 'pending', ?, ?) RETURNING id").bind(email, iso, plusDays(ctx, 7)).all();
@@ -74,14 +74,14 @@ async function startOrSignIn(ctx, email, serviceIds, origin = null) {
   const batch = [
     ctx.db.prepare("UPDATE subscribers SET status = 'pending', prev_status = NULL, unsubscribed_at = NULL, pending_until = ? WHERE id = ?").bind(plusDays(ctx, 7), sub.id),
     ...(keep ? [] : [ctx.db.prepare('DELETE FROM watches WHERE subscriber_id = ?').bind(sub.id), ...list.map((id) => ctx.db.prepare('INSERT INTO watches (subscriber_id, service_id, created_at) VALUES (?, ?, ?)').bind(sub.id, id, iso))]),
-    queueStatement(ctx, { subscriberId: sub.id, to: email, kind: 'confirm', payload: { tokenId, serviceIds: list, ...(origin ? { origin } : {}) } }),
+    queueStatement(ctx, { subscriberId: sub.id, to: email, kind: 'confirm', payload: { tokenId, serviceIds: list, ...(origin ? { origin } : {}), ...(next ? { next } : {}) } }),
   ];
   const out = await ctx.db.batch(batch);
   return accepted(ctx, out[out.length - 1].meta.last_row_id);
 }
-async function signinLink(ctx, sub, origin = null) {
+async function signinLink(ctx, sub, origin = null, next = null) {
   const tokenId = await newToken(ctx, sub.id, 'signin', plusMinutes(ctx, 15));
-  const id = await ctx.db.prepare("INSERT INTO outbox (subscriber_id, to_email, kind, payload_json, status, attempts, next_attempt_at, created_at) VALUES (?, ?, 'signin', ?, 'queued', 0, ?, ?)").bind(sub.id, sub.email, JSON.stringify({ tokenId, ...(origin ? { origin } : {}) }), nowIso(ctx), nowIso(ctx)).run();
+  const id = await ctx.db.prepare("INSERT INTO outbox (subscriber_id, to_email, kind, payload_json, status, attempts, next_attempt_at, created_at) VALUES (?, ?, 'signin', ?, 'queued', 0, ?, ?)").bind(sub.id, sub.email, JSON.stringify({ tokenId, ...(origin ? { origin } : {}), ...(next ? { next } : {}) }), nowIso(ctx), nowIso(ctx)).run();
   return accepted(ctx, id.meta.last_row_id);
 }
 
@@ -92,5 +92,7 @@ export async function signin(ctx, request) {
   if (pre.response) return pre.response;
   const email = normalizeEmail(pre.body.email);
   if (!email) return apiError(400, 'Enter a valid email address, for example name@example.com.');
-  return startOrSignIn(ctx, email, null, linkOrigin(ctx, request));
+  // Row 6043: "Start free" on /for-agencies asks for the Fleet report; the link in the email keeps that (?open=fleet).
+  const origin = linkOrigin(ctx, request);
+  return startOrSignIn(ctx, email, null, origin, origin && pre.body.next === 'fleet' ? 'fleet' : null);
 }

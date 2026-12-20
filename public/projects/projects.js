@@ -284,7 +284,9 @@ $('signin-form').addEventListener('submit', async (ev) => {
   const email = $('signin-email').value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('signin-result').textContent = 'Enter a valid email address, for example name@example.com.'; return; }
   $('signin-result').textContent = 'Sending...';
-  const r = await callApi(window, 'POST', `${API}/signin`, { email });
+  // Row 6043: "Start free" on /for-agencies: the link in the email opens the Fleet report after sign-up.
+  const next = new URLSearchParams(location.search).get('open') === 'fleet' ? 'fleet' : undefined;
+  const r = await callApi(window, 'POST', `${API}/signin`, next ? { email, next } : { email });
   $('signin-result').textContent = r.ok ? r.data.message : r.error;
 });
 for (const r of document.querySelectorAll('input[name="kind"]')) r.addEventListener('change', kindChanged);

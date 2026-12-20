@@ -34,3 +34,21 @@
 .overview th { font-weight: 600; }
 .risk-line { margin: 2px 0 6px; }
 #watch-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+/* Row 6043: the Fleet report drawer, the shared Fleet report page. */
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(760px, 100vw); overflow-y: auto; background: var(--bg, #fff); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0, 0, 0, 0.18); padding: 16px 20px 40px; z-index: 50; }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.drawer h3 { margin: 18px 0 6px; font-size: 1rem; }
+.fleet-totals { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 8px 0 12px; }
+.fleet-totals li { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 0.85rem; }
+.fleet-totals .n { font-weight: 700; font-size: 1.15rem; margin-right: 4px; }
+.fleet-top li, .fleet-timeline li { margin: 0 0 6px; font-size: 0.9rem; }
+.fleet-timeline { list-style: none; padding: 0; }
+.fleet-timeline time { font-variant-numeric: tabular-nums; font-weight: 600; margin-right: 6px; }
+.overview td.num, .overview th.num { text-align: right; }
+.fleet-tools { border-top: 1px solid var(--line); margin-top: 18px; }
+.brand-logo-preview { max-height: 48px; max-width: 200px; vertical-align: middle; margin-right: 10px; }
+.fleet-page main { max-width: 1000px; margin: 0 auto; padding: 0 16px 40px; }
+.fleet-head { padding-top: 20px; margin-bottom: 10px; }
+.fleet-logo { max-height: 72px; max-width: 260px; display: block; margin-bottom: 8px; }
+.fleet-company { font-weight: 700; font-size: 1.2rem; margin: 0; }
+.fleet-foot { margin-top: 28px; border-top: 1px solid var(--line); }
