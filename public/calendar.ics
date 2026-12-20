@@ -43,28 +43,6 @@ TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:office-365-connectors-teams@watch.scriptsold.com
-DTSTAMP:20261220T000000Z
-DTSTART;VALUE=DATE:20260522
-DTEND;VALUE=DATE:20260523
-SUMMARY:Office 365 Connectors in Microsoft Teams (incoming webhooks) shuts 
- down
-DESCRIPTION:Official notice: https://devblogs.microsoft.com/microsoft365dev
- /retirement-of-office-365-connectors-within-microsoft-teams/ (read 2026-12
- -20)\nReplacement: Workflows webhooks (Power Automate)\, https://devblogs.
- microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-m
- icrosoft-teams/\nDetails: https://watch.scriptsold.com/calendar/office-365
- -connectors-teams/
-URL:https://watch.scriptsold.com/calendar/office-365-connectors-teams/
-TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Office 365 Connectors in Microsoft Teams (incoming webhooks) sh
- uts down in 7 days
-TRIGGER:-P7D
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:azure-personalizer@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20260825
@@ -1119,6 +1097,24 @@ BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Firebase Cloud Messaging InstanceId server APIs shuts down in 7
   days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bing-maps-enterprise@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20280630
+DTEND;VALUE=DATE:20280701
+SUMMARY:Bing Maps for Enterprise shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/bingmaps/get
+ ting-started/ (read 2026-12-20)\nReplacement: Azure Maps\, https://learn.m
+ icrosoft.com/en-us/azure/azure-maps/\nDetails: https://watch.scriptsold.co
+ m/calendar/bing-maps-enterprise/
+URL:https://watch.scriptsold.com/calendar/bing-maps-enterprise/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Bing Maps for Enterprise shuts down in 7 days
 TRIGGER:-P7D
 END:VALARM
 END:VEVENT

@@ -131,8 +131,8 @@ test('home page: one line, the counts from the data, the search-or-paste field, 
     assert.ok(!row.includes('<a '), `${a.id}: no per-row links (Details and Source are in More)`);
   }
   const withPkg = reg.apis.filter((a) => a.packages).map((a) => a.name);
-  assert.equal(withPkg.length, 9);
-  assert.ok(html.includes(`recorded for 9 services only: ${withPkg.join(', ')}.`.replace(/&/g, '&amp;')));
+  assert.equal(withPkg.length, 20); // row 6022: 11 more SDK packages from vendor notices
+  assert.ok(html.includes(`recorded for 20 services only: ${withPkg.join(', ')}.`.replace(/&/g, '&amp;')));
   assert.match(html, /<p id="q-result" class="q-result" aria-live="polite" tabindex="-1">/);
   for (const gone of ['Where should the alerts go?', 'Already watching?', 'How it works', 'What is watched']) assert.ok(!html.includes(gone), `removed: ${gone}`);
 });

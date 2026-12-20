@@ -84,7 +84,7 @@ test('package names match the two services that record them, with the reason, an
   assert.deepEqual(rq.matches, [{ id: 'proxycurl', name: 'Proxycurl', reasons: ['package "proxycurl" on line 1'] }]);
   assert.deepEqual(analyse('{"dependencies":{"express":"4"}}', registry).matches, []);
   assert.deepEqual(analyse('requests\nflask\n', registry).matches, []);
-  assert.equal(registry.apis.filter((a) => a.packages).length, 9, 'the limit the page states');
+  assert.equal(registry.apis.filter((a) => a.packages).length, 20, 'the limit the page states');
   assert.deepEqual(matchPackages('package.json', [{ name: 'proxycurl', section: 'dependencies' }], [{ id: 'z', name: 'Z', packages: null }]), []);
 });
 
@@ -357,7 +357,7 @@ test('manage: the same table of every API; ticks are the list and each tick is s
   await boxFor(doc, 'proxycurl').dispatch('change');
   assert.deepEqual(JSON.parse(win.calls.at(-1).body), { remove: ['proxycurl'] });
   assert.match(doc.getElementById('sent-list').textContent, /2026-12-02: Proxycurl\. New end date/);
-  doc.getElementById('mq').value = 'bing';
+  doc.getElementById('mq').value = 'bing search';
   await doc.getElementById('mq').dispatch('input');
   assert.deepEqual(doc.querySelectorAll('tr[data-id]').filter((tr) => !tr.hidden).map((tr) => tr.getAttribute('data-id')), ['bing-search']);
 });

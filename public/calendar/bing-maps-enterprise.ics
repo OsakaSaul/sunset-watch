@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Bing Maps for Enterprise shutdown
+BEGIN:VEVENT
+UID:bing-maps-enterprise@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20280630
+DTEND;VALUE=DATE:20280701
+SUMMARY:Bing Maps for Enterprise shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/bingmaps/get
+ ting-started/ (read 2026-12-20)\nReplacement: Azure Maps\, https://learn.m
+ icrosoft.com/en-us/azure/azure-maps/\nDetails: https://watch.scriptsold.co
+ m/calendar/bing-maps-enterprise/
+URL:https://watch.scriptsold.com/calendar/bing-maps-enterprise/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Bing Maps for Enterprise shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

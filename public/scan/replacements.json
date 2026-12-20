@@ -1818,6 +1818,221 @@
     "effort_why": "the vendor's own next version; its guide maps the old calls",
     "checked": null
    }
+  ],
+  "aws-elastic-transcoder": [
+   {
+    "kind": "successor",
+    "name": "AWS Elemental MediaConvert",
+    "url": "https://aws.amazon.com/mediaconvert/",
+    "covers": "AWS's end-of-support notice points Elastic Transcoder users to MediaConvert. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "aws-iot-analytics": [],
+  "aws-iot-events": [],
+  "aws-lookout-for-vision": [],
+  "aws-qldb": [
+   {
+    "kind": "successor",
+    "name": "Amazon Aurora PostgreSQL",
+    "url": "https://aws.amazon.com/rds/aurora/",
+    "covers": "AWS's notice links its guide to migrate an Amazon QLDB ledger to Amazon Aurora PostgreSQL. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "aws-elemental-mediastore": [],
+  "aws-proton": [],
+  "aws-robomaker": [
+   {
+    "kind": "successor",
+    "name": "AWS Batch",
+    "url": "https://aws.amazon.com/batch/",
+    "covers": "AWS's notice points RoboMaker users to AWS Batch to run containerized simulations. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "aws-inspector-classic": [
+   {
+    "kind": "successor",
+    "name": "Amazon Inspector",
+    "url": "https://aws.amazon.com/inspector/",
+    "covers": "AWS's migration page encourages Inspector Classic users to migrate to the new Amazon Inspector. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "aws-pinpoint": [
+   {
+    "kind": "successor",
+    "name": "Amazon Connect outbound campaigns and Customer Profiles",
+    "url": "https://docs.aws.amazon.com/pinpoint/latest/userguide/migrate.html",
+    "covers": "AWS's migration page recommends Amazon Connect proactive engagement (outbound campaigns, Customer Profiles). Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "aws-iot-greengrass-v1": [
+   {
+    "kind": "successor",
+    "name": "AWS IoT Greengrass V2",
+    "url": "https://docs.aws.amazon.com/greengrass/v2/developerguide/what-is-iot-greengrass.html",
+    "covers": "AWS's notice links the guide to migrate from Greengrass Version 1 to V2. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "bing-maps-enterprise": [
+   {
+    "kind": "successor",
+    "name": "Azure Maps",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-maps/",
+    "covers": "Microsoft's notice tells Bing Maps for Enterprise customers to update to Azure Maps. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-cloud-services-classic": [
+   {
+    "kind": "successor",
+    "name": "Azure Cloud Services (extended support)",
+    "url": "https://learn.microsoft.com/en-us/azure/cloud-services-extended-support/overview",
+    "covers": "Microsoft's notice tells new deployments to use Cloud Services (extended support). Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azurerm-powershell": [
+   {
+    "kind": "successor",
+    "name": "Az PowerShell module",
+    "url": "https://learn.microsoft.com/en-us/powershell/azure/new-azureps-module-az",
+    "covers": "Microsoft's notice advises migrating from AzureRM to the Az PowerShell module. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "sharepoint-add-ins": [
+   {
+    "kind": "successor",
+    "name": "SharePoint Framework (SPFx)",
+    "url": "https://learn.microsoft.com/en-us/sharepoint/dev/spfx/sharepoint-framework-overview",
+    "covers": "Microsoft's notice says to use SPFx for user interface extensions and Microsoft Entra ID for authentication. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "dropbox-api-v1": [
+   {
+    "kind": "successor",
+    "name": "Dropbox API v2",
+    "url": "https://www.dropbox.com/developers/documentation/http/documentation",
+    "covers": "Dropbox's notice tells v1 integrations to migrate to v2. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "google-maps-kml-layer": [
+   {
+    "kind": "successor",
+    "name": "Data-driven styling for datasets",
+    "url": "https://developers.google.com/maps/documentation/javascript/dds-datasets/overview",
+    "covers": "Google's deprecation page says to upload KML data as a dataset and use data-driven styling. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "google-maps-js-api-v2": [
+   {
+    "kind": "successor",
+    "name": "Maps JavaScript API v3",
+    "url": "https://developers.google.com/maps/documentation/javascript/overview",
+    "covers": "Google's deprecation page says to migrate to the Maps JavaScript API v3. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "google-places-sdk-legacy": [
+   {
+    "kind": "successor",
+    "name": "Places SDK for Android and Places SDK for iOS (current)",
+    "url": "https://developers.google.com/maps/documentation/places/android-sdk/overview",
+    "covers": "Google's deprecation page says to update to the latest Places SDK for Android and iOS. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
   ]
  }
 }

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS RoboMaker: shut down 2025-09-10, and what replaces it | Graveyard</title>
+<meta name="description" content="AWS RoboMaker shut down on September 10, 2025. The official notice, what stops working, and replacement options with code."><link rel="canonical" href="https://watch.scriptsold.com/graveyard/aws-robomaker/">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/" title="Scriptsold home page" aria-label="Scriptsold: Scriptsold home page">Scriptsold</a> <span class="section">Sunset Watch</span></p>
+<nav aria-label="Main"><ul><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a></li></ul></nav>
+<div class="account">
+<span id="acct-out"><a href="/signin" id="open-signin" class="btn-quiet" title="Get a link by email that opens your list" aria-label="Sign in: Get a link by email that opens your list">Sign in</a> <a href="/signin" id="open-signup" class="btn" title="Get API shutdown alerts by email" aria-label="Sign up: Get API shutdown alerts by email">Sign up</a></span>
+<span id="acct-in" hidden><a href="/manage" id="acct-email" class="acct-email" title="See and change the APIs you watch" aria-label="Your list: See and change the APIs you watch">Your list</a> <button type="button" id="sign-out" class="btn-quiet" title="End this sign-in on this device" aria-label="Sign out: End this sign-in on this device">Sign out</button></span>
+</div>
+</div>
+</header>
+<main id="main-content">
+<h1>AWS RoboMaker</h1>
+<p class="status-line"><span class="st ended">Ended September 10, 2025</span> · <time class="d" datetime="2025-09-10">2025-09-10</time></p>
+<h2>What happened</h2>
+<p>AWS discontinued support for AWS RoboMaker on 10 September 2025 and points to AWS Batch for running containerized simulations. The documentation was taken down afterwards.</p>
+<blockquote>On September 10, 2025, AWS will discontinue support for AWS RoboMaker</blockquote>
+<p><a href="https://web.archive.org/web/20250721053013/https://docs.aws.amazon.com/robomaker/latest/dg/chapter-welcome.html" rel="noopener" title="An archived copy of AWS RoboMaker's notice" aria-label="Read the archived notice: An archived copy of AWS RoboMaker's notice">Read the archived notice</a> <span class="muted">(the original link no longer answers)</span></p>
+<h2>What stops working</h2>
+
+<p>Libraries: npm <code>@aws-sdk/client-robomaker</code>.</p>
+
+<h2>Replacement options</h2>
+<h3>Named in the notice: AWS Batch</h3>
+<p>AWS's notice points RoboMaker users to AWS Batch to run containerized simulations. Read on 2026-12-20. <a href="https://aws.amazon.com/batch/" rel="noopener" title="The replacement AWS RoboMaker's own notice names" aria-label="AWS Batch: The replacement AWS RoboMaker's own notice names">AWS Batch</a></p>
+
+<p class="actions"><a href="https://scriptsold.com/scan/" class="btn" title="Paste code or a dependency file and find calls to AWS RoboMaker" aria-label="Scan your code for AWS RoboMaker: Paste code or a dependency file and find calls to AWS RoboMaker">Scan your code for AWS RoboMaker</a> <a href="/#watch=aws-robomaker" class="btn-quiet" title="Get an email when AWS RoboMaker's notice or date changes" aria-label="Watch: Get an email when AWS RoboMaker's notice or date changes">Watch</a></p>
+<p class="muted"><a href="/graveyard/" title="The graveyard hub" aria-label="All dead and dying APIs: The graveyard hub">All dead and dying APIs</a> · <a href="/vendor/aws/" title="Amazon Web Services: retired and retiring APIs" aria-label="Every retired Amazon Web Services API: Amazon Web Services: retired and retiring APIs">Every retired Amazon Web Services API</a></p>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+<p><a href="/privacy" title="What Scriptsold stores and for how long" aria-label="Privacy: What Scriptsold stores and for how long">Privacy</a> · <a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a> · <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Scriptsold" aria-label="hello@scriptsold.com: Write to the person who runs Scriptsold">hello@scriptsold.com</a> · <a href="https://glama.ai/mcp/connectors/io.github.OsakaSaul/scriptsold" title="The Scriptsold MCP server on Glama, the directory of MCP servers" aria-label="Listed on Glama: The Scriptsold MCP server on Glama, the directory of MCP servers">Listed on Glama</a></p>
+</footer>
+<dialog id="dlg-signup" class="dlg" aria-labelledby="dlg-signup-h">
+<form id="signup-form" class="dlg-form" novalidate>
+<h2 id="dlg-signup-h">Sign up</h2>
+<p class="muted" id="signup-intro">We email you a link. Open it to confirm, then choose the APIs to watch. No password.</p>
+<div class="field"><label for="signup-email">Email address</label>
+<input type="email" id="signup-email" name="signup-email" autocomplete="email" inputmode="email" required title="Where we send the confirmation link and the alerts" aria-label="Email address: Where we send the confirmation link and the alerts" aria-describedby="signup-error">
+<p class="error" id="signup-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signup-send" class="btn" title="Where we send the confirmation link and the alerts" aria-label="Send me a link: Where we send the confirmation link and the alerts">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signup" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signup-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<dialog id="dlg-signin" class="dlg" aria-labelledby="dlg-signin-h">
+<form id="signin-form" class="dlg-form" novalidate>
+<h2 id="dlg-signin-h">Sign in</h2>
+<p class="muted" id="signin-intro">We email you a link that opens your list. No password. No account yet? The link signs you up.</p>
+<div class="field"><label for="signin-email">Email address</label>
+<input type="email" id="signin-email" name="signin-email" autocomplete="email" inputmode="email" required title="The address you signed up with" aria-label="Email address: The address you signed up with" aria-describedby="signin-error">
+<p class="error" id="signin-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signin-send" class="btn" title="The address you signed up with" aria-label="Send me a link: The address you signed up with">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signin" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signin-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<script type="module" src="/header.js"></script>
+</body>
+</html>

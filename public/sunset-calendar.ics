@@ -5,6 +5,18 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 X-WR-CALNAME:API sunsets (Scriptsold graveyard)
 BEGIN:VEVENT
+UID:graveyard-bing-maps-enterprise@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20280630
+DTEND;VALUE=DATE:20280701
+SUMMARY:Bing Maps for Enterprise: shutdown date
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/bingmaps/get
+ ting-started/\nDetails: https://watch.scriptsold.com/graveyard/bing-maps-e
+ nterprise/
+URL:https://watch.scriptsold.com/graveyard/bing-maps-enterprise/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:graveyard-fcm-device-groups@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20270929
@@ -172,6 +184,19 @@ URL:https://watch.scriptsold.com/graveyard/google-custom-search/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:graveyard-aws-pinpoint@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20261030
+DTEND;VALUE=DATE:20261031
+SUMMARY:Amazon Pinpoint (console\, campaigns\, journeys\, segments and anal
+ ytics): shut down
+DESCRIPTION:Official notice: https://docs.aws.amazon.com/pinpoint/latest/us
+ erguide/welcome.html\nDetails: https://watch.scriptsold.com/graveyard/aws-
+ pinpoint/
+URL:https://watch.scriptsold.com/graveyard/aws-pinpoint/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:graveyard-reversecontact-legacy@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20261013
@@ -180,6 +205,18 @@ SUMMARY:Reverse Contact legacy person routes: shut down
 DESCRIPTION:Official notice: https://docs.reversecontact.com/changes\nDetai
  ls: https://watch.scriptsold.com/graveyard/reversecontact-legacy/
 URL:https://watch.scriptsold.com/graveyard/reversecontact-legacy/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-aws-iot-greengrass-v1@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20261007
+DTEND;VALUE=DATE:20261008
+SUMMARY:AWS IoT Greengrass Version 1: shut down
+DESCRIPTION:Official notice: https://docs.aws.amazon.com/greengrass/v1/deve
+ loperguide/what-is-gg.html\nDetails: https://watch.scriptsold.com/graveyar
+ d/aws-iot-greengrass-v1/
+URL:https://watch.scriptsold.com/graveyard/aws-iot-greengrass-v1/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -220,6 +257,19 @@ URL:https://watch.scriptsold.com/graveyard/azure-maps-render-v1/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:graveyard-azure-monitor-data-collector-api@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20260914
+DTEND;VALUE=DATE:20260915
+SUMMARY:Azure Monitor HTTP Data Collector API: shut down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
+ sions/azure/azure-monitor/logs/data-collector-api\nDetails: https://watch.
+ scriptsold.com/graveyard/azure-monitor-data-collector-api/
+URL:https://watch.scriptsold.com/graveyard/azure-monitor-data-collector-api
+ /
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:graveyard-azure-computer-vision-v1-v3-1@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20260913
@@ -244,6 +294,31 @@ URL:https://watch.scriptsold.com/graveyard/azure-form-recognizer-v2-0/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:graveyard-office-365-connectors-teams@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20260522
+DTEND;VALUE=DATE:20260523
+SUMMARY:Office 365 Connectors in Microsoft Teams (incoming webhooks): shut 
+ down
+DESCRIPTION:Official notice: https://devblogs.microsoft.com/microsoft365dev
+ /retirement-of-office-365-connectors-within-microsoft-teams/\nDetails: htt
+ ps://watch.scriptsold.com/graveyard/office-365-connectors-teams/
+URL:https://watch.scriptsold.com/graveyard/office-365-connectors-teams/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-aws-inspector-classic@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20260520
+DTEND;VALUE=DATE:20260521
+SUMMARY:Amazon Inspector Classic: shut down
+DESCRIPTION:Official notice: https://docs.aws.amazon.com/inspector/v1/userg
+ uide/inspector_introduction.html\nDetails: https://watch.scriptsold.com/gr
+ aveyard/aws-inspector-classic/
+URL:https://watch.scriptsold.com/graveyard/aws-inspector-classic/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:graveyard-azure-metrics-advisor@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20260518
@@ -253,6 +328,29 @@ DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
  sions/azure/ai-services/metrics-advisor/overview\nDetails: https://watch.s
  criptsold.com/graveyard/azure-metrics-advisor/
 URL:https://watch.scriptsold.com/graveyard/azure-metrics-advisor/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-google-maps-kml-layer@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20260430
+DTEND;VALUE=DATE:20260501
+SUMMARY:Maps JavaScript API KML Layer (KmlLayer): shut down
+DESCRIPTION:Official notice: https://developers.google.com/maps/deprecation
+ s\nDetails: https://watch.scriptsold.com/graveyard/google-maps-kml-layer/
+URL:https://watch.scriptsold.com/graveyard/google-maps-kml-layer/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-sharepoint-add-ins@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20260402
+DTEND;VALUE=DATE:20260403
+SUMMARY:SharePoint Add-ins (SharePoint Online): shut down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/sharepoint/d
+ ev/sp-add-ins/retirement-announcement-for-add-ins\nDetails: https://watch.
+ scriptsold.com/graveyard/sharepoint-add-ins/
+URL:https://watch.scriptsold.com/graveyard/sharepoint-add-ins/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -316,6 +414,18 @@ URL:https://watch.scriptsold.com/graveyard/gh-actions-macos-13/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:graveyard-aws-elastic-transcoder@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20251113
+DTEND;VALUE=DATE:20251114
+SUMMARY:Amazon Elastic Transcoder: shut down
+DESCRIPTION:Official notice: https://docs.aws.amazon.com/elastictranscoder/
+ latest/developerguide/introduction.html\nDetails: https://watch.scriptsold
+ .com/graveyard/aws-elastic-transcoder/
+URL:https://watch.scriptsold.com/graveyard/aws-elastic-transcoder/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:graveyard-slack-files-upload@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20251112
@@ -337,6 +447,18 @@ DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/lifecycle/en
  d-of-support/end-of-support-2025\nDetails: https://watch.scriptsold.com/gr
  aveyard/log-analytics-legacy-alert-api/
 URL:https://watch.scriptsold.com/graveyard/log-analytics-legacy-alert-api/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-aws-robomaker@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20250910
+DTEND;VALUE=DATE:20250911
+SUMMARY:AWS RoboMaker: shut down
+DESCRIPTION:Official notice: https://docs.aws.amazon.com/robomaker/latest/d
+ g/chapter-welcome.html\nDetails: https://watch.scriptsold.com/graveyard/aw
+ s-robomaker/
+URL:https://watch.scriptsold.com/graveyard/aws-robomaker/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -373,6 +495,18 @@ DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/lifecycle/an
  nouncements/bing-search-api-retirement\nDetails: https://watch.scriptsold.
  com/graveyard/bing-search/
 URL:https://watch.scriptsold.com/graveyard/bing-search/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-aws-qldb@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20250731
+DTEND;VALUE=DATE:20250801
+SUMMARY:Amazon Quantum Ledger Database (QLDB): shut down
+DESCRIPTION:Official notice: https://docs.aws.amazon.com/qldb/latest/develo
+ perguide/what-is.html\nDetails: https://watch.scriptsold.com/graveyard/aws
+ -qldb/
+URL:https://watch.scriptsold.com/graveyard/aws-qldb/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -548,6 +682,18 @@ URL:https://watch.scriptsold.com/graveyard/opencensus-ext-azure/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:graveyard-azure-cloud-services-classic@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20240901
+DTEND;VALUE=DATE:20240902
+SUMMARY:Azure Cloud Services (classic): shut down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
+ sions/azure/cloud-services/cloud-services-choose-me\nDetails: https://watc
+ h.scriptsold.com/graveyard/azure-cloud-services-classic/
+URL:https://watch.scriptsold.com/graveyard/azure-cloud-services-classic/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:graveyard-azure-ml-studio-classic@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20240831
@@ -647,6 +793,18 @@ URL:https://watch.scriptsold.com/graveyard/azure-data-lake-storage-gen1/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:graveyard-azurerm-powershell@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20240229
+DTEND;VALUE=DATE:20240301
+SUMMARY:AzureRM PowerShell module: shut down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/powershell/a
+ zure/azurerm-retirement-overview\nDetails: https://watch.scriptsold.com/gr
+ aveyard/azurerm-powershell/
+URL:https://watch.scriptsold.com/graveyard/azurerm-powershell/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:graveyard-adal@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20230630
@@ -731,6 +889,17 @@ URL:https://watch.scriptsold.com/graveyard/skype-for-business-online/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:graveyard-google-maps-js-api-v2@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20210526
+DTEND;VALUE=DATE:20210527
+SUMMARY:Maps JavaScript API v2: shut down
+DESCRIPTION:Official notice: https://developers.google.com/maps/deprecation
+ s\nDetails: https://watch.scriptsold.com/graveyard/google-maps-js-api-v2/
+URL:https://watch.scriptsold.com/graveyard/google-maps-js-api-v2/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:graveyard-microsoft-translator-v2@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20210524
@@ -802,6 +971,19 @@ URL:https://watch.scriptsold.com/graveyard/google-fusion-tables/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:graveyard-google-places-sdk-legacy@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20190729
+DTEND;VALUE=DATE:20190730
+SUMMARY:Places SDK for Android and iOS (pre-2019) and Place Picker: shut do
+ wn
+DESCRIPTION:Official notice: https://developers.google.com/maps/deprecation
+ s\nDetails: https://watch.scriptsold.com/graveyard/google-places-sdk-legac
+ y/
+URL:https://watch.scriptsold.com/graveyard/google-places-sdk-legacy/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:graveyard-bitbucket-api-v1@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20190429
@@ -833,6 +1015,17 @@ SUMMARY:X API v1.1 legacy Direct Message endpoints: shut down
 DESCRIPTION:Official notice: https://docs.x.com/changelog\nDetails: https:/
  /watch.scriptsold.com/graveyard/x-v11-legacy-dm/
 URL:https://watch.scriptsold.com/graveyard/x-v11-legacy-dm/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-dropbox-api-v1@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20170928
+DTEND;VALUE=DATE:20170929
+SUMMARY:Dropbox API v1: shut down
+DESCRIPTION:Official notice: https://dropbox.tech/developers/api-v1-shutdow
+ n-details\nDetails: https://watch.scriptsold.com/graveyard/dropbox-api-v1/
+URL:https://watch.scriptsold.com/graveyard/dropbox-api-v1/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT

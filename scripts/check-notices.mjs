@@ -24,7 +24,10 @@ for (const a of reg.apis) {
     status = r.status;
   } catch { status = 0; }
   const entry = { url, status, live: status >= 200 && status < 300 };
-  if (!entry.live) {
+  // Row 6022: a source that is itself a Wayback Machine copy is the archived copy. The archive answers this script's HTTP
+  // client with 429 at times; that says nothing about the notice, so it must not hold the page back.
+  if (!entry.live && /^https:\/\/web\.archive\.org\/web\/\d{8,14}\//.test(url)) entry.archived = url;
+  if (!entry.live && !entry.archived) {
     try {
       const w = await (await fetch(`https://archive.org/wayback/available?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(20000) })).json();
       const snap = w.archived_snapshots?.closest;

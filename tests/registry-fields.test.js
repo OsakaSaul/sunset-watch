@@ -14,11 +14,11 @@ const withEntry = (id, change) => {
   return validateRegistry(r, { today: TODAY }).problems.map((p) => `${p.id}: ${p.problem}`).join('\n');
 };
 
-test('the real registry has 99 entries and passes every rule, with one warning', () => {
+test('the real registry has 118 entries and passes every rule, with one warning', () => {
   const { problems, warnings } = validateRegistry(real, { today: TODAY });
   assert.deepEqual(problems, []);
-  assert.equal(real.apis.length, 99);
-  assert.deepEqual(warnings.map((w) => w.id), ['lusha-person-v2', 'azure-qna-maker', 'azure-luis', 'azure-anomaly-detector', 'azure-personalizer', 'office-365-connectors-teams']); // announced dates passed, shutdown not confirmed: held off the graveyard
+  assert.equal(real.apis.length, 118); // row 6022: 19 more vendor-notice entries
+  assert.deepEqual(warnings.map((w) => w.id), ['lusha-person-v2', 'azure-qna-maker', 'azure-luis', 'azure-anomaly-detector', 'azure-personalizer']); // row 6022: Office 365 Connectors confirmed retired; announced dates passed, shutdown not confirmed: held off the graveyard
 });
 
 test('every announced shutdown carries its notice facts: official source, what breaks, steps, a replacement', () => {
@@ -34,7 +34,7 @@ test('every announced shutdown carries its notice facts: official source, what b
 
 test('an entry added with an override says why, and the reason is kept', () => {
   const overridden = real.apis.filter((a) => a.source.override_reason);
-  assert.deepEqual(overridden.map((a) => a.id).sort(), ['fcm-device-groups', 'fcm-instanceid-server-apis', 'google-container-registry', 'google-fusion-tables', 'newrelic-rest-v2-deployments', 'sheerid-static-tokens']);
+  assert.deepEqual(overridden.map((a) => a.id).sort(), ['aws-elastic-transcoder', 'aws-elemental-mediastore', 'aws-inspector-classic', 'aws-iot-analytics', 'aws-iot-events', 'aws-lookout-for-vision', 'aws-proton', 'aws-qldb', 'aws-robomaker', 'fcm-device-groups', 'fcm-instanceid-server-apis', 'google-container-registry', 'google-fusion-tables', 'newrelic-rest-v2-deployments', 'sheerid-static-tokens']);
   for (const a of overridden) assert.ok(a.source.override_reason.length >= 40, a.id);
   for (const a of overridden.filter((x) => ['newrelic-rest-v2-deployments', 'sheerid-static-tokens'].includes(x.id))) assert.match(a.source.override_reason, /rendered copy of the page on 2026-12-01/);
 });

@@ -34,6 +34,21 @@ export const VENDORS = {
   'newrelic-rest-v2-deployments': ['newrelic-deployments-api', 'New Relic deployments API'], 'google-secops-legacy-apis': ['google-secops-legacy-apis', 'Google SecOps legacy APIs'],
 };
 
+// Row 6022: vendor hubs at /vendor/<slug>/, one per vendor with at least 3 tracked entries: what ended, what is coming
+// (the vendor's own dated entries, also in the Sunset Calendar), and what is tracked but held back, with the reason.
+export const VENDOR_HUBS = [
+  ['microsoft', 'Microsoft', /^(azure|microsoft|outlook|skype|office-365|bing-|adal$|app-insights|log-analytics|opencensus-ext-azure|visual-studio-app-center|sharepoint|azurerm)/],
+  ['aws', 'Amazon Web Services', /^aws-/],
+  ['google', 'Google', /^(google-|ua-|firebase-|fcm-|bigquery-|dataplex-)/],
+  ['github', 'GitHub', /^(gh-actions|github)-/],
+  ['meta', 'Meta (Facebook and Instagram)', /^(facebook|instagram)-/],
+  ['x', 'X (Twitter)', /^x-v11-/],
+];
+export const VENDOR_HUB_MIN = 3;
+export const vendorHubOf = (id) => VENDOR_HUBS.find(([, , re]) => re.test(id)) || null;
+const hubFile = (slug) => `vendor/${slug}/index.html`;
+export const hubHref = (slug) => `/vendor/${slug}/`;
+
 // -> { published: [entry], held: [{ api, reason }] }
 export function selectEntries(full, browser, checks, todayIso) {
   const published = [];
@@ -179,11 +194,11 @@ ${breaksSection(e)}
 ${replacementSection(e, links, guides, Boolean(e.vendorPage))}
 ${codeSection(e)}
 <p class="actions">${link(SCAN_URL, `Scan your code for ${a.name}`, `Paste code or a dependency file and find calls to ${a.name}`, 'class="btn"')} ${link(`/#watch=${a.id}`, 'Watch', `Get an email when ${a.name}'s notice or date changes`, 'class="btn-quiet"')}</p>
-<p class="muted">${link('/graveyard/', 'All dead and dying APIs', 'The graveyard hub')}${e.vendorPage ? ` · ${link(vendorHref(e.vendor[0]), `${e.vendor[1]} alternative`, `Replacement options for ${e.vendor[1]}`)}` : ''}</p>`;
+<p class="muted">${link('/graveyard/', 'All dead and dying APIs', 'The graveyard hub')}${e.hub ? ` · ${link(hubHref(e.hub[0]), `Every retired ${e.hub[1]} API`, `${e.hub[1]}: retired and retiring APIs`)}` : ''}${e.vendorPage ? ` · ${link(vendorHref(e.vendor[0]), `${e.vendor[1]} alternative`, `Replacement options for ${e.vendor[1]}`)}` : ''}</p>`;
   return shell({ title: `${a.name}: ${a.status === 'ended' ? 'shut down' : 'shutting down'} ${a.date}, and what replaces it | Graveyard`, description: `${a.name} ${a.status === 'ended' ? 'shut down on' : 'shuts down on'} ${longDate(a.date)}. The official notice, what stops working, and replacement options with code.`, heading: `${a.name}`, body });
 }
 
-function hubPage(sel, checkedOn) {
+function hubPage(sel, checkedOn, hubs = []) {
   const { published, held } = sel;
   const rows = published.map((e) => `<tr><td>${link(pageHref(e.api.id), e.api.name, `${e.api.name}: notice, what breaks, replacement`)}</td><td><span class="st ${esc(e.api.status)}">${e.api.status === 'ended' ? 'ended' : 'ends'}</span></td><td>${dateTag(e.api)}</td><td>${[e.api.successor ? esc(e.api.successor.name) : '', e.mapped.length ? 'FoxAPIs' : ''].filter(Boolean).join(', ')}</td></tr>`).join('\n');
   // the old LinkedIn APIs are tracked but not named on these pages (copy rule: no data-source names)
@@ -193,6 +208,8 @@ function hubPage(sel, checkedOn) {
 <div class="table-wrap"><table><caption class="vh">Dead and dying APIs</caption><thead><tr><th scope="col">API</th><th scope="col">Status</th><th scope="col">Date</th><th scope="col">Replacement</th></tr></thead><tbody>
 ${rows}
 </tbody></table></div>
+${hubs.length ? `<h2>By vendor</h2>
+<ul class="compact">${hubs.map((h) => `<li>${link(hubHref(h.slug), `${h.name}`, `Every retired and retiring ${h.name} API tracked here`)}: ${h.published} with a page${h.held ? `, ${h.held} more recorded` : ''}</li>`).join('')}</ul>` : ''}
 <h2>Also recorded, no page yet</h2>
 <p>These are tracked but do not meet the bar for their own page yet.</p>
 <ul class="compact">
@@ -211,6 +228,31 @@ ${replacementSection(e, links, guides)}`).join('\n');
 ${items}
 <p class="actions">${link(SCAN_URL, `Scan your code for ${vendorName}`, 'Paste code or a dependency file', 'class="btn"')}</p>`;
   return shell({ title: `${vendorName} alternative: what replaces it`, description: `Replacement options for ${vendorName}, from its official notice, with the fields each one returns.`, heading: `${vendorName} alternative`, body });
+}
+
+function vendorHubPage(slug, name, published, held, checkedOn) {
+  const ended = published.filter((e) => e.api.status === 'ended');
+  const coming = published.filter((e) => e.api.status !== 'ended').sort((x, y) => x.api.date.localeCompare(y.api.date));
+  const row = (e) => `<tr><td>${link(pageHref(e.api.id), e.api.name, `${e.api.name}: notice, what breaks, replacement`)}</td><td>${dateTag(e.api)}</td><td>${e.api.successor ? esc(e.api.successor.name) : e.mapped.length ? 'FoxAPIs' : ''}</td></tr>`;
+  const table = (cap, list) => `<div class="table-wrap"><table><caption class="vh">${esc(cap)}</caption><thead><tr><th scope="col">API</th><th scope="col">Date</th><th scope="col">Replacement</th></tr></thead><tbody>
+${list.map(row).join('\n')}
+</tbody></table></div>`;
+  const heldRows = held.map((h) => `<li>${link(`/service/${h.api.id}/`, h.api.name, `${h.api.name}: status and source`)}${h.api.date ? ` (${h.api.status === 'ended' ? 'ended' : 'date'} ${dateTag(h.api)})` : ''}: ${esc(h.reason)}.</li>`).join('\n');
+  const total = published.length + held.length;
+  const body = `<p class="sub">${total} ${esc(name)} APIs, SDKs and services tracked here: ${ended.length} ended, ${coming.length} with an end date still ahead${held.length ? `, ${held.length} recorded without a page yet` : ''}. Each comes from ${esc(name)}'s own notice; notice links last checked ${dateTag({ date: checkedOn })}.</p>
+${coming.length ? `<h2>Coming up</h2>
+<p>These dates are also in the ${link('/sunset-calendar.ics', 'Sunset Calendar', 'Subscribe to the end dates in any calendar app')} (${link('/sunset-calendar.rss', 'feed', 'An RSS feed of the graveyard pages')}).</p>
+${table(`${name}: end dates ahead`, coming)}` : ''}
+${ended.length ? `<h2>Ended</h2>
+${table(`${name}: ended`, ended)}` : ''}
+${held.length ? `<h2>Recorded, no page yet</h2>
+<p>Tracked and detected in scans, but without the date, the confirmation or the named replacement a page needs.</p>
+<ul class="compact">
+${heldRows}
+</ul>` : ''}
+<p class="actions">${link(SCAN_URL, `Scan your code for retired ${name} APIs`, 'Paste code or a dependency file', 'class="btn"')}</p>
+<p class="muted">${link('/graveyard/', 'All dead and dying APIs', 'The graveyard hub')}</p>`;
+  return shell({ title: `${name}: retired and retiring APIs, dates and replacements`, description: `${total} ${name} APIs and services that ended or have an end date, each with the official notice, the date and the replacement ${name} names.`, heading: `${name}: retired and retiring APIs`, body });
 }
 
 function vevent(e, stamp) {
@@ -251,9 +293,19 @@ export function graveyardAssets(browser) {
   // A vendor page only where it adds something: field-by-field replacement detail (a FoxAPIs mapping).
   const withDetail = new Set([...byVendor].filter(([, es]) => es.some((x) => x.mapped.length)).map(([k]) => k));
   for (const e of sel.published) e.vendorPage = withDetail.has(e.vendor[0]);
-  const files = { 'graveyard/index.html': hubPage(sel, checks.checked_on), 'sunset-calendar.ics': sunsetIcs(sel.published, checks.checked_on), 'sunset-calendar.rss': sunsetRss(sel.published, checks.checked_on) };
-  for (const e of sel.published) files[pageFile(e.api.id)] = entryPage(e, links, guides);
+  const files = { 'sunset-calendar.ics': sunsetIcs(sel.published, checks.checked_on), 'sunset-calendar.rss': sunsetRss(sel.published, checks.checked_on) };
   for (const [slug, entries] of byVendor) if (withDetail.has(slug)) files[vendorFile(slug)] = vendorPage(slug, entries[0].vendor[1], entries, links, guides);
+  const hubs = [];
+  for (const [slug, name] of VENDOR_HUBS) {
+    const pub = sel.published.filter((e) => vendorHubOf(e.api.id)?.[0] === slug);
+    const hld = sel.held.filter((h) => vendorHubOf(h.api.id)?.[0] === slug);
+    if (pub.length + hld.length < VENDOR_HUB_MIN || !pub.length) continue;
+    files[hubFile(slug)] = vendorHubPage(slug, name, pub, hld, checks.checked_on);
+    hubs.push({ slug, name, published: pub.length, held: hld.length });
+  }
+  for (const e of sel.published) { const h = vendorHubOf(e.api.id); e.hub = h && hubs.some((x) => x.slug === h[0]) ? h : null; }
+  files['graveyard/index.html'] = hubPage(sel, checks.checked_on, hubs);
+  for (const e of sel.published) files[pageFile(e.api.id)] = entryPage(e, links, guides);
   const pages = Object.keys(files).filter((f) => f.endsWith('.html'));
-  return { files, pages, published: sel.published.map((e) => e.api.id), held: sel.held.map((h) => ({ id: h.api.id, reason: h.reason })) };
+  return { files, pages, hubs, published: sel.published.map((e) => e.api.id), held: sel.held.map((h) => ({ id: h.api.id, reason: h.reason })) };
 }

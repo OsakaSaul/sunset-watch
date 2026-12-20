@@ -2988,15 +2988,23 @@ export const REGISTRY = {
     {
       "id": "office-365-connectors-teams",
       "name": "Office 365 Connectors in Microsoft Teams (incoming webhooks)",
-      "status": "scheduled",
+      "status": "ended",
       "date": "2026-05-22",
-      "summary": "Microsoft scheduled the retirement of Office 365 Connectors in Teams for 18 to 22 May 2026. After that, posts to connector webhook URLs no longer arrive in channels.",
+      "summary": "Microsoft disabled Office 365 Connectors in Microsoft Teams in a rollout that completed on 22 May 2026; connector webhooks no longer function and Workflows (Power Automate) webhooks replace them.",
       "source": {
         "url": "https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/",
         "read_on": "2026-12-20",
         "official": true
       },
-      "quote": "After these dates, Office 365 Connectors will no longer function.",
+      "quote": "we are now proceeding with the retirement",
+      "breaks": [
+        "POST requests to webhook.office.com connector URLs stop posting messages to Teams channels."
+      ],
+      "steps": [
+        "Find every webhook.office.com URL in your code and settings.",
+        "Create a Workflows (Power Automate) webhook for each channel.",
+        "Change the URL in each sender and check the message format still renders."
+      ],
       "successor": {
         "name": "Workflows webhooks (Power Automate)",
         "url": "https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/",
@@ -3007,13 +3015,19 @@ export const REGISTRY = {
       ],
       "requirePath": false,
       "endpoints": [],
-      "breaks": [
-        "POST requests to webhook.office.com connector URLs stop posting messages to Teams channels."
-      ],
-      "steps": [
-        "Find every webhook.office.com URL in your code and settings.",
-        "Create a Workflows (Power Automate) webhook for each channel.",
-        "Change the URL in each sender and check the message format still renders."
+      "history": [
+        {
+          "status": "scheduled",
+          "date": "2026-05-22",
+          "summary": "Microsoft scheduled the retirement of Office 365 Connectors in Teams for 18 to 22 May 2026. After that, posts to connector webhook URLs no longer arrive in channels.",
+          "source": {
+            "url": "https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/",
+            "read_on": "2026-12-20",
+            "official": true
+          },
+          "quote": "After these dates, Office 365 Connectors will no longer function.",
+          "replaced_on": "2026-12-20"
+        }
       ]
     },
     {
@@ -3231,8 +3245,9 @@ export const REGISTRY = {
     {
       "id": "azure-monitor-data-collector-api",
       "name": "Azure Monitor HTTP Data Collector API",
-      "status": "moved",
-      "summary": "Microsoft says support ended for the legacy HTTP Data Collector API on 14 September 2026, although ingestion continues to function, and tells users to migrate to the Logs Ingestion API.",
+      "status": "ended",
+      "date": "2026-09-14",
+      "summary": "Microsoft ended support for the legacy Azure Monitor HTTP Data Collector API on 14 September 2026; ingestion still works for now, and Microsoft moves users to the Logs ingestion API.",
       "source": {
         "url": "https://learn.microsoft.com/en-us/previous-versions/azure/azure-monitor/logs/data-collector-api",
         "read_on": "2026-12-20",
@@ -3257,6 +3272,20 @@ export const REGISTRY = {
           "pathPattern": "^/api/logs$",
           "mapping": null,
           "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
+        }
+      ],
+      "history": [
+        {
+          "status": "moved",
+          "date": null,
+          "summary": "Microsoft says support ended for the legacy HTTP Data Collector API on 14 September 2026, although ingestion continues to function, and tells users to migrate to the Logs Ingestion API.",
+          "source": {
+            "url": "https://learn.microsoft.com/en-us/previous-versions/azure/azure-monitor/logs/data-collector-api",
+            "read_on": "2026-12-20",
+            "official": true
+          },
+          "quote": "Support ended for the legacy Data Collector API September 14, 2026",
+          "replaced_on": "2026-12-20"
         }
       ]
     },
@@ -4149,7 +4178,586 @@ export const REGISTRY = {
       ],
       "requirePath": false,
       "endpoints": []
+    },
+    {
+      "id": "aws-elastic-transcoder",
+      "name": "Amazon Elastic Transcoder",
+      "status": "ended",
+      "date": "2025-11-13",
+      "summary": "AWS discontinued support for Amazon Elastic Transcoder on 13 November 2025; its console and resources are no longer reachable, and AWS points to AWS Elemental MediaConvert. The documentation was taken down afterwards.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/elastictranscoder/latest/developerguide/introduction.html",
+        "read_on": "2026-12-20",
+        "official": true,
+        "override_reason": "The page was taken down after the service ended (HTTP 404 on 2026-12-20). The quote was read in the Wayback Machine copy of 2025-08-29, fetched with curl, because the archive refuses this tool's HTTP client."
+      },
+      "quote": "On November 13, 2025, AWS will discontinue support for Amazon Elastic Transcoder",
+      "successor": {
+        "name": "AWS Elemental MediaConvert",
+        "url": "https://aws.amazon.com/mediaconvert/",
+        "note": "AWS's end-of-support notice points Elastic Transcoder users to MediaConvert. Read on 2026-12-20."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "require\\(['\"]@aws-sdk/client-elastic-transcoder['\"/]",
+        "from\\s+['\"]@aws-sdk/client-elastic-transcoder['\"/]",
+        "client\\(\\s*['\"]elastictranscoder['\"]",
+        "aws-sdk/clients/elastictranscoder['\"]"
+      ],
+      "packages": {
+        "npm": [
+          "@aws-sdk/client-elastic-transcoder"
+        ]
+      },
+      "endpoints": []
+    },
+    {
+      "id": "aws-iot-analytics",
+      "name": "AWS IoT Analytics",
+      "status": "ended",
+      "date": "2025-12-15",
+      "summary": "AWS ended support for AWS IoT Analytics on 15 December 2025; its console and resources are no longer reachable. AWS maps its features to other AWS services but names no single replacement.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/iotanalytics/latest/userguide/welcome.html",
+        "read_on": "2026-12-20",
+        "official": true,
+        "override_reason": "The page was taken down after the service ended (HTTP 404 on 2026-12-20). The quote was read in the Wayback Machine copy of 2025-12-03, fetched with curl, because the archive refuses this tool's HTTP client."
+      },
+      "quote": "On December 15, 2025, AWS will end support for AWS IoT Analytics",
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "require\\(['\"]@aws-sdk/client-iotanalytics['\"/]",
+        "from\\s+['\"]@aws-sdk/client-iotanalytics['\"/]",
+        "client\\(\\s*['\"]iotanalytics['\"]",
+        "aws-sdk/clients/iotanalytics['\"]"
+      ],
+      "packages": {
+        "npm": [
+          "@aws-sdk/client-iotanalytics"
+        ]
+      },
+      "endpoints": []
+    },
+    {
+      "id": "aws-iot-events",
+      "name": "AWS IoT Events",
+      "status": "ended",
+      "date": "2026-05-20",
+      "summary": "AWS ended support for AWS IoT Events on 20 May 2026; its console and resources are no longer reachable.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/iotevents/latest/developerguide/what-is-iotevents.html",
+        "read_on": "2026-12-20",
+        "official": true,
+        "override_reason": "The page was taken down after the service ended (HTTP 404 on 2026-12-20). The quote was read in the Wayback Machine copy of 2026-04-12, fetched with curl, because the archive refuses this tool's HTTP client."
+      },
+      "quote": "On May 20, 2026, AWS will end support for AWS IoT Events",
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "require\\(['\"]@aws-sdk/client-iot-events['\"/]",
+        "from\\s+['\"]@aws-sdk/client-iot-events['\"/]",
+        "client\\(\\s*['\"]iotevents['\"]",
+        "aws-sdk/clients/iotevents['\"]"
+      ],
+      "packages": {
+        "npm": [
+          "@aws-sdk/client-iot-events"
+        ]
+      },
+      "endpoints": []
+    },
+    {
+      "id": "aws-lookout-for-vision",
+      "name": "Amazon Lookout for Vision",
+      "status": "ended",
+      "date": "2025-10-31",
+      "summary": "AWS discontinued support for Amazon Lookout for Vision on 31 October 2025; its console and resources are no longer reachable.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/lookout-for-vision/latest/developer-guide/what-is.html",
+        "read_on": "2026-12-20",
+        "official": true,
+        "override_reason": "The page was taken down after the service ended (HTTP 404 on 2026-12-20). The quote was read in the Wayback Machine copy of 2025-09-05, fetched with curl, because the archive refuses this tool's HTTP client."
+      },
+      "quote": "On October 31, 2025, AWS will discontinue support for Amazon Lookout for Vision",
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "require\\(['\"]@aws-sdk/client-lookoutvision['\"/]",
+        "from\\s+['\"]@aws-sdk/client-lookoutvision['\"/]",
+        "client\\(\\s*['\"]lookoutvision['\"]",
+        "aws-sdk/clients/lookoutvision['\"]"
+      ],
+      "packages": {
+        "npm": [
+          "@aws-sdk/client-lookoutvision"
+        ]
+      },
+      "endpoints": []
+    },
+    {
+      "id": "aws-qldb",
+      "name": "Amazon Quantum Ledger Database (QLDB)",
+      "status": "ended",
+      "date": "2025-07-31",
+      "summary": "AWS ended support for Amazon QLDB on 31 July 2025 and documents moving a QLDB ledger to Amazon Aurora PostgreSQL. The documentation was taken down afterwards.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/qldb/latest/developerguide/what-is.html",
+        "read_on": "2026-12-20",
+        "official": true,
+        "override_reason": "The page was taken down after the service ended (HTTP 404 on 2026-12-20). The quote was read in the Wayback Machine copy of 2025-06-17, fetched with curl, because the archive refuses this tool's HTTP client."
+      },
+      "quote": "Existing customers will be able to use Amazon QLDB until end of support on 07/31/2025",
+      "successor": {
+        "name": "Amazon Aurora PostgreSQL",
+        "url": "https://aws.amazon.com/rds/aurora/",
+        "note": "AWS's notice links its guide to migrate an Amazon QLDB ledger to Amazon Aurora PostgreSQL. Read on 2026-12-20."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "require\\(['\"]@aws-sdk/client-qldb['\"/]",
+        "from\\s+['\"]@aws-sdk/client-qldb['\"/]",
+        "['\"]@aws-sdk/client-qldb-session['\"/]",
+        "['\"]amazon-qldb-driver-nodejs['\"/]",
+        "client\\(\\s*['\"]qldb(-session)?['\"]",
+        "\\bpyqldb\\b"
+      ],
+      "packages": {
+        "npm": [
+          "@aws-sdk/client-qldb",
+          "@aws-sdk/client-qldb-session",
+          "amazon-qldb-driver-nodejs"
+        ],
+        "pypi": [
+          "pyqldb"
+        ]
+      },
+      "endpoints": []
+    },
+    {
+      "id": "aws-elemental-mediastore",
+      "name": "AWS Elemental MediaStore",
+      "status": "ended",
+      "date": "2025-11-13",
+      "summary": "AWS discontinued support for AWS Elemental MediaStore on 13 November 2025; its console and resources are no longer reachable.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/mediastore/latest/ug/what-is.html",
+        "read_on": "2026-12-20",
+        "official": true,
+        "override_reason": "The page was taken down after the service ended (HTTP 404 on 2026-12-20). The quote was read in the Wayback Machine copy of 2025-05-01, fetched with curl, because the archive refuses this tool's HTTP client."
+      },
+      "quote": "On November 13, 2025, AWS will discontinue support for AWS Elemental MediaStore",
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "require\\(['\"]@aws-sdk/client-mediastore['\"/]",
+        "from\\s+['\"]@aws-sdk/client-mediastore['\"/]",
+        "client\\(\\s*['\"]mediastore['\"]",
+        "aws-sdk/clients/mediastore['\"]"
+      ],
+      "packages": {
+        "npm": [
+          "@aws-sdk/client-mediastore"
+        ]
+      },
+      "endpoints": []
+    },
+    {
+      "id": "aws-proton",
+      "name": "AWS Proton",
+      "status": "ended",
+      "date": "2026-10-07",
+      "summary": "AWS ended support for AWS Proton on 7 October 2026; its console and resources are no longer reachable, while infrastructure it deployed stays in place.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/proton/latest/userguide/Welcome.html",
+        "read_on": "2026-12-20",
+        "official": true,
+        "override_reason": "The page was taken down after the service ended (HTTP 404 on 2026-12-20). The quote was read in the Wayback Machine copy of 2026-08-28, fetched with curl, because the archive refuses this tool's HTTP client."
+      },
+      "quote": "On October 7, 2026, AWS will end support for AWS Proton",
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "require\\(['\"]@aws-sdk/client-proton['\"/]",
+        "from\\s+['\"]@aws-sdk/client-proton['\"/]",
+        "client\\(\\s*['\"]proton['\"]",
+        "aws-sdk/clients/proton['\"]"
+      ],
+      "packages": {
+        "npm": [
+          "@aws-sdk/client-proton"
+        ]
+      },
+      "endpoints": []
+    },
+    {
+      "id": "aws-robomaker",
+      "name": "AWS RoboMaker",
+      "status": "ended",
+      "date": "2025-09-10",
+      "summary": "AWS discontinued support for AWS RoboMaker on 10 September 2025 and points to AWS Batch for running containerized simulations. The documentation was taken down afterwards.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/robomaker/latest/dg/chapter-welcome.html",
+        "read_on": "2026-12-20",
+        "official": true,
+        "override_reason": "The page was taken down after the service ended (HTTP 404 on 2026-12-20). The quote was read in the Wayback Machine copy of 2025-07-21, fetched with curl, because the archive refuses this tool's HTTP client."
+      },
+      "quote": "On September 10, 2025, AWS will discontinue support for AWS RoboMaker",
+      "successor": {
+        "name": "AWS Batch",
+        "url": "https://aws.amazon.com/batch/",
+        "note": "AWS's notice points RoboMaker users to AWS Batch to run containerized simulations. Read on 2026-12-20."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "require\\(['\"]@aws-sdk/client-robomaker['\"/]",
+        "from\\s+['\"]@aws-sdk/client-robomaker['\"/]",
+        "client\\(\\s*['\"]robomaker['\"]",
+        "aws-sdk/clients/robomaker['\"]"
+      ],
+      "packages": {
+        "npm": [
+          "@aws-sdk/client-robomaker"
+        ]
+      },
+      "endpoints": []
+    },
+    {
+      "id": "aws-inspector-classic",
+      "name": "Amazon Inspector Classic",
+      "status": "ended",
+      "date": "2026-05-20",
+      "summary": "AWS ended support for Amazon Inspector Classic on 20 May 2026 and moves its users to the new Amazon Inspector. The documentation was taken down afterwards.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/inspector/v1/userguide/inspector_introduction.html",
+        "read_on": "2026-12-20",
+        "official": true,
+        "override_reason": "The page was taken down after the service ended (HTTP 404 on 2026-12-20). The quote was read in the Wayback Machine copy of 2026-03-30, fetched with curl, because the archive refuses this tool's HTTP client."
+      },
+      "quote": "On May 20, 2026, AWS will end support for Amazon Inspector Classic",
+      "successor": {
+        "name": "Amazon Inspector",
+        "url": "https://aws.amazon.com/inspector/",
+        "note": "AWS's migration page encourages Inspector Classic users to migrate to the new Amazon Inspector. Read on 2026-12-20."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "client\\(\\s*['\"]inspector['\"]",
+        "aws-sdk/clients/inspector['\"]",
+        "require\\(['\"]@aws-sdk/client-inspector['\"/]",
+        "from\\s+['\"]@aws-sdk/client-inspector['\"/]"
+      ],
+      "packages": {
+        "npm": [
+          "@aws-sdk/client-inspector"
+        ]
+      },
+      "endpoints": []
+    },
+    {
+      "id": "aws-pinpoint",
+      "name": "Amazon Pinpoint (console, campaigns, journeys, segments and analytics)",
+      "status": "ended",
+      "date": "2026-10-30",
+      "summary": "AWS ended support for Amazon Pinpoint on 30 October 2026: its console, endpoints, segments, campaigns, journeys and analytics are no longer reachable. The SMS, voice, push, OTP and phone-validate APIs are not affected. AWS recommends Amazon Connect for engagement.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/pinpoint/latest/userguide/welcome.html",
+        "read_on": "2026-12-20",
+        "official": true
+      },
+      "quote": "On October 30, 2026, AWS ended support for Amazon Pinpoint",
+      "successor": {
+        "name": "Amazon Connect outbound campaigns and Customer Profiles",
+        "url": "https://docs.aws.amazon.com/pinpoint/latest/userguide/migrate.html",
+        "note": "AWS's migration page recommends Amazon Connect proactive engagement (outbound campaigns, Customer Profiles). Read on 2026-12-20."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "(Create|Update|Get|Delete)(Campaign|Journey|Segment)Command",
+        "\\.(createCampaign|createJourney|createSegment|getCampaign|getJourney|getSegment)\\(",
+        "client\\(\\s*['\"]pinpoint['\"]\\)\\.(create|get|update|delete)_(campaign|journey|segment)"
+      ],
+      "endpoints": []
+    },
+    {
+      "id": "aws-iot-greengrass-v1",
+      "name": "AWS IoT Greengrass Version 1",
+      "status": "ended",
+      "date": "2026-10-07",
+      "summary": "AWS ended support for AWS IoT Greengrass Version 1 on 7 October 2026; its API operations and resources are no longer available. AWS moves users to Greengrass V2.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/greengrass/v1/developerguide/what-is-gg.html",
+        "read_on": "2026-12-20",
+        "official": true
+      },
+      "quote": "On October 7, 2026, AWS ended support for AWS IoT Greengrass Version 1",
+      "successor": {
+        "name": "AWS IoT Greengrass V2",
+        "url": "https://docs.aws.amazon.com/greengrass/v2/developerguide/what-is-iot-greengrass.html",
+        "note": "AWS's notice links the guide to migrate from Greengrass Version 1 to V2. Read on 2026-12-20."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "require\\(['\"]@aws-sdk/client-greengrass['\"/]",
+        "from\\s+['\"]@aws-sdk/client-greengrass['\"/]",
+        "client\\(\\s*['\"]greengrass['\"]",
+        "greengrasssdk",
+        "aws-greengrass-core-sdk"
+      ],
+      "packages": {
+        "npm": [
+          "@aws-sdk/client-greengrass",
+          "aws-greengrass-core-sdk"
+        ],
+        "pypi": [
+          "greengrasssdk"
+        ]
+      },
+      "endpoints": []
+    },
+    {
+      "id": "bing-maps-enterprise",
+      "name": "Bing Maps for Enterprise",
+      "status": "scheduled",
+      "date": "2028-06-30",
+      "summary": "Microsoft has deprecated Bing Maps for Enterprise and already retired it for free (Basic) accounts; Enterprise accounts can use it until 30 June 2028 and must move to Azure Maps by then.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/bingmaps/getting-started/",
+        "read_on": "2026-12-20",
+        "official": true
+      },
+      "quote": "Enterprise account customers can continue to use Bing Maps for Enterprise services until June 30th, 2028",
+      "breaks": [
+        "Bing Maps for Enterprise REST calls to dev.virtualearth.net and the Bing Maps web control stop being served to Enterprise accounts after 30 June 2028; free (Basic) accounts are already cut off."
+      ],
+      "steps": [
+        "Find every call to dev.virtualearth.net and every page that loads the Bing Maps control (bing.com/api/maps/mapcontrol).",
+        "Create an Azure Maps account and move each call to its Azure Maps equivalent (geocoding, routing, map tiles, the web control).",
+        "Check the results against your own data before 30 June 2028."
+      ],
+      "successor": {
+        "name": "Azure Maps",
+        "url": "https://learn.microsoft.com/en-us/azure/azure-maps/",
+        "note": "Microsoft's notice tells Bing Maps for Enterprise customers to update to Azure Maps. Read on 2026-12-20."
+      },
+      "hosts": [
+        "dev.virtualearth.net",
+        "spatial.virtualearth.net",
+        "t.ssl.ak.dynamic.tiles.virtualearth.net"
+      ],
+      "requirePath": false,
+      "sdk": [
+        "bing\\.com/api/maps/mapcontrol",
+        "Microsoft\\.Maps\\.Map\\("
+      ],
+      "endpoints": []
+    },
+    {
+      "id": "azure-cloud-services-classic",
+      "name": "Azure Cloud Services (classic)",
+      "status": "ended",
+      "date": "2024-09-01",
+      "summary": "Microsoft deprecated Azure Cloud Services (classic) for all customers on 1 September 2024 and began stopping running deployments from October 2024; Cloud Services (extended support) replaces it.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/previous-versions/azure/cloud-services/cloud-services-choose-me",
+        "read_on": "2026-12-20",
+        "official": true
+      },
+      "quote": "Cloud Services (classic) is now deprecated for all customers as of September 1st, 2024",
+      "successor": {
+        "name": "Azure Cloud Services (extended support)",
+        "url": "https://learn.microsoft.com/en-us/azure/cloud-services-extended-support/overview",
+        "note": "Microsoft's notice tells new deployments to use Cloud Services (extended support). Read on 2026-12-20."
+      },
+      "hosts": [
+        "management.core.windows.net"
+      ],
+      "requirePath": false,
+      "sdk": [
+        "Microsoft\\.WindowsAzure\\.Management\\.Compute",
+        "azure-servicemanagement-legacy",
+        "ServiceManagementService\\("
+      ],
+      "packages": {
+        "pypi": [
+          "azure-servicemanagement-legacy"
+        ]
+      },
+      "endpoints": []
+    },
+    {
+      "id": "azurerm-powershell",
+      "name": "AzureRM PowerShell module",
+      "status": "ended",
+      "date": "2024-02-29",
+      "summary": "Microsoft deprecated the AzureRM PowerShell module on 29 February 2024; it is no longer maintained or supported, and Microsoft moves users to the Az module.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/powershell/azure/azurerm-retirement-overview",
+        "read_on": "2026-12-20",
+        "official": true
+      },
+      "quote": "The AzureRM PowerShell module has been officially deprecated as of February 29, 2024",
+      "successor": {
+        "name": "Az PowerShell module",
+        "url": "https://learn.microsoft.com/en-us/powershell/azure/new-azureps-module-az",
+        "note": "Microsoft's notice advises migrating from AzureRM to the Az PowerShell module. Read on 2026-12-20."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "(Install|Import)-Module\\s+(-Name\\s+)?AzureRM\\b",
+        "\\b(Login|Connect)-AzureRmAccount\\b",
+        "\\b(Get|New|Set|Remove)-AzureRm[A-Z]\\w*"
+      ],
+      "endpoints": []
+    },
+    {
+      "id": "sharepoint-add-ins",
+      "name": "SharePoint Add-ins (SharePoint Online)",
+      "status": "ended",
+      "date": "2026-04-02",
+      "summary": "SharePoint Add-ins reached end of life in SharePoint Online on 2 April 2026; SharePoint-hosted and provider-hosted add-ins no longer work there. Microsoft points to SPFx and Microsoft Entra ID. SharePoint REST, CSOM and JSOM are not retired.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/retirement-announcement-for-add-ins",
+        "read_on": "2026-12-20",
+        "official": true
+      },
+      "quote": "SharePoint Add-ins reached end of life in SharePoint Online on April 2, 2026",
+      "successor": {
+        "name": "SharePoint Framework (SPFx)",
+        "url": "https://learn.microsoft.com/en-us/sharepoint/dev/spfx/sharepoint-framework-overview",
+        "note": "Microsoft's notice says to use SPFx for user interface extensions and Microsoft Entra ID for authentication. Read on 2026-12-20."
+      },
+      "hosts": [
+        "accounts.accesscontrol.windows.net"
+      ],
+      "requirePath": false,
+      "sdk": [
+        "SP\\.RequestExecutor",
+        "TokenHelper\\.(GetS2SAccessToken|GetAppOnlyAccessToken|GetClientContextWith)",
+        "SharePointContextProvider",
+        "_layouts/15/appregnew\\.aspx"
+      ],
+      "endpoints": []
+    },
+    {
+      "id": "dropbox-api-v1",
+      "name": "Dropbox API v1",
+      "status": "ended",
+      "date": "2017-09-28",
+      "summary": "Dropbox retired API v1 on 28 September 2017; its endpoints answer 400 with the error v1_retired. API v2 replaces it.",
+      "source": {
+        "url": "https://dropbox.tech/developers/api-v1-shutdown-details",
+        "read_on": "2026-12-20",
+        "official": true
+      },
+      "quote": "API v1 is being retired on Thursday, September 28th, 2017",
+      "successor": {
+        "name": "Dropbox API v2",
+        "url": "https://www.dropbox.com/developers/documentation/http/documentation",
+        "note": "Dropbox's notice tells v1 integrations to migrate to v2. Read on 2026-12-20."
+      },
+      "hosts": [
+        "api.dropbox.com",
+        "api-content.dropbox.com",
+        "content.dropboxapi.com",
+        "api-notify.dropbox.com"
+      ],
+      "requirePath": true,
+      "endpoints": [
+        {
+          "id": "v1",
+          "name": "any v1 endpoint",
+          "method": "GET",
+          "oldPath": "/1/account/info",
+          "pathPattern": "^/1/",
+          "mapping": null,
+          "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
+        }
+      ]
+    },
+    {
+      "id": "google-maps-kml-layer",
+      "name": "Maps JavaScript API KML Layer (KmlLayer)",
+      "status": "ended",
+      "date": "2026-04-30",
+      "summary": "Google deprecated the KmlLayer in the Maps JavaScript API on 30 April 2026 and it is no longer available; Google points to data-driven styling for datasets, or third-party KML libraries.",
+      "source": {
+        "url": "https://developers.google.com/maps/deprecations",
+        "read_on": "2026-12-20",
+        "official": true
+      },
+      "quote": "The KmlLayer functionality in the Maps JavaScript API is no longer available",
+      "successor": {
+        "name": "Data-driven styling for datasets",
+        "url": "https://developers.google.com/maps/documentation/javascript/dds-datasets/overview",
+        "note": "Google's deprecation page says to upload KML data as a dataset and use data-driven styling. Read on 2026-12-20."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "google\\.maps\\.KmlLayer\\b"
+      ],
+      "endpoints": []
+    },
+    {
+      "id": "google-maps-js-api-v2",
+      "name": "Maps JavaScript API v2",
+      "status": "ended",
+      "date": "2021-05-26",
+      "summary": "Google turned off version 2 of the Maps JavaScript API on 26 May 2021; v2 maps stop working and return JavaScript errors. The Maps JavaScript API v3 replaces it.",
+      "source": {
+        "url": "https://developers.google.com/maps/deprecations",
+        "read_on": "2026-12-20",
+        "official": true
+      },
+      "quote": "Version 2 of the Maps JavaScript API is no longer available as of May 26, 2021",
+      "successor": {
+        "name": "Maps JavaScript API v3",
+        "url": "https://developers.google.com/maps/documentation/javascript/overview",
+        "note": "Google's deprecation page says to migrate to the Maps JavaScript API v3. Read on 2026-12-20."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "maps\\.google(apis)?\\.com/maps\\?file=api",
+        "new\\s+GMap2\\(",
+        "GBrowserIsCompatible\\("
+      ],
+      "endpoints": []
+    },
+    {
+      "id": "google-places-sdk-legacy",
+      "name": "Places SDK for Android and iOS (pre-2019) and Place Picker",
+      "status": "ended",
+      "date": "2019-07-29",
+      "summary": "Google turned off the old Places SDKs for Android and iOS and the Place Picker on 29 July 2019; the upgraded Places SDKs replace them.",
+      "source": {
+        "url": "https://developers.google.com/maps/deprecations",
+        "read_on": "2026-12-20",
+        "official": true
+      },
+      "quote": "The Place Picker is no longer available as of July 29, 2019",
+      "successor": {
+        "name": "Places SDK for Android and Places SDK for iOS (current)",
+        "url": "https://developers.google.com/maps/documentation/places/android-sdk/overview",
+        "note": "Google's deprecation page says to update to the latest Places SDK for Android and iOS. Read on 2026-12-20."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "com\\.google\\.android\\.gms:play-services-places",
+        "PlacePicker\\.IntentBuilder",
+        "GMSPlacePicker\\b"
+      ],
+      "endpoints": []
     }
   ]
 };
-export const REGISTRY_REV = "d49e583771ca415855b3a2e656b671fb0a9f6f00bc273c3ee9bd4df56711951a";
+export const REGISTRY_REV = "66ba98dec7d69110fd289c15b74bddbf93edf4405f7f780755b355dadf820c6a";

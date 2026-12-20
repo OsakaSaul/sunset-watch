@@ -22,13 +22,6 @@
       <description>Microsoft announced that Language Understanding (LUIS) is fully retired on 31 March 2026, and asks owners of LUIS apps to move them to conversational language understanding.</description>
     </item>
     <item>
-      <title>Office 365 Connectors in Microsoft Teams (incoming webhooks) shuts down on May 22, 2026</title>
-      <link>https://watch.scriptsold.com/calendar/office-365-connectors-teams/</link>
-      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/office-365-connectors-teams/</guid>
-      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Microsoft scheduled the retirement of Office 365 Connectors in Teams for 18 to 22 May 2026. After that, posts to connector webhook URLs no longer arrive in channels.</description>
-    </item>
-    <item>
       <title>Azure AI Personalizer shuts down on August 25, 2026</title>
       <link>https://watch.scriptsold.com/calendar/azure-personalizer/</link>
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/azure-personalizer/</guid>
@@ -433,6 +426,13 @@
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/fcm-instanceid-server-apis/</guid>
       <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
       <description>Google deprecated the Firebase Cloud Messaging InstanceId server APIs and will decommission them on 29 September 2027. New users cannot onboard them after 1 January 2027.</description>
+    </item>
+    <item>
+      <title>Bing Maps for Enterprise shuts down on June 30, 2028</title>
+      <link>https://watch.scriptsold.com/calendar/bing-maps-enterprise/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/bing-maps-enterprise/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Microsoft has deprecated Bing Maps for Enterprise and already retired it for free (Basic) accounts; Enterprise accounts can use it until 30 June 2028 and must move to Azure Maps by then.</description>
     </item>
   </channel>
 </rss>

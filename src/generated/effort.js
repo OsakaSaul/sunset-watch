@@ -801,5 +801,122 @@ export const EFFORT = {
       "effort_why": "the vendor's own next version; its guide maps the old calls",
       "missing": []
     }
+  ],
+  "aws-elastic-transcoder": [
+    {
+      "name": "AWS Elemental MediaConvert",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "aws-iot-analytics": [],
+  "aws-iot-events": [],
+  "aws-lookout-for-vision": [],
+  "aws-qldb": [
+    {
+      "name": "Amazon Aurora PostgreSQL",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "aws-elemental-mediastore": [],
+  "aws-proton": [],
+  "aws-robomaker": [
+    {
+      "name": "AWS Batch",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "aws-inspector-classic": [
+    {
+      "name": "Amazon Inspector",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "aws-pinpoint": [
+    {
+      "name": "Amazon Connect outbound campaigns and Customer Profiles",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "aws-iot-greengrass-v1": [
+    {
+      "name": "AWS IoT Greengrass V2",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "bing-maps-enterprise": [
+    {
+      "name": "Azure Maps",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-cloud-services-classic": [
+    {
+      "name": "Azure Cloud Services (extended support)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azurerm-powershell": [
+    {
+      "name": "Az PowerShell module",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "sharepoint-add-ins": [
+    {
+      "name": "SharePoint Framework (SPFx)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "dropbox-api-v1": [
+    {
+      "name": "Dropbox API v2",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "google-maps-kml-layer": [
+    {
+      "name": "Data-driven styling for datasets",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "google-maps-js-api-v2": [
+    {
+      "name": "Maps JavaScript API v3",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "google-places-sdk-legacy": [
+    {
+      "name": "Places SDK for Android and Places SDK for iOS (current)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
   ]
 };
