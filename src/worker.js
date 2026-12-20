@@ -27,6 +27,7 @@ import { githubEnv, fixitEnv, setupDone, setupPage } from './lib/github-setup.js
 import { apiError, json } from './lib/http.js';
 import { formLimiter } from './lib/limits.js';
 import { runTick } from './jobs/tick.js';
+import { repoFiles } from './api/repo-files.js';   // row 6046
 import { logInsertErrors } from './lib/db-log.js';
 
 export function makeCtx(env, execCtx) {
@@ -56,14 +57,17 @@ const routes = {
   'POST /scan/api/site': siteScan,
   // Row 5894: known vulnerabilities (OSV.dev + CISA KEV) for exact package versions; names and versions only.
   'POST /scan/api/vulns': scanVulns,
+  // Row 6046: a public Bitbucket repository's files for the Scan page (read from Bitbucket's archive in memory; not stored).
+  'GET /scan/api/repo-files': repoFiles,
   // Row 5973: the Chrome extension's lookup (library names and versions only; open to any origin).
   'POST /scan/api/libs': libsCheck,
   'OPTIONS /scan/api/libs': libsCheck,
 };
 
 // Row 5894: the Scan page may read a public GitHub repository in the browser (file list from api.github.com, files from
-// raw.githubusercontent.com), so its pages allow those two hosts; row 5896 adds api.foxapis.com for the one free run of a replacement. Same policy as public/_headers /scan/*.
-const SCAN_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.foxapis.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+// raw.githubusercontent.com), so its pages allow those two hosts; row 6046: gitlab.com (row 6032's GitLab reader was
+// blocked here) and dev.azure.com (Azure DevOps); row 5896 adds api.foxapis.com for the one free run of a replacement. Same policy as public/_headers /scan/*.
+const SCAN_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://gitlab.com https://dev.azure.com https://api.foxapis.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 const REPO_PATH = /^\/repo\/([A-Za-z0-9_.-]{1,100})\/([A-Za-z0-9_.-]{1,100})\/?$/;
 
 // scriptsold.com/repo/<owner>/<repo>: the Scan page, which scans that repository on load. A share link, not indexed.

@@ -4,7 +4,7 @@
 //   runtime   a runtime or framework version pinned in a dependency file     ended | scheduled | ok | unknown
 //   package   a package and version from a dependency file                   deprecated | behind | ok | unknown
 //   library   a library, server or CMS version a website shows               ended | scheduled | deprecated | vulnerable | behind | ok | unknown
-// Nothing here stores code: a repository is read from GitHub's or GitLab's archive in memory, the same way as the badge, and only
+// Nothing here stores code: a repository is read from its host's archive in memory (GitHub, GitLab, Bitbucket, Azure DevOps), the same way as the badge, and only
 // dependency names and versions and the API ids found are kept in the result.
 import { behindMajor, cycleFor, get, lookupPackage, runtimeStatus } from '../api/scan-check.js';
 import { upgradeLine } from './successor.js';
@@ -14,7 +14,9 @@ import { scanTarball } from '../../guard/lib/tar-scan.js';
 import { makeData } from '../../guard/lib/core.js';
 import { FOXAPIS_LINKS } from '../generated/foxapis-links.js';
 import { kindOf, parseManifest } from '../../public/scan/manifests.js';
-import { archiveUrl, ignoreFileUrl, isGitLabTarget, repoHostName } from './repo-host.js';   // row 6032: GitHub or GitLab
+import { archiveIsZip, archiveUrl, ignoreFileUrl, isGitHubTarget, repoHostName } from './repo-host.js';   // rows 6032, 6046: GitHub, GitLab, Bitbucket, Azure DevOps
+import { tarFromFiles, unzip } from '../../cli/archive.js';
+import { COLLECT } from '../../guard/lib/tar-scan.js';
 
 export const ATTENTION = new Set(['ended', 'scheduled', 'moved', 'deprecated', 'vulnerable']);
 export const STATUS_ORDER = ['ended', 'scheduled', 'vulnerable', 'deprecated', 'moved', 'behind', 'unknown', 'ok'];
@@ -121,16 +123,61 @@ async function readRepository(ctx, target) {
   const host = repoHostName(target);
   let ignoreText = null;
   try {
-    const ig = await ctx.fetch(ignoreFileUrl(target), { headers: UA, signal: AbortSignal.timeout(5000) });
+    const ig = await ctx.fetch(ignoreFileUrl(target), { headers: UA, ...(archiveIsZip(target) ? { redirect: 'manual' } : {}), signal: AbortSignal.timeout(5000) });
     if (ig.ok) ignoreText = (await ig.text()).slice(0, 20000); else await ig.body?.cancel().catch(() => {});
   } catch { /* none */ }
   let res;
-  try { res = await ctx.fetch(archiveUrl(target), { headers: UA, signal: AbortSignal.timeout(15000) }); } catch { return { error: `${host} did not answer. The next check tries again.` }; }
-  if ([401, 403, 404, 451].includes(res.status)) { await res.body?.cancel().catch(() => {}); return { error: 'The repository is not found or not public.' }; }
+  try { res = await fetchArchive(ctx, archiveUrl(target), archiveIsZip(target)); } catch { return { error: `${host} did not answer. The next check tries again.` }; }
+  // Row 6046: Azure DevOps answers a repository that is not public with a redirect to its sign-in page (not followed)
+  if ([401, 403, 404, 451].includes(res.status) || (res.status >= 300 && res.status < 400)) { await res.body?.cancel().catch(() => {}); return { error: 'The repository is not found or not public.' }; }
+  if (res.status === 429) { await res.body?.cancel().catch(() => {}); return { error: `${host} asked us to slow down. The next check tries again.` }; }
   if (!res.ok || !res.body) { await res.body?.cancel().catch(() => {}); return { error: `${host} did not answer. The next check tries again.` }; }
   if (Number(res.headers.get('content-length') || 0) > MAX_DOWNLOAD) { await res.body.cancel().catch(() => {}); return { error: 'The repository is too large to check here.' }; }
-  const out = await scanTarball(res.body, guardData(ctx.registry), { today: new Date(ctx.now()).toISOString().slice(0, 10), ignoreText, collect: isManifestPath });
+  let body = res.body;
+  if (archiveIsZip(target)) {
+    const zip = await readCapped(res.body, MAX_DOWNLOAD);
+    if (!zip) return { error: 'The repository is too large to check here.' };
+    body = await zipAsTarGz(zip);
+    if (!body) return { error: 'The repository is not found or not public.' };
+  }
+  const out = await scanTarball(body, guardData(ctx.registry), { today: new Date(ctx.now()).toISOString().slice(0, 10), ignoreText, collect: isManifestPath });
   return { out };
+}
+
+// Row 6046: an archive download that waits once when the host says slow down (429, Retry-After up to 10 s; anonymous
+// limits on Bitbucket and Azure DevOps are low), and never follows a redirect to a sign-in page.
+async function fetchArchive(ctx, url, manual) {
+  const get = () => ctx.fetch(url, { headers: UA, ...(manual ? { redirect: 'manual' } : {}), signal: AbortSignal.timeout(15000) });
+  const res = await get();
+  if (res.status !== 429) return res;
+  await res.body?.cancel().catch(() => {});
+  const wait = Math.min(10, Math.max(1, Number(res.headers.get('retry-after')) || 5));
+  await new Promise((r) => setTimeout(r, wait * 1000));
+  return get();
+}
+async function readCapped(stream, max) {
+  const reader = stream.getReader();
+  const parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.length;
+    if (n > max) { await reader.cancel().catch(() => {}); return null; }
+    parts.push(value);
+  }
+  const out = new Uint8Array(n);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+const inflateRaw = async (bytes) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+// An Azure DevOps zip -> the gzipped tar stream scanTarball reads. Files over the collect size are left out unread (the
+// scanner would skip them too), so a large repository does not fill the Worker's memory. null when it is not a zip.
+export async function zipAsTarGz(zip) {
+  let files;
+  try { ({ files } = await unzip(zip, inflateRaw, { keep: (path, size) => size <= COLLECT.fileBytes && !/(^|\/)(node_modules|vendor|\.git)\//.test(path), maxBytes: 40 * 1024 * 1024 })); } catch { return null; }
+  return new Blob([tarFromFiles(files)]).stream().pipeThrough(new CompressionStream('gzip'));
 }
 
 // -> { result } or { error }. prev is the project's previous result (or null).
@@ -154,7 +201,7 @@ export async function checkProject(ctx, project, prev) {
     notes.push(`Read ${r.url}: ${r.assets_read} of ${r.assets_seen} scripts and stylesheets.`);
   } else if (project.kind === 'repo') {
     const [owner, repo] = String(project.target).split('/');
-    if (!isGitLabTarget(project.target) && !validName(owner || '', repo || '')) return { error: 'That is not a GitHub repository name.' };
+    if (isGitHubTarget(project.target) && !validName(owner || '', repo || '')) return { error: 'That is not a GitHub repository name.' };
     const got = await readRepository(ctx, project.target);
     if (got.error) return { error: got.error };
     const { out } = got;

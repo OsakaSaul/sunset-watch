@@ -9,7 +9,7 @@ import { callApi, loadJson } from '/scan/lib/api.js';
 import { parseManifest } from './manifests.js';
 import { dependencyResults } from './deps-ui.js';
 import { websiteResults } from './site-ui.js';
-import { parseRepoUrl, readRepo, blobUrl, treeUrl, shareUrl, projectTarget, repoLabel, hostName } from './repo.js';   // row 6032: GitHub and GitLab
+import { parseRepoUrl, readRepo, blobUrl, treeUrl, shareUrl, projectTarget, repoLabel, hostName } from './repo.js';   // rows 6032, 6046: GitHub, GitLab, Bitbucket, Azure DevOps
 import { vulnResults } from './vulns-ui.js';
 import { snippet, foundCall, whyDead, sideBySide, unfillable, optionsList, runTest } from './card-extra.js';
 import { saveBlock } from './save-project.js';
@@ -337,7 +337,7 @@ async function runRepo(input) {
   const out = $('findings');
   const summary = $('summary');
   const target = parseRepoUrl(input);
-  if (!target) { summary.textContent = 'That is not a GitHub or GitLab repository address. Use the form https://github.com/owner/repository or https://gitlab.com/group/project.'; return; }
+  if (!target) { summary.textContent = 'That is not a GitHub, GitLab, Bitbucket or Azure DevOps repository address. Use the form https://github.com/owner/repository, https://gitlab.com/group/project, https://bitbucket.org/workspace/repository or https://dev.azure.com/org/project/_git/repository.'; return; }
   try { await load(); } catch { summary.textContent = 'The list of APIs did not load. Reload the page and try again.'; return; }
   const started = Date.now();
   let repo;
@@ -377,7 +377,7 @@ async function runRepo(input) {
     // One "Fix these first" for the whole repository (at the top), not a second one for the dependencies.
     const own = dep.section.querySelector('.fix-first');
     if (own) { if (own.previousElementSibling?.tagName === 'H3') own.previousElementSibling.remove(); own.remove(); }
-    // Each dependency file heading links to the file on GitHub or GitLab.
+    // Each dependency file heading links to the file on its host.
     for (const h of dep.section.querySelectorAll('.file-h')) { const path = h.textContent; h.textContent = ''; h.append(el('a', { href: blobUrl(repo, path), target: '_blank', rel: 'noopener', title: `Open ${path} on ${hostName(repo)} in a new tab` }, path)); }
     out.append(dep.section);
     const vul = await vulnResults(manifests, (t) => { status.textContent = t; });
@@ -403,7 +403,8 @@ async function runRepo(input) {
 {
   const m = /^\/repo\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
   if (m && $('repo')) { $('repo').value = `https://github.com/${m[1]}/${m[2]}`; run(); }
-  // Row 6032: /scan/?repo=gitlab.com/<group>/<project> (the GitLab share link; a GitHub address works too) scans it on load.
+  // Row 6032: /scan/?repo=gitlab.com/<group>/<project> (the share link of a repository not on GitHub; row 6046 adds
+  // bitbucket.org/<ws>/<repo> and dev.azure.com/<org>/<project>/_git/<repo>; a GitHub address works too) scans it on load.
   const rq = new URLSearchParams(location.search).get('repo');
   if (!m && rq && $('repo') && parseRepoUrl(rq)) { $('repo').value = rq; run(); }
   // Row 5973: /scan/?site=<domain> (from a /site/<domain> page with no scan yet) scans that website on load.

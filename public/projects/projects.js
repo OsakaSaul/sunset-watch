@@ -141,8 +141,12 @@ const openText = (p) => (p.open_findings == null ? '' : `${p.open_findings} open
 function card(p) {
   const box = el('article', { class: 'project', 'data-id': String(p.id), id: `p-${p.id}`, tabindex: '-1' });
   const h = el('h3');
-  // Row 6032: a GitLab project is stored as gitlab.com/<path>
-  if (p.kind === 'repo') { const gl = /^gitlab\.com\//.test(p.target); h.append(el('a', { href: gl ? `https://gitlab.com/${p.target.slice('gitlab.com/'.length)}` : `https://github.com/${p.target}`, target: '_blank', rel: 'noopener', title: `Open the repository on ${gl ? 'GitLab' : 'GitHub'} in a new tab` }, p.name)); }
+  // Row 6032: a GitLab project is stored as gitlab.com/<path>; row 6046: bitbucket.org/<ws>/<repo>, dev.azure.com/<org>/<project>/_git/<repo>
+  if (p.kind === 'repo') {
+    const first = p.target.split('/')[0];
+    const host = { 'gitlab.com': ['GitLab', 'https://gitlab.com/'], 'bitbucket.org': ['Bitbucket', 'https://bitbucket.org/'], 'dev.azure.com': ['Azure DevOps', 'https://dev.azure.com/'] }[first];
+    h.append(el('a', { href: host ? `${host[1]}${p.target.slice(first.length + 1)}` : `https://github.com/${p.target}`, target: '_blank', rel: 'noopener', title: `Open the repository on ${host ? host[0] : 'GitHub'} in a new tab` }, p.name));
+  }
   else if (p.kind === 'site') h.append(el('a', { href: p.target, target: '_blank', rel: 'noopener', title: 'Open the website in a new tab' }, p.name));
   else h.textContent = p.name;
   box.append(h);
@@ -290,8 +294,8 @@ function kindChanged() {
   const k = document.querySelector('input[name="kind"]:checked').value;
   $('files-row').hidden = k !== 'manifest';
   $('target-row').hidden = k === 'manifest';
-  $('target-label').textContent = k === 'site' ? 'Website address' : 'GitHub or GitLab repository address';
-  $('target').placeholder = k === 'site' ? 'example.com' : 'https://github.com/owner/repository or https://gitlab.com/group/project';
+  $('target-label').textContent = k === 'site' ? 'Website address' : 'GitHub, GitLab, Bitbucket or Azure DevOps repository address';
+  $('target').placeholder = k === 'site' ? 'example.com' : 'https://github.com/owner/repository or bitbucket.org/workspace/repository';
   $('watch-new-text').textContent = k === 'site' ? 'Watch this website' : k === 'repo' ? 'Watch this repository' : 'Watch these files';
 }
 

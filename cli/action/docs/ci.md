@@ -83,6 +83,8 @@ pipelines:
             - npx --yes scriptsold scan .
 ```
 
+From 0.1.7 the report links each finding to its line in your repository at the built commit (`BITBUCKET_REPO_FULL_NAME`, `BITBUCKET_COMMIT`).
+
 ### Azure Pipelines
 
 ```yaml
@@ -101,6 +103,8 @@ steps:
     artifact: scriptsold-report
     condition: always()
 ```
+
+From 0.1.7, with an Azure Repos repository, the report links each finding to its line at the built commit (`BUILD_REPOSITORY_URI`, `BUILD_SOURCEVERSION`).
 
 ### Jenkins
 

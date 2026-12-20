@@ -13,7 +13,7 @@ test('repo address: github forms read, other hosts and bad names refused', () =>
   assert.deepEqual(parseRepoUrl('git@github.com:a/b.git'), gh('a', 'b'));
   assert.deepEqual(parseRepoUrl('https://github.com/a/b/tree/release/2.x'), gh('a', 'b', 'release/2.x'));
   assert.deepEqual(parseRepoUrl('a/b'), gh('a', 'b'));
-  for (const bad of ['', 'https://bitbucket.org/a/b', 'https://gitlab.example.com/a/b', 'https://gitlab.com/a', 'gitlab.com/a/..', 'a', 'https://github.com/a', 'a/..', 'a/b c']) assert.equal(parseRepoUrl(bad), null, bad);
+  for (const bad of ['', 'https://codeberg.org/a/b', 'https://bitbucket.org/a', 'https://dev.azure.com/o/p', 'https://gitlab.example.com/a/b', 'https://gitlab.com/a', 'gitlab.com/a/..', 'a', 'https://github.com/a', 'a/..', 'a/b c']) assert.equal(parseRepoUrl(bad), null, bad);
   assert.equal(blobUrl({ owner: 'o', repo: 'r', sha: 'abc' }, 'src/my file.js', 12), 'https://github.com/o/r/blob/abc/src/my%20file.js#L12');
 });
 
@@ -107,7 +107,8 @@ test('share page /repo/<owner>/<repo>: the Scan page, not indexed, GitHub allowe
   assert.equal(ok.status, 200);
   assert.equal(await ok.text(), '<html>scan</html>');
   assert.equal(ok.headers.get('x-robots-tag'), 'noindex');
-  assert.match(ok.headers.get('content-security-policy'), /connect-src 'self' https:\/\/api\.github\.com https:\/\/raw\.githubusercontent\.com https:\/\/api\.foxapis\.com;/);
+  // Row 6046: gitlab.com (row 6032's reader) and dev.azure.com are allowed too; Bitbucket is read through our own Worker
+  assert.match(ok.headers.get('content-security-policy'), /connect-src 'self' https:\/\/api\.github\.com https:\/\/raw\.githubusercontent\.com https:\/\/gitlab\.com https:\/\/dev\.azure\.com https:\/\/api\.foxapis\.com;/);
   assert.equal((await handle(ctx, new Request('https://scriptsold.com/repo/a'))).status, 404);
   assert.equal((await handle(ctx, new Request('https://scriptsold.com/repo/a/b/c'))).status, 404);
 });

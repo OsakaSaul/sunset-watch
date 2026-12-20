@@ -1,3 +1,8 @@
+// Scriptsold Scan v0.5.0 (row 6046, 2026-12-20): a PUBLIC Bitbucket Cloud repository (bitbucket.org/workspace/repo) or Azure
+// DevOps repository (dev.azure.com/org/project/_git/repo) too. Azure DevOps is read in the browser through its API (it allows
+// any site; no sizes in its file list, so it is read like GitLab). Bitbucket allows only about 60 API requests an hour
+// without sign-in and its archive cannot be read by another site, so its archive is read by our Worker
+// (/scan/api/repo-files, src/api/repo-files.js): in memory, not stored, public repositories only.
 // Scriptsold Scan v0.4.0 (row 6032, 2026-12-20): a PUBLIC GitLab project (gitlab.com, groups and subgroups) is read the same way,
 // through GitLab's API (it allows any site; its /-/raw/ pages do not), so nothing passes through our server either. GitLab's
 // file list has no sizes: fewer files are read (GITLAB_CODE_FILES) and each file's size is checked once it arrives.
@@ -35,11 +40,63 @@ export function parseGitLabUrl(input) {
   return { host: 'gitlab', path: parts.join('/'), owner: parts[0], repo: parts[parts.length - 1], ref: m ? m[1] : null };
 }
 
+// ---- Row 6046: Bitbucket Cloud and Azure DevOps addresses ----
+const BB_HOST = /^(git@bitbucket\.org:|(https?:\/\/)?([^@/\s]+@)?(www\.)?bitbucket\.org\/)/i;
+const BB_SEG = /^[A-Za-z0-9_.-]{1,100}$/;
+// "https://bitbucket.org/ws/repo", "bitbucket.org/ws/repo/src/dev/", "git@bitbucket.org:ws/repo.git", "https://me@bitbucket.org/ws/repo.git"
+//   -> { host: 'bitbucket', path: 'ws/repo', owner: 'ws', repo: 'repo', ref } or null
+export function parseBitbucketUrl(input) {
+  const s = String(input || '').trim();
+  if (!BB_HOST.test(s)) return null;
+  const [path] = s.replace(BB_HOST, '').split(/[?#]/);
+  const parts = path.split('/').filter(Boolean);
+  if (parts.length < 2) return null;
+  const owner = parts[0];
+  const repo = parts[1].replace(/\.git$/i, '');
+  if (!BB_SEG.test(owner) || !BB_SEG.test(repo) || owner.startsWith('.') || repo.startsWith('.')) return null;
+  const ref = (parts[2] === 'src' || parts[2] === 'branch') && parts[3] ? decodeURIComponent(parts[3]) : null;
+  return { host: 'bitbucket', path: `${owner}/${repo}`, owner, repo, ref: ref && /^[A-Za-z0-9_./-]{1,200}$/.test(ref) ? ref : null };
+}
+
+const AZ_HOST = /^(git@ssh\.dev\.azure\.com:v3\/|(https?:\/\/)?([^@/\s]+@)?dev\.azure\.com\/|(https?:\/\/)?([^@/\s]+@)?[a-z0-9-]+\.visualstudio\.com\/)/i;
+const AZ_ORG = /^[A-Za-z0-9][A-Za-z0-9-]{0,49}$/;
+const AZ_NAME = /^[A-Za-z0-9_()][A-Za-z0-9 _.()-]{0,63}$/;
+const dc = (x) => { try { return decodeURIComponent(x); } catch { return null; } };
+// "https://dev.azure.com/org/project/_git/repo", "?version=GBdev", "dev.azure.com/org/_git/repo" (repo named like its project),
+// "https://org.visualstudio.com/project/_git/repo", "git@ssh.dev.azure.com:v3/org/project/repo"
+//   -> { host: 'azure', org, project, repo, owner: org, path: 'org/project/repo', ref } or null
+export function parseAzureUrl(input) {
+  const s = String(input || '').trim();
+  if (!AZ_HOST.test(s)) return null;
+  const vs = /^(https?:\/\/)?([^@/\s]+@)?([a-z0-9-]+)\.visualstudio\.com\//i.exec(s);
+  const ssh = /^git@ssh\.dev\.azure\.com:v3\//i.test(s);
+  const [path, query = ''] = s.replace(AZ_HOST, '').split('?');
+  let parts = path.split('#')[0].split('/').filter(Boolean).map(dc);
+  if (parts.includes(null)) return null;
+  if (vs) parts = [vs[3], ...parts.filter((x, i) => !(i === 0 && /^DefaultCollection$/i.test(x)))];
+  let org; let project; let repo;
+  if (ssh) [org, project, repo] = parts;
+  else {
+    const g = parts.indexOf('_git');
+    if (g < 1 || !parts[g + 1]) return null;
+    org = parts[0];
+    project = g >= 2 ? parts[1] : parts[g + 1];
+    repo = parts[g + 1];
+  }
+  repo = String(repo || '').replace(/\.git$/i, '');
+  if (!AZ_ORG.test(org || '') || !AZ_NAME.test(project || '') || !AZ_NAME.test(repo)) return null;
+  const v = new URLSearchParams(query).get('version');
+  const ref = v && /^GB.{1,200}$/.test(v) && /^[A-Za-z0-9_./-]+$/.test(v.slice(2)) ? v.slice(2) : null;
+  return { host: 'azure', org, project, repo, owner: org, path: `${org}/${project}/${repo}`, ref };
+}
+
 // "https://github.com/o/r", "github.com/o/r/tree/dev", "o/r", "git@github.com:o/r.git" -> { host: 'github', owner, repo, ref };
-// a gitlab.com address -> parseGitLabUrl; anything else -> null
+// a gitlab.com, bitbucket.org or Azure DevOps address -> its own parser; anything else -> null
 export function parseRepoUrl(input) {
-  // A gitlab.com address is GitLab's or nothing (never read as a GitHub owner/repo)
+  // A gitlab.com address is GitLab's or nothing (never read as a GitHub owner/repo); the same for the other hosts
   if (/^(git@gitlab\.com:|(https?:\/\/)?(www\.)?gitlab\.com\/)/i.test(String(input || '').trim())) return parseGitLabUrl(input);
+  if (BB_HOST.test(String(input || '').trim())) return parseBitbucketUrl(input);
+  if (AZ_HOST.test(String(input || '').trim())) return parseAzureUrl(input);
   let s = String(input || '').trim();
   if (!s) return null;
   s = s.replace(/^git@github\.com:/i, 'https://github.com/').replace(/^(https?:\/\/)?(www\.)?github\.com\//i, '');
@@ -56,20 +113,38 @@ export function parseRepoUrl(input) {
 
 const encPath = (path) => path.split('/').map(encodeURIComponent).join('/');
 const isGitLab = (r) => r && r.host === 'gitlab';
-export const hostName = (r) => (isGitLab(r) ? 'GitLab' : 'GitHub');
-// "owner/repo" or "group/sub/project": how the scanned repository is named on the page
-export const repoLabel = (r) => (isGitLab(r) ? r.path : `${r.owner}/${r.repo}`);
-export const blobUrl = (r, path, line) => (isGitLab(r)
-  ? `https://gitlab.com/${r.path}/-/blob/${r.sha}/${encPath(path)}${line ? `#L${line}` : ''}`
-  : `https://github.com/${r.owner}/${r.repo}/blob/${r.sha}/${encPath(path)}${line ? `#L${line}` : ''}`);
-export const treeUrl = (r) => (isGitLab(r) ? `https://gitlab.com/${r.path}/-/tree/${r.sha}` : `https://github.com/${r.owner}/${r.repo}/tree/${r.sha}`);
-// The share link that runs the scan again: /repo/<owner>/<repo> for GitHub, /scan/?repo=gitlab.com/<path> for GitLab
-export const shareUrl = (r) => (isGitLab(r) ? `/scan/?repo=${encodeURIComponent(`gitlab.com/${r.path}`)}` : `/repo/${r.owner}/${r.repo}`);
-// What a saved project stores as its target (src/api/projects.js parseRepoTarget reads both)
-export const projectTarget = (r) => (isGitLab(r) ? `gitlab.com/${r.path}` : `${r.owner}/${r.repo}`);
+const E = encodeURIComponent;
+export const HOST_NAMES = { github: 'GitHub', gitlab: 'GitLab', bitbucket: 'Bitbucket', azure: 'Azure DevOps' };
+export const hostName = (r) => HOST_NAMES[r && r.host] || 'GitHub';
+// "owner/repo", "group/sub/project", "workspace/repo" or "org/project/repo": how the scanned repository is named on the page
+export const repoLabel = (r) => (r.host && r.host !== 'github' ? r.path : `${r.owner}/${r.repo}`);
+// An Azure DevOps repository's web address (row 6046)
+export const azureWeb = (r) => `https://dev.azure.com/${E(r.org)}/${E(r.project)}/_git/${E(r.repo)}`;
+export function blobUrl(r, path, line) {
+  if (isGitLab(r)) return `https://gitlab.com/${r.path}/-/blob/${r.sha}/${encPath(path)}${line ? `#L${line}` : ''}`;
+  if (r.host === 'bitbucket') return `https://bitbucket.org/${r.path}/src/${r.sha}/${encPath(path)}${line ? `#lines-${line}` : ''}`;
+  if (r.host === 'azure') return `${azureWeb(r)}?path=${E(`/${path}`)}&version=GC${r.sha}${line ? `&line=${line}&lineEnd=${line + 1}&lineStartColumn=1&lineEndColumn=1&lineStyle=plain` : ''}&_a=contents`;
+  return `https://github.com/${r.owner}/${r.repo}/blob/${r.sha}/${encPath(path)}${line ? `#L${line}` : ''}`;
+}
+export function treeUrl(r) {
+  if (isGitLab(r)) return `https://gitlab.com/${r.path}/-/tree/${r.sha}`;
+  if (r.host === 'bitbucket') return `https://bitbucket.org/${r.path}/src/${r.sha}/`;
+  if (r.host === 'azure') return `${azureWeb(r)}?version=GC${r.sha}`;
+  return `https://github.com/${r.owner}/${r.repo}/tree/${r.sha}`;
+}
+// What a saved project stores as its target (src/lib/repo-host.js parseRepoTarget reads them all):
+// "owner/repo" (GitHub), "gitlab.com/<path>", "bitbucket.org/<ws>/<repo>", "dev.azure.com/<org>/<project>/_git/<repo>"
+export function projectTarget(r) {
+  if (isGitLab(r)) return `gitlab.com/${r.path}`;
+  if (r.host === 'bitbucket') return `bitbucket.org/${r.path}`;
+  if (r.host === 'azure') return `dev.azure.com/${E(r.org)}/${E(r.project)}/_git/${E(r.repo)}`;
+  return `${r.owner}/${r.repo}`;
+}
+// The share link that runs the scan again: /repo/<owner>/<repo> for GitHub, /scan/?repo=<target> for the other hosts
+export const shareUrl = (r) => (r.host && r.host !== 'github' ? `/scan/?repo=${E(projectTarget(r))}` : `/repo/${r.owner}/${r.repo}`);
 
 // Which files of the tree are read, and why the others are not. Pure (tested).
-export function pickFiles(tree, { codeFiles = LIMITS.codeFiles } = {}) {
+export function pickFiles(tree, { codeFiles = LIMITS.codeFiles, totalBytes = LIMITS.totalBytes } = {}) {
   const manifests = [];
   const code = [];
   const skipped = { big: 0, vendored: 0, over: 0 };
@@ -87,7 +162,7 @@ export function pickFiles(tree, { codeFiles = LIMITS.codeFiles } = {}) {
     }
     if (!CODE_EXT.test(base) || SKIP_FILE.test(base)) continue;
     if ((t.size || 0) > LIMITS.codeBytes) { skipped.big += 1; continue; }
-    if (code.length >= codeFiles || bytes + (t.size || 0) > LIMITS.totalBytes) { skipped.over += 1; continue; }
+    if (code.length >= codeFiles || bytes + (t.size || 0) > totalBytes) { skipped.over += 1; continue; }
     code.push(t);
     bytes += t.size || 0;
   }
@@ -183,9 +258,78 @@ async function readGitLab(win, target, onStatus) {
   return { r, pick, truncated, read: (p) => glRaw(win, id, r.sha, p), concurrency: 8 };
 }
 
+// ---- Azure DevOps (row 6046): its REST API allows any site and needs no sign-in for a public project ----
+// Its file list has no sizes (read like GitLab: AZURE_CODE_FILES, sizes checked once read). Without sign-in Azure DevOps
+// slows a client down with 429 and Retry-After: one wait, then a sentence. A project that is not public answers with a
+// redirect to its sign-in page: not followed (redirect: 'manual'), it reads as "not public".
+export const AZURE_CODE_FILES = 350;
+const AZ_API = '7.1';
+const azBase = (t) => `https://dev.azure.com/${E(t.org)}/${E(t.project)}/_apis/git/repositories/${E(t.repo)}`;
+async function azFetch(win, url, retried = false) {
+  let res;
+  try {
+    res = await win.fetch(url, { headers: { accept: 'application/json' }, credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'manual' });
+  } catch {
+    throw new Error('Azure DevOps could not be reached. Check your connection and try again.');
+  }
+  if (res.status === 429 && !retried) {
+    const wait = Math.min(20, Math.max(1, Number(res.headers.get('retry-after')) || 10));
+    await sleep(win, wait * 1000);
+    return azFetch(win, url, true);
+  }
+  return res;
+}
+async function az(win, url) {
+  const res = await azFetch(win, url);
+  if (res.type === 'opaqueredirect' || (res.status >= 300 && res.status < 400) || [401, 403, 404].includes(res.status)) throw new Error('No public repository at that address on Azure DevOps. Private repositories cannot be scanned here.');
+  if (res.status === 429) throw new Error('Azure DevOps is slowing down requests from your network. Try again in a few minutes.');
+  if (!res.ok) throw new Error('Azure DevOps did not answer. Try again in a minute.');
+  return res.json();
+}
+async function azRaw(win, t, sha, path) {
+  try {
+    const res = await azFetch(win, `${azBase(t)}/items?path=${E(`/${path}`)}&versionDescriptor.version=${sha}&versionDescriptor.versionType=commit&api-version=${AZ_API}`);
+    return res.ok ? await res.text() : null;
+  } catch {
+    return null;
+  }
+}
+async function readAzure(win, target, onStatus) {
+  onStatus(`Reading ${target.path} on Azure DevOps...`);
+  const meta = await az(win, `${azBase(target)}?api-version=${AZ_API}`);
+  if (meta.project && meta.project.visibility && meta.project.visibility !== 'public') throw new Error('That repository is not public. Only public repositories can be scanned here.');
+  if (meta.isDisabled) throw new Error('That repository is disabled by its owner.');
+  if (!meta.defaultBranch && !target.ref) throw new Error('That repository has no code yet.');
+  const ref = target.ref || String(meta.defaultBranch).replace(/^refs\/heads\//, '');
+  const commits = await az(win, `${azBase(target)}/commits?searchCriteria.itemVersion.version=${E(ref)}&searchCriteria.itemVersion.versionType=branch&searchCriteria.$top=1&api-version=${AZ_API}`);
+  const c = (commits.value || [])[0];
+  if (!c) throw new Error('That repository has no code yet.');
+  const t = { ...target, project: meta.project?.name || target.project, repo: meta.name || target.repo };
+  const r = { host: 'azure', org: t.org, project: t.project, repo: t.repo, owner: t.org, path: `${t.org}/${t.project}/${t.repo}`, sha: c.commitId, ref, archived: false, pushedAt: String(c.committer?.date || '').slice(0, 10) };
+  const list = await az(win, `${azBase(t)}/items?scopePath=%2F&recursionLevel=Full&versionDescriptor.version=${c.commitId}&versionDescriptor.versionType=commit&api-version=${AZ_API}`);
+  const tree = (list.value || []).filter((x) => x.gitObjectType === 'blob' && typeof x.path === 'string').map((x) => ({ type: 'blob', path: x.path.replace(/^\//, '') }));
+  const pick = pickFiles(tree, { codeFiles: AZURE_CODE_FILES });
+  return { r, pick, truncated: tree.length > LIMITS.entries, read: (p) => azRaw(win, t, c.commitId, p), concurrency: 6 };
+}
+
+// ---- Bitbucket (row 6046): read by our Worker from Bitbucket's archive (see the top of this file) ----
+async function readBitbucket(win, target) {
+  let res;
+  try {
+    res = await win.fetch(`/scan/api/repo-files?repo=${E(projectTarget(target))}${target.ref ? `&ref=${E(target.ref)}` : ''}`, { headers: { accept: 'application/json' }, credentials: 'omit' });
+  } catch {
+    throw new Error('Scriptsold could not be reached. Check your connection and try again.');
+  }
+  let j = null;
+  try { j = await res.json(); } catch { j = null; }
+  if (!res.ok || !j || !j.sha) throw new Error((j && j.error) || 'Bitbucket did not answer. Try again in a minute.');
+  return { ...j, failed: 0, files: j.manifests.length + j.code.length };
+}
+
 // -> { host, owner, repo, path?, sha, ref, archived, pushedAt, truncated, manifests: [{path, text}], code: [{path, text}], skipped, failed }
 export async function readRepo(win, target, onStatus = () => {}) {
-  const src = target.host === 'gitlab' ? await readGitLab(win, target, onStatus) : await readGitHub(win, target, onStatus);
+  if (target.host === 'bitbucket') { onStatus(`Reading ${target.path} on Bitbucket (through scriptsold.com; nothing is kept)...`); return readBitbucket(win, target); }
+  const src = target.host === 'gitlab' ? await readGitLab(win, target, onStatus) : target.host === 'azure' ? await readAzure(win, target, onStatus) : await readGitHub(win, target, onStatus);
   const { r, pick } = src;
   const jobs = [...pick.manifests.map((t) => ({ t, kind: 'manifests' })), ...pick.code.map((t) => ({ t, kind: 'code' }))];
   const out = { ...r, truncated: src.truncated, manifests: [], code: [], skipped: pick.skipped, failed: 0, files: jobs.length };

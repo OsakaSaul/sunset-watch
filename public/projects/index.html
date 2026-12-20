@@ -24,7 +24,7 @@
 </header>
 <main id="main-content">
 <h1>Your projects</h1>
-<p class="sub">Save a GitHub or GitLab repository, a website or your dependency files as a project. Scan it again with one click, get an email when something in it changes, and export a PDF, a CSV or a CycloneDX SBOM.</p>
+<p class="sub">Save a GitHub, GitLab, Bitbucket or Azure DevOps repository, a website or your dependency files as a project. Scan it again with one click, get an email when something in it changes, and export a PDF, a CSV or a CycloneDX SBOM.</p>
 
 <section id="link-box" class="panel" hidden>
 <h2 id="link-h">Sign in</h2>
@@ -50,12 +50,12 @@
 <h2 id="add-h">Add a project</h2>
 <form id="add-form" novalidate>
 <fieldset class="kinds"><legend class="field-label">What to save</legend>
-<label title="A public GitHub repository or GitLab project: its code is read from GitHub or GitLab at each check, and only the results are kept"><input type="radio" name="kind" value="repo" checked> GitHub or GitLab repository</label>
+<label title="A public GitHub, GitLab, Bitbucket or Azure DevOps repository: its code is read from there at each check, and only the results are kept"><input type="radio" name="kind" value="repo" checked> GitHub, GitLab, Bitbucket or Azure DevOps repository</label>
 <label title="A website: its page and its own scripts are read at each check, following robots.txt"><input type="radio" name="kind" value="site"> Website</label>
 <label title="Dependency files: read in this page; only the file names and package names and versions are saved"><input type="radio" name="kind" value="manifest"> Dependency files</label>
 </fieldset>
-<p id="target-row"><label for="target" class="field-label" id="target-label">GitHub or GitLab repository address</label>
-<input type="text" id="target" spellcheck="false" autocomplete="off" placeholder="https://github.com/owner/repository or https://gitlab.com/group/project" title="The address to save: a public GitHub repository or GitLab project, or a website"></p>
+<p id="target-row"><label for="target" class="field-label" id="target-label">GitHub, GitLab, Bitbucket or Azure DevOps repository address</label>
+<input type="text" id="target" spellcheck="false" autocomplete="off" placeholder="https://github.com/owner/repository or bitbucket.org/workspace/repository" title="The address to save: a public GitHub, GitLab, Bitbucket or Azure DevOps repository, or a website"></p>
 <p id="files-row" hidden><label for="files" class="field-label">Dependency files</label>
 <input type="file" id="files" multiple title="package.json, package-lock.json, requirements.txt, pyproject.toml, Gemfile.lock, composer.json, go.mod, Cargo.toml, pom.xml, Dockerfile, a CycloneDX or SPDX JSON SBOM and the others the Scan page reads"></p>
 <p id="watch-row"><label id="watch-new-label" title="Check it again every week (a website) or every day (a repository) and email you only when something new appears: a library newly end-of-life or vulnerable, or a new version found. The free plan watches a limited number of projects at a time."><input type="checkbox" id="watch-new"> <span id="watch-new-text">Watch this repository</span></label></p>

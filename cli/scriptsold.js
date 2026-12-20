@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // scriptsold: fail the build on dead APIs, ended runtimes, deprecated packages and exploited vulnerabilities (rows 5906, 6001).
-//   npx scriptsold scan [path | https://github.com/o/r | https://gitlab.com/group/project] [--fail-on kev|ended|scheduled|deprecated] [--days 90] [--json] [--sarif FILE]
+//   npx scriptsold scan [path | https://github.com/o/r | https://gitlab.com/group/project | https://bitbucket.org/ws/r | https://dev.azure.com/org/project/_git/r] [--fail-on kev|ended|scheduled|deprecated] [--days 90] [--json] [--sarif FILE]
 //                       [--markdown FILE] [--repo owner/name] [--offline]
 //   npx scriptsold scan --files a.js b.py ...   only these files (pre-commit passes the staged file names)
 //   npx scriptsold scan --staged                 only the staged copy of staged files, read through git (husky, lint-staged)
@@ -23,7 +23,7 @@ import { rewriteFile } from '../src/lib/fixit-engine/preview.js';
 import { simpleDiff } from '../src/lib/fixit-engine/diff.js';
 import { planRuntimeUpgrade, planRunnerUpgrade, planEstimate, NAMES as RUNTIME_NAMES } from '../src/lib/fixit-upgrade.js';   // row 6041
 import { estimateLine } from '../public/scan/estimate.js';
-import { remoteTarget, fetchArchive, blobLink, repoKey } from './remote.js';   // row 6032: scan a GitHub or GitLab address
+import { remoteTarget, fetchArchive, blobLink, repoKey } from './remote.js';   // rows 6032, 6046: scan a GitHub, GitLab, Bitbucket or Azure DevOps address
 
 const here = dirname(fileURLToPath(import.meta.url));
 const UA = `scriptsold-cli/${VERSION} (+${SITE}/scan/)`;
@@ -31,7 +31,14 @@ const MAX_FILES = 20000;
 
 export function parseArgs(argv) {
   // Row 6032: on GitLab CI the project is gitlab.com/<CI_PROJECT_PATH> (links to its scan page and its files on GitLab)
-  const ciRepo = process.env.GITHUB_REPOSITORY || (process.env.GITLAB_CI && process.env.CI_SERVER_HOST === 'gitlab.com' && process.env.CI_PROJECT_PATH ? `gitlab.com/${process.env.CI_PROJECT_PATH}` : null);
+  // Row 6046: on Bitbucket Pipelines bitbucket.org/<BITBUCKET_REPO_FULL_NAME>; on Azure Pipelines with an Azure Repos
+  // repository, the repository's address (BUILD_REPOSITORY_URI)
+  const e = process.env;
+  const azRepo = e.TF_BUILD && e.BUILD_REPOSITORY_PROVIDER === 'TfsGit' && e.BUILD_REPOSITORY_URI ? remoteTarget(e.BUILD_REPOSITORY_URI) : null;
+  const ciRepo = e.GITHUB_REPOSITORY
+    || (e.GITLAB_CI && e.CI_SERVER_HOST === 'gitlab.com' && e.CI_PROJECT_PATH ? `gitlab.com/${e.CI_PROJECT_PATH}` : null)
+    || (e.BITBUCKET_REPO_FULL_NAME && e.BITBUCKET_COMMIT ? `bitbucket.org/${e.BITBUCKET_REPO_FULL_NAME}` : null)
+    || (azRepo ? repoKey(azRepo) : null);
   const o = { cmd: null, path: '.', failOn: 'scheduled', days: 90, json: false, sarif: null, markdown: null, repo: ciRepo, offline: false, help: false, version: false, files: null, staged: false, fix: false };
   const a = [...argv];
   while (a.length) {
@@ -202,6 +209,8 @@ const HELP = `scriptsold ${VERSION}: find dead and dying APIs, ended runtimes an
   scriptsold scan sbom.json           scan one file: a CycloneDX or SPDX JSON SBOM, a lockfile or any dependency file
   scriptsold scan https://github.com/owner/repo      scan a public GitHub repository without cloning it
   scriptsold scan https://gitlab.com/group/project   scan a public GitLab project (subgroups too)
+  scriptsold scan https://bitbucket.org/workspace/repo          scan a public Bitbucket repository
+  scriptsold scan https://dev.azure.com/org/project/_git/repo   scan a public Azure DevOps repository
   scriptsold scan --files a.js b.py   scan only these files (pre-commit)
   scriptsold scan --staged            scan what is staged for the next commit
 
@@ -212,13 +221,14 @@ const HELP = `scriptsold ${VERSION}: find dead and dying APIs, ended runtimes an
   --json          print findings as JSON
   --sarif FILE    write SARIF 2.1.0 (GitHub code scanning)
   --markdown FILE write a Markdown report (job summary, PR comment)
-  --repo o/name   link findings to scriptsold.com/repo/o/name (default: $GITHUB_REPOSITORY, or the GitLab
-                  project on GitLab CI; a GitHub or GitLab address works too)
+  --repo o/name   link findings to scriptsold.com/repo/o/name (default: $GITHUB_REPOSITORY, or the repository on
+                  GitLab CI, Bitbucket Pipelines or Azure Pipelines; a GitHub, GitLab, Bitbucket or Azure DevOps
+                  address works too)
   --offline       skip the end-of-life and vulnerability checks (nothing is sent anywhere)
   --fix           also show the rewrite for each dead API call that can be replaced in full, and the upgrade edits for each
                   runtime past end of life and each retired GitHub runner image (a preview: nothing is written)
 
-Code never leaves this machine (an address is downloaded from GitHub or GitLab and read in memory). Only package names and versions are sent to scriptsold.com for the end-of-life and vulnerability checks.
+Code never leaves this machine (an address is downloaded from GitHub, GitLab, Bitbucket or Azure DevOps and read in memory). Only package names and versions are sent to scriptsold.com for the end-of-life and vulnerability checks.
 Exit code 1 when a finding fails the build. Ignore paths in .scriptsoldignore.`;
 
 export async function main(argv, log = console.log) {
@@ -240,7 +250,7 @@ export async function main(argv, log = console.log) {
     if (!fileRole(base) && kindOf(base, head) !== 'sbom') { log(`scriptsold: ${o.path} is not a dependency file, an SBOM or a code file this tool reads`); return 2; }
   }
   const root = resolve(picked ? '.' : one ? dirname(one) : o.path);
-  if (!existsSync(root) || !statSync(root).isDirectory()) { log(`scriptsold: ${o.path} is not a folder${/^(https?:\/\/|git@)/i.test(o.path) ? ' (only github.com and gitlab.com addresses are read)' : ''}`); return 2; }
+  if (!existsSync(root) || !statSync(root).isDirectory()) { log(`scriptsold: ${o.path} is not a folder${/^(https?:\/\/|git@)/i.test(o.path) ? ' (only github.com, gitlab.com, bitbucket.org and dev.azure.com addresses are read)' : ''}`); return 2; }
   const ignoreText = IGNORE_FILES.map((f) => { try { return readFileSync(join(root, f), 'utf8'); } catch { return ''; } }).join('\n');
   const ignore = makeIgnore(ignoreText);
   let names = null;
@@ -262,7 +272,7 @@ export async function main(argv, log = console.log) {
   return report(o, code, mf, log, null, wf);
 }
 
-// Row 6032: a public GitHub repository or GitLab project by address, read from its archive in memory.
+// Rows 6032, 6046: a public GitHub, GitLab, Bitbucket or Azure DevOps repository by address, read from its archive in memory.
 async function scanRemote(o, t, log) {
   let got;
   try { got = await fetchArchive(t, { ua: UA }); } catch (e) { log(`scriptsold: ${e.message}`); return 2; }
@@ -300,9 +310,15 @@ async function report(o, code, mf, log, remoteLink, workflows = []) {
   // Row 6032: an address scan links to the scanned commit; GitLab CI to <server>/<project>/-/blob/<sha>/...
   const enc = (file) => file.split('/').map(encodeURIComponent).join('/');
   const gitlabCi = Boolean(!process.env.GITHUB_ACTIONS && process.env.GITLAB_CI && process.env.CI_PROJECT_PATH && process.env.CI_COMMIT_SHA);
+  // Row 6046: Bitbucket Pipelines and Azure Pipelines (Azure Repos) link to the built commit on their host
+  const e = process.env;
+  const bbCi = Boolean(!e.GITHUB_ACTIONS && e.BITBUCKET_REPO_FULL_NAME && e.BITBUCKET_COMMIT);
+  const azT = !e.GITHUB_ACTIONS && e.TF_BUILD && e.BUILD_REPOSITORY_PROVIDER === 'TfsGit' && e.BUILD_SOURCEVERSION && e.BUILD_REPOSITORY_URI ? remoteTarget(e.BUILD_REPOSITORY_URI) : null;
   const fileLink = remoteLink
     || (gitlabCi ? (file, line) => `${process.env.CI_SERVER_URL || 'https://gitlab.com'}/${process.env.CI_PROJECT_PATH}/-/blob/${process.env.CI_COMMIT_SHA}/${enc(file)}#L${line}`
-      : o.repo && sha && !o.repo.startsWith('gitlab.com/') ? (file, line) => `${server}/${o.repo}/blob/${sha}/${enc(file)}#L${line}` : () => null);
+      : bbCi ? blobLink({ host: 'bitbucket', path: e.BITBUCKET_REPO_FULL_NAME }, e.BITBUCKET_COMMIT)
+        : azT && azT.host === 'azure' ? blobLink(azT, e.BUILD_SOURCEVERSION)
+          : o.repo && sha && !/^(gitlab\.com|bitbucket\.org|dev\.azure\.com)\//.test(o.repo) ? (file, line) => `${server}/${o.repo}/blob/${sha}/${enc(file)}#L${line}` : () => null);
   if (o.sarif) writeFileSync(o.sarif, JSON.stringify(sarif(findings, { failing, todayIso, risk }), null, 1));
   if (o.markdown) writeFileSync(o.markdown, `${markdownReport(findings, { failing, todayIso, scanned, fileLink, failOn: o.failOn, days: o.days, risk })}\n`);
   const fix = o.fix ? fixPreview(findings, code, registry, loadFixRegistry()) : null;

@@ -6,7 +6,7 @@
 //   rewrite_call       old call in, replacement code out (JavaScript, Python or curl); reads only the snippet sent
 //   scan_dependencies  a dependency file's text in, end-of-life runtimes and old or deprecated packages out
 //   watch              an email address and API ids in; a confirmation email starts Sunset Watch alerts for them
-//   scan_repository    a public GitHub repository or GitLab project address in; its dead APIs, end-of-life runtimes and old or
+//   scan_repository    a public GitHub, GitLab, Bitbucket or Azure DevOps repository address in (row 6046 adds the last two); its dead APIs, end-of-life runtimes and old or
 //                      deprecated packages out, with the risk score (row 6032; the same check as a saved project)
 //   scan_sbom          a CycloneDX or SPDX JSON SBOM in; every component through the same checks as scan_dependencies (row 6042)
 // Nothing here logs a request, a body, an address or code. Code sent to rewrite_call is read, never run or stored.
@@ -27,7 +27,7 @@ import { isoDate, minusHours } from '../lib/time.js';
 import { checkProject } from '../lib/project-check.js';
 import { parseRepoTarget, repoWebUrl, scanPageUrl } from '../lib/repo-host.js';
 
-export const MCP_VERSION = '0.4.0';   // row 6032: scan_repository; row 6041: upgrade estimates in its answer; row 6042: scan_sbom; row 6047: vendor_health
+export const MCP_VERSION = '0.4.1';   // row 6032: scan_repository; row 6041: upgrade estimates in its answer; row 6042: scan_sbom; row 6047: vendor_health; row 6046: Bitbucket and Azure DevOps
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const MAX_BODY = 200_000;
 const MAX_CODE = 100_000;
@@ -118,10 +118,10 @@ const tools = [
     name: 'scan_repository',
     title: 'Scan a public repository',
     description:
-      'Reads a public GitHub repository or GitLab project (gitlab.com, groups and subgroups too) from its default branch, in memory, and lists the listed dead, retiring and moved APIs its code calls (with file and line), runtimes and frameworks past or near end of life, and deprecated packages or packages a major version behind from its dependency files, with one risk score, 0 to 100 (100 = nothing to fix), in fix-first order, and for each finding an upgrade estimate: its size (small, medium or large) with hours, the files it touches, the breaking changes with links to the release notes, and "Upgrade now" or "Can wait until <date>". Send the address, for example https://github.com/owner/repository or https://gitlab.com/group/project. The code is not stored; only the findings come back. Up to 15 packages are looked up per call (the rest are named as not looked up); known vulnerabilities are not checked here: send a lock file to scan_dependencies, or open scan_page, which checks every package and its vulnerabilities in the browser. A very large repository is read in part, and the answer says so. 30 repository scans an hour per network.',
+      'Reads a public GitHub repository, GitLab project (gitlab.com, groups and subgroups too), Bitbucket Cloud repository (bitbucket.org/workspace/repository) or Azure DevOps repository (dev.azure.com/org/project/_git/repository) from its default branch, in memory, and lists the listed dead, retiring and moved APIs its code calls (with file and line), runtimes and frameworks past or near end of life, and deprecated packages or packages a major version behind from its dependency files, with one risk score, 0 to 100 (100 = nothing to fix), in fix-first order, and for each finding an upgrade estimate: its size (small, medium or large) with hours, the files it touches, the breaking changes with links to the release notes, and "Upgrade now" or "Can wait until <date>". Send the address, for example https://github.com/owner/repository or https://gitlab.com/group/project. The code is not stored; only the findings come back. Up to 15 packages are looked up per call (the rest are named as not looked up); known vulnerabilities are not checked here: send a lock file to scan_dependencies, or open scan_page, which checks every package and its vulnerabilities in the browser. A very large repository is read in part, and the answer says so. 30 repository scans an hour per network.',
     inputSchema: {
       type: 'object',
-      properties: { url: { type: 'string', description: 'A public GitHub repository or GitLab project address', maxLength: 500 } },
+      properties: { url: { type: 'string', description: 'A public GitHub, GitLab, Bitbucket or Azure DevOps repository address', maxLength: 500 } },
       required: ['url'],
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
@@ -429,7 +429,7 @@ async function watch(ctx, args, request) {
 export const repoRisk = (items) => projectRisk(items);
 async function scanRepository(ctx, args, request) {
   const target = parseRepoTarget(args.url);
-  if (!target) return toolError('That is not a public GitHub repository or GitLab project address. Send https://github.com/owner/repository or https://gitlab.com/group/project.');
+  if (!target) return toolError('That is not a public GitHub, GitLab, Bitbucket or Azure DevOps repository address. Send https://github.com/owner/repository, https://gitlab.com/group/project, https://bitbucket.org/workspace/repository or https://dev.azure.com/org/project/_git/repository.');
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   if (!(ctx.repoScanLimiter || repoScanLimiter).hit(ip, ctx.now())) return toolError('30 repository scans an hour from one network. Try again in an hour.');
   const r = await checkProject(ctx, { kind: 'repo', target, inputs_json: '{}' }, null);
@@ -607,5 +607,5 @@ export const mcp = makeMcpServer({
   limiter: mcpLimiter,
   docs: 'https://scriptsold.com/scan/',
   serverInfo: { name: 'scriptsold', title: 'Scriptsold: dead API checks', version: MCP_VERSION },
-  instructions: 'Check whether a third-party API, endpoint or SDK has been shut down or is retiring (api_status), get what replaces it (get_replacement), rewrite the old call (rewrite_call), check a dependency file for end-of-life runtimes and deprecated packages (scan_dependencies), scan a whole public GitHub repository or GitLab project (scan_repository), check a CycloneDX or SPDX SBOM (scan_sbom), and get an early warning on the company behind an API (vendor_health). Free, no key.',
+  instructions: 'Check whether a third-party API, endpoint or SDK has been shut down or is retiring (api_status), get what replaces it (get_replacement), rewrite the old call (rewrite_call), check a dependency file for end-of-life runtimes and deprecated packages (scan_dependencies), scan a whole public GitHub, GitLab, Bitbucket or Azure DevOps repository (scan_repository), check a CycloneDX or SPDX SBOM (scan_sbom), and get an early warning on the company behind an API (vendor_health). Free, no key.',
 });

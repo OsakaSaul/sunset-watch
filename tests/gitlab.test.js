@@ -75,7 +75,7 @@ test('gitlab target: addresses saved as gitlab.com/<path>; links and archive on 
   assert.equal(parseRepoTarget('git@gitlab.com:g/p.git'), 'gitlab.com/g/p');
   assert.equal(parseRepoTarget('https://github.com/o/r'), 'o/r');
   assert.equal(parseRepoTarget('o/r'), 'o/r');
-  for (const bad of ['https://gitlab.com/g', 'https://gitlab.example.com/g/p', 'https://bitbucket.org/a/b', 'gitlab.com/g/..', '']) assert.equal(parseRepoTarget(bad), null, bad);
+  for (const bad of ['https://gitlab.com/g', 'https://gitlab.example.com/g/p', 'https://codeberg.org/a/b', 'gitlab.com/g/..', '']) assert.equal(parseRepoTarget(bad), null, bad);
   const t = 'gitlab.com/g/sub/p';
   assert.ok(isGitLabTarget(t) && !isGitLabTarget('o/r'));
   assert.equal(archiveUrl(t), 'https://gitlab.com/api/v4/projects/g%2Fsub%2Fp/repository/archive.tar.gz');
@@ -129,8 +129,8 @@ test('mcp scan_repository: a GitLab project in, the dead API with its file and l
   assert.ok(out.apis[0].upgrade_estimate.files_touched.length >= 1);
   assert.match(out.packages_flagged[0].upgrade_estimate.verdict, /^Can wait/);
   assert.match(out.upgrade_estimate_total, /^Estimated work in all/);
-  const bad = await call(t.ctx, { url: 'https://bitbucket.org/a/b' });
-  assert.ok(bad.isError && /GitHub repository or GitLab project/.test(bad.content[0].text));
+  const bad = await call(t.ctx, { url: 'https://codeberg.org/a/b' });
+  assert.ok(bad.isError && /GitHub, GitLab, Bitbucket or Azure DevOps repository/.test(bad.content[0].text));
   assert.deepEqual(repoRisk([]), { score: 100, points: 0, lines: [] });
 });
 

@@ -24,7 +24,7 @@ import { fileBase, projectCsv, projectCycloneDx, projectPdf } from '../lib/proje
 import { withEstimates, RULES, estimateLine } from '../lib/project-estimate.js';
 import { esc } from '../emails/common.js';
 import { setFixit } from './fixit.js';
-import { parseRepoTarget, isGitLabTarget, repoWebUrl } from '../lib/repo-host.js';
+import { parseRepoTarget, isGitHubTarget, repoHostName, repoWebUrl } from '../lib/repo-host.js';
 import { fixitConfigured } from '../lib/fixit-github.js';
 import { setRuntimeKey, signalsByProject } from './runtime.js';
 import { projectRisk, openFindings } from '../lib/project-risk.js';
@@ -44,7 +44,8 @@ async function signedIn(ctx, request) {
   return sub ? { sub } : { response: apiError(401, 'Sign in to see your projects.') };
 }
 
-// Row 6032: GitHub (owner/repo) or a public GitLab project (gitlab.com/<path>); src/lib/repo-host.js
+// Row 6032: GitHub (owner/repo) or a public GitLab project (gitlab.com/<path>); row 6046: bitbucket.org/<ws>/<repo>,
+// dev.azure.com/<org>/<project>/_git/<repo>; src/lib/repo-host.js
 export { parseRepoTarget };
 
 export function summary(p, { full = false, fixit = false, signals, vendors } = {}) {
@@ -63,7 +64,7 @@ export function summary(p, { full = false, fixit = false, signals, vendors } = {
     watched: Boolean(p.watched),
     share_url: p.share_token ? `${SHARE_ORIGIN}/projects/share/${p.share_token}` : null,
     // Row 5965: only while Fix-it is turned on for the site, and only for repositories.
-    fixit: fixit && p.kind === 'repo' && !isGitLabTarget(p.target) ? { on: Boolean(p.fixit_enabled) } : undefined,   // row 6032: Fix-it opens GitHub pull requests only
+    fixit: fixit && p.kind === 'repo' && isGitHubTarget(p.target) ? { on: Boolean(p.fixit_enabled) } : undefined,   // rows 6032, 6046: Fix-it opens GitHub pull requests only
     counts: counts(items),
     // Row 6042: the same risk score as the Scan page, and the findings still open, for repositories and websites alike.
     risk_score: r ? projectRisk(items).score : null,
@@ -134,7 +135,7 @@ export async function createProject(ctx, request) {
   let inputs = {};
   if (kind === 'repo') {
     target = parseRepoTarget(v.target);
-    if (!target) return apiError(400, 'Enter a public GitHub repository or GitLab project, for example https://github.com/owner/repository or https://gitlab.com/group/project.');
+    if (!target) return apiError(400, 'Enter a public GitHub, GitLab, Bitbucket or Azure DevOps repository, for example https://github.com/owner/repository, https://bitbucket.org/workspace/repository or https://dev.azure.com/org/project/_git/repository.');
     name = target;
   } else if (kind === 'site') {
     const addr = checkAddress(v.target);
@@ -147,7 +148,7 @@ export async function createProject(ctx, request) {
     target = '';
     const n = typeof v.name === 'string' && v.name.trim() ? v.name.trim().slice(0, 120) : inputs.files.join(', ');
     name = n.length > 120 ? `${n.slice(0, 117)}...` : n;
-  } else return apiError(400, 'Choose what to save: a GitHub or GitLab repository, a website or dependency files.');
+  } else return apiError(400, 'Choose what to save: a GitHub, GitLab, Bitbucket or Azure DevOps repository, a website or dependency files.');
   if (kind !== 'manifest') {
     const dup = await ctx.db.prepare('SELECT id FROM projects WHERE subscriber_id = ? AND kind = ? AND target = ?').bind(s.sub.id, kind, target).first();
     if (dup) return apiError(409, 'This is already one of your projects.');
@@ -218,7 +219,7 @@ export async function fixitProject(ctx, request, id) {
   const body = await readJson(request);
   if (body.response) return body.response;
   const on = body.value.on === true;
-  if (isGitLabTarget(o.p.target)) return apiError(400, 'Fix-it opens pull requests on GitHub only. A GitLab project is checked and watched, without Fix-it.');   // row 6032
+  if (!isGitHubTarget(o.p.target)) return apiError(400, `Fix-it opens pull requests on GitHub only. ${/^[AEIOU]/.test(repoHostName(o.p.target)) ? 'An' : 'A'} ${repoHostName(o.p.target)} repository is checked and watched, without Fix-it.`);   // rows 6032, 6046
   const r = await setFixit(ctx, o.p, on, nowIso(ctx));
   if (r.error) return apiError(r.error[0], r.error[1]);
   return json({ ok: true, install_url: r.install_url, project: summary({ ...o.p, fixit_enabled: on ? 1 : 0 }, { fixit: true }) });

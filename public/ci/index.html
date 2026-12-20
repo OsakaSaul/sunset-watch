@@ -87,7 +87,7 @@ pipelines:
           name: Dead API check
           script:
             - npx --yes scriptsold scan .</code></pre></div>
-
+<p>From 0.1.7 the report links each finding to its line in your repository at the built commit (<code>BITBUCKET_REPO_FULL_NAME</code>, <code>BITBUCKET_COMMIT</code>).</p>
 </section>
 <section role="tabpanel" id="panel-azure" aria-labelledby="tab-azure" hidden>
 <p class="muted">Azure Pipelines: a script step with the report kept as an artifact.</p>
@@ -106,7 +106,7 @@ steps:
   - publish: $(Build.ArtifactStagingDirectory)/scriptsold-report.md
     artifact: scriptsold-report
     condition: always()</code></pre></div>
-
+<p>From 0.1.7, with an Azure Repos repository, the report links each finding to its line at the built commit (<code>BUILD_REPOSITORY_URI</code>, <code>BUILD_SOURCEVERSION</code>).</p>
 </section>
 <section role="tabpanel" id="panel-jenkins" aria-labelledby="tab-jenkins" hidden>
 <p class="muted">A Jenkinsfile stage with the report archived.</p>
