@@ -109,7 +109,7 @@ export function packageReplacement(name, s, fallbackSource) {
   if (!s) return null;
   if (s.from === 'reviewed table' || s.from === 'maintainer') return { text: s.said, source: s.source || fallbackSource || null };
   if (s.names && s.names.length) return { text: `${s.names.join(' or ')} (named in the maintainer's deprecation message)`, source: fallbackSource || null };
-  if (s.upgrade) return { text: `${name} ${s.upgrade} or later (the maintainer's deprecation message)`, source: fallbackSource || null };
+  if (s.upgrade) return { text: `as the maintainer says: "${s.said}"`, source: fallbackSource || null };
   return null;
 }
 const replacementLine = (f) => (f.replacement ? `${f.replacement.text}${f.replacement.source ? `  (${f.replacement.source})` : ''}` : (f.kind === 'runtime' || f.kind === 'package') ? `no named replacement; options: ${f.more}` : f.more);

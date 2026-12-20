@@ -41,6 +41,8 @@ const NAMED = [
   q(String.raw`\bis\s+now\s+NAME`),
   q(String.raw`\bcheck\s+out\s+NAME(?!\s*:)`),
 ];
+// "update to uuid@latest", "use uuid@11": a package and version the maintainer names (all of them, in order).
+const PINNED = new RegExp(String.raw`\b(?:use|update to|upgrade to|switch to|migrate to|install)\s+[\`'"]?(${NAME})@(latest|next|\^?\d+[\w.]*)`, 'gi');
 const UPGRADE = /\bupgrade\s+to\s+(?:version\s+|v)?(\d+(?:\.\d+){0,2})(?:\.x)?(?:\s+or\s+(?:higher|later|newer|above))?/i;
 const sentenceOf = (msg, index) => {
   const start = Math.max(msg.lastIndexOf('. ', index) + 1, 0);
@@ -57,6 +59,12 @@ export function namedInMessage(message, ownName) {
     if (!m) continue;
     const names = m.slice(1).filter(Boolean).map((n) => n.replace(/[.,;:]+$/, '')).filter((n) => !STOP.has(n.toLowerCase()) && n.toLowerCase() !== String(ownName || '').toLowerCase());
     if (names.length) return { names: [...new Set(names)], upgrade: null, said: sentenceOf(msg, m.index), from: 'message' };
+  }
+  const pins = [...msg.matchAll(PINNED)];
+  if (pins.length) {
+    const other = [...new Set(pins.map((m) => m[1]).filter((n) => n.toLowerCase() !== String(ownName || '').toLowerCase()))];
+    const said = [...new Set(pins.map((m) => sentenceOf(msg, m.index)))].join(' ');
+    return { names: other, upgrade: other.length ? null : pins.map((m) => m[2]).join(' or '), said, from: 'message' };
   }
   const u = UPGRADE.exec(msg);
   if (u) return { names: [], upgrade: u[1], said: sentenceOf(msg, u.index), from: 'message' };
@@ -77,5 +85,5 @@ export function successorText(name, s) {
   if (!s) return null;
   if (s.from === 'reviewed table' || s.from === 'maintainer') return s.said;
   if (s.names.length) return `${s.names.join(' or ')} (named in the maintainer's deprecation message)`;
-  return `${name} ${s.upgrade} or later (the maintainer's deprecation message)`;
+  return `as the maintainer says: "${s.said}"`;
 }

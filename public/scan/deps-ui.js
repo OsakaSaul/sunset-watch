@@ -25,7 +25,7 @@ function successorNote(name, s) {
   if (!s) return 'No named replacement.';
   if (s.from === 'reviewed table' || s.from === 'maintainer') return `Replacement: ${s.said}.`;
   if (s.names && s.names.length) return `Replacement named by the maintainer: ${s.names.join(' or ')}.`;
-  if (s.upgrade) return `The maintainer says to upgrade ${name} to ${s.upgrade} or later.`;
+  if (s.upgrade) return `The maintainer says: "${s.said}"`;
   return 'No named replacement.';
 }
 function el(tag, attrs = {}, text) {

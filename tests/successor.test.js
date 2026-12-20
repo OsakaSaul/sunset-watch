@@ -60,6 +60,10 @@ test('the maintainer\'s own words: named replacements, an upgrade, and nothing w
     const r = namedInMessage(msg, 'x');
     assert.deepEqual([r.names, r.upgrade, r.from], [names, upgrade, 'message'], msg);
   }
+  const uu = namedInMessage('uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).', 'uuid');
+  assert.deepEqual([uu.names, uu.upgrade], [[], 'latest or 11']);
+  assert.equal(uu.said, 'For ESM codebases, update to uuid@latest. For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).');
+  assert.deepEqual(namedInMessage('Moved. Please install @scope/new@2 now.', 'old').names, ['@scope/new']);
   for (const msg of ['this library is no longer supported', 'request has been deprecated, see https://github.com/request/request/issues/3142', 'The querystring API is considered Legacy. new code should use the URLSearchParams API instead.', 'Please check out https://example.com/x for details', '']) assert.equal(namedInMessage(msg, 'x'), null, msg);
 });
 
