@@ -7,7 +7,9 @@ Status: **on** since 2026-12-20 18:20 JST (row 6056), on the one Scriptsold App 
 `FIXIT_ENABLED` = `1` in wrangler.toml. The App has contents write, pull requests write, actions read, checks write and
 metadata read, and the check_suite event; Saul accepted them on installation 195083869 at 17:44 JST, and the
 github-app-status job read `fixit.token_granted` = true at 18:15 JST. It still opens a pull request only in a repository
-whose owner pressed Enable Fix-it on scriptsold.com/projects. While `FIXIT_ENABLED` is off: `/github/fixit/webhook`
+whose owner pressed Enable Fix-it on scriptsold.com/projects. First real pull request through the App's installation
+token: https://github.com/OsakaSaul/scriptsold-fixit-eol-test/pull/2 (author scriptsold[bot], Python 3.8 to 3.11; the
+repair loop read its CI and commented instead of pushing, because the base commit fails the same way). While `FIXIT_ENABLED` is off: `/github/fixit/webhook`
 answers 503, `POST /projects/api/projects/<id>/fixit` answers 404, and the projects page shows no Fix-it button.
 
 ## How it works
