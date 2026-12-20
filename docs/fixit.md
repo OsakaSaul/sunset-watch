@@ -87,8 +87,11 @@ and `/github/webhook` hands Fix-it its events (push, pull_request closed, check_
    - Subscribe to events: tick **Check suite** (Push and Pull request stay ticked).
    - Press "Save changes" at the bottom.
 2. Accept them on the installation: GitHub then asks the account that installed the App to accept the new permissions,
-   on https://github.com/settings/installations (Configure on "Scriptsold", then "Review request" and Accept). Until
-   then the installation keeps the old, read-only permissions and Fix-it gets no token.
+   on https://github.com/settings/installations/195083869 (the OsakaSaul installation, all repositories; "Review
+   request", then Accept). Until then the installation keeps the old, read-only permissions and Fix-it gets no token.
+   State on 2026-12-20 16:45 JST (github-app-status job, GET /app with the App's key): App and installation both have
+   checks write, contents read, metadata read, pull_requests read; events push, pull_request. Missing for Fix-it:
+   contents write, pull_requests write, actions read, the check_suite event.
 3. Check: the `github-app-status` job (every 6 hours) records the App's permissions, the owner's installation and
    whether GitHub grants a Fix-it token: `npx wrangler d1 execute sunset-watch --remote --command "SELECT state_json
    FROM jobs WHERE name = 'github-app-status'"`. `fixit.token_granted` = true means Fix-it can write.
