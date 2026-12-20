@@ -21,7 +21,7 @@ import { lookupPackage, runtimeStatus, behindMajor, get } from './scan-check.js'
 import { vulnsFor, isExactVersion } from './scan-vulns.js';
 import { subscribe } from './links.js';
 import { createLimiter } from '../lib/limits.js';
-import { healthOf, replacementFor, vendorRiskLimits, VENDOR_PACKAGES } from '../lib/vendor-risk.js';
+import { healthOf, replacementFor, replacementOptions, vendorRiskLimits, VENDOR_PACKAGES } from '../lib/vendor-risk.js';
 import { lookupAndStore } from '../jobs/vendor-risk.js';
 import { isoDate, minusHours } from '../lib/time.js';
 import { checkProject } from '../lib/project-check.js';
@@ -488,7 +488,10 @@ async function vendorHealth(ctx, args, request) {
   const domain = cleanVendorDomain(args.domain);
   if (!domain) return toolError('Send the vendor\'s domain in domain, for example stripe.com.');
   const lim = vendorRiskLimits(ctx.env);
-  const { watchReg, options } = await data(ctx);
+  // Not data(ctx): on a fresh instance it reads every graveyard page (100+ asset reads) and the lookup then hits the
+  // 50-subrequest limit. The registry bundled in the Worker and one read of the replacement options are enough.
+  const watchReg = ctx.registry || { apis: [] };
+  const options = await replacementOptions(ctx);
   const known = [...Object.values(VENDOR_PACKAGES.npm), ...Object.values(VENDOR_PACKAGES.pypi)].find((v) => v.domain === domain);
   const api = (watchReg.apis || []).find((a) => (a.hosts || []).some((h) => cleanVendorDomain(h) === domain));
   const vendor = { domain, name: known?.name || api?.name || domain };
