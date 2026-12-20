@@ -127,13 +127,27 @@ test('MCP scan_dependencies on the parity lockfile: har-validator and uuid 3.4.0
     'https://registry.npmjs.org/uuid/latest': { version: '11.0.0' },
     'https://registry.npmjs.org/uuid/3.4.0': { version: '3.4.0', deprecated: 'uuid@10 and below is no longer supported.' },
   };
-  t.ctx.fetch = async (url) => (FAKE[String(url)] ? new Response(JSON.stringify(FAKE[String(url)])) : new Response('{}', { status: 404 }));
+  // Worst case for the budget: every other package has a newer latest, so each lookup reads 2 URLs (row 6005).
+  const calls = [];
+  t.ctx.fetch = async (url) => {
+    const u = String(url);
+    calls.push(u);
+    if (FAKE[u]) return new Response(JSON.stringify(FAKE[u]));
+    if (/registry\.npmjs\.org\/[^/]+(\/[^/]+)?\/latest$/.test(u)) return new Response(JSON.stringify({ version: '99.0.0' }));
+    if (/registry\.npmjs\.org\//.test(u)) return new Response(JSON.stringify({ version: '1.0.0' }));
+    if (u === 'https://api.osv.dev/v1/querybatch') return Response.json({ results: [] });
+    if (u.includes('known_exploited_vulnerabilities.json')) return Response.json({ vulnerabilities: [] });
+    return new Response('{}', { status: 404 });
+  };
   const req = new Request('https://scriptsold.com/mcp', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.9' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'scan_dependencies', arguments: { file_name: 'package-lock.json', text: LOCK } } }) });
   const s = (await (await mcp(t.ctx, req)).json()).result.structuredContent;
   assert.equal(s.packages_in_file, 94);
-  assert.equal(s.packages_checked, 40);
-  assert.deepEqual(s.lookups, { direct: 3, transitive: 91, checked_direct: 3, checked_transitive: 37 });
-  assert.match(s.note, /^54 of the 94 packages were not checked \(0 direct, 54 transitive\)/);
+  // 50 subrequests a call: 20 lookups of 2 reads, the vulnerability check (2) and its advisory reads (row 6005).
+  assert.equal(s.packages_checked, 20);
+  assert.deepEqual(s.lookups, { direct: 3, transitive: 91, checked_direct: 3, checked_transitive: 17 });
+  assert.match(s.note, /^74 of the 94 packages were not checked \(0 direct, 74 transitive\): one call has room for 20 lookups \(at most 40\)/);
+  assert.ok(calls.length <= 50, `${calls.length} subrequests`);
+  assert.equal(s.vulnerabilities.checked > 0, true, 'the vulnerability check still runs');
   for (const name of ['har-validator', 'uuid']) {
     const p = s.packages_flagged.find((x) => x.name === name);
     assert.ok(p && p.deprecated, name);

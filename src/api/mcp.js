@@ -270,13 +270,16 @@ async function rewriteCall(ctx, args) {
   return text({ language, found });
 }
 
+const SUBREQUESTS = 50;
+const MIN_DETAILS = 6;   // advisory reads kept for the vulnerability check (severity, fixed version)
+
 // Row 6002: say how many were not checked, direct and transitive apart (direct ones are always checked first).
 function notCheckedNote(parsed, pk) {
   const total = parsed.packagesInFile ?? parsed.packages.length;
   const c = lookupCounts(parsed.packages, pk);
   const left = total - pk.length;
   const split = parsed.packages.some((p) => p.direct === false) ? ` (${c.direct - c.checked_direct} direct, ${left - (c.direct - c.checked_direct)} transitive)` : '';
-  return `${left} of the ${total} packages were not checked${split}: at most ${pk.length} lookups a call, direct dependencies first. Send the rest in another call, or scan the whole repository at https://scriptsold.com/scan/`;
+  return `${left} of the ${total} packages were not checked${split}: one call has room for ${pk.length} lookups (at most ${MAX_LOOKUPS}), direct dependencies first. Send the rest in another call, or scan the whole repository at https://scriptsold.com/scan/`;
 }
 
 async function scanDependencies(ctx, args) {
@@ -287,15 +290,28 @@ async function scanDependencies(ctx, args) {
   try { parsed = parseManifest(fileName, body); } catch { parsed = null; }
   if (!parsed) return toolError(`${fileName} is not a dependency file this tool reads. Send one of: package.json, package-lock.json, requirements.txt, pyproject.toml, Pipfile.lock, poetry.lock, Gemfile.lock, composer.json, composer.lock, go.mod, Cargo.toml, Cargo.lock, pom.xml, build.gradle, Dockerfile, .nvmrc, .python-version, or an SBOM.`);
   if (!parsed.packages.length && !parsed.runtimes.length) return toolError(`No packages or runtime versions were found in ${fileName}.`);
-  const pk = parsed.packages.slice(0, MAX_LOOKUPS);
   const rt = parsed.runtimes.slice(0, 10);
+  const products = [...new Set(rt.map((r) => r.product))];
+  // Row 6005: one call may make 50 subrequests on this plan. A package lookup takes up to 2 (latest, then its own exact
+  // version), each runtime product 1, and the vulnerability check 2 (OSV, the CISA list) plus some advisory reads. Before,
+  // 40 lockfile lookups could use the whole budget and the vulnerability check then failed; now lookups stop where the
+  // budget ends (at most MAX_LOOKUPS), direct dependencies first, and the note says how many were left.
+  const anyExact = parsed.packages.some((p) => isExactVersion(p.version));
+  const room = SUBREQUESTS - 2 - products.length - (anyExact ? 2 + MIN_DETAILS : 0);
+  const pk = [];
+  let reserved = 0;
+  for (const p of parsed.packages) {
+    const cost = p.exact && p.version ? 2 : 1;
+    if (pk.length >= MAX_LOOKUPS || reserved + cost > room) break;
+    reserved += cost;
+    pk.push(p);
+  }
   const todayIso = new Date(ctx.now()).toISOString().slice(0, 10);
   const packages = await Promise.all(pk.map(async (p) => {
     const r = await lookupPackage(ctx, { eco: p.eco, name: p.name, version: String(p.version || ''), exact: Boolean(p.exact), abandoned: p.abandoned });
     const where = p.direct === undefined ? {} : { direct: p.direct, ...(p.direct === false ? { pulled_in_by: p.via || null, parent: p.parent || null, note: transitiveNote(p) } : {}) };
     return { eco: p.eco, name: p.name, version: String(p.version || ''), ...where, ...r, behind_major: Boolean(r.latest && p.version && behindMajor(p.version, r.latest)) };
   }));
-  const products = [...new Set(rt.map((r) => r.product))];
   const cycles = Object.fromEntries(await Promise.all(products.map(async (prod) => [prod, await get(ctx, `https://endoflife.date/api/${prod}.json`)])));
   const runtimes = rt.map((r) => {
     const c = cycles[r.product];
@@ -305,7 +321,7 @@ async function scanDependencies(ctx, args) {
   // Row 6001: known vulnerabilities (OSV) for the exact versions, each marked when CISA lists it as exploited (KEV).
   // Per-advisory reads take what is left of the 50-subrequest budget after the package and runtime reads.
   const exact = packages.filter((p) => isExactVersion(p.version));
-  const vulnBudget = Math.min(30, 50 - pk.length - products.length - 4);
+  const vulnBudget = Math.max(MIN_DETAILS, Math.min(30, SUBREQUESTS - 2 - reserved - products.length - 2));
   const vr = exact.length ? await vulnsFor(ctx, exact, { maxDetails: vulnBudget }) : null;
   if (vr) {
     const byKey = new Map(vr.packages.map((v) => [`${v.eco}:${v.name}@${v.version}`, v.vulns]));
