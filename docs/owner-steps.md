@@ -97,3 +97,18 @@ None of these has been run. Each one answers a question the tests cannot.
 - Real SES behaviour: sandbox rules, header acceptance, throttling answers.
 - Real Cloudflare limits: CPU per invocation and the 50-query limit per invocation are respected by the code (a test counts queries per tick), but only the dashboard shows the real figures.
 - The real certificate of SNS. The tests check the key-reading and signature code with a key made on the spot.
+
+### 8. Runtime Watch packages (row 6010)
+
+The watchers are in `runtime/` here and in the public repository github.com/OsakaSaul/scriptsold-runtime (written by
+`node scripts/export-runtime.mjs <checkout>`). Nothing is on npm or PyPI yet; both names were free on 2026-12-20.
+
+1. npm (package `scriptsold-runtime`, folder `node/`): the first version has to be published by hand once, from your
+   machine: `cd node`, `npm login`, `npm publish --access public`. Then, on npmjs.com, package settings, Trusted Publisher:
+   GitHub Actions, repository OsakaSaul/scriptsold-runtime, workflow `release.yml`, so later versions publish from CI.
+2. PyPI (package `scriptsold-runtime`, folder `python/`): on pypi.org, Your projects, Publishing, add a pending trusted
+   publisher (owner OsakaSaul, repository scriptsold-runtime, workflow `release.yml`). Or by hand once:
+   `cd python`, `python -m pip install build twine`, `python -m build`, `python -m twine upload dist/*`.
+3. Until then the README and scriptsold.com/runtime/ say the packages are not on npm or PyPI yet and point to the single
+   files on GitHub (no dependencies). After publishing, delete that note in `runtime/README.md` and in `runtimePage` in
+   `scripts/ci-pages.mjs`, run `npm run build`, deploy, and export the README again.

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scriptsold-runtime"
+version = "0.1.0"
+description = "Tells Scriptsold when an API you call answers that it is going away (Sunset, Deprecation, 410). Reads response metadata only. Standard library only."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+keywords = ["deprecation", "sunset", "rfc8594", "rfc9745", "requests", "httpx"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://scriptsold.com/runtime/"
+Source = "https://github.com/OsakaSaul/scriptsold-runtime"
+
+[tool.setuptools]
+packages = ["scriptsold_runtime"]

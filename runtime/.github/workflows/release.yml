@@ -1,0 +1,29 @@
+# Publishes scriptsold-runtime to npm and PyPI when a GitHub release is published, through trusted publishing
+# (no tokens stored). Needs the trusted publishers set up once on npmjs.com and pypi.org (sunset-watch docs/owner-steps.md, step 8).
+name: release
+on:
+  release: { types: [published] }
+concurrency: { group: release, cancel-in-progress: false }
+permissions: { contents: read, id-token: write }
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, registry-url: 'https://registry.npmjs.org' }
+      - run: node --test node/test/watch.test.js
+      - run: npm publish --access public --provenance
+        working-directory: node
+  pypi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install build requests httpx && python -I -m unittest discover -s python/tests
+      - run: python -m build python
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with: { packages-dir: python/dist }

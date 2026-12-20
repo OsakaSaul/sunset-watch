@@ -44,6 +44,8 @@
 <li><code>vendor_risk_calls</code>: A log of those vendor look-ups: the domain, when, and what it cost us. Nothing about you.</li>
 <li><code>github_app</code>: One row: the Scriptsold GitHub App itself (its number, name and owner, and its key, stored encrypted). Nothing about you or your repositories.</li>
 <li><code>fixit_prs</code>: For a repository with Fix-it turned on: which dead API a Fix-it pull request replaced, its branch and number, and whether it is open, closed or merged, so that a pull request you closed is never opened again. Never your code.</li>
+<li><code>runtime_signals</code>: If you add a Runtime Watch key to a project: for each API answer your running code got that said the API is deprecated or going away, the API's host, the path with ids replaced by :id, the method and status, the text of that header (Sunset, Deprecation, a notice link, 410 Gone), and when it was first and last seen and how often. Never a body, a query string, a request header, a key or anything about your users. Only a one-way hash of the runtime key itself is stored, on the project. Deleted with the project or your account.</li>
+<li><code>runtime_candidates</code>: Each API host and path first seen with such a signal in anyone's traffic, with the header text and dates, held for a person to check against the vendor's own notice before anything is added to the list. Not linked to any project or person.</li>
 <li><code>jobs</code>: When the scheduled work last ran. Nothing about you.</li>
 </ul>
 <h2>What is not stored</h2>

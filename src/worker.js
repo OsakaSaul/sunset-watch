@@ -21,6 +21,7 @@ import { mcp } from './api/mcp.js';
 import { routeProjects } from './api/projects.js';
 import { connectPage, githubWebhook } from './api/github.js';
 import { fixitWebhook } from './api/fixit.js';
+import { routeRuntime } from './api/runtime.js';
 import { githubEnv, setupDone, setupPage } from './lib/github-setup.js';
 import { apiError, json } from './lib/http.js';
 import { formLimiter } from './lib/limits.js';
@@ -112,6 +113,8 @@ export async function handle(ctx, request) {
     // Row 5958: one-click creation of the App (GitHub's App manifest flow); both turn themselves off once the App exists.
     if (path === '/github/setup' && (request.method === 'GET' || request.method === 'HEAD')) return await setupPage(ctx, request);
     if (path === '/github/setup/done' && request.method === 'GET') return await setupDone(ctx, request);
+    // Row 6010: Runtime Watch reports from the open-source watchers and log hookups (key-authorized, server to server).
+    if (path.startsWith('/runtime/api/')) return await routeRuntime(ctx, request, path);
     // Row 5919: Scriptsold projects (scriptsold.com/projects/ and watch.scriptsold.com/projects/).
     if (path.startsWith('/projects/api/') || path.startsWith('/projects/share/')) {
       const r = await routeProjects(ctx, request, path, { signin, createSessionFromLink, confirm, logout });

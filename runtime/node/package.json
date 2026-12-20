@@ -1,0 +1,18 @@
+{
+  "name": "scriptsold-runtime",
+  "version": "0.1.0",
+  "description": "Tells Scriptsold when an API you call answers that it is going away (Sunset, Deprecation, 410). Reads response metadata only. Zero dependencies.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./core": "./core.js",
+    "./edge": "./edge.js"
+  },
+  "files": ["index.js", "core.js", "edge.js", "README.md", "LICENSE"],
+  "scripts": { "test": "node --test test/watch.test.js" },
+  "engines": { "node": ">=18" },
+  "keywords": ["deprecation", "sunset", "rfc8594", "rfc9745", "api", "monitoring", "scriptsold"],
+  "homepage": "https://scriptsold.com/runtime/",
+  "repository": { "type": "git", "url": "git+https://github.com/OsakaSaul/scriptsold-runtime.git", "directory": "node" },
+  "license": "MIT"
+}

@@ -239,6 +239,8 @@ export const STORED = [
   ['vendor_risk_calls', 'A log of those vendor look-ups: the domain, when, and what it cost us. Nothing about you.'],
   ['github_app', 'One row: the Scriptsold GitHub App itself (its number, name and owner, and its key, stored encrypted). Nothing about you or your repositories.'],
   ['fixit_prs', 'For a repository with Fix-it turned on: which dead API a Fix-it pull request replaced, its branch and number, and whether it is open, closed or merged, so that a pull request you closed is never opened again. Never your code.'],
+  ['runtime_signals', 'If you add a Runtime Watch key to a project: for each API answer your running code got that said the API is deprecated or going away, the API\'s host, the path with ids replaced by :id, the method and status, the text of that header (Sunset, Deprecation, a notice link, 410 Gone), and when it was first and last seen and how often. Never a body, a query string, a request header, a key or anything about your users. Only a one-way hash of the runtime key itself is stored, on the project. Deleted with the project or your account.'],
+  ['runtime_candidates', 'Each API host and path first seen with such a signal in anyone\'s traffic, with the header text and dates, held for a person to check against the vendor\'s own notice before anything is added to the list. Not linked to any project or person.'],
   ['jobs', 'When the scheduled work last ran. Nothing about you.'],
 ];
 function privacyPage() {

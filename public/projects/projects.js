@@ -1,5 +1,6 @@
 // Row 5919: the Projects page. Signs in with an emailed link (token in the URL fragment, used only by the button),
 // lists the projects, adds one, scans again, turns Watch and the share link on and off, and links the exports.
+// Row 6010: Runtime Watch: the runtime key and "Seen in your live traffic".
 // Dependency files are read in this page with the Scan page's own parser; only names and versions are sent.
 import { callApi } from '/scan/lib/api.js';
 import { parseManifest } from '/scan/manifests.js';
@@ -55,6 +56,43 @@ function itemLine(i) {
   return li;
 }
 
+// Row 6010: "Seen in your live traffic": deprecation signals the runtime watchers saw in this project's API answers.
+const shownKeys = new Map();
+const KIND_WORDS = { sunset: 'Sunset header', deprecation: 'Deprecation header', link: 'Link to a notice', gone: '410 Gone', warning: 'Deprecation warning', vendor: 'Vendor deprecation header' };
+function runtimeSection(p) {
+  const sec = el('section', { class: 'runtime', 'aria-label': `Seen in the live traffic of ${p.name}` });
+  sec.append(el('h4', { title: 'API answers from your running code that say the API is deprecated or going away: Sunset and Deprecation headers, links to a notice, 410 Gone' }, 'Seen in your live traffic'));
+  const key = shownKeys.get(p.id);
+  if (key) {
+    const k = el('p', { class: 'small key-once' });
+    k.append(document.createTextNode('Your runtime key (shown once, copy it now): '), el('code', { class: 'share-url', title: 'The runtime key for this project. Put it in SCRIPTSOLD_RUNTIME_KEY where your code runs.' }, key), document.createTextNode(' '), el('a', { href: '/runtime/', title: 'Copy-paste setup for Node, Python, edge functions, Vercel log drains and webhooks' }, 'Setup'));
+    sec.append(k);
+  }
+  const sig = p.runtime.signals || [];
+  if (!sig.length) {
+    sec.append(el('p', { class: 'muted small' }, p.runtime.has_key ? 'Nothing yet. Signals appear here when an API your code calls answers with a Sunset or Deprecation header, a notice link or 410 Gone.' : 'Not set up. Make a runtime key, then add one of the watchers from the setup page.'));
+    if (!p.runtime.has_key && !key) { const a = el('p', { class: 'small' }); a.append(el('a', { href: '/runtime/', title: 'Copy-paste setup for Node, Python, edge functions, Vercel log drains and webhooks' }, 'How Runtime Watch works')); sec.append(a); }
+    return sec;
+  }
+  const wrap = el('div', { class: 'table-wrap' });
+  const t = el('table', { class: 'deps-table runtime-table' });
+  const head = el('tr');
+  for (const [h, tip] of [['Endpoint', 'Host and path (ids replaced by :id)'], ['Signal', 'What the API answered'], ['Date given', 'The date the API named, if any'], ['First seen', 'When your traffic first showed it (UTC)'], ['Last seen', 'The latest time (UTC)'], ['Calls', 'How many answers carried it']]) head.append(el('th', { scope: 'col', title: tip }, h));
+  t.append(el('thead'), el('tbody'));
+  t.tHead.append(head);
+  for (const s of sig) {
+    const tr = el('tr');
+    tr.append(el('td', { class: 'share-url' }, `${s.method ? `${s.method} ` : ''}${s.host}${s.path}`));
+    const d = el('td');
+    d.append(el('span', { title: s.detail }, KIND_WORDS[s.kind] || s.kind), el('br'), el('span', { class: 'muted small' }, s.detail));
+    tr.append(d, el('td', {}, s.date || ''), el('td', {}, when(s.first_seen)), el('td', {}, when(s.last_seen)), el('td', {}, String(s.count)));
+    t.tBodies[0].append(tr);
+  }
+  wrap.append(t);
+  sec.append(wrap);
+  return sec;
+}
+
 function card(p) {
   const box = el('article', { class: 'project', 'data-id': String(p.id) });
   const h = el('h3');
@@ -76,6 +114,7 @@ function card(p) {
     if (p.items.length > 12) box.append(el('p', { class: 'muted small' }, `And ${p.items.length - 12} more in the PDF and CSV.`));
   } else if (p.checked_at && !p.check_error) box.append(el('p', { class: 'small' }, 'Nothing ended, ending, moved, deprecated, vulnerable or behind its latest major.'));
   for (const n of p.notes || []) box.append(el('p', { class: 'muted small' }, n));
+  if (p.runtime) box.append(runtimeSection(p));
 
   const tools = el('div', { class: 'tools' });
   const status = el('p', { class: 'small', role: 'status' });
@@ -112,6 +151,19 @@ function card(p) {
       box.replaceWith(card(r.data.project));
     });
     tools.append(fx);
+  }
+  // Row 6010: Runtime Watch key. A new key is shown once; replacing it stops the old one at once.
+  if (p.runtime) {
+    const rk = el('button', { type: 'button', class: 'btn-quiet', title: p.runtime.has_key ? 'Make a new runtime key for this project: the old key stops working at once' : 'Make a key for the Scriptsold runtime watchers, so this project shows deprecations seen in your live API traffic (setup at scriptsold.com/runtime/)', 'aria-label': p.runtime.has_key ? `Replace the runtime key of ${p.name}` : `Make a runtime key for ${p.name}` }, p.runtime.has_key ? 'Replace runtime key' : 'Runtime key');
+    rk.addEventListener('click', async () => {
+      if (p.runtime.has_key && rk.dataset.sure !== '1') { rk.dataset.sure = '1'; rk.textContent = 'Press again: the old key stops'; return; }
+      status.textContent = 'Making a key...';
+      const r = await callApi(window, 'POST', `${API}/projects/${p.id}/runtime-key`, { on: true });
+      if (!r.ok) { status.textContent = r.error; return; }
+      shownKeys.set(p.id, r.data.key);
+      box.replaceWith(card(r.data.project));
+    });
+    tools.append(rk);
   }
   const sh = el('button', { type: 'button', class: 'btn-quiet', title: p.share_url ? 'Turn the public link off: it stops working at once' : 'Make a public read-only link to this report (search engines do not index it)', 'aria-label': p.share_url ? `Stop sharing ${p.name}` : `Share ${p.name}` }, p.share_url ? 'Stop sharing' : 'Share link');
   sh.addEventListener('click', () => act('share', { on: !p.share_url }, 'Saving...'));

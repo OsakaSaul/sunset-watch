@@ -35,6 +35,8 @@ export function changeLine(c) {
   if (c.type === 'new') return `${c.what}: now ${WORDS[c.to] || c.to}${date}.${fixOf(c)}`;
   if (c.type === 'status') return `${c.what}: was ${WORDS[c.from] || c.from}, now ${WORDS[c.to] || c.to}${date}.${fixOf(c)}`;
   if (c.type === 'date') return `${c.what}: the date changed from ${c.from_date || 'none'} to ${c.date || 'none'}.${fixOf(c)}`;
+  // Row 6010: a deprecation signal first seen in the project's live traffic.
+  if (c.type === 'runtime') return `Seen in your live traffic: ${c.what} answered with ${c.detail}${c.date ? ` (date given: ${c.date})` : ''}. The API itself is telling you it is going away.`;
   if (c.type === 'gone') return `${c.what}: no longer found (was ${WORDS[c.from] || c.from}).`;
   return c.what;
 }

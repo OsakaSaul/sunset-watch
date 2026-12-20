@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runtime Watch: catch API deprecations in live traffic | Scriptsold</title>
+<meta name="description" content="Open-source watchers for Node, Python and edge functions, plus Vercel log drains and webhooks, that catch Sunset and Deprecation headers and 410 Gone in your live API traffic. Metadata only.">
+<link rel="canonical" href="https://scriptsold.com/runtime/">
+<link rel="stylesheet" href="/package/styles.css">
+<link rel="stylesheet" href="/package/package.css">
+<link rel="stylesheet" href="/ci/ci.css">
+</head>
+<body class="pkg">
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/scan/" title="Scriptsold: scan your code for dead APIs and deprecated packages" aria-label="Scriptsold: scan your code">Scriptsold</a></p>
+<nav aria-label="Main"><ul>
+<li><a href="/scan/" title="Paste code and find dead or dying APIs and deprecated packages in it" aria-label="Scan: paste code and find dead APIs and deprecated packages">Scan</a></li>
+<li><a href="/ci/" title="Run the same check in your CI and before every commit" aria-label="CI: run the same check in your CI and before every commit">CI</a></li>
+<li><a href="https://watch.scriptsold.com/graveyard/" title="Every dead and dying API with a dated notice" aria-label="Graveyard: every dead and dying API with a dated notice">Graveyard</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main-content">
+<h1>Runtime Watch: deprecations seen in your live API traffic</h1>
+<p class="sub">APIs often say they are going away in their answers before any shutdown email: a <code>Sunset</code> header (RFC 8594), a <code>Deprecation</code> header (RFC 9745), a link to the notice, or <code>410 Gone</code>. A small open-source watcher in your app notices them, and your project on Scriptsold shows them as "Seen in your live traffic", with first seen, last seen and how many calls.</p>
+<h2>1. Make a key</h2>
+<p>On <a href="/projects/" title="Your saved projects: press Runtime key on one" aria-label="Projects: press Runtime key on one of your projects">your projects</a>, press <strong>Runtime key</strong> on a project and copy the key (it is shown once). Set it where your code runs as <code>SCRIPTSOLD_RUNTIME_KEY</code>.</p>
+<h2>2. Add one watcher</h2>
+<p class="muted">Not on npm or PyPI yet (release pending): until <code>npm i</code> and <code>pip install</code> work, copy the single files from <a href="https://github.com/OsakaSaul/scriptsold-runtime" title="The watchers on GitHub: single files, no dependencies" aria-label="scriptsold-runtime on GitHub: single files, no dependencies">GitHub</a>; they have no dependencies.</p>
+<div class="tabs" role="tablist" aria-label="Where your code runs"><button type="button" role="tab" id="tab-node" aria-controls="panel-node" aria-selected="true" title="Node 18 or later: fetch, undici and everything built on them, through Node's own diagnostics channel" aria-label="Node: Node 18 or later: fetch, undici and everything built on them, through Node's own diagnostics channel">Node</button><button type="button" role="tab" id="tab-axios" aria-controls="panel-axios" aria-selected="false" tabindex="-1" title="axios: one response interceptor" aria-label="axios: axios: one response interceptor">axios</button><button type="button" role="tab" id="tab-python" aria-controls="panel-python" aria-selected="false" tabindex="-1" title="Python 3.8 or later: every requests session and httpx client" aria-label="Python: Python 3.8 or later: every requests session and httpx client">Python</button><button type="button" role="tab" id="tab-workers" aria-controls="panel-workers" aria-selected="false" tabindex="-1" title="Cloudflare Workers: a watched fetch, reports sent with waitUntil" aria-label="Cloudflare Workers: Cloudflare Workers: a watched fetch, reports sent with waitUntil">Cloudflare Workers</button><button type="button" role="tab" id="tab-vercel-edge" aria-controls="panel-vercel-edge" aria-selected="false" tabindex="-1" title="Vercel Edge Functions and Middleware: the same watched fetch" aria-label="Vercel Edge: Vercel Edge Functions and Middleware: the same watched fetch">Vercel Edge</button><button type="button" role="tab" id="tab-vercel-drain" aria-controls="panel-vercel-drain" aria-selected="false" tabindex="-1" title="No report from your code: the watcher prints a line and a Vercel log drain forwards it" aria-label="Vercel log drain: No report from your code: the watcher prints a line and a Vercel log drain forwards it">Vercel log drain</button><button type="button" role="tab" id="tab-webhook" aria-controls="panel-webhook" aria-selected="false" tabindex="-1" title="Any webhook from a log or error service" aria-label="Sentry / Datadog: Any webhook from a log or error service">Sentry / Datadog</button><button type="button" role="tab" id="tab-direct" aria-controls="panel-direct" aria-selected="false" tabindex="-1" title="Send a report yourself, in any language" aria-label="Your own code: Send a report yourself, in any language">Your own code</button></div>
+<section role="tabpanel" id="panel-node" aria-labelledby="tab-node">
+<p class="muted">Node 18 or later: fetch, undici and everything built on them, through Node's own diagnostics channel.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-node" title="Copy this Node setup to the clipboard" aria-label="Copy: copy this Node setup to the clipboard">Copy</button>
+<pre><code id="code-node">// npm i scriptsold-runtime   (Node 18+; reads the key from SCRIPTSOLD_RUNTIME_KEY)
+import { install } from 'scriptsold-runtime';
+await install(); // every fetch() and undici request in this process</code></pre></div>
+
+</section>
+<section role="tabpanel" id="panel-axios" aria-labelledby="tab-axios" hidden>
+<p class="muted">axios: one response interceptor.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-axios" title="Copy this axios setup to the clipboard" aria-label="Copy: copy this axios setup to the clipboard">Copy</button>
+<pre><code id="code-axios">import axios from 'axios';
+import { watchAxios } from 'scriptsold-runtime';
+watchAxios(axios); // or watchAxios(myAxiosInstance)</code></pre></div>
+<p>A response interceptor; failed requests that got an answer (such as 410) are read too.</p>
+</section>
+<section role="tabpanel" id="panel-python" aria-labelledby="tab-python" hidden>
+<p class="muted">Python 3.8 or later: every requests session and httpx client.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-python" title="Copy this Python setup to the clipboard" aria-label="Copy: copy this Python setup to the clipboard">Copy</button>
+<pre><code id="code-python"># pip install scriptsold-runtime   (Python 3.8+; reads the key from SCRIPTSOLD_RUNTIME_KEY)
+import scriptsold_runtime
+scriptsold_runtime.install()  # every requests.Session and httpx client in this process</code></pre></div>
+<p>Or per client: <code>session.hooks[&quot;response&quot;].append(scriptsold_runtime.requests_hook(reporter))</code>, <code>httpx.Client(event_hooks=scriptsold_runtime.httpx_hooks(reporter))</code> with <code>reporter = scriptsold_runtime.Reporter()</code>.</p>
+</section>
+<section role="tabpanel" id="panel-workers" aria-labelledby="tab-workers" hidden>
+<p class="muted">Cloudflare Workers: a watched fetch, reports sent with waitUntil.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-workers" title="Copy this Cloudflare Workers setup to the clipboard" aria-label="Copy: copy this Cloudflare Workers setup to the clipboard">Copy</button>
+<pre><code id="code-workers">import { watchedFetch } from 'scriptsold-runtime/edge';
+
+export default {
+  async fetch(request, env, ctx) {
+    const fetch = watchedFetch(globalThis.fetch, { key: env.SCRIPTSOLD_RUNTIME_KEY, waitUntil: (p) =&gt; ctx.waitUntil(p) });
+    const r = await fetch('https://api.example.com/v1/things');
+    return new Response(await r.text());
+  },
+};</code></pre></div>
+<p>Use the returned <code>fetch</code> for your API calls. The first sighting is sent in the background with waitUntil; the response is never held up.</p>
+</section>
+<section role="tabpanel" id="panel-vercel-edge" aria-labelledby="tab-vercel-edge" hidden>
+<p class="muted">Vercel Edge Functions and Middleware: the same watched fetch.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-vercel-edge" title="Copy this Vercel Edge setup to the clipboard" aria-label="Copy: copy this Vercel Edge setup to the clipboard">Copy</button>
+<pre><code id="code-vercel-edge">// middleware.js (or an Edge Function)
+import { NextResponse } from 'next/server';
+import { watchedFetch } from 'scriptsold-runtime/edge';
+
+export async function middleware(request, event) {
+  const fetch = watchedFetch(globalThis.fetch, { key: process.env.SCRIPTSOLD_RUNTIME_KEY, waitUntil: (p) =&gt; event.waitUntil(p) });
+  await fetch('https://api.example.com/v1/flags'); // your API calls
+  return NextResponse.next();
+}</code></pre></div>
+<p>The same watched <code>fetch</code> works in Edge Functions; in Node.js serverless functions use <code>install()</code> from the Node section.</p>
+</section>
+<section role="tabpanel" id="panel-vercel-drain" aria-labelledby="tab-vercel-drain" hidden>
+<p class="muted">No report from your code: the watcher prints a line and a Vercel log drain forwards it.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-vercel-drain" title="Copy this Vercel log drain setup to the clipboard" aria-label="Copy: copy this Vercel log drain setup to the clipboard">Copy</button>
+<pre><code id="code-vercel-drain">1. Set SCRIPTSOLD_RUNTIME_MODE=log in the project's environment (with any watcher above):
+   signals are printed as one log line each instead of being sent.
+2. Vercel &gt; Team Settings &gt; Drains &gt; Add Drain &gt; Logs, format JSON, endpoint:
+   https://scriptsold.com/runtime/api/v1/vercel?key=YOUR_RUNTIME_KEY&amp;verify=THE_VERIFICATION_TOKEN</code></pre></div>
+<p>Only lines that start with <code>scriptsold-runtime </code> are read; every other log line in the batch is ignored and not stored.</p>
+</section>
+<section role="tabpanel" id="panel-webhook" aria-labelledby="tab-webhook" hidden>
+<p class="muted">Any webhook from a log or error service.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-webhook" title="Copy this Sentry / Datadog setup to the clipboard" aria-label="Copy: copy this Sentry / Datadog setup to the clipboard">Copy</button>
+<pre><code id="code-webhook">POST https://scriptsold.com/runtime/api/v1/webhook
+Header: x-scriptsold-key: YOUR_RUNTIME_KEY   (or ?key=YOUR_RUNTIME_KEY)
+Body:   any JSON your service sends</code></pre></div>
+<p>Scriptsold reads watcher log lines in any string, and objects that have a url (or host and path) next to the response headers, such as Sentry HTTP breadcrumbs with response headers; it keeps only the fields above.</p>
+</section>
+<section role="tabpanel" id="panel-direct" aria-labelledby="tab-direct" hidden>
+<p class="muted">Send a report yourself, in any language.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-direct" title="Copy this Your own code setup to the clipboard" aria-label="Copy: copy this Your own code setup to the clipboard">Copy</button>
+<pre><code id="code-direct">POST https://scriptsold.com/runtime/api/v1/signals
+Authorization: Bearer YOUR_RUNTIME_KEY
+Content-Type: application/json
+
+{ &quot;signals&quot;: [ { &quot;host&quot;: &quot;api.example.com&quot;, &quot;path&quot;: &quot;/v1/x&quot;, &quot;method&quot;: &quot;GET&quot;, &quot;status&quot;: 410, &quot;headers&quot;: {} } ] }</code></pre></div>
+<p>At most 50 entries a request; any other field in an entry is dropped.</p>
+</section>
+<h2>What is sent, and what never is</h2>
+<p>Only for answers that carry one of those signals, and only these fields:</p>
+<pre><code>{ &quot;host&quot;: &quot;api.example.com&quot;, &quot;path&quot;: &quot;/v1/users/:id/orders&quot;, &quot;method&quot;: &quot;GET&quot;, &quot;status&quot;: 200,
+  &quot;headers&quot;: { &quot;sunset&quot;: &quot;Sat, 31 Jan 2026 23:59:59 GMT&quot;, &quot;deprecation&quot;: &quot;@1767225599&quot; },
+  &quot;at&quot;: &quot;2026-12-20T04:00:00.000Z&quot;, &quot;n&quot;: 12 }</code></pre>
+<ul class="compact">
+<li>Ids, numbers, e-mails and tokens in the path become <code>:id</code>; the query string is dropped.</li>
+<li>Never sent: request or response bodies, request headers, any other response header, query strings, cookies, keys or user data. Scriptsold checks the fields again on arrival and stores nothing else.</li>
+<li>The same host and path at most once an hour, in one request a minute at most. A failed report never breaks your app.</li>
+<li>Also read: a <code>Warning: 299</code> that names a deprecation (as the Kubernetes API server sends) and Shopify's <code>X-Shopify-API-Deprecated-Reason</code>.</li>
+</ul>
+<h2>What happens next</h2>
+<ul class="compact">
+<li>Your project page lists each signal. With <strong>Watch</strong> on, a new one is in your weekly email.</li>
+<li>A host and path seen for the first time goes into the Scriptsold graveyard queue, held until a person reads the vendor's own notice; nothing is published from traffic alone.</li>
+<li>For a GitHub repository with Fix-it enabled, a signal for an API on the list is handed to Fix-it, which can open a pull request you review and merge yourself.</li>
+</ul>
+<p>Source and licence (MIT): <a href="https://github.com/OsakaSaul/scriptsold-runtime" title="The watchers' source code on GitHub" aria-label="scriptsold-runtime on GitHub: the watchers' source code">github.com/OsakaSaul/scriptsold-runtime</a></p>
+</main>
+<footer class="ci-foot"><p><a href="/bot" title="What ScriptsoldBot reads and how to keep it out" aria-label="ScriptsoldBot: what it reads and how to keep it out">ScriptsoldBot</a> · <a href="https://watch.scriptsold.com/privacy" title="What Scriptsold stores and for how long" aria-label="Privacy: what Scriptsold stores and for how long">Privacy</a></p></footer>
+<script type="module" src="/ci/ci.js"></script>
+</body>
+</html>

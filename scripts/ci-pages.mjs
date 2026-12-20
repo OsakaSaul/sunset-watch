@@ -132,6 +132,58 @@ Disallow: /</code></pre>
   return frame({ title: 'ScriptsoldBot: what it reads and how to keep it out | Scriptsold', description: 'ScriptsoldBot reads the vendor notice pages behind the Scriptsold list once a month and obeys robots.txt. What it reads, how often, and how to keep it out.', path: '/bot', body });
 }
 
+// Row 6010: scriptsold.com/runtime/ (Runtime Watch setup). Snippets come from runtime/README.md, the README the
+// scriptsold-runtime repository ships (scripts/export-runtime.mjs), so the page and the package cannot drift apart.
+const RUNTIME_TABS = [
+  ['node', 'Node', "Node 18 or later: fetch, undici and everything built on them, through Node's own diagnostics channel", 'Node'],
+  ['axios', 'axios', 'axios: one response interceptor', 'axios'],
+  ['python', 'Python', 'Python 3.8 or later: every requests session and httpx client', 'Python'],
+  ['workers', 'Cloudflare Workers', 'Cloudflare Workers: a watched fetch, reports sent with waitUntil', 'Cloudflare Workers'],
+  ['vercel-edge', 'Vercel Edge', 'Vercel Edge Functions and Middleware: the same watched fetch', 'Vercel Edge and Middleware'],
+  ['vercel-drain', 'Vercel log drain', 'No report from your code: the watcher prints a line and a Vercel log drain forwards it', 'Vercel log drain'],
+  ['webhook', 'Sentry / Datadog', 'Any webhook from a log or error service', 'Sentry, Datadog and other webhooks'],
+  ['direct', 'Your own code', 'Send a report yourself, in any language', 'Report directly'],
+];
+
+export function runtimePage(md) {
+  const s = snippetsFromDocs(md);
+  const missing = RUNTIME_TABS.filter(([, , , h]) => !s[h]).map(([, , , h]) => h);
+  if (missing.length) throw new Error(`runtime page: runtime/README.md has no code block under: ${missing.join(', ')}`);
+  const payload = (/```json\n([\s\S]*?)```/.exec(String(md).replace(/\r\n/g, '\n')) || [])[1] || '';
+  const tabs = RUNTIME_TABS.map(([id, label, tip], i) => `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''} title="${esc(tip)}" aria-label="${esc(`${label}: ${tip}`)}">${esc(label)}</button>`).join('');
+  const panels = RUNTIME_TABS.map(([id, label, tip, h], i) => `<section role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}"${i ? ' hidden' : ''}>
+<p class="muted">${esc(tip)}.</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-${id}" title="Copy this ${esc(label)} setup to the clipboard" aria-label="Copy: copy this ${esc(label)} setup to the clipboard">Copy</button>
+<pre><code id="code-${id}">${esc(s[h].code)}</code></pre></div>
+${s[h].note ? `<p>${noteHtml(s[h].note)}</p>` : ''}
+</section>`).join('\n');
+  const body = `<h1>Runtime Watch: deprecations seen in your live API traffic</h1>
+<p class="sub">APIs often say they are going away in their answers before any shutdown email: a <code>Sunset</code> header (RFC 8594), a <code>Deprecation</code> header (RFC 9745), a link to the notice, or <code>410 Gone</code>. A small open-source watcher in your app notices them, and your project on Scriptsold shows them as "Seen in your live traffic", with first seen, last seen and how many calls.</p>
+<h2>1. Make a key</h2>
+<p>On <a href="/projects/" title="Your saved projects: press Runtime key on one" aria-label="Projects: press Runtime key on one of your projects">your projects</a>, press <strong>Runtime key</strong> on a project and copy the key (it is shown once). Set it where your code runs as <code>SCRIPTSOLD_RUNTIME_KEY</code>.</p>
+<h2>2. Add one watcher</h2>
+<p class="muted">Not on npm or PyPI yet (release pending): until <code>npm i</code> and <code>pip install</code> work, copy the single files from <a href="https://github.com/OsakaSaul/scriptsold-runtime" title="The watchers on GitHub: single files, no dependencies" aria-label="scriptsold-runtime on GitHub: single files, no dependencies">GitHub</a>; they have no dependencies.</p>
+<div class="tabs" role="tablist" aria-label="Where your code runs">${tabs}</div>
+${panels}
+<h2>What is sent, and what never is</h2>
+<p>Only for answers that carry one of those signals, and only these fields:</p>
+<pre><code>${esc(payload.replace(/\n$/, ''))}</code></pre>
+<ul class="compact">
+<li>Ids, numbers, e-mails and tokens in the path become <code>:id</code>; the query string is dropped.</li>
+<li>Never sent: request or response bodies, request headers, any other response header, query strings, cookies, keys or user data. Scriptsold checks the fields again on arrival and stores nothing else.</li>
+<li>The same host and path at most once an hour, in one request a minute at most. A failed report never breaks your app.</li>
+<li>Also read: a <code>Warning: 299</code> that names a deprecation (as the Kubernetes API server sends) and Shopify's <code>X-Shopify-API-Deprecated-Reason</code>.</li>
+</ul>
+<h2>What happens next</h2>
+<ul class="compact">
+<li>Your project page lists each signal. With <strong>Watch</strong> on, a new one is in your weekly email.</li>
+<li>A host and path seen for the first time goes into the Scriptsold graveyard queue, held until a person reads the vendor's own notice; nothing is published from traffic alone.</li>
+<li>For a GitHub repository with Fix-it enabled, a signal for an API on the list is handed to Fix-it, which can open a pull request you review and merge yourself.</li>
+</ul>
+<p>Source and licence (MIT): <a href="https://github.com/OsakaSaul/scriptsold-runtime" title="The watchers' source code on GitHub" aria-label="scriptsold-runtime on GitHub: the watchers' source code">github.com/OsakaSaul/scriptsold-runtime</a></p>`;
+  return frame({ title: 'Runtime Watch: catch API deprecations in live traffic | Scriptsold', description: 'Open-source watchers for Node, Python and edge functions, plus Vercel log drains and webhooks, that catch Sunset and Deprecation headers and 410 Gone in your live API traffic. Metadata only.', path: '/runtime/', body, scripts: '<script type="module" src="/ci/ci.js"></script>\n' });
+}
+
 export const CI_JS = `// scriptsold.com/ci/ tabs and copy buttons (row 5970). No data is sent anywhere.
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 function show(tab, focus) {
@@ -183,5 +235,6 @@ export function ciAssets() {
     'ci/ci.js': CI_JS,
     'ci/ci.css': CI_CSS,
     'bot.html': botPage(reg.apis.length),
+    'runtime/index.html': runtimePage(read('runtime', 'README.md')),
   };
 }

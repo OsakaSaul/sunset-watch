@@ -8,7 +8,7 @@
 // Then, on a push to the default branch, the changed code files are read in memory; a call to a dead API that the rewrite
 // engine can replace in full becomes ONE pull request (src/lib/fixit.js, src/lib/fixit-github.js). One open Scriptsold
 // pull request per repository; a closed one is never reopened and its branch is deleted. Code is never stored.
-import { verifySignature, githubClient } from '../lib/github-app.js';
+import { appJwt, verifySignature, githubClient } from '../lib/github-app.js';
 import { apiError, json } from '../lib/http.js';
 import { planFix, prText } from '../lib/fixit.js';
 import { fixitConfigured, fixitToken, onPrClosed, openFixPr } from '../lib/fixit-github.js';
@@ -97,6 +97,37 @@ export async function runFixit(ctx, job) {
     return { ok: r.opened, api: apiId, ...r, requests: gh.used };
   }
   return { ok: true, why: apis.length ? 'no call the engine can rewrite in full' : 'no dead API in the changed files', requests: gh.used };
+}
+
+/**
+ * Row 6010: a deprecation seen in a repository's live traffic (Runtime Watch) for a listed API. Finds, with the Fix-it
+ * App's own token, up to MAX_READ code files on the default branch that name one of the API's hosts, and runs them through
+ * the same pipeline as a push. Same two keys (Fix-it on for the repository, the App installed on it); reads only.
+ */
+export async function runtimeFixit(ctx, project, apiId, hosts) {
+  if (!fixitConfigured(ctx.env)) return { ok: false, why: 'off' };
+  const full = String(project.target || '');
+  if (project.kind !== 'repo' || !REPO_RE.test(full) || !(await repoEnabled(ctx.db, full))) return { ok: false, why: 'not enabled for this repository' };
+  const gh = githubClient(ctx);
+  const jwt = await appJwt(ctx.env.FIXIT_APP_ID, ctx.env.FIXIT_APP_PRIVATE_KEY, Math.floor(ctx.now() / 1000));
+  const inst = await gh.call('GET', `/repos/${full}/installation`, { token: jwt });
+  const installation = Number(inst.data?.id);
+  if (inst.status !== 200 || !Number.isFinite(installation)) return { ok: false, why: 'the Fix-it App is not installed on this repository' };
+  const token = await fixitToken(ctx, gh, installation);
+  if (!token) return { ok: false, why: 'no write token' };
+  const repo = await gh.call('GET', `/repos/${full}`, { token });
+  const base = String(repo.data?.default_branch || '');
+  const head = base ? await gh.call('GET', `/repos/${full}/commits/${encodeURIComponent(base)}`, { token }) : null;
+  const sha = String(head?.data?.sha || '');
+  if (!/^[0-9a-f]{40}$/.test(sha)) return { ok: false, why: 'no default branch' };
+  const files = new Set();
+  for (const h of (hosts || []).slice(0, 2)) {
+    const q = encodeURIComponent(`"${h}" repo:${full}`);
+    const s = await gh.call('GET', `/search/code?q=${q}&per_page=${MAX_READ}`, { token });
+    for (const it of s.data?.items || []) if (typeof it.path === 'string') files.add(it.path);
+  }
+  if (!files.size) return { ok: true, why: 'no file names this host', api: apiId };
+  return runFixit(ctx, { kind: 'push', full, installation, sha, files: [...files].slice(0, MAX_READ) });
 }
 
 /** POST /projects/api/projects/<id>/fixit { on }: the owner's switch (key 1 of 2). Called by src/api/projects.js. */
