@@ -215,3 +215,19 @@ test('doomsday-refresh: the well-known vendors in turn, the stalest first, insid
 test('doomsday: a share card exists for every meter state the page can name', () => {
   for (const [tier, n] of CARDS) assert.ok(existsSync(new URL(`../public/doomsday/og/${tier}-${n}.png`, import.meta.url)), `${tier}-${n}`);
 });
+
+test('Product Hunt welcome line: only with ?ref=producthunt or a producthunt.com referrer, and never cached', async () => {
+  const t = await makeTestCtx({ env: KEY });
+  const get = (path, headers = {}) => handle(t.ctx, new Request(`${SITE}${path}`, { headers }));
+  for (const [path, headers] of [['/doomsday?ref=producthunt', {}], ['/doomsday', { referer: 'https://www.producthunt.com/posts/doomsday-check' }], ['/doomsday/stripe.com?ref=ProductHunt', {}]]) {
+    const r = await get(path, headers);
+    assert.equal(r.status, 200, path);
+    assert.match(await r.text(), /class="ph"[^>]*>Hello, Product Hunt\./, path);
+    assert.equal(r.headers.get('cache-control'), 'no-store', path);
+  }
+  for (const [path, headers] of [['/doomsday', {}], ['/doomsday?ref=hn', {}], ['/doomsday', { referer: 'https://producthunt.com.evil.example/x' }], ['/doomsday', { referer: 'https://notproducthunt.com/' }]]) {
+    const r = await get(path, headers);
+    assert.doesNotMatch(await r.text(), /Hello, Product Hunt/, `${path} ${headers.referer || ''}`);
+  }
+  assert.equal((await get('/doomsday')).headers.get('cache-control'), 'public, max-age=300');
+});

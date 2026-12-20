@@ -134,13 +134,28 @@ ul.signs{list-style:none;padding:0;margin:0}ul.signs li{padding:12px 0;border-to
 .muted{color:var(--mut)}.small{font-size:.9rem}.err{color:#fca5a5;font-weight:600}
 .next{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 0}
 .grid{display:flex;flex-wrap:wrap;gap:8px}.grid a{padding:6px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--fg);font-size:.95rem}
+.ph{background:#2a1a12;border:1px solid #da552f;border-radius:10px;padding:10px 14px;margin:0 0 18px;font-weight:600}
 footer{margin-top:50px;color:var(--mut);font-size:.9rem;border-top:1px solid var(--line);padding-top:18px}
 `;
 const SEC = {
   'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY',
 };
-function page({ title, desc, canonical, index, card, body, status = 200, cache = 'no-store' }) {
+// Row 6100: a welcome line for visitors who come from the Product Hunt launch (?ref=producthunt or a
+// producthunt.com referrer). Decided on the server; a page that shows it is never cached.
+export function fromProductHunt(request) {
+  try {
+    const u = new URL(request.url);
+    if ((u.searchParams.get('ref') || '').toLowerCase() === 'producthunt') return true;
+    const r = request.headers.get('referer');
+    if (!r) return false;
+    const h = new URL(r).hostname.toLowerCase();
+    return h === 'producthunt.com' || h.endsWith('.producthunt.com');
+  } catch { return false; }
+}
+const PH_BANNER = `<p class="ph" role="note" title="You came from our Product Hunt launch">Hello, Product Hunt. Doomsday Check is free and needs no sign-up: type any company and every sign links to its public record. Tell us on the launch page which signs you would add.</p>`;
+function page({ title, desc, canonical, index, card, body, status = 200, cache = 'no-store', ph = false }) {
+  if (ph) cache = 'no-store';
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canonical)}">
 <meta name="robots" content="${index ? 'index, follow' : 'noindex, follow'}">
@@ -149,7 +164,7 @@ function page({ title, desc, canonical, index, card, body, status = 200, cache =
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}${BASE}/og/${card}.png">
 <style>${STYLE}</style></head><body><main>
 <p class="top"><a href="${BASE}" title="Check another company">Doomsday Check</a><a href="${SITE}/" title="Scriptsold home page">by Scriptsold</a></p>
-${body}
+${ph ? PH_BANNER : ''}${body}
 <footer><p>The meter counts warning signs found in public filings and company signals: layoff notices, funding that went quiet, departures at the top, an acquisition, a changelog gone silent and a domain about to expire. These are signals, not an announcement: healthy companies show them too, and nothing here says a company is closing. Each company is looked up at most once a week.</p>
 <p><a href="${SITE}/scan/" title="Find every API and package your code depends on">Scan your code</a> · <a href="${SITE}/projects/" title="Your projects and watched companies">Projects</a> · <a href="https://watch.scriptsold.com/privacy" title="What we keep and what we do not">Privacy</a></p>
 <p class="small">Not affiliated with, endorsed by or sponsored by the companies named here.</p></footer>
@@ -166,7 +181,7 @@ async function recent(ctx) {
   return rows.filter((r) => WELL_KNOWN.has(r.domain)).slice(0, 30);
 }
 
-async function landing(ctx, { q = '', error = null, status = 200 } = {}) {
+async function landing(ctx, { q = '', error = null, status = 200, ph = false } = {}) {
   const r = await recent(ctx);
   const body = `<p class="kicker">Doomsday Check</p>
 <h1>Is this company headed for <em>doomsday?</em></h1>
@@ -176,7 +191,7 @@ ${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
 <p class="ex">Try: <a href="${BASE}/stripe.com" title="Stripe's result">stripe.com</a><a href="${BASE}/dropbox.com" title="Dropbox's result">dropbox.com</a><a href="${BASE}/twilio.com" title="Twilio's result">twilio.com</a></p>
 <div class="card"><p class="not">Signals, not an announcement.</p><p>Healthy means no warning sign at the last check. Watch means one. At risk means two or more at once. A company can show signs and be fine; it is a reason to know where your exit is, not a verdict.</p></div>
 ${r.length ? `<h2>Recently checked</h2><p class="grid">${r.map((x) => `<a href="${BASE}/${esc(x.domain)}" title="${esc(x.domain)}: ${esc(x.tier || 'checked')}">${esc(x.domain)}</a>`).join('')}</p>` : ''}`;
-  return page({ title: 'Doomsday Check: is this company headed for doomsday?', desc: 'Type any company. See its warning signs from public filings and company signals, dated and linked: layoffs, funding gone quiet, departures, an acquisition. Free, no sign-up.', canonical: `${SITE}${BASE}`, index: !q && !error, card: 'unknown-0', body, status, cache: q || error ? 'no-store' : 'public, max-age=300' });
+  return page({ title: 'Doomsday Check: is this company headed for doomsday?', desc: 'Type any company. See its warning signs from public filings and company signals, dated and linked: layoffs, funding gone quiet, departures, an acquisition. Free, no sign-up.', canonical: `${SITE}${BASE}`, index: !q && !error, card: 'unknown-0', body, status, ph, cache: q || error ? 'no-store' : 'public, max-age=300' });
 }
 
 function resultBody(d, notice = null) {
@@ -207,13 +222,13 @@ ${grave}
 <h2>Check another company</h2>${boxHtml()}`;
 }
 
-async function result(ctx, domain, { notice = null, status = 200 } = {}) {
+async function result(ctx, domain, { notice = null, status = 200, ph = false } = {}) {
   const d = await doomOf(ctx, domain);
   const idx = indexable(d) && !notice;
   const word = d.h.tier === 'unknown' ? 'Not checked' : d.h.label;
   const title = d.h.tier === 'unknown' ? `Doomsday Check: ${d.domain}` : `Doomsday meter for ${d.domain}: ${word}, ${d.n} of ${SIX} signs`;
   const desc = d.h.tier === 'unknown' ? `Is ${d.domain} headed for doomsday? Check its warning signs from public filings and company signals. Free, no sign-up.` : `${d.name}: ${word.toLowerCase()} on the doom meter, ${d.n} of ${SIX} warning signs${d.h.signals[0] ? ` (${d.h.signals.slice(0, 2).map((s) => s.label).join('; ')})` : ''}. Signals, not an announcement.`;
-  return page({ title, desc, canonical: `${SITE}${BASE}/${d.domain}`, index: idx, card: cardOf(d), body: resultBody(d, notice), status, cache: d.h.tier === 'unknown' || notice ? 'no-store' : 'public, max-age=300' });
+  return page({ title, desc, canonical: `${SITE}${BASE}/${d.domain}`, index: idx, card: cardOf(d), body: resultBody(d, notice), status, ph, cache: d.h.tier === 'unknown' || notice ? 'no-store' : 'public, max-age=300' });
 }
 
 async function sitemap(ctx) {
@@ -243,7 +258,7 @@ export async function doomsday(ctx, request, path) {
     if (m !== 'GET' && m !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     const q = new URL(request.url).searchParams.get('q');
     if (q != null) { const r = resolveCompany(q, ctx.registry); return r.domain ? see(`${BASE}/${r.domain}`) : landing(ctx, { q, error: r.error, status: 400 }); }
-    return landing(ctx);
+    return landing(ctx, { ph: fromProductHunt(request) });
   }
   if (path === `${BASE}/sitemap.xml`) return sitemap(ctx);
   if (path === `${BASE}/check`) {
@@ -259,7 +274,7 @@ export async function doomsday(ctx, request, path) {
   if (domain !== raw.toLowerCase()) return new Response(null, { status: 301, headers: { location: `${BASE}/${domain}` } });
   if (m === 'POST') return checkAndShow(ctx, request, domain);
   if (m !== 'GET' && m !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD, POST' } });
-  return result(ctx, domain);
+  return result(ctx, domain, { ph: fromProductHunt(request) });
 }
 
 async function checkAndShow(ctx, request, domain) {
