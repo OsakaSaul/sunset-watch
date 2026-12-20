@@ -11,6 +11,7 @@ import { detect } from '../../public/scan/engine/detect.js';
 import { emitJs, emitPy, emitCurl } from '../../public/scan/engine/emit.js';
 import { parseManifest } from '../../public/scan/manifests.js';
 import { lookupPackage, runtimeStatus, behindMajor, get } from './scan-check.js';
+import { vulnsFor, isExactVersion } from './scan-vulns.js';
 import { subscribe } from './links.js';
 import { createLimiter } from '../lib/limits.js';
 
@@ -73,7 +74,7 @@ const tools = [
     name: 'scan_dependencies',
     title: 'Scan a dependency file',
     description:
-      'Reads the text of one dependency file (package.json, package-lock.json, requirements.txt, pyproject.toml, Pipfile.lock, Gemfile.lock, composer.json, composer.lock, go.mod, Cargo.toml, pom.xml, build.gradle, Dockerfile, .nvmrc, .python-version or a CycloneDX/SPDX SBOM) and lists runtimes and frameworks past end of life, packages marked deprecated, and packages a major version or more behind. Only package names and versions are looked up; the file is not stored. At most 40 lookups a call.',
+      'Reads the text of one dependency file (package.json, package-lock.json, requirements.txt, pyproject.toml, Pipfile.lock, Gemfile.lock, composer.json, composer.lock, go.mod, Cargo.toml, pom.xml, build.gradle, Dockerfile, .nvmrc, .python-version or a CycloneDX/SPDX SBOM) and lists runtimes and frameworks past end of life, packages marked deprecated, packages a major version or more behind, and known vulnerabilities in exact versions (the ones on the US government list of vulnerabilities attackers are known to use are marked kev and listed first). Only package names and versions are looked up; the file is not stored. At most 40 lookups a call.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -287,7 +288,22 @@ async function scanDependencies(ctx, args) {
     if (!c || c.status !== 200 || !Array.isArray(c.data)) return { product: r.product, version: String(r.version), status: 'unknown' };
     return { product: r.product, version: String(r.version), ...runtimeStatus(c.data, String(r.version), todayIso, r.product) };
   });
-  const flagged = (p) => p.deprecated || p.behind_major || (p.status && !['ok', 'current', 'unknown'].includes(p.status));
+  // Row 6001: known vulnerabilities (OSV) for the exact versions, each marked when CISA lists it as exploited (KEV).
+  // Per-advisory reads take what is left of the 50-subrequest budget after the package and runtime reads.
+  const exact = packages.filter((p) => isExactVersion(p.version));
+  const vulnBudget = Math.min(30, 50 - pk.length - products.length - 4);
+  const vr = exact.length ? await vulnsFor(ctx, exact, { maxDetails: vulnBudget }) : null;
+  if (vr) {
+    const byKey = new Map(vr.packages.map((v) => [`${v.eco}:${v.name}@${v.version}`, v.vulns]));
+    for (const p of packages) {
+      const list = byKey.get(`${p.eco}:${p.name}@${p.version}`);
+      if (!list || !list.length) continue;
+      p.vulns = list.map((v) => ({ id: v.id, cve: v.cve, severity: v.severity, fixed: v.fixed, kev: v.kev, url: v.url }));
+      p.kev = list.some((v) => v.kev);
+    }
+  }
+  const flagged = (p) => p.deprecated || p.behind_major || (p.vulns && p.vulns.length) || (p.status && !['ok', 'current', 'unknown'].includes(p.status));
+  const flaggedList = packages.filter(flagged).sort((a, b) => (b.kev ? 1 : 0) - (a.kev ? 1 : 0));
   return text({
     file: fileName,
     kind: parsed.kind,
@@ -295,7 +311,8 @@ async function scanDependencies(ctx, args) {
     packages_in_file: parsed.packages.length,
     packages_checked: pk.length,
     runtimes,
-    packages_flagged: packages.filter(flagged),
+    packages_flagged: flaggedList,
+    vulnerabilities: vr ? { checked: exact.length, source: 'https://osv.dev', exploited_list: 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog', kev_loaded: vr.kev_loaded, ...(vr.details_capped ? { note: 'Some advisories were not read in full (CVE, severity, fixed version may be missing); scan the repository on https://scriptsold.com/scan/ for all of them.' } : {}) } : { checked: 0, note: exact.length ? 'The vulnerability database did not answer this time.' : 'No exact versions in this file (a lock file or SBOM has them), so no vulnerability check.' },
     packages_ok: packages.filter((p) => !flagged(p)).map((p) => `${p.name}@${p.version}`),
     ...(parsed.packages.length > pk.length ? { note: `Only the first ${pk.length} packages were checked. Send the rest in another call, or scan the whole repository at https://scriptsold.com/scan/` } : {}),
   });

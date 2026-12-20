@@ -114,15 +114,32 @@ export function dependencyFindings(manifests, answers, { repo } = {}) {
       if (!a || !a.deprecated) continue;
       out.push({ kind: 'package', id: `${p.eco}:${p.name}`, name: p.name, status: 'deprecated', date: null, file: m.file, line: lineOf(m.text, `"${p.name}"`, p.name), what: `${p.name} ${p.version || ''}`.trim(), notice: a.deprecated.source || a.url || null, noticeRead: answers.checked_on || null, summary: `Deprecated: ${String(a.deprecated.message || '').slice(0, 200)}`, more: moreLink(repo) });
     }
+    // Row 6001: known vulnerabilities (OSV.dev) of this exact version; the ones CISA lists as exploited (KEV) first.
+    for (const p of m.packages || []) {
+      const a = pk.get(`${p.eco}:${p.name}@${String(p.version || '')}`);
+      if (!a || !Array.isArray(a.vulns) || !a.vulns.length) continue;
+      const kev = a.vulns.filter((v) => v.kev).map((v) => v.kev);
+      const ids = [...new Set([...kev.map((k) => k.cve), ...a.vulns.filter((v) => !v.kev).map((v) => v.cve || v.id)])];
+      const fixes = a.vulns.map((v) => v.fixed).filter(Boolean).sort((x, y) => y.localeCompare(x, undefined, { numeric: true }));
+      const first = a.vulns.find((v) => v.kev) || a.vulns[0];
+      out.push({ kind: 'vuln', id: `${p.eco}:${p.name}@${p.version}`, name: p.name, status: 'vulnerable', date: null, file: m.file, line: lineOf(m.text, `"${p.name}"`, p.name), what: `${p.name} ${p.version}`, notice: first.url || null, noticeRead: answers.checked_on || null, count: a.vulns.length, kev, ids, fixed: fixes[0] || null, summary: `${a.vulns.length} known vulnerabilit${a.vulns.length === 1 ? 'y' : 'ies'} in ${p.name} ${p.version}${kev.length ? `, ${kev.map((k) => `${k.cve} on CISA's Known Exploited Vulnerabilities list since ${k.added}`).join('; ')}` : ''}${fixes[0] ? `. Fixed in ${fixes[0]}` : ''}: ${ids.slice(0, 6).join(', ')}.`, more: moreLink(repo) });
+    }
   }
   return out;
 }
 
-const RANK = { ended: 1, scheduled: 2, deprecated: 3, moved: 4 };
-export const sortFindings = (list) => [...list].sort((a, b) => (RANK[a.status] || 9) - (RANK[b.status] || 9) || String(a.file).localeCompare(String(b.file)) || a.line - b.line);
+const RANK = { ended: 1, scheduled: 2, vulnerable: 3, deprecated: 4, moved: 5 };
+// Exploited (KEV) vulnerabilities come first of all.
+const rankOf = (f) => (f.status === 'vulnerable' && f.kev?.length ? 0 : RANK[f.status] || 9);
+export const sortFindings = (list) => [...list].sort((a, b) => rankOf(a) - rankOf(b) || String(a.file).localeCompare(String(b.file)) || a.line - b.line);
 
-// Does a finding fail the build? failOn: ended | scheduled | deprecated. A "scheduled" one fails only within `days`.
+// Does a finding fail the build? failOn: kev | ended | scheduled | deprecated. A "scheduled" one fails only within `days`.
+// A vulnerability on CISA's KEV list fails at every level; kev fails on nothing else. Other vulnerabilities fail at deprecated.
+export const FAIL_ON = ['kev', 'ended', 'scheduled', 'deprecated'];
 export function failsBuild(f, failOn, days, todayIso) {
+  if (f.status === 'vulnerable' && f.kev?.length) return true;
+  if (failOn === 'kev') return false;
+  if (f.status === 'vulnerable') return failOn === 'deprecated';
   if (f.status === 'ended') return true;
   if (failOn === 'ended') return false;
   if (f.status === 'scheduled') return !f.date || daysUntil(f.date, todayIso) <= days;
@@ -130,14 +147,20 @@ export function failsBuild(f, failOn, days, todayIso) {
   return f.status === 'deprecated' || f.status === 'moved';
 }
 
-export const WORD = { ended: 'Ended', scheduled: 'Scheduled', deprecated: 'Deprecated', moved: 'Moved' };
-export const when = (f, todayIso) => (f.status === 'ended' ? (f.date ? `ended ${f.date}` : 'ended') : f.status === 'scheduled' ? `ends ${f.date}${f.date ? ` (in ${daysUntil(f.date, todayIso)} days)` : ''}` : f.status === 'moved' ? 'moved' : 'deprecated');
+export const WORD = { ended: 'Ended', scheduled: 'Scheduled', deprecated: 'Deprecated', moved: 'Moved', vulnerable: 'Vulnerable' };
+export const when = (f, todayIso) => (f.status === 'vulnerable' ? `${f.count} known vulnerabilit${f.count === 1 ? 'y' : 'ies'}${f.kev?.length ? `, ${f.kev.length} exploited (CISA KEV)` : ''}${f.fixed ? `, fixed in ${f.fixed}` : ''}` : f.status === 'ended' ? (f.date ? `ended ${f.date}` : 'ended') : f.status === 'scheduled' ? `ends ${f.date}${f.date ? ` (in ${daysUntil(f.date, todayIso)} days)` : ''}` : f.status === 'moved' ? 'moved' : 'deprecated');
 
 export function textReport(findings, { failing, todayIso, scanned }) {
   const lines = [`scriptsold ${VERSION}: ${scanned.code} code files and ${scanned.manifests} dependency files read on ${todayIso}.`];
-  if (!findings.length) { lines.push('No dead or dying APIs, ended runtimes or deprecated packages found.'); return lines.join('\n'); }
+  if (!findings.length) { lines.push('No dead or dying APIs, ended runtimes, deprecated packages or known vulnerabilities found.'); return lines.join('\n'); }
   for (const f of findings) {
     lines.push(`${failing.has(f) ? 'FAIL' : 'warn'}  ${WORD[f.status] || f.status}  ${f.what} (${when(f, todayIso)})  ${f.file}:${f.line}`);
+    if (f.status === 'vulnerable') {
+      lines.push(`      ${f.ids.join(', ')}${f.kev?.length ? `  (exploited: ${f.kev.map((k) => `${k.cve}, CISA KEV since ${k.added}`).join('; ')})` : ''}`);
+      if (f.notice) lines.push(`      source: ${f.notice}`);
+      lines.push(`      fix: ${f.fixed ? `upgrade to ${f.fixed} or later` : 'no fixed version published'}`);
+      continue;
+    }
     if (f.notice) lines.push(`      source: ${f.notice}`);
     lines.push(`      replacement: ${f.more}`);
   }
@@ -153,7 +176,7 @@ export function markdownReport(findings, { failing, todayIso, scanned, fileLink 
     out.push(`No dead or dying APIs, ended runtimes or deprecated packages in ${scanned.code} code files and ${scanned.manifests} dependency files (${todayIso}).`);
     return out.join('\n');
   }
-  out.push(`${findings.length} finding${findings.length === 1 ? '' : 's'}, **${failing.size} failing the build** (fails on: ${failOn === 'ended' ? 'ended' : `ended, ending within ${days} days${failOn === 'deprecated' ? ', deprecated or moved' : ''}`}). Read on ${todayIso}.`, '');
+  out.push(`${findings.length} finding${findings.length === 1 ? '' : 's'}, **${failing.size} failing the build** (fails on: ${failOn === 'kev' ? 'exploited vulnerabilities (CISA KEV)' : failOn === 'ended' ? 'ended, exploited vulnerabilities' : `ended, ending within ${days} days, exploited vulnerabilities${failOn === 'deprecated' ? ', other vulnerabilities, deprecated or moved' : ''}`}). Read on ${todayIso}.`, '');
   out.push('| | What | When | Where | Source | Replacement |', '|---|---|---|---|---|---|');
   const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
   for (const f of findings.slice(0, 50)) {
@@ -162,7 +185,7 @@ export function markdownReport(findings, { failing, todayIso, scanned, fileLink 
     out.push(`| ${failing.has(f) ? 'FAIL' : 'warn'} | ${WORD[f.status] || f.status}: ${cell(f.what)} | ${cell(when(f, todayIso))} | ${where} | ${src} | [options](${f.more}) |`);
   }
   if (findings.length > 50) out.push('', `And ${findings.length - 50} more: see the job log or code scanning.`);
-  out.push('', `<sub>scriptsold ${VERSION}. Code is read on the runner; only package names and versions are sent to scriptsold.com for the end-of-life check.</sub>`);
+  out.push('', `<sub>scriptsold ${VERSION}. Code is read on the runner; only package names and versions are sent to scriptsold.com for the end-of-life and vulnerability checks.</sub>`);
   return out.join('\n');
 }
 
@@ -178,7 +201,7 @@ export function sarif(findings, { failing, todayIso }) {
         fullDescription: { text: f.summary || `${f.name} is ${f.status}.` },
         helpUri: f.notice || f.more,
         help: { text: `${f.summary}\nSource: ${f.notice || 'none'}\nReplacement options: ${f.more}`, markdown: `${f.summary}\n\nSource: ${f.notice ? `[vendor notice](${f.notice})` : 'none'}\n\nReplacement options: [scriptsold.com](${f.more})` },
-        properties: { tags: ['dead-api', f.kind], precision: 'high' },
+        properties: { tags: f.kind === 'vuln' ? ['security', 'vulnerability', ...(f.kev?.length ? ['cisa-kev'] : [])] : ['dead-api', f.kind], precision: 'high' },
       });
     }
   }

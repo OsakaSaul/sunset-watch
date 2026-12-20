@@ -20,7 +20,9 @@ function statusCell(f) {
   if (f.status === 'scheduled' && f.eolDate) extra = ` (${f.eolDate})`;
   if (f.status === 'ended' && f.eolDate) extra = ` (${f.eolDate})`;
   if (f.vulns && f.vulns.count) extra += f.status === 'vulnerable' ? ` (${f.vulns.count})` : `, ${f.vulns.count} advisories`;
-  return `<span class="st ${cls}" title="${esc(tip)}">${esc(word + extra)}</span>`;
+  // Row 6001: CVEs on CISA's Known Exploited Vulnerabilities list, marked as the repository scan marks them.
+  const kev = (f.vulns?.kev || []).map((k) => ` <span class="st st-ended" title="${esc(`On CISA's Known Exploited Vulnerabilities list since ${k.added}: attackers use it.`)}">${esc(`Exploited: ${k.cve}`)}</span>`).join('');
+  return `<span class="st ${cls}" title="${esc(tip)}">${esc(word + extra)}</span>${kev}`;
 }
 const sourcesCell = (src) => (src || []).map(([href, text]) => `<a href="${esc(href)}" target="_blank" rel="noopener nofollow">${esc(text)}</a>`).join(' · ') || '-';
 

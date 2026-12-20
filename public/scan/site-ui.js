@@ -25,6 +25,10 @@ function status(f) {
   if (f.vulns && f.vulns.count) extra += f.status === 'vulnerable' ? ` (${f.vulns.count})` : `, ${f.vulns.count} advisories`;
   const td = el('td');
   td.append(el('span', { class: `st ${cls}` }, w + extra));
+  // Row 6001: CVEs on CISA's Known Exploited Vulnerabilities list, marked as the repository scan marks them.
+  for (const k of f.vulns?.kev || []) {
+    td.append(document.createTextNode(' '), el('span', { class: 'st st-ended', title: `On CISA's Known Exploited Vulnerabilities list since ${k.added}: attackers use it.` }, `Exploited: ${k.cve}`));
+  }
   const more = f.deprecated || f.note || (f.vulns?.ids?.length ? f.vulns.ids.join(', ') : '');
   if (more) { td.append(el('br'), el('span', { class: 'muted' }, more)); }
   return td;

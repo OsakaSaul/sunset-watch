@@ -1,6 +1,7 @@
 // Row 5973: the lookup behind the Scriptsold Chrome extension ("Is this site running dead code?"). The extension reads
 // the page itself and sends only library names and versions here, never the page address or anything about the visitor.
-// Each one is judged by the website scan's own checks (endoflife.date, the npm registry, OSV.dev) and the answer is
+// Each one is judged by the website scan's own checks (endoflife.date, the npm registry, OSV.dev, and since row 6001
+// CISA's Known Exploited Vulnerabilities list, one read per call: 15 x 3 + 1 subrequests at most) and the answer is
 // kept a day per library and version. Open to any origin (no cookies, nothing personal), so the extension needs no
 // host permission.
 import { apiError, json } from '../lib/http.js';

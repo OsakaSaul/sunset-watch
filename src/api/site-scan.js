@@ -5,6 +5,7 @@
 // except a keyed hash of their network address for the one-scan-a-day limit, deleted after the day.
 import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
 import { get, lookupPackage, runtimeStatus, behindMajor } from './scan-check.js';
+import { kevList, kevMapOf } from './scan-vulns.js';
 
 export const SITE_SCAN_VERSION = '0.1.0';
 const UA = 'ScriptsoldScan/0.1 (+https://scriptsold.com/scan/; one page, respects robots.txt)';
@@ -201,7 +202,16 @@ export function summariseOsv(vulns, name, version) {
     }
     if (mine && (!fix || cmp(mine, fix) > 0)) fix = mine;
   }
-  return { count: ids.length, ids: ids.slice(0, 6), fixVersion: fix };
+  return { count: ids.length, ids: ids.slice(0, 6), fixVersion: fix, all: ids };
+}
+// Row 6001: mark the CVEs on CISA's Known Exploited Vulnerabilities list (kevByCve: CVE -> date added), as the Scan page
+// does, and put them first in the ids shown. The full id list is dropped from what is stored.
+export function markKev(sum, kevByCve) {
+  const all = sum.all || sum.ids || [];
+  const kev = [...new Set(all)].filter((id) => kevByCve.has(id)).map((cve) => ({ cve, added: kevByCve.get(cve) }));
+  const ids = [...new Set([...kev.map((k) => k.cve), ...all])].slice(0, 6);
+  const { all: _drop, ...rest } = sum;
+  return { ...rest, ids, ...(kev.length ? { kev } : {}) };
 }
 async function osv(ctx, name, version) {
   try {
@@ -236,7 +246,8 @@ async function judge(ctx, item, todayIso, eolCache) {
       if (behindMajor(item.version, pkg.latest)) { out.behindMajor = true; if (out.status === 'current') { out.status = 'behind'; out.sources.push([pkg.url, 'npm']); } }
     }
     if (vul && vul.count) {
-      out.vulns = vul;
+      eolCache.__kev = eolCache.__kev || kevList(ctx);   // one read of the KEV list per scan
+      out.vulns = markKev(vul, kevMapOf(await eolCache.__kev));
       out.status = out.status === 'ended' ? 'ended' : 'vulnerable';
       out.fixVersion = vul.fixVersion || out.fixVersion || null;
       out.sources.push([`https://osv.dev/list?ecosystem=npm&q=${encodeURIComponent(item.npm)}`, 'OSV.dev']);

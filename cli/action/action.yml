@@ -11,7 +11,7 @@ inputs:
     required: false
     default: "."
   fail-on:
-    description: "What fails the build. \"ended\" (only APIs and runtimes that already ended), \"scheduled\" (also ones that end within `days`), or \"deprecated\" (also deprecated packages and moved APIs)."
+    description: "What fails the build. \"kev\" (only vulnerabilities on the CISA Known Exploited Vulnerabilities list), \"ended\" (also APIs and runtimes that already ended), \"scheduled\" (also ones that end within `days`), or \"deprecated\" (also deprecated packages, moved APIs and other known vulnerabilities). A KEV vulnerability fails at every level."
     required: false
     default: scheduled
   days:

@@ -61,7 +61,8 @@ test('verdicts match the website scan, with a link; the answer is open to any or
   assert.equal(by.lodash.status, 'current');
   assert.equal(by.lodash.link, 'https://www.npmjs.com/package/lodash');
   // nothing about a page or a person goes anywhere: only registry and advisory lookups by name
-  for (const c of web.calls) assert.match(c.url, /^https:\/\/(endoflife\.date|registry\.npmjs\.org|api\.osv\.dev)\//);
+  // row 6001: plus one read of CISA's KEV list (a fixed public file) when a library has advisories
+  for (const c of web.calls) assert.match(c.url, /^https:\/\/(endoflife\.date|registry\.npmjs\.org|api\.osv\.dev|www\.cisa\.gov\/sites\/default\/files\/feeds\/known_exploited_vulnerabilities\.json$)/);
   await t.flush();
   assert.equal(cache.m.size, 3);
   const before = web.calls.length;

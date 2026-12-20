@@ -30,14 +30,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: OsakaSaul/scriptsold-action@v0.1.3
         with:
-          fail-on: scheduled   # ended | scheduled | deprecated
+          fail-on: scheduled   # kev | ended | scheduled | deprecated
           days: 90             # a scheduled end fails only within this many days
 ```
 
 | Input | Default | What it does |
 |---|---|---|
 | `path` | `.` | Folder to scan. |
-| `fail-on` | `scheduled` | `ended`: APIs and runtimes that already ended. `scheduled`: also ones ending within `days`. `deprecated`: also deprecated packages and moved APIs. |
+| `fail-on` | `scheduled` | `kev`: only vulnerabilities on CISA's Known Exploited Vulnerabilities list. `ended`: also APIs and runtimes that already ended. `scheduled`: also ones ending within `days`. `deprecated`: also deprecated packages, moved APIs and other known vulnerabilities. A KEV vulnerability fails at every level. |
 | `days` | `90` | How close a scheduled end must be to fail the build. |
 | `comment` | `true` | Write the PR comment. |
 | `sarif` | `true` | Upload to code scanning (needs `security-events: write`; private repositories need GitHub code scanning turned on). |

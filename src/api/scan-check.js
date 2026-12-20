@@ -3,6 +3,7 @@
 // public registry and in endoflife.date, through Cloudflare's cache for a day, and answers. Nothing is stored or logged.
 import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
 import { createLimiter } from '../lib/limits.js';
+import { vulnsFor, isExactVersion } from './scan-vulns.js';
 
 export const SCAN_CHECK_VERSION = '0.2.0';
 const MAX_ITEMS = 8;
@@ -165,7 +166,27 @@ export async function scanCheck(ctx, request) {
   }
   for (const r of rt) if (!r || typeof r.product !== 'string' || !PRODUCT_RE.test(r.product) || !VERSION_RE.test(String(r.version ?? ''))) return apiError(400, 'One runtime is not readable.');
   const todayIso = new Date(ctx.now()).toISOString().slice(0, 10);
-  return json(await checkItems(ctx, pk, rt, todayIso));
+  const out = await checkItems(ctx, pk, rt, todayIso);
+  // Row 6001: the scriptsold command asks for known vulnerabilities too (vulns: true); the Scan page uses /scan/api/vulns.
+  if (body.value.vulns === true) await addVulns(ctx, out, pk.length + rt.length);
+  return json(out);
+}
+
+// Known vulnerabilities of the exact versions in one check, joined to CISA KEV. Per-advisory reads take what is left of
+// the 50-subrequest budget after this check's package and runtime reads.
+export async function addVulns(ctx, out, used) {
+  const exact = out.packages.filter((p) => isExactVersion(p.version));
+  if (!exact.length) { out.vulns_checked = 0; return out; }
+  const vr = await vulnsFor(ctx, exact, { maxDetails: Math.min(30, 50 - used - 4) });
+  if (!vr) { out.vulns_checked = 0; out.vulns_error = 'The vulnerability database did not answer.'; return out; }
+  const byKey = new Map(vr.packages.map((v) => [`${v.eco}:${v.name}@${v.version}`, v.vulns]));
+  for (const p of out.packages) {
+    const list = byKey.get(`${p.eco}:${p.name}@${p.version}`);
+    if (list && list.length) p.vulns = list.map((v) => ({ id: v.id, cve: v.cve, severity: v.severity, fixed: v.fixed, kev: v.kev, url: v.url }));
+  }
+  out.vulns_checked = exact.length;
+  out.kev_loaded = vr.kev_loaded;
+  return out;
 }
 
 // Row 5949: the checking half, shared with the GitHub App (which passes a ctx whose fetch counts its requests).
