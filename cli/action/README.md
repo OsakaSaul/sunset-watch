@@ -67,6 +67,16 @@ npx scriptsold scan . --fix
 
 A public GitHub, GitLab (groups and subgroups too), Bitbucket or Azure DevOps repository can be scanned by its address, without a clone: its archive is downloaded to your machine and read in memory, and each finding links to its line at the scanned commit (Bitbucket and Azure DevOps from 0.1.7). Exit code 1 when a finding fails the build, 0 when none does, 2 when the scan could not run. `--offline` skips the end-of-life check, so nothing is sent anywhere.
 
+### What dies first (from 0.1.8)
+
+```sh
+npx scriptsold forecast                # this folder
+npx scriptsold forecast https://github.com/owner/repository
+npx scriptsold forecast package.json --json
+```
+
+`forecast` reads the same files the same way and gives every API, runtime and package the chance it stops working or stops being supported within 6, 12 and 24 months, in three lanes: dies for sure (a published end date inside 24 months, or already ended), likely, and safe for now, sorted by what breaks first, each with its dated reasons, source links and fix. It never fails the build (exit 0). How it works and how it did on things that really died: [scriptsold.com/prescience](https://scriptsold.com/prescience#method).
+
 ## Other CI and before every commit
 
 The same check runs in pre-commit, husky, lint-staged, GitLab CI/CD, Bitbucket Pipelines, Azure Pipelines and Jenkins. Set-up for each: [docs/ci.md](docs/ci.md), or copy-paste from [scriptsold.com/ci](https://scriptsold.com/ci/).
