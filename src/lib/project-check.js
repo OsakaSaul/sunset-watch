@@ -230,6 +230,10 @@ export async function checkProject(ctx, project, prev) {
     const d = await dependencyItems(ctx, deps, prev?.items, cursor, limits);
     items.push(...d.items);
     cursor = d.nextCursor;
+  } else if (project.kind === 'vendor') {
+    // Row 6064: a company watched on its own. Nothing to fetch: its health is the weekly vendor lookup (vendor-risk job).
+    const domain = String(project.target || '');
+    items.push({ key: `vendor:${domain}`, kind: 'vendor', name: `Company ${domain}`, domain, company: domain, version: '', status: 'ok', date: '', note: 'Watched for warning signs in public filings and company signals, checked weekly.', url: `https://scriptsold.com/doomsday/${domain}` });
   } else return { error: 'Unknown project type.' };
   const pk = items.filter((i) => i.kind === 'package');
   const waiting = pk.filter((i) => i.status === 'unknown' && !i.url).length;

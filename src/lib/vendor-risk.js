@@ -60,9 +60,22 @@ const PYPI = Object.fromEntries(Object.entries(VENDOR_PACKAGES.pypi).map(([k, v]
 // Registry APIs found in the code (kind 'api') count too, unless the API has already ended: its vendor is the API's first host,
 // cut to the registered domain (graph.facebook.com -> facebook.com).
 const baseDomain = (h) => String(h || '').toLowerCase().split('.').slice(-2).join('.');
+// A vendor's domain from what a person typed: a URL, a host or a domain. api.stripe.com -> stripe.com. -> domain or null
+export function cleanVendorDomain(input) {
+  let d = String(input || '').trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, '').split(/[/?#:\s]/)[0].replace(/^www\./, '').replace(/\.$/, '');
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) return null;
+  const parts = d.split('.');
+  // cut a subdomain off (api.stripe.com -> stripe.com), keeping two labels, or three under a short country suffix (co.uk)
+  const keep = parts.length > 2 && parts[parts.length - 2].length <= 3 && parts[parts.length - 1].length === 2 ? 3 : 2;
+  d = parts.slice(-keep).join('.');
+  return d;
+}
+
 export function vendorsOfResult(result, perProject = 5, registry = null) {
   const out = new Map();
   for (const i of result?.items || []) {
+    // Row 6064: a company watched on its own (a 'vendor' project, from the Doomsday Check's "Watch this company")
+    if (i.kind === 'vendor' && i.domain) { if (!out.has(i.domain)) out.set(i.domain, { name: i.company || i.domain, domain: i.domain, company: i.company || i.domain, via: 'a company you watch' }); continue; }
     if (i.kind === 'api' && registry && i.status !== 'ended') {
       const a = (registry.apis || []).find((x) => `api:${x.id}` === i.key);
       const domain = a && baseDomain(a.hosts?.[0]);

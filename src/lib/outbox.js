@@ -14,6 +14,9 @@ import { sendEmail } from './ses.js';
 import { mintToken } from './tokens.js';
 import { isoDate, minusHours, nowIso, plusMinutes } from './time.js';
 
+// The query of the projects sign-in link: ?open=fleet, or (row 6064) ?watch_company=<domain> for the Doomsday Check's "Watch this company".
+const nextQuery = (next) => (next === 'fleet' ? '?open=fleet' : /^company:[a-z0-9.-]+$/.test(String(next || '')) ? `?watch_company=${String(next).slice(8)}` : '');
+
 export const ALERT_RESERVE = 30; // the last 30 sends of a day are kept for confirmation, sign-in and maintainer mail
 export const MAX_ATTEMPTS = 5;
 export const BACKOFF_MINUTES = [5, 30, 180, 1440];
@@ -82,11 +85,11 @@ export async function renderRow(ctx, row) {
   const linkOrigin = LINK_ORIGINS.includes(p.origin) ? p.origin : null;
   if (row.kind === 'confirm' && linkOrigin) {
     const token = await mintToken(secret, 'confirm', p.tokenId, row.subscriber_id);
-    return { ...projectsConfirmEmail({ origin: linkOrigin, footerOrigin: origin, confirmUrl: `${linkOrigin}/projects/${p.next === 'fleet' ? '?open=fleet' : ''}#confirm=${token}`, notMeUrl: unsubUrl }), headers: {} };
+    return { ...projectsConfirmEmail({ origin: linkOrigin, footerOrigin: origin, confirmUrl: `${linkOrigin}/projects/${nextQuery(p.next)}#confirm=${token}`, notMeUrl: unsubUrl }), headers: {} };
   }
   if (row.kind === 'signin' && linkOrigin) {
     const token = await mintToken(secret, 'signin', p.tokenId, row.subscriber_id);
-    return { ...projectsSigninEmail({ origin: linkOrigin, footerOrigin: origin, signinUrl: `${linkOrigin}/projects/${p.next === 'fleet' ? '?open=fleet' : ''}#signin=${token}`, discardUrl: `${origin}/u/${unsubToken}/discard` }), headers: {} };
+    return { ...projectsSigninEmail({ origin: linkOrigin, footerOrigin: origin, signinUrl: `${linkOrigin}/projects/${nextQuery(p.next)}#signin=${token}`, discardUrl: `${origin}/u/${unsubToken}/discard` }), headers: {} };
   }
   if (row.kind === 'webhook_paused') return { ...webhookPausedEmail({ origin, host: p.host, failures: p.failures, error: p.error, unsubUrl }), headers: {} };
   if (row.kind === 'vendor_at_risk') {

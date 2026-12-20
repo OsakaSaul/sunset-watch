@@ -19,6 +19,7 @@ import { scanVulns } from './api/scan-vulns.js';
 import { handleUnsubscribe } from './api/unsubscribe.js';
 import { mcp } from './api/mcp.js';
 import { HOST as ISITDEAD_HOST, isItDead } from './api/isitdead.js';
+import { doomsday } from './api/doomsday.js';
 import { routeProjects } from './api/projects.js';
 import { connectPage, githubWebhook } from './api/github.js';
 import { fixitWebhook } from './api/fixit.js';
@@ -110,6 +111,11 @@ export async function handle(ctx, request) {
     // Row 6011: isitdead.scriptsold.com is its own one-box site and MCP server on this Worker (same data, no copy).
     if (url.hostname === ISITDEAD_HOST) return await isItDead(ctx, request);
     if (path === '/api/health' && request.method === 'GET') return json({ ok: true });
+    // Row 6064: the Doomsday Check lives on scriptsold.com/doomsday (one canonical home).
+    if (path === '/doomsday' || path.startsWith('/doomsday/')) {
+      if (url.hostname === 'watch.scriptsold.com') return new Response(null, { status: 301, headers: { location: `https://scriptsold.com${path}${url.search}` } });
+      return await doomsday(ctx, request, path);
+    }
     // Row 5905: the MCP server for coding agents (scriptsold.com/mcp and watch.scriptsold.com/mcp).
     if (path === '/mcp' || path === '/mcp/') return await mcp(ctx, request);
     // Row 5965: a separate Fix-it App's webhook (503 while FIXIT_ENABLED is off). Row 6045: not needed; Fix-it's events

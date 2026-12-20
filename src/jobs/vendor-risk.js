@@ -18,7 +18,8 @@ export async function watchedProjects(ctx) {
 async function nextDue(ctx) {
   const lim = vendorRiskLimits(ctx.env);
   if (!ctx.env.FOXAPIS_INTERNAL_KEY) return null;
-  const used = await ctx.db.prepare('SELECT count(*) AS n FROM vendor_risk_calls WHERE created_at > ?').bind(minusHours(ctx, 7 * 24)).first();
+  // row 6064: the Doomsday Check's lookups have budgets of their own (src/api/doomsday.js, src/jobs/doomsday.js)
+  const used = await ctx.db.prepare("SELECT count(*) AS n FROM vendor_risk_calls WHERE created_at > ? AND source NOT IN ('doomsday', 'doomsday_weekly')").bind(minusHours(ctx, 7 * 24)).first();
   if ((used?.n || 0) >= lim.weeklyMax) return null;
   const byDomain = new Map();
   for (const p of await watchedProjects(ctx)) {

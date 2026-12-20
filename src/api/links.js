@@ -94,5 +94,9 @@ export async function signin(ctx, request) {
   if (!email) return apiError(400, 'Enter a valid email address, for example name@example.com.');
   // Row 6043: "Start free" on /for-agencies asks for the Fleet report; the link in the email keeps that (?open=fleet).
   const origin = linkOrigin(ctx, request);
-  return startOrSignIn(ctx, email, null, origin, origin && pre.body.next === 'fleet' ? 'fleet' : null);
+  // Row 6064: next 'company:<domain>' (the Doomsday Check's "Watch this company") rides in the emailed link, so the offer
+  // survives opening the email in another browser.
+  const n = String(pre.body.next || '');
+  const next = n === 'fleet' ? 'fleet' : /^company:[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(n) && n.length <= 120 ? n : null;
+  return startOrSignIn(ctx, email, null, origin, origin ? next : null);
 }

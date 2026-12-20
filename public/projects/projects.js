@@ -8,7 +8,7 @@ import { parseManifest } from '/scan/manifests.js';
 const $ = (id) => document.getElementById(id);
 const API = '/projects/api';
 const WORDS = { ended: 'Ended', scheduled: 'Ending', moved: 'Moved', deprecated: 'Deprecated', vulnerable: 'Vulnerable', behind: 'Behind', ok: 'OK', unknown: 'Not checked' };
-const KIND = { repo: 'GitHub repository', site: 'Website', manifest: 'Dependency files' };
+const KIND = { repo: 'GitHub repository', site: 'Website', manifest: 'Dependency files', vendor: 'Company' };   // row 6064: vendor = a company watched from the Doomsday Check
 const LINK_RE = /^#(signin|confirm)=(\d+\.[A-Za-z0-9_-]{43})$/;
 
 function el(tag, attrs = {}, text) {
@@ -151,9 +151,10 @@ function card(p) {
     h.append(el('a', { href: host ? `${host[1]}${p.target.slice(first.length + 1)}` : `https://github.com/${p.target}`, target: '_blank', rel: 'noopener', title: `Open the repository on ${host ? host[0] : 'GitHub'} in a new tab` }, p.name));
   }
   else if (p.kind === 'site') h.append(el('a', { href: p.target, target: '_blank', rel: 'noopener', title: 'Open the website in a new tab' }, p.name));
+  else if (p.kind === 'vendor') h.append(el('a', { href: `/doomsday/${encodeURIComponent(p.target)}`, title: 'Open this company\'s Doomsday Check' }, p.name));
   else h.textContent = p.name;
   box.append(h);
-  box.append(el('p', { class: 'meta muted small' }, `${KIND[p.kind]}. Checked ${when(p.checked_at)}.${p.watched ? ` Watched: checked every ${p.kind === 'site' ? 'week' : 'day'}, and you get an email only when something new appears (at most one a week).` : ''}`));
+  box.append(el('p', { class: 'meta muted small' }, `${KIND[p.kind]}. Checked ${when(p.checked_at)}.${p.watched ? ` Watched: checked every ${p.kind === 'site' || p.kind === 'vendor' ? 'week' : 'day'}, and you get an email only when ${p.kind === 'vendor' ? 'the company moves into at risk' : 'something new appears (at most one a week)'}.` : ''}`));
   if (p.checked_at) { const rs = el('p', { class: 'risk-line small' }); rs.append(el('span', { title: riskTip }, riskText(p)), document.createTextNode(' · '), el('span', { title: openTip }, openText(p))); box.append(rs); }
   if (p.check_error) box.append(el('p', { class: 'error small' }, `The last check did not finish: ${p.check_error}`));
   const c = el('p', { class: 'counts' });
@@ -180,7 +181,9 @@ function card(p) {
     box.replaceWith(card(r.data.project));
     if (r.data.error) document.querySelector(`.project[data-id="${p.id}"] .error`)?.focus();
   };
-  if (p.kind !== 'manifest') {
+  if (p.kind === 'vendor') {
+    // a company has nothing to scan: its warning signs are looked up weekly
+  } else if (p.kind !== 'manifest') {
     const re = el('button', { type: 'button', class: 'btn', title: 'Check this project again now', 'aria-label': `Scan ${p.name} again now` }, 'Scan again');
     re.addEventListener('click', () => act('rescan', {}, 'Checking... this can take up to a minute.'));
     tools.append(re);
@@ -271,7 +274,7 @@ function overview(projects) {
     const a = el('a', { href: `#p-${p.id}`, title: `Jump to ${p.name} on this page` }, p.name);
     a.addEventListener('click', (ev) => { ev.preventDefault(); const c = document.getElementById(`p-${p.id}`); if (c) { c.scrollIntoView({ block: 'start' }); c.focus({ preventScroll: true }); } });
     const td = el('td'); td.append(a);
-    tr.append(td, el('td', {}, KIND[p.kind]), el('td', {}, p.checked_at ? when(p.checked_at) : 'Not yet'), el('td', { title: riskTip }, p.risk_score == null ? '-' : `${p.risk_score}/100`), el('td', { title: openTip }, p.open_findings == null ? '-' : String(p.open_findings)), el('td', {}, p.watched ? `Yes, every ${p.kind === 'site' ? 'week' : 'day'}` : 'No'));
+    tr.append(td, el('td', {}, KIND[p.kind]), el('td', {}, p.checked_at ? when(p.checked_at) : 'Not yet'), el('td', { title: riskTip }, p.risk_score == null ? '-' : `${p.risk_score}/100`), el('td', { title: openTip }, p.open_findings == null ? '-' : String(p.open_findings)), el('td', {}, p.watched ? `Yes, every ${p.kind === 'site' || p.kind === 'vendor' ? 'week' : 'day'}` : 'No'));
     body.append(tr);
   }
   t.append(body);
@@ -285,11 +288,54 @@ function focusFromHash() {
   if (c) { c.scrollIntoView({ block: 'start' }); c.focus({ preventScroll: true }); }
 }
 
+// Row 6064: "Watch this company" on the Doomsday Check links here with ?watch_company=<domain>. The address keeps the
+// wish, and the sign-in email carries it too (next "company:<domain>"), so it survives the emailed link.
+const DOMAIN_RE = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+function companyWish() {
+  const d = (new URLSearchParams(location.search).get('watch_company') || '').toLowerCase();
+  return DOMAIN_RE.test(d) && d.length <= 120 ? d : null;
+}
+function forgetCompany() {
+  const q = new URLSearchParams(location.search);
+  q.delete('watch_company');
+  history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash);
+}
+function companyOffer(signedIn) {
+  const d = companyWish();
+  $('company-offer')?.remove();
+  if (!d) return;
+  const box = el('section', { class: 'panel', id: 'company-offer', 'aria-labelledby': 'company-h' });
+  box.append(el('h2', { id: 'company-h' }, `Watch ${d}`));
+  if (!signedIn) {
+    box.append(el('p', {}, `Sign in below with your email, and we will add ${d} to your projects as a watched company: one email if it moves into "at risk".`));
+    $('signin-box').before(box);
+    return;
+  }
+  box.append(el('p', {}, `Get one email if ${d} moves into "at risk" (two or more warning signs at once in public filings and company signals). Signals, not an announcement.`));
+  const yes = el('button', { type: 'button', class: 'btn', title: `Add ${d} to your projects and watch it`, 'aria-label': `Watch ${d}` }, `Watch ${d}`);
+  const no = el('button', { type: 'button', class: 'btn-quiet', title: 'Do not add this company', 'aria-label': 'No thanks' }, 'No thanks');
+  const st = el('p', { role: 'status', class: 'small' });
+  yes.addEventListener('click', async () => {
+    yes.disabled = true;
+    st.textContent = 'Adding...';
+    const r = await callApi(window, 'POST', `${API}/projects`, { kind: 'vendor', target: d, watch: true });
+    if (!r.ok && r.status !== 409) { st.textContent = r.error; yes.disabled = false; return; }
+    forgetCompany();
+    st.textContent = r.status === 409 ? `${d} is already one of your projects.` : `Added ${d}.${r.data.watch_note ? ` ${r.data.watch_note}` : ' Watching it.'}`;
+    load();
+  });
+  no.addEventListener('click', () => { forgetCompany(); box.remove(); });
+  box.append(el('p', { class: 'actions' }), st);
+  box.querySelector('.actions').append(yes, document.createTextNode(' '), no);
+  $('account').prepend(box);
+}
+
 async function load() {
   const r = await callApi(window, 'GET', `${API}/me`);
-  if (r.status === 401) { $('account').hidden = true; $('signin-box').hidden = false; return; }
+  if (r.status === 401) { $('account').hidden = true; $('signin-box').hidden = false; companyOffer(false); return; }
   if (!r.ok) { $('list').textContent = r.error; $('account').hidden = false; return; }
   render(r.data);
+  companyOffer(true);
   focusFromHash();
 }
 
@@ -324,7 +370,7 @@ $('signin-form').addEventListener('submit', async (ev) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('signin-result').textContent = 'Enter a valid email address, for example name@example.com.'; return; }
   $('signin-result').textContent = 'Sending...';
   // Row 6043: "Start free" on /for-agencies: the link in the email opens the Fleet report after sign-up.
-  const next = new URLSearchParams(location.search).get('open') === 'fleet' ? 'fleet' : undefined;
+  const next = new URLSearchParams(location.search).get('open') === 'fleet' ? 'fleet' : companyWish() ? `company:${companyWish()}` : undefined;
   const r = await callApi(window, 'POST', `${API}/signin`, next ? { email, next } : { email });
   $('signin-result').textContent = r.ok ? r.data.message : r.error;
 });

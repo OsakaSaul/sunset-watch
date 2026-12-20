@@ -21,7 +21,7 @@ import { lookupPackage, runtimeStatus, behindMajor, get } from './scan-check.js'
 import { vulnsFor, isExactVersion } from './scan-vulns.js';
 import { subscribe } from './links.js';
 import { createLimiter } from '../lib/limits.js';
-import { healthOf, replacementFor, replacementOptions, vendorRiskLimits, VENDOR_PACKAGES } from '../lib/vendor-risk.js';
+import { cleanVendorDomain, healthOf, replacementFor, replacementOptions, vendorRiskLimits, VENDOR_PACKAGES } from '../lib/vendor-risk.js';
 import { vendorPageInfo } from '../lib/vendor-pages.js';
 import { lookupAndStore } from '../jobs/vendor-risk.js';
 import { isoDate, minusHours } from '../lib/time.js';
@@ -476,15 +476,7 @@ async function scanSbom(ctx, args) {
 // Row 6047: vendor_health. Answered from the stored weekly lookup when it is fresh; otherwise one new lookup on our own
 // internal FoxAPIs account, inside its own daily cap (VENDOR_HEALTH_MCP_DAILY_MAX, default 20) and 5 an hour per network.
 export const vendorLookupLimiter = createLimiter({ max: 5, windowMs: 3600 * 1000 });
-export function cleanVendorDomain(input) {
-  let d = String(input || '').trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, '').split(/[/?#:\s]/)[0].replace(/^www\./, '').replace(/\.$/, '');
-  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) return null;
-  const parts = d.split('.');
-  // cut a subdomain off (api.stripe.com -> stripe.com), keeping two labels, or three under a short country suffix (co.uk)
-  const keep = parts.length > 2 && parts[parts.length - 2].length <= 3 && parts[parts.length - 1].length === 2 ? 3 : 2;
-  d = parts.slice(-keep).join('.');
-  return d;
-}
+export { cleanVendorDomain };   // row 6064: moved to src/lib/vendor-risk.js (the Doomsday Check uses it too)
 async function vendorHealth(ctx, args, request) {
   const domain = cleanVendorDomain(args.domain);
   if (!domain) return toolError('Send the vendor\'s domain in domain, for example stripe.com.');

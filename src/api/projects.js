@@ -16,7 +16,7 @@ import { sessionSubscriber } from '../lib/session.js';
 import { createLimiter } from '../lib/limits.js';
 import { randomToken } from '../lib/crypto.js';
 import { isoDate, nowIso } from '../lib/time.js';
-import { vendorHealthFor } from '../lib/vendor-risk.js';
+import { cleanVendorDomain, vendorHealthFor } from '../lib/vendor-risk.js';
 import { checkAddress } from './site-scan.js';
 import { counts, projectLimits, ATTENTION } from '../lib/project-check.js';
 import { recheckAndRecord } from '../jobs/projects.js';
@@ -148,6 +148,11 @@ export async function createProject(ctx, request) {
     target = '';
     const n = typeof v.name === 'string' && v.name.trim() ? v.name.trim().slice(0, 120) : inputs.files.join(', ');
     name = n.length > 120 ? `${n.slice(0, 117)}...` : n;
+  } else if (kind === 'vendor') {
+    // Row 6064: "Watch this company" from the Doomsday Check: the company's domain, watched for vendor-health signs.
+    target = cleanVendorDomain(v.target);
+    if (!target) return apiError(400, 'Enter the company\'s website, for example stripe.com.');
+    name = target;
   } else return apiError(400, 'Choose what to save: a GitHub, GitLab, Bitbucket or Azure DevOps repository, a website or dependency files.');
   if (kind !== 'manifest') {
     const dup = await ctx.db.prepare('SELECT id FROM projects WHERE subscriber_id = ? AND kind = ? AND target = ?').bind(s.sub.id, kind, target).first();
@@ -269,7 +274,7 @@ export function renderSharePage(p, token, vendors = null) {
   const s = summary(p, { full: true });
   const rows = s.items.filter((i) => i.status !== 'ok' && i.status !== 'unknown');
   const fine = s.items.length - rows.length;
-  const where = p.kind === 'repo' ? `<a href="${esc(repoWebUrl(p.target))}" rel="noopener nofollow">${esc(repoWebUrl(p.target).replace(/^https:\/\//, ''))}</a>` : p.kind === 'site' ? esc(p.target) : esc((s.files || []).join(', '));
+  const where = p.kind === 'vendor' ? esc(p.target) : p.kind === 'repo' ? `<a href="${esc(repoWebUrl(p.target))}" rel="noopener nofollow">${esc(repoWebUrl(p.target).replace(/^https:\/\//, ''))}</a>` : p.kind === 'site' ? esc(p.target) : esc((s.files || []).join(', '));
   const exp = (f, label) => `<a class="btn-quiet" href="/projects/share/${token}/export.${f}" download title="Download this report as ${label}">${label}</a>`;
   const table = rows.length
     ? `<div class="table-wrap"><table class="deps-table"><thead><tr><th scope="col">Status</th><th scope="col">What</th><th scope="col">Date</th><th scope="col">Detail</th><th scope="col"><abbr title="${esc(RULES)}">Estimated work</abbr></th></tr></thead><tbody>${rows.map((i) => `<tr><td><span class="st st-${esc(i.status)}">${esc(STATUS_WORDS[i.status] || i.status)}</span></td><td>${esc(i.name)}${i.version ? ` ${esc(i.version)}` : ''}</td><td>${esc(i.date || '')}</td><td>${esc(i.note || '')}${i.where ? ` <span class="muted">(${esc(i.where)})</span>` : ''}${i.url ? ` <a href="${esc(i.url)}" rel="noopener nofollow">Source</a>` : ''}</td><td>${i.estimate ? `<span title="${esc(estimateLine(i.estimate))}">${esc(`${i.estimate.verdict}: ${i.estimate.effort}`)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
