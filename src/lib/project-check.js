@@ -16,7 +16,8 @@ import { FOXAPIS_LINKS } from '../generated/foxapis-links.js';
 import { kindOf, parseManifest } from '../../public/scan/manifests.js';
 import { archiveIsZip, archiveUrl, ignoreFileUrl, isGitHubTarget, repoHostName } from './repo-host.js';   // rows 6032, 6046: GitHub, GitLab, Bitbucket, Azure DevOps
 import { tarFromFiles, unzip } from '../../cli/archive.js';
-import { COLLECT } from '../../guard/lib/tar-scan.js';
+import { COLLECT, MAX_BADGE_FILE } from '../../guard/lib/tar-scan.js';
+import { shouldSkip } from '../../guard/lib/scan-core.js';
 
 export const ATTENTION = new Set(['ended', 'scheduled', 'moved', 'deprecated', 'vulnerable']);
 export const STATUS_ORDER = ['ended', 'scheduled', 'vulnerable', 'deprecated', 'moved', 'behind', 'unknown', 'ok'];
@@ -137,10 +138,10 @@ async function readRepository(ctx, target) {
   if (archiveIsZip(target)) {
     const zip = await readCapped(res.body, MAX_DOWNLOAD);
     if (!zip) return { error: 'The repository is too large to check here.' };
-    body = await zipAsTarGz(zip);
+    body = await zipAsTar(zip);
     if (!body) return { error: 'The repository is not found or not public.' };
   }
-  const out = await scanTarball(body, guardData(ctx.registry), { today: new Date(ctx.now()).toISOString().slice(0, 10), ignoreText, collect: isManifestPath });
+  const out = await scanTarball(body, guardData(ctx.registry), { today: new Date(ctx.now()).toISOString().slice(0, 10), ignoreText, collect: isManifestPath, gzipped: !archiveIsZip(target) });
   return { out };
 }
 
@@ -172,12 +173,14 @@ async function readCapped(stream, max) {
   return out;
 }
 const inflateRaw = async (bytes) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-// An Azure DevOps zip -> the gzipped tar stream scanTarball reads. Files over the collect size are left out unread (the
-// scanner would skip them too), so a large repository does not fill the Worker's memory. null when it is not a zip.
-export async function zipAsTarGz(zip) {
+// An Azure DevOps zip -> a plain tar stream for scanTarball (gzipped: false). Only files the scanner could read are
+// inflated: dependency files (up to the collect size) and code files up to its file size; the rest, and vendored
+// folders, are left packed, so a large repository costs little CPU and memory. null when it is not a zip.
+export async function zipAsTar(zip) {
   let files;
-  try { ({ files } = await unzip(zip, inflateRaw, { keep: (path, size) => size <= COLLECT.fileBytes && !/(^|\/)(node_modules|vendor|\.git)\//.test(path), maxBytes: 40 * 1024 * 1024 })); } catch { return null; }
-  return new Blob([tarFromFiles(files)]).stream().pipeThrough(new CompressionStream('gzip'));
+  const keep = (path, size) => (isManifestPath(path) && size <= COLLECT.fileBytes) || path === '.deadapiguardignore' || (!shouldSkip(path) && size <= MAX_BADGE_FILE);
+  try { ({ files } = await unzip(zip, inflateRaw, { keep, maxBytes: 40 * 1024 * 1024 })); } catch { return null; }
+  return new Blob([tarFromFiles(files)]).stream();
 }
 
 // -> { result } or { error }. prev is the project's previous result (or null).

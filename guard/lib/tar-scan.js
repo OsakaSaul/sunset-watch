@@ -61,11 +61,12 @@ function paxPath(bytes) {
 // Row 5919: collect(rel) -> true keeps that file's text in `collected` (dependency files for Scriptsold projects), at most
 // COLLECT.files files of COLLECT.fileBytes each. Optional: the badge and the CLI do not pass it, and nothing changes for them.
 export const COLLECT = { files: 40, fileBytes: 1024 * 1024 };
-export async function scanTarball(body, data, { today, ignoreText = null, scanBudgetMs = DEFAULT_SCAN_MS, clock = () => performance.now(), collect = null } = {}) {
+// Row 6046: gzipped: false reads a plain tar (an Azure DevOps zip turned into a tar in memory; no gzip round trip).
+export async function scanTarball(body, data, { today, ignoreText = null, scanBudgetMs = DEFAULT_SCAN_MS, clock = () => performance.now(), collect = null, gzipped = true } = {}) {
   const collected = [];
   let spent = 0;
   let skippedLarge = 0;
-  const stream = body.pipeThrough(new DecompressionStream('gzip'));
+  const stream = gzipped ? body.pipeThrough(new DecompressionStream('gzip')) : body;
   const src = new Source(stream);
   const findings = [];
   let scannedFiles = 0;
