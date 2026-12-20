@@ -42,7 +42,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R /Annots [6 0 R] >>
 endobj
 10 0 obj
-<< /Length 5027 >>
+<< /Length 5028 >>
 stream
 q 0.486 0.227 0.929 rg BT /F2 14 Tf 50 773 Td (Projects) Tj ET Q
 BT /F1 8 Tf 50 756 Td (Risk score: 100 minus points for each finding \(100 = nothing to fix\). Columns: Dead API, Shutting down, End of life,) Tj ET
@@ -85,7 +85,7 @@ BT /F1 9 Tf 50 188 Td (Why: a runtime or framework that reaches its end of life 
 BT /F1 9 Tf 50 176 Td (https://devguide.python.org/versions/) Tj ET
 BT /F2 10 Tf 50 157 Td (8. jQuery 3.4.1 in harbor-dental.example: Vulnerable, -5 points) Tj ET
 BT /F1 9 Tf 50 144 Td (Why: a package version whose worst known vulnerability is medium, or of unknown severity. 2 known) Tj ET
-BT /F1 9 Tf 50 132 Td (vulnerabilities Fix: update to 3.5.0. Source: https://osv.dev/vulnerability/GHSA-gxr4-xjj5-5px2) Tj ET
+BT /F1 9 Tf 50 132 Td (vulnerabilities. Fix: update to 3.5.0. Source: https://osv.dev/vulnerability/GHSA-gxr4-xjj5-5px2) Tj ET
 BT /F2 10 Tf 50 113 Td (9. lodash 4.17.15 in Orchard CRM plugins: Vulnerable, -5 points) Tj ET
 BT /F1 9 Tf 50 100 Td (Why: a package version whose worst known vulnerability is medium, or of unknown severity. Prototype) Tj ET
 BT /F1 9 Tf 50 88 Td (pollution in zipObjectDeep; fixed in 4.17.21. Fix: update to 4.17.21. Source:) Tj ET
@@ -136,10 +136,10 @@ xref
 0000000742 00000 n 
 0000001701 00000 n 
 0000001854 00000 n 
-0000006934 00000 n 
-0000007088 00000 n 
+0000006935 00000 n 
+0000007089 00000 n 
 trailer
 << /Size 13 /Root 1 0 R /Info 5 0 R >>
 startxref
-9696
+9697
 %%EOF

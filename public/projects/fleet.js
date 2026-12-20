@@ -22,7 +22,7 @@ function el(tag, attrs = {}, text) {
   if (text !== undefined) n.textContent = text;
   return n;
 }
-const hours = (lo, hi) => { const h = (n) => (n < 8 ? `${n} h` : `${Math.round((n / 8) * 10) / 10} days`); return hi === null ? `${h(lo)} or more` : lo === hi ? `about ${h(hi)}` : `${h(lo)} to ${h(hi)}`; };
+const hours = (lo, hi) => { const h = (n) => { if (n < 8) return `${n} h`; const d = Math.round((n / 8) * 10) / 10; return `${d} day${d === 1 ? '' : 's'}`; }; return hi === null ? `${h(lo)} or more` : lo === hi ? `about ${h(hi)}` : `${h(lo)} to ${h(hi)}`; };
 
 let lastFocus = null;
 function open() {

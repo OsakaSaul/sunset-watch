@@ -92,7 +92,7 @@ export function fleetPdf(report, brand, { sample = false } = {}) {
   if (!report.top.length) blocks.push({ text: 'Nothing to fix among what was checked.', size: 10 });
   report.top.forEach((f, i) => {
     blocks.push({ text: `${i + 1}. ${f.what} in ${f.project}: ${STATUS_WORDS[f.status] || f.status}${f.date ? ` (${f.date})` : ''}, -${f.points} points`, size: 10, bold: true, gap: 1 });
-    blocks.push({ text: [f.why ? `Why: ${f.why}.` : '', f.note, f.fix ? `Fix: ${f.fix}.` : '', f.url ? `Source: ${f.url}` : ''].filter(Boolean).join(' '), size: 9, gap: 5 });
+    blocks.push({ text: [f.why ? `Why: ${f.why}.` : '', f.note ? `${f.note.replace(/\.?$/, '.')}` : '', f.fix ? `Fix: ${f.fix}.` : '', f.url ? `Source: ${f.url}` : ''].filter(Boolean).join(' '), size: 9, gap: 5 });
   });
   h('Dates in the next 12 months');
   if (!report.timeline.length) blocks.push({ text: 'No shutdown or end-of-life date falls in the next 12 months.', size: 10 });

@@ -85,7 +85,7 @@ export function fleetReport(projects, today) {
 }
 
 export function hoursRange(lo, hi) {
-  const h = (n) => (n < 8 ? `${n} h` : `${Math.round((n / 8) * 10) / 10} days`);
+  const h = (n) => { if (n < 8) return `${n} h`; const d = Math.round((n / 8) * 10) / 10; return `${d} day${d === 1 ? '' : 's'}`; };
   if (hi === null) return `${h(lo)} or more`;
   if (lo === hi) return `about ${h(hi)}`;
   return `${h(lo)} to ${h(hi)}`;
