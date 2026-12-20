@@ -1,0 +1,11 @@
+{
+  "name": "parity-input-b",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": "16.x" },
+  "dependencies": {
+    "express": "4.17.1",
+    "lodash": "4.17.15",
+    "request": "2.88.2"
+  }
+}
