@@ -23,6 +23,24 @@ export function nextLine(cycles, current, todayIso) {
   return { cycle: String(pick.cycle), latest: pick.latest || null, eol: typeof pick.eol === 'string' ? pick.eol : null, lts: hasLts };
 }
 
+// Row 6041: the release line a Fix-it upgrade moves to: the LOWEST line (fewest breaking changes) that is released, LTS
+// where the product has LTS lines, newer than the one in use, and supported for at least MIN_DAYS more days. Falls back
+// to nextLine when no line is supported that long.
+export const MIN_DAYS = 180;
+export function upgradeLine(cycles, current, todayIso) {
+  if (!Array.isArray(cycles) || !cycles.length) return null;
+  const hasLts = cycles.some((c) => c.lts);
+  const far = new Date(Date.parse(todayIso) + MIN_DAYS * 86400000).toISOString().slice(0, 10);
+  const newer = (c) => !current?.releaseDate || !c.releaseDate || c.releaseDate > current.releaseDate;
+  const ok = cycles
+    .filter((c) => released(c, todayIso) && (!hasLts || ltsNow(c, todayIso)) && newer(c) && String(c.cycle) !== String(current?.cycle ?? ''))
+    .filter((c) => c.eol === false || c.eol === undefined || c.eol === null || (typeof c.eol === 'string' && c.eol > far))
+    .sort((a, b) => String(a.releaseDate || '').localeCompare(String(b.releaseDate || '')));
+  const pick = ok[0];
+  if (!pick) return nextLine(cycles, current, todayIso);
+  return { cycle: String(pick.cycle), latest: pick.latest || null, eol: typeof pick.eol === 'string' ? pick.eol : null, lts: hasLts };
+}
+
 // "Node.js 24 (LTS), supported until 2028-04-30"
 export function nextLineText(productName, next) {
   if (!next) return null;

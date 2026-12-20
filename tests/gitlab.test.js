@@ -123,6 +123,12 @@ test('mcp scan_repository: a GitLab project in, the dead API with its file and l
   assert.match(out.apis[0].found_in, /:\d+$/);
   assert.deepEqual(out.packages_flagged.map((p) => [p.name, p.status]), [['request', 'deprecated']]);
   assert.ok(out.risk_score.score < 100 && out.risk_score.fix_first[0].rule === 'api-ended');
+  // Row 6041: each finding carries its upgrade estimate, and the answer the total.
+  assert.equal(out.apis[0].upgrade_estimate.verdict, 'Upgrade now');
+  assert.ok(['small', 'medium', 'large'].includes(out.apis[0].upgrade_estimate.effort));
+  assert.ok(out.apis[0].upgrade_estimate.files_touched.length >= 1);
+  assert.match(out.packages_flagged[0].upgrade_estimate.verdict, /^Can wait/);
+  assert.match(out.upgrade_estimate_total, /^Estimated work in all/);
   const bad = await call(t.ctx, { url: 'https://bitbucket.org/a/b' });
   assert.ok(bad.isError && /GitHub repository or GitLab project/.test(bad.content[0].text));
   assert.deepEqual(repoRisk([]), { score: 100, points: 0, lines: [] });

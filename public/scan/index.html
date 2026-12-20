@@ -72,10 +72,16 @@
 </template>
 
 <section class="in-ci" aria-labelledby="ci-h">
+<section aria-labelledby="estimate-h">
+<h2 id="estimate-h">How the upgrade estimate is worked out</h2>
+<p>Every finding comes with an upgrade estimate: a plain <strong>Upgrade now</strong> (it already stopped working or is past its end of life) or <strong>Can wait until</strong> the date it does; the size of the job, small, medium or large, with the hours; the files it touches; and the breaking changes between your version and the one to move to, each linked to the runtime's or the package's own release notes.</p>
+<p class="muted small">Rules and counts only, nothing guessed: how far behind the version is, how many files and lines use it, and the removals on record in each release line crossed. Where no release notes are on record, the breaking changes say unknown. The same estimate is on your saved projects, in the PDF report, in the MCP <span class="mono">scan_repository</span> answer and in every Fix-it pull request.</p>
+</section>
+
 <h2 id="ci-h">In your build</h2>
 <p>The same check runs on your machine or in CI, and fails the build when a dead or dying API or an ended runtime turns up. Code stays where it is; only package names and versions are sent for the end-of-life check.</p>
 <pre class="mono"><code>npx scriptsold scan .</code></pre>
-<p class="muted small">Add <span class="mono">--json</span> or <span class="mono">--sarif file</span> for machines, <span class="mono">--fail-on ended</span> to fail only on what already ended. On GitHub, <a href="https://github.com/OsakaSaul/scriptsold-action" target="_blank" rel="noopener" title="The Scriptsold GitHub Action: one comment on each pull request and code scanning alerts">the Scriptsold Action</a> adds one comment on each pull request and code scanning alerts.</p>
+<p class="muted small">Add <span class="mono">--fix</span> to preview the rewrites and the upgrade edits for each ended runtime (nothing is written), <span class="mono">--json</span> or <span class="mono">--sarif file</span> for machines, <span class="mono">--fail-on ended</span> to fail only on what already ended. On GitHub, <a href="https://github.com/OsakaSaul/scriptsold-action" target="_blank" rel="noopener" title="The Scriptsold GitHub Action: one comment on each pull request and code scanning alerts">the Scriptsold Action</a> adds one comment on each pull request and code scanning alerts.</p>
 </section>
 
 <section class="risk-formula" id="risk-score" aria-labelledby="risk-score-h">

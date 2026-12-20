@@ -143,7 +143,7 @@ test('a push with a dead call opens ONE pull request; the only writes are the br
   const r = await runFixit(ctx, pushJob);
   assert.equal(r.opened, true, JSON.stringify(r));
   assert.equal(r.number, 12);
-  assert.deepEqual(seen.tokenBodies[0].permissions, { contents: 'write', pull_requests: 'write', metadata: 'read' });
+  assert.deepEqual(seen.tokenBodies[0].permissions, { contents: 'write', pull_requests: 'write', metadata: 'read', checks: 'read', actions: 'read' });
   assert.deepEqual(seen.writes.map((w) => `${w.method} ${w.path}`), [
     `POST /repos/${FULL}/git/refs`,
     `PUT /repos/${FULL}/contents/src/enrich.py`,

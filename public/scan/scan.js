@@ -139,7 +139,7 @@ function card(g, repo = null) {
   box.append(whyDead(api, st.date(api.date).replace(/^./, (c) => c.toUpperCase())));
   // Row 5950: how much work moving off it is (rules and counts; the reasons open below the band).
   const sites = repo && g.locs.length ? sitesOf(g.locs) : { files: 1, lines: new Set(g.lines).size || 1 };
-  node.estimate = estimateApi({ status: api.status, date: api.date || null, sites, options, dropIn: eps.length > 0 }, new Date().toISOString().slice(0, 10));
+  node.estimate = estimateApi({ status: api.status, date: api.date || null, sites, options, dropIn: eps.length > 0, files: repo ? g.locs.map((l) => l.path) : [] }, new Date().toISOString().slice(0, 10));
   node.estimateKey = `api:${api.id}`;
   box.append(estimateBlock(node.estimate));
   const newCode = el('div', {});

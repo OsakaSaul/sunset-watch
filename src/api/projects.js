@@ -20,7 +20,7 @@ import { checkAddress } from './site-scan.js';
 import { counts, projectLimits, ATTENTION } from '../lib/project-check.js';
 import { recheckAndRecord } from '../jobs/projects.js';
 import { fileBase, projectCsv, projectCycloneDx, projectPdf } from '../lib/project-export.js';
-import { withEstimates, RULES } from '../lib/project-estimate.js';
+import { withEstimates, RULES, estimateLine } from '../lib/project-estimate.js';
 import { esc } from '../emails/common.js';
 import { setFixit } from './fixit.js';
 import { parseRepoTarget, isGitLabTarget, repoWebUrl } from '../lib/repo-host.js';
@@ -244,7 +244,7 @@ export function renderSharePage(p, token) {
   const where = p.kind === 'repo' ? `<a href="${esc(repoWebUrl(p.target))}" rel="noopener nofollow">${esc(repoWebUrl(p.target).replace(/^https:\/\//, ''))}</a>` : p.kind === 'site' ? esc(p.target) : esc((s.files || []).join(', '));
   const exp = (f, label) => `<a class="btn-quiet" href="/projects/share/${token}/export.${f}" download title="Download this report as ${label}">${label}</a>`;
   const table = rows.length
-    ? `<div class="table-wrap"><table class="deps-table"><thead><tr><th scope="col">Status</th><th scope="col">What</th><th scope="col">Date</th><th scope="col">Detail</th><th scope="col"><abbr title="${esc(RULES)}">Estimated work</abbr></th></tr></thead><tbody>${rows.map((i) => `<tr><td><span class="st st-${esc(i.status)}">${esc(STATUS_WORDS[i.status] || i.status)}</span></td><td>${esc(i.name)}${i.version ? ` ${esc(i.version)}` : ''}</td><td>${esc(i.date || '')}</td><td>${esc(i.note || '')}${i.where ? ` <span class="muted">(${esc(i.where)})</span>` : ''}${i.url ? ` <a href="${esc(i.url)}" rel="noopener nofollow">Source</a>` : ''}</td><td>${i.estimate ? `<span title="${esc(`${i.estimate.reasons.join('; ')}. Breaking changes: ${i.estimate.breaking === null ? 'unknown' : i.estimate.breaking.join('; ') || 'none on record'}.`)}">${esc(i.estimate.band)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+    ? `<div class="table-wrap"><table class="deps-table"><thead><tr><th scope="col">Status</th><th scope="col">What</th><th scope="col">Date</th><th scope="col">Detail</th><th scope="col"><abbr title="${esc(RULES)}">Estimated work</abbr></th></tr></thead><tbody>${rows.map((i) => `<tr><td><span class="st st-${esc(i.status)}">${esc(STATUS_WORDS[i.status] || i.status)}</span></td><td>${esc(i.name)}${i.version ? ` ${esc(i.version)}` : ''}</td><td>${esc(i.date || '')}</td><td>${esc(i.note || '')}${i.where ? ` <span class="muted">(${esc(i.where)})</span>` : ''}${i.url ? ` <a href="${esc(i.url)}" rel="noopener nofollow">Source</a>` : ''}</td><td>${i.estimate ? `<span title="${esc(estimateLine(i.estimate))}">${esc(`${i.estimate.verdict}: ${i.estimate.effort}`)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
     : '<p>Nothing ended, ending, moved, deprecated, vulnerable or behind its latest major among what was checked.</p>';
   const body = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">

@@ -6,14 +6,17 @@
 //   - create ONE branch, scriptsold/fix-<api>, from the default branch's head;
 //   - put the changed files on THAT branch;
 //   - open one pull request from that branch into the default branch;
-//   - delete that branch after the owner closes the pull request without merging.
+//   - delete that branch after the owner closes the pull request without merging;
+//   - row 6041: comment on THAT pull request (the repair loop says what it did or what still fails).
+// Row 6041 also reads, never writes: the checks of the branch's commits and the log of a failing job (checks: read,
+// actions: read), for the repair loop (src/lib/fixit-repair.js).
 // It never merges, never writes the default branch, never reopens a pull request, never force-updates a ref. Every write
 // goes through guardWrite(), which refuses anything else, and the tests check every request a run makes.
 // Nothing here logs a token, a header, a file name or a line of code.
 import { appJwt } from './github-app.js';
 import { BRANCH_PREFIX } from './fixit.js';
 
-export const FIXIT_PERMISSIONS = { contents: 'write', pull_requests: 'write', metadata: 'read' };
+export const FIXIT_PERMISSIONS = { contents: 'write', pull_requests: 'write', metadata: 'read', checks: 'read', actions: 'read' };
 
 export const fixitConfigured = (env = {}) => env.FIXIT_ENABLED === '1' && Boolean(env.FIXIT_APP_ID && env.FIXIT_APP_PRIVATE_KEY && env.FIXIT_APP_WEBHOOK_SECRET && /^[a-z0-9-]{1,60}$/.test(String(env.FIXIT_APP_SLUG || '')));
 
@@ -27,7 +30,7 @@ function b64(text) {
 }
 
 /** Throws unless (method, path, body) is one of the writes listed at the top of this file. */
-export function guardWrite(method, path, body, { full, branch, base }) {
+export function guardWrite(method, path, body, { full, branch, base, pr = null }) {
   if (method === 'GET') return;
   if (!branch.startsWith(BRANCH_PREFIX) || branch === base) throw new Error('fixit: refused, not a Fix-it branch');
   const repo = `/repos/${full}`;
@@ -36,6 +39,7 @@ export function guardWrite(method, path, body, { full, branch, base }) {
   if (method === 'PUT' && path.startsWith(`${repo}/contents/`) && body?.branch === branch) return;
   if (method === 'POST' && path === `${repo}/pulls` && body?.head === branch && body?.base === base && !('state' in body)) return;
   if (method === 'DELETE' && path === `${repo}/git/refs/heads/${enc(branch)}`) return;
+  if (method === 'POST' && Number.isInteger(pr) && pr > 0 && path === `${repo}/issues/${pr}/comments` && typeof body?.body === 'string' && Object.keys(body).length === 1) return;
   throw new Error(`fixit: refused write ${method}`);
 }
 
@@ -87,16 +91,20 @@ export async function openFixPr(ctx, gh, token, { full, plan, title, body }) {
   // 422: the branch exists already (someone else's, or left over). It is not reused or overwritten.
   if (made.status !== 201) return { opened: false, why: made.status === 422 ? 'branch exists already' : 'branch not created' };
 
+  let headSha = null;
   for (const c of plan.changes) {
     const cur = await gh.call('GET', `/repos/${full}/contents/${enc(c.path)}?ref=${encodeURIComponent(branch)}`, { token });
     const blob = cur.data?.sha;
     if (cur.status !== 200 || !blob) { await write('DELETE', `/repos/${full}/git/refs/heads/${enc(branch)}`); return { opened: false, why: 'file not readable' }; }
-    const put = await write('PUT', `/repos/${full}/contents/${enc(c.path)}`, { message: `Scriptsold Fix-it: replace ${plan.apiName} in ${c.path}`, content: b64(c.after), sha: blob, branch });
+    const message = typeof plan.commitMessage === 'function' ? plan.commitMessage(c.path) : `Scriptsold Fix-it: replace ${plan.apiName} in ${c.path}`;
+    const put = await write('PUT', `/repos/${full}/contents/${enc(c.path)}`, { message, content: b64(c.after), sha: blob, branch });
     if (put.status !== 200 && put.status !== 201) { await write('DELETE', `/repos/${full}/git/refs/heads/${enc(branch)}`); return { opened: false, why: 'file not written' }; }
+    headSha = put.data?.commit?.sha || headSha;
   }
   const pr = await write('POST', `/repos/${full}/pulls`, { title, head: branch, base, body, maintainer_can_modify: true });
   if (pr.status !== 201 || !pr.data?.number) { await write('DELETE', `/repos/${full}/git/refs/heads/${enc(branch)}`); return { opened: false, why: 'pull request not opened' }; }
-  await db.prepare('INSERT OR REPLACE INTO fixit_prs (repo, api_id, branch, number, state, opened_at, closed_at) VALUES (?, ?, ?, ?, ?, ?, NULL)').bind(full.toLowerCase(), plan.apiId, branch, pr.data.number, 'open', now).run();
+  // Row 6041: the commit the pull request started from (base_sha) and its head (head_sha), for the repair loop.
+  await db.prepare('INSERT OR REPLACE INTO fixit_prs (repo, api_id, branch, number, state, opened_at, closed_at, kind, base_sha, head_sha, repairs) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, 0)').bind(full.toLowerCase(), plan.apiId, branch, pr.data.number, 'open', now, plan.kind || 'api', sha, headSha).run();
   return { opened: true, number: pr.data.number, url: pr.data.html_url || null };
 }
 

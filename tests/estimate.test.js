@@ -40,12 +40,17 @@ test('API: "upgrade now" when it has stopped, "plan it" while it still works', (
   assert.equal(estimateApi({ status: 'scheduled', date: '2026-12-01', options: [small] }, TODAY).oldButWorking, false);
 });
 
-test('runtime: release-line distance; breaking changes unknown', () => {
+test('runtime: release-line distance; breaking changes from the release notes (row 6041), unknown without them', () => {
   assert.equal(estimateRuntime({ product: 'nodejs', version: '22', latestCycle: '22', status: 'scheduled', eol: '2027-04-30' }, TODAY).band, 'under 1 h');
   assert.equal(estimateRuntime({ product: 'nodejs', version: '23', latestCycle: '24', status: 'ended', eol: '2025-06-01' }, TODAY).band, '1-4 h');
   const n16 = estimateRuntime({ product: 'nodejs', version: '16', latestCycle: '25', status: 'ended', eol: '2023-09-11' }, TODAY);
   assert.equal(n16.band, 'more');
-  assert.equal(n16.breaking, null);
+  // Row 6041: the removals on record in the lines crossed, each with its release notes link.
+  assert.equal(n16.breaking.length, 2);
+  assert.match(n16.breaking[0], /md4.*since 17: https:\/\/nodejs\.org\/en\/blog\/release\/v17\.0\.0/);
+  assert.ok(n16.links.includes('https://nodejs.org/en/blog/release/v25.0.0'));
+  assert.equal(n16.verdict, 'Upgrade now');
+  assert.equal(n16.size, 'large');
   assert.match(n16.reasons[0], /9 major release lines behind \(16 to 25\)/);
   const py = estimateRuntime({ product: 'python', version: '3.8', latestCycle: '3.15', status: 'ended' }, TODAY);   // same major: minor lines
   assert.equal(py.band, '1-2 days');
@@ -53,7 +58,8 @@ test('runtime: release-line distance; breaking changes unknown', () => {
   assert.equal(estimateRuntime({ product: 'python', version: '3.13', latestCycle: '3.15', status: 'scheduled' }, TODAY).band, 'under 1 h');
   assert.match(estimateRuntime({ product: 'python', version: '3.15', latestCycle: '3.15', status: 'scheduled' }, TODAY).reasons[0], /already on the newest/);
   assert.match(estimateRuntime({ product: 'ubuntu', version: 'focal', latestCycle: 'noble', status: 'ended' }, TODAY).reasons[0], /not numbered/);
-  assert.match(estimateLine(n16), /Breaking changes: unknown \(no changelog held\)/);
+  assert.equal(estimateRuntime({ product: 'ubuntu', version: 'focal', latestCycle: 'noble', status: 'ended' }, TODAY).breaking, null);
+  assert.match(estimateLine(estimateRuntime({ product: 'ruby', version: '2.7', latestCycle: '3.4', status: 'ended' }, TODAY)), /Breaking changes: unknown \(no release notes on record\)/);
 });
 
 test('package: deprecated 1-4 h, behind under 1 h or 1-4 h by distance; always old but working', () => {
@@ -118,5 +124,5 @@ test('projects page data, share page and PDF carry the estimates', () => {
   if (text) { assert.match(text, /Estimated work in all/); assert.match(text, /<abbr title="How the estimate is made/); }
   const pdf = Buffer.from(projectPdf(p, result)).toString('latin1');
   assert.match(pdf, /Estimated work in all/);
-  assert.match(pdf, /Estimated work: 1-4 h/);
+  assert.match(pdf, /Upgrade now\. Estimated/);   // row 6041: the verdict leads the line (the PDF wraps it)
 });

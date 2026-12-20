@@ -4,7 +4,8 @@
 //                       [--markdown FILE] [--repo owner/name] [--offline]
 //   npx scriptsold scan --files a.js b.py ...   only these files (pre-commit passes the staged file names)
 //   npx scriptsold scan --staged                 only the staged copy of staged files, read through git (husky, lint-staged)
-//   npx scriptsold scan --fix                    also print the rewrite for each dead API call it can replace (row 6033);
+//   npx scriptsold scan --fix                    also print the rewrite for each dead API call it can replace (row 6033),
+//                                                and the upgrade edits for each runtime past end of life (row 6041);
 //                                                a preview: nothing is written
 // Code is read here and never sent anywhere. For the end-of-life and deprecation check, only package names, versions and
 // runtime versions are sent to scriptsold.com (8 at a time), as on the Scan page. --offline skips that check.
@@ -19,6 +20,8 @@ import {
 } from './core.js';
 import { rewriteFile } from '../src/lib/fixit-engine/preview.js';
 import { simpleDiff } from '../src/lib/fixit-engine/diff.js';
+import { planRuntimeUpgrade, planRunnerUpgrade, planEstimate, NAMES as RUNTIME_NAMES } from '../src/lib/fixit-upgrade.js';   // row 6041
+import { estimateLine } from '../public/scan/estimate.js';
 import { remoteTarget, fetchArchive, blobLink, repoKey } from './remote.js';   // row 6032: scan a GitHub or GitLab address
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -126,6 +129,44 @@ export function fixPreview(findings, code, registry, fixRegistry) {
   return { fixes, left };
 }
 
+/**
+ * Row 6041, --fix: the upgrade edits a Fix-it pull request would make, for each runtime past end of life (the same plan as
+ * the GitHub App: pins to the lowest release line supported for 6+ months, known rewrites, TODOs) and for retired GitHub
+ * runner images. A preview: nothing is written. answers: the server's runtime answers (each with .upgrade).
+ * -> [{ title, estimate, diffs: [{ file, diff }] }]
+ */
+export function upgradePreview(answers, pinFiles, codeFiles, todayIso) {
+  const out = [];
+  const byProduct = new Map();
+  for (const r of answers.runtimes || []) {
+    if (r.status !== 'ended' || !r.upgrade?.cycle || !RUNTIME_NAMES[r.product]) continue;
+    const prev = byProduct.get(r.product);
+    if (!prev || String(r.version).localeCompare(String(prev.version), undefined, { numeric: true }) < 0) byProduct.set(r.product, r);
+  }
+  const add = (plan, title) => {
+    if (!plan) return;
+    const est = planEstimate(plan, todayIso);
+    out.push({ title, estimate: estimateLine(est), verdict: est.verdict, diffs: plan.changes.map((c) => ({ file: c.path, diff: simpleDiff(c.path, c.before, c.after) })), todo: (plan.code || []).filter((c) => c.how === 'todo').length });
+  };
+  for (const r of byProduct.values()) {
+    const plan = planRuntimeUpgrade(pinFiles, codeFiles, { product: r.product, version: r.version, status: r.status, eol: r.eol || null, source: r.url, target: r.upgrade.cycle, targetEol: r.upgrade.eol || null });
+    add(plan, plan ? `${RUNTIME_NAMES[r.product]} ${plan.from} to ${plan.target}` : '');
+  }
+  add(planRunnerUpgrade(pinFiles, todayIso), 'retired GitHub runner images');
+  return out;
+}
+
+function upgradeText(ups) {
+  if (!ups.length) return '';
+  const out = ['', `Upgrade preview (--fix): ${ups.length} upgrade${ups.length === 1 ? '' : 's'}. Nothing was written.`];
+  for (const u of ups) {
+    out.push('', `${u.title}`, u.estimate);
+    for (const d of u.diffs) out.push(d.diff);
+    if (u.todo) out.push(`${u.todo} line${u.todo === 1 ? '' : 's'} get a TODO(scriptsold) comment: only a person can change ${u.todo === 1 ? 'it' : 'them'}.`);
+  }
+  return out.join('\n');
+}
+
 function fixText({ fixes, left }) {
   const out = ['', `Rewrite preview (--fix): ${fixes.length} file change${fixes.length === 1 ? '' : 's'}. Nothing was written.`];
   for (const x of fixes) {
@@ -172,7 +213,8 @@ const HELP = `scriptsold ${VERSION}: find dead and dying APIs, ended runtimes an
   --repo o/name   link findings to scriptsold.com/repo/o/name (default: $GITHUB_REPOSITORY, or the GitLab
                   project on GitLab CI; a GitHub or GitLab address works too)
   --offline       skip the end-of-life and vulnerability checks (nothing is sent anywhere)
-  --fix           also show the rewrite for each dead API call that can be replaced in full (a preview: nothing is written)
+  --fix           also show the rewrite for each dead API call that can be replaced in full, and the upgrade edits for each
+                  runtime past end of life and each retired GitHub runner image (a preview: nothing is written)
 
 Code never leaves this machine (an address is downloaded from GitHub or GitLab and read in memory). Only package names and versions are sent to scriptsold.com for the end-of-life and vulnerability checks.
 Exit code 1 when a finding fails the build. Ignore paths in .scriptsoldignore.`;
@@ -200,7 +242,10 @@ export async function main(argv, log = console.log) {
   const read = (f) => { try { const t = o.staged ? readStaged(f.path) : readFileSync(join(root, f.path), 'utf8'); return t.length > MAX_FILE_BYTES || t.slice(0, 8000).includes('\u0000') ? null : { path: f.path, text: t }; } catch { return null; } };
   const code = list.filter((f) => f.role === 'code').map(read).filter(Boolean);
   const mf = list.filter((f) => f.role === 'manifest').map(read).filter(Boolean);
-  return report(o, code, mf, log, null);
+  // Row 6041: the workflow files, for the --fix upgrade preview (node-version, python-version, runs-on).
+  let wf = [];
+  if (o.fix) { const d = join(root, '.github', 'workflows'); try { wf = readdirSync(d).filter((n) => /\.ya?ml$/i.test(n)).slice(0, 20).map((n) => read({ path: `.github/workflows/${n}` })).filter(Boolean); } catch { wf = []; } }
+  return report(o, code, mf, log, null, wf);
 }
 
 // Row 6032: a public GitHub repository or GitLab project by address, read from its archive in memory.
@@ -221,11 +266,12 @@ async function scanRemote(o, t, log) {
     (role === 'code' ? code : mf).push({ path: f.path, text });
   }
   if (!o.repo) o.repo = repoKey(t);
-  return report(o, code, mf, log, blobLink(t, got.sha));
+  const wf = got.files.filter((f) => /^\.github\/workflows\/[^/]+\.ya?ml$/i.test(f.path) && f.data.length <= MAX_FILE_BYTES).slice(0, 20).map((f) => ({ path: f.path, text: f.data.toString('utf8') }));
+  return report(o, code, mf, log, blobLink(t, got.sha), wf);
 }
 
 // Everything after the files are read: the same for a folder, --files, --staged and an address.
-async function report(o, code, mf, log, remoteLink) {
+async function report(o, code, mf, log, remoteLink, workflows = []) {
   const { registry } = await loadRegistry(o.offline);
   const todayIso = new Date().toISOString().slice(0, 10);
   const manifests = readManifests(mf);
@@ -246,11 +292,13 @@ async function report(o, code, mf, log, remoteLink) {
   if (o.sarif) writeFileSync(o.sarif, JSON.stringify(sarif(findings, { failing, todayIso, risk }), null, 1));
   if (o.markdown) writeFileSync(o.markdown, `${markdownReport(findings, { failing, todayIso, scanned, fileLink, failOn: o.failOn, days: o.days, risk })}\n`);
   const fix = o.fix ? fixPreview(findings, code, registry, loadFixRegistry()) : null;
-  if (o.json) log(JSON.stringify({ version: VERSION, checked_on: todayIso, scanned, failing: failing.size, unchecked: answers.failed || 0, risk_score: riskJson(risk), findings: findings.map((f) => ({ ...f, fails: failing.has(f) })), ...(fix ? { fix_preview: fix } : {}) }, null, 1));
+  const ups = o.fix ? upgradePreview(answers, [...mf, ...workflows], code, todayIso) : [];
+  if (o.json) log(JSON.stringify({ version: VERSION, checked_on: todayIso, scanned, failing: failing.size, unchecked: answers.failed || 0, risk_score: riskJson(risk), findings: findings.map((f) => ({ ...f, fails: failing.has(f) })), ...(fix ? { fix_preview: fix, upgrade_preview: ups } : {}) }, null, 1));
   else {
     log(textReport(findings, { failing, todayIso, scanned, risk }));
     if (answers.failed) log(`(${answers.failed} packages or runtimes could not be checked this time.)`);
     if (fix) log(fixText(fix));
+    if (ups.length) log(upgradeText(ups));
   }
   return failing.size ? 1 : 0;
 }

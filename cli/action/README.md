@@ -57,7 +57,10 @@ npx scriptsold scan . --json
 npx scriptsold scan . --sarif scriptsold.sarif --fail-on ended
 npx scriptsold scan https://gitlab.com/group/project
 npx scriptsold scan https://github.com/owner/repository
+npx scriptsold scan . --fix
 ```
+
+`--fix` previews, without writing anything, the rewrite for each dead API call that can be replaced in full, and the upgrade edits for each runtime past its end of life (version pins moved to the lowest release line still supported for 6+ months, known removals rewritten, a TODO where only a person can change the line) and for each retired GitHub runner image, each with its upgrade estimate.
 
 A public GitLab project (groups and subgroups too) or GitHub repository can be scanned by its address, without a clone: its archive is downloaded to your machine and read in memory. Exit code 1 when a finding fails the build, 0 when none does, 2 when the scan could not run. `--offline` skips the end-of-life check, so nothing is sent anywhere.
 

@@ -35,6 +35,37 @@ The pull request says: what died and when (status, date, vendor notice link and 
 line, parameters), values only the owner can fill (TODOs), fields the replacement cannot fill, how to test it, and the
 effort estimate (row 5950 rules).
 
+## Upgrade pull requests and the repair loop (row 6041)
+
+When a push brings no dead-API pull request, Fix-it looks for one upgrade, in this order, and opens ONE pull request:
+
+- **Runtime past end of life** (Node.js, Python). Pins read: `.nvmrc`, `.node-version`, `.python-version`, `engines.node`
+  in package.json, `requires-python` in pyproject.toml, `node-version` / `python-version` in workflow files (scalars and
+  `[a, b]` lists; `${{ }}` values are left alone), `FROM node:` / `FROM python:` in Dockerfiles (old Debian variants
+  move to bookworm). Target: the LOWEST release line that is LTS (where the product has LTS) and supported for 180+ more
+  days (`upgradeLine` in `src/lib/successor.js`). Then the removals on record for the lines crossed
+  (`public/scan/breaking.js`): a deterministic rewrite where one exists (collections.abc, base64.encodebytes), else a
+  `TODO(scriptsold)` comment above the line. Branch `scriptsold/fix-runtime-<product>`.
+- **Retired GitHub runner image** (`runs-on` / `os:` ubuntu-18.04, ubuntu-20.04, windows-2019, macos-11, macos-12): moved
+  to the image GitHub names. Branch `scriptsold/fix-runner-images`.
+- **One package** (npm package.json pins, PyPI `==` pins in requirements files): to the lowest release of its newest
+  major line that is not deprecated and has no known vulnerability on OSV.dev. Never when a lock file is in the
+  repository (Fix-it cannot run the package manager).
+
+The pull request body: why (end-of-life date and its source), what changed (file and line), rewrites and TODOs, the
+breaking changes with release-notes links, the upgrade estimate (verdict, size and hours, files touched) and how to test.
+
+**Repair loop** (`src/lib/fixit-repair.js`): on `check_suite` completed for a Fix-it branch, Scriptsold reads the check
+runs of the branch's newest commit (Checks API). Failed, and the same check passed on the commit the pull request
+started from: it reads the failing job's log and, for an error with one deterministic fix (distutils missing: add
+setuptools; collections ABC import; base64.encodestring; a package needing a newer Node.js), commits that fix to the
+same branch. At most **2** follow-up commits per pull request, counted in `fixit_prs.repairs` before writing; then, or
+for any other error, one comment says what still fails (log lines, secrets removed) and nothing more is pushed.
+Failing on the default branch too: one comment, nothing pushed. Migration `0010_fixit-upgrades.sql`.
+
+The App needs, for this: **Checks read**, **Actions read** (job logs) and the **Check suite** event, on top of the
+permissions above. `docs/github-fixit-app-manifest.json` has them.
+
 Code: `src/lib/fixit.js` (plan, PR text), `src/lib/fixit-github.js` (GitHub writes), `src/api/fixit.js` (webhook, run,
 switch), `migrations/0007_fixit.sql`. Tests: `tests/fixit.test.js` (fake GitHub; every request checked).
 Dry run: `node C:\Users\ritekit\cc-proof\r5965\dryrun.mjs <repo> <clone> <out>` writes `pr-body.md` and `diff.patch`.
@@ -43,7 +74,8 @@ Dry run: `node C:\Users\ritekit\cc-proof\r5965\dryrun.mjs <repo> <clone> <out>` 
 
 1. Create the second App: GitHub, signed in as OsakaSaul, https://github.com/settings/apps/new, with the settings in
    `docs/github-fixit-app-manifest.json` (name "Scriptsold Fix-it", webhook https://scriptsold.com/github/fixit/webhook,
-   Contents write, Metadata read, Pull requests write, events Push and Pull request). Claude Code does not create the
+   Contents write, Metadata read, Pull requests write, Checks read, Actions read; events Push, Pull request and Check
+   suite). Claude Code does not create the
    App or its keys: they are credentials on your account.
 2. Put its values in the Worker (`npx wrangler secret put ...` in this repo): `FIXIT_APP_ID`, `FIXIT_APP_PRIVATE_KEY`
    (the .pem GitHub gives), `FIXIT_APP_WEBHOOK_SECRET` (the one you typed in step 1). Var `FIXIT_APP_SLUG` = the App's

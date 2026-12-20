@@ -40,9 +40,17 @@ function linkStep(kind, token) {
 // Row 5950: the upgrade estimate, with its reasons in the tooltip and in a line that opens.
 function estimateNode(e) {
   const d = el('details', { class: 'estimate' });
-  const why = `${e.reasons.join('; ')}. Breaking changes: ${e.breaking === null ? 'unknown (no changelog held)' : e.breaking.length ? e.breaking.join('; ') : 'none on record'}.`;
-  d.append(el('summary', { title: `Why: ${why}` }, `Estimated work: ${e.band}`));
+  // Row 6041: the verdict and size first; files touched, breaking changes and the release notes they come from below.
+  const files = e.files?.length ? ` Files touched: ${e.files.join(', ')}.` : '';
+  const breaking = e.breaking === null ? 'unknown (no release notes on record)' : e.breaking.length ? e.breaking.join('; ') : 'none on our list';
+  const why = `${e.reasons.join('; ')}.${files} Breaking changes: ${breaking}.`;
+  d.append(el('summary', { title: `Why: ${why}` }, `${e.verdict || ''}${e.verdict ? ' · ' : ''}Estimated work: ${e.effort || e.band}`));
   d.append(el('p', { class: 'small' }, `${why} ${e.note}`));
+  if (e.links?.length) {
+    const ul = el('ul', { class: 'small estimate-links' });
+    for (const u of e.links) { const a = el('a', { href: u, rel: 'noopener', target: '_blank', title: "The release notes this breaking-change list comes from, on the publisher's own site." }, `Release notes: ${u.replace(/^https:\/\//, '')}`); const li = el('li'); li.append(a); ul.append(li); }
+    d.append(ul);
+  }
   return d;
 }
 

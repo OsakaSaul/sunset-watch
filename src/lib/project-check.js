@@ -6,7 +6,8 @@
 //   library   a library, server or CMS version a website shows               ended | scheduled | deprecated | vulnerable | behind | ok | unknown
 // Nothing here stores code: a repository is read from GitHub's or GitLab's archive in memory, the same way as the badge, and only
 // dependency names and versions and the API ids found are kept in the result.
-import { behindMajor, get, lookupPackage, runtimeStatus } from '../api/scan-check.js';
+import { behindMajor, cycleFor, get, lookupPackage, runtimeStatus } from '../api/scan-check.js';
+import { upgradeLine } from './successor.js';
 import { checkAddress, scanSite } from '../api/site-scan.js';
 import { validName, MAX_DOWNLOAD } from '../api/badge.js';
 import { scanTarball } from '../../guard/lib/tar-scan.js';
@@ -46,8 +47,9 @@ export function mergeManifests(list) {
   const seenP = new Set();
   const seenR = new Set();
   for (const m of list) {
-    for (const p of m.packages || []) { const k = `${p.eco}:${p.name}@${p.version}`; if (!seenP.has(k)) { seenP.add(k); packages.push({ eco: p.eco, name: p.name, version: String(p.version || ''), exact: Boolean(p.exact) }); } }
-    for (const r of m.runtimes || []) { const k = `${r.product}@${r.version}`; if (!seenR.has(k)) { seenR.add(k); runtimes.push({ product: r.product, version: String(r.version || '') }); } }
+    // Row 6041: `where` = the file the version came from (files touched, in the upgrade estimate).
+    for (const p of m.packages || []) { const k = `${p.eco}:${p.name}@${p.version}`; if (!seenP.has(k)) { seenP.add(k); packages.push({ eco: p.eco, name: p.name, version: String(p.version || ''), exact: Boolean(p.exact), ...(m.file ? { where: m.file } : {}) }); } }
+    for (const r of m.runtimes || []) { const k = `${r.product}@${r.version}`; if (!seenR.has(k)) { seenR.add(k); runtimes.push({ product: r.product, version: String(r.version || ''), ...(m.file ? { where: m.file } : {}) }); } }
   }
   return { packages, runtimes };
 }
@@ -93,10 +95,11 @@ async function dependencyItems(ctx, { packages, runtimes }, prevItems, cursor, l
   const looked = await Promise.all(sorted.map((p, i) => (now.has(i) ? lookupPackage(ctx, p).catch(() => ({ error: 'lookup failed' })) : null)));
   sorted.forEach((p, i) => {
     const key = `pkg:${p.eco}:${p.name}@${p.version}`;
-    const base = { key, kind: 'package', name: p.name, eco: p.eco, version: p.version, date: '', note: '', url: '' };
+    const base = { key, kind: 'package', name: p.name, eco: p.eco, version: p.version, date: '', note: '', url: '', ...(p.where ? { where: p.where } : {}) };
     const r = looked[i];
     if (!r) { const old = prev.get(key); items.push(old ? { ...old, carried: true } : { ...base, status: 'unknown', note: 'Not looked up yet; checked in turn.' }); return; }
     if (r.error) { const old = prev.get(key); items.push(old ? { ...old, carried: true } : { ...base, status: 'unknown', note: r.error, url: r.url || '' }); return; }
+    if (r.notes) base.notes = r.notes;
     if (r.deprecated) items.push({ ...base, status: 'deprecated', date: todayIso, note: `${r.deprecated.message}${r.deprecated.replacement ? ` Suggested replacement: ${r.deprecated.replacement}.` : ''}`, url: r.deprecated.source || r.url, latest: r.latest || '', fix: r.deprecated.replacement ? `use ${r.deprecated.replacement}` : '' });
     else if (r.latest && p.version && behindMajor(p.version, r.latest)) items.push({ ...base, status: 'behind', note: `Latest is ${r.latest}.`, url: r.url, latest: r.latest, fix: `update to ${r.latest}` });
     else items.push({ ...base, status: 'ok', url: r.url, latest: r.latest || '' });
@@ -108,7 +111,8 @@ async function dependencyItems(ctx, { packages, runtimes }, prevItems, cursor, l
     const c = cycles[r.product];
     if (!c || c.status !== 200 || !Array.isArray(c.data)) { const old = prev.get(key); items.push(old ? { ...old, carried: true } : { key, kind: 'runtime', name: r.product, version: r.version, status: 'unknown', date: '', note: 'endoflife.date did not answer.', url: `https://endoflife.date/${r.product}` }); continue; }
     const s = runtimeStatus(c.data, r.version, todayIso, r.product);
-    items.push({ key, kind: 'runtime', name: r.product, version: r.version, status: s.status === 'supported' ? 'ok' : s.status, date: s.eol || '', note: s.cycle ? `Release line ${s.cycle}${s.latestCycle && s.latestCycle !== s.cycle ? `; newest is ${s.latestCycle}` : ''}.` : '', url: s.url, fix: s.latestCycle && s.latestCycle !== s.cycle ? `move to ${r.product} ${s.latestCycle}` : '' });
+    const up = s.status === 'ended' || s.status === 'scheduled' ? upgradeLine(c.data, cycleFor(c.data, r.version), todayIso) : null;
+    items.push({ key, kind: 'runtime', name: r.product, version: r.version, ...(r.where ? { where: r.where } : {}), ...(up ? { target: up.cycle, target_eol: up.eol } : {}), status: s.status === 'supported' ? 'ok' : s.status, date: s.eol || '', note: s.cycle ? `Release line ${s.cycle}${s.latestCycle && s.latestCycle !== s.cycle ? `; newest is ${s.latestCycle}` : ''}.` : '', url: s.url, fix: s.latestCycle && s.latestCycle !== s.cycle ? `move to ${r.product} ${s.latestCycle}` : '' });
   }
   return { items, nextCursor: sorted.length ? (start + n) % sorted.length : 0 };
 }

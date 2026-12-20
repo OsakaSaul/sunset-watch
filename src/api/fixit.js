@@ -11,7 +11,12 @@
 import { appJwt, verifySignature, githubClient } from '../lib/github-app.js';
 import { apiError, json } from '../lib/http.js';
 import { planFix, prText } from '../lib/fixit.js';
-import { fixitConfigured, fixitToken, onPrClosed, openFixPr } from '../lib/fixit-github.js';
+import { fixitConfigured, fixitToken, guardWrite, onPrClosed, openFixPr } from '../lib/fixit-github.js';
+import { BRANCH_PREFIX } from '../lib/fixit.js';
+import { findPins, lineOf, planPackageUpgrade, planRunnerUpgrade, planRuntimeUpgrade, upgradePrText, candidates, pickPackageTarget, LOCK_FILES } from '../lib/fixit-upgrade.js';
+import { repairStep } from '../lib/fixit-repair.js';
+import { cycleFor, notesLink, runtimeStatus } from './scan-check.js';
+import { upgradeLine } from '../lib/successor.js';
 import { detect } from '../../public/scan/engine/detect.js';
 import { fileRole, MAX_FILE_BYTES } from '../../cli/core.js';
 
@@ -35,6 +40,13 @@ export function fixitJobFor(event, b) {
   const installation = Number(b.installation.id);
   if (!REPO_RE.test(full) || !Number.isFinite(installation)) return null;
   if (event === 'pull_request' && b.action === 'closed' && b.pull_request) return { kind: 'closed', full, installation, pr: b.pull_request };
+  // Row 6041: the checks of a Fix-it branch finished: one step of the repair loop.
+  if (event === 'check_suite' && b.action === 'completed' && b.check_suite) {
+    const branch = String(b.check_suite.head_branch || '');
+    const sha = String(b.check_suite.head_sha || '');
+    if (branch.startsWith(BRANCH_PREFIX) && /^[0-9a-f]{40}$/.test(sha)) return { kind: 'checks', full, installation, branch, sha };
+    return null;
+  }
   const base = String(b.repository.default_branch || '');
   if (event === 'push' && base && b.ref === `refs/heads/${base}` && !b.deleted && /^[0-9a-f]{40}$/.test(String(b.after || ''))) {
     const commits = Array.isArray(b.commits) ? b.commits : [];
@@ -67,10 +79,11 @@ export async function runFixit(ctx, job) {
   if (!fixitConfigured(ctx.env)) return { ok: false, why: 'off' };
   // A closed pull request is cleaned up even after the owner turned Fix-it off.
   if (job.kind !== 'closed' && !(await repoEnabled(ctx.db, job.full))) return { ok: false, why: 'not enabled for this repository' };
-  const gh = githubClient(ctx);
+  const gh = githubClient(ctx, { max: 90 });   // row 6041: upgrade plans read a few more files
   const token = await fixitToken(ctx, gh, job.installation);
   if (!token) return { ok: false, why: 'no write token' };
   if (job.kind === 'closed') return { ok: true, ...(await onPrClosed(ctx, gh, token, job)) };
+  if (job.kind === 'checks') return { ok: true, ...(await runRepair(ctx, gh, token, job)), requests: gh.used };
 
   const paths = job.files.filter((p) => SAFE_PATH.test(p) && fileRole(p) === 'code').slice(0, MAX_READ);
   const files = [];
@@ -96,7 +109,108 @@ export async function runFixit(ctx, job) {
     const r = await openFixPr(ctx, gh, token, { full: job.full, plan, title, body });
     return { ok: r.opened, api: apiId, ...r, requests: gh.used };
   }
-  return { ok: true, why: apis.length ? 'no call the engine can rewrite in full' : 'no dead API in the changed files', requests: gh.used };
+  // Row 6041: no dead-API pull request: an end-of-life runtime, a retired runner image or one old package.
+  const up = await runUpgrades(ctx, gh, token, job, todayIso);
+  if (up) return { ...up, requests: gh.used };
+  return { ok: true, why: apis.length ? 'no call the engine can rewrite in full' : 'no dead API in the changed files, and nothing to upgrade', requests: gh.used };
+}
+
+// ── Row 6041: upgrade pull requests and the repair loop ────────────────────────────────────────────────────────────
+const PIN_FILE = (p) => /^(\.nvmrc|\.node-version|\.python-version|package\.json|pyproject\.toml|requirements[^/]*\.txt)$/.test(p) || /^\.github\/workflows\/[^/]+\.ya?ml$/.test(p) || /(^|\/)(Dockerfile|[^/]+\.dockerfile|Dockerfile\.[^/]+)$/i.test(p) && !/node_modules|vendor\//.test(p);
+const CODE_FILE = { python: (p) => /\.py$/.test(p) && !/(^|\/)(\.?venv|site-packages|node_modules|build|dist)\//.test(p), nodejs: (p) => /\.(c|m)?js$/.test(p) && !/(^|\/)(node_modules|dist|build|vendor)\//.test(p) && !/\.min\.js$/.test(p) };
+const raw = (gh, token, full, path, ref) => gh.call('GET', `/repos/${full}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${ref}`, { token, accept: 'application/vnd.github.raw+json', raw: true });
+
+async function readFiles(gh, token, full, paths, ref) {
+  const out = [];
+  for (const p of paths) {
+    const r = await raw(gh, token, full, p, ref);
+    if (r.status === 200 && typeof r.text === 'string' && r.text.length <= MAX_FILE_BYTES && !r.text.slice(0, 8000).includes('\u0000')) out.push({ path: p, text: r.text });
+  }
+  return out;
+}
+
+/** The upgrade plans for a repository at a commit, best first. Reads only. -> { plans, paths } */
+export async function upgradePlans(ctx, gh, token, full, sha, todayIso) {
+  const tree = await gh.call('GET', `/repos/${full}/git/trees/${sha}?recursive=1`, { token });
+  const paths = (tree.data?.tree || []).filter((t) => t.type === 'blob').map((t) => t.path);
+  const pinPaths = paths.filter(PIN_FILE).slice(0, 14);
+  const pinFiles = await readFiles(gh, token, full, pinPaths, sha);
+  const plans = [];
+  for (const product of ['nodejs', 'python']) {
+    const pins = findPins(pinFiles, product);
+    if (!pins.length) continue;
+    const lines = [...new Set(pins.map((p) => lineOf(product, p.version)).filter(Boolean))];
+    if (!lines.length) continue;
+    const cy = await gh.fetch(`https://endoflife.date/api/${product}.json`, { headers: { accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!Array.isArray(cy)) continue;
+    // The oldest pinned line decides: it is the one that has to move.
+    const oldest = lines.sort((a, b) => (Number(a.split('.')[0]) - Number(b.split('.')[0])) || (Number(a.split('.')[1] || 0) - Number(b.split('.')[1] || 0)))[0];
+    const st = runtimeStatus(cy, oldest, todayIso, product);
+    if (st.status !== 'ended') continue;
+    const target = upgradeLine(cy, cycleFor(cy, oldest), todayIso);
+    if (!target) continue;
+    const codePaths = paths.filter(CODE_FILE[product]).slice(0, 20);
+    const codeFiles = await readFiles(gh, token, full, codePaths, sha);
+    const plan = planRuntimeUpgrade(pinFiles, codeFiles, { product, version: oldest, status: st.status, eol: st.eol, source: st.url, target: target.cycle, targetEol: target.eol });
+    if (plan) plans.push(plan);
+  }
+  const runner = planRunnerUpgrade(pinFiles, todayIso);
+  if (runner) plans.push(runner);
+  return { plans, paths, pinFiles };
+}
+
+/** A package to move: a deprecated one first, then a major behind; its target checked on OSV.dev. -> plan | null */
+export async function packagePlan(ctx, gh, pinFiles, paths, todayIso) {
+  if (paths.some((p) => LOCK_FILES.includes(p.split('/').pop().toLowerCase()))) return null;
+  const pkgFile = pinFiles.find((f) => f.path === 'package.json');
+  const reqFile = pinFiles.find((f) => /^requirements[^/]*\.txt$/.test(f.path));
+  const wanted = [];
+  try { if (pkgFile) { const j = JSON.parse(pkgFile.text); for (const [n, v] of Object.entries({ ...(j.dependencies || {}), ...(j.devDependencies || {}) })) { const m = /^[\^~]?(\d+\.\d+\.\d+)$/.exec(String(v)); if (m) wanted.push({ eco: 'npm', name: n, version: m[1] }); } } } catch { /* not JSON */ }
+  if (reqFile) for (const l of reqFile.text.split('\n')) { const m = /^\s*([A-Za-z0-9_.-]+)(?:\[[^\]]*\])?\s*==\s*(\d+\.\d+\.\d+)\s*(?:#.*)?$/.exec(l); if (m) wanted.push({ eco: 'pypi', name: m[1], version: m[2] }); }
+  for (const p of wanted.slice(0, 6)) {
+    const reg = p.eco === 'npm' ? `https://registry.npmjs.org/${encodeURIComponent(p.name)}` : `https://pypi.org/pypi/${encodeURIComponent(p.name)}/json`;
+    const data = await gh.fetch(reg, { headers: { accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!data) continue;
+    const versions = p.eco === 'npm' ? Object.keys(data.versions || {}) : Object.keys(data.releases || {}).filter((v) => (data.releases[v] || []).length && !(data.releases[v] || []).every((f) => f.yanked));
+    const deprecated = new Set(p.eco === 'npm' ? Object.entries(data.versions || {}).filter(([, v]) => v.deprecated).map(([k]) => k) : []);
+    const curDeprecated = deprecated.has(p.version);
+    const major = (v) => Number(String(v).split('.')[0]);
+    const top = Math.max(...versions.map(major).filter(Number.isFinite));
+    if (!curDeprecated && !(top > major(p.version))) continue;
+    const vulnerable = new Set();
+    for (const v of candidates(versions, p.version, 4)) {
+      const q = await gh.fetch('https://api.osv.dev/v1/query', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ version: v, package: { name: p.name, ecosystem: p.eco === 'npm' ? 'npm' : 'PyPI' } }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (q === null) break;   // OSV.dev did not answer: no unchecked version is picked
+      if ((q.vulns || []).length) vulnerable.add(v); else { break; }
+    }
+    const t = pickPackageTarget(versions, { current: p.version, deprecated, vulnerable });
+    if (!t) continue;
+    const repo = p.eco === 'npm' ? (typeof data.repository === 'string' ? data.repository : data.repository?.url) : Object.values(data.info?.project_urls || {}).find((u) => /github\.com/.test(String(u)));
+    const plan = planPackageUpgrade([pkgFile, reqFile].filter(Boolean), paths, { ...p, target: t.version, status: curDeprecated ? 'deprecated' : 'behind', why: curDeprecated ? String(data.versions?.[p.version]?.deprecated || '').slice(0, 300) : `the newest major line is ${top}`, url: p.eco === 'npm' ? `https://www.npmjs.com/package/${p.name}` : `https://pypi.org/project/${p.name}/`, notes: notesLink(repo, data.info?.project_urls) });
+    if (plan && !plan.refused) return plan;
+  }
+  return null;
+}
+
+async function runUpgrades(ctx, gh, token, job, todayIso) {
+  const { plans, paths, pinFiles } = await upgradePlans(ctx, gh, token, job.full, job.sha, todayIso);
+  const pkg = plans.length ? null : await packagePlan(ctx, gh, pinFiles, paths, todayIso);
+  for (const plan of [...plans, ...(pkg ? [pkg] : [])]) {
+    const { title, body } = upgradePrText(plan, { todayIso });
+    const r = await openFixPr(ctx, gh, token, { full: job.full, plan, title, body });
+    if (r.opened || r.why === 'a Scriptsold pull request is already open') return { ok: r.opened, upgrade: plan.apiId, ...r };
+  }
+  return null;
+}
+
+async function runRepair(ctx, gh, token, job) {
+  const row = await ctx.db.prepare('SELECT number FROM fixit_prs WHERE repo = ? AND branch = ?').bind(job.full.toLowerCase(), job.branch).first();
+  const repo = await gh.call('GET', `/repos/${job.full}`, { token });
+  const base = String(repo.data?.default_branch || '');
+  if (!base) return { state: 'none', why: 'repository not readable' };
+  const pr = Number(row?.number) || null;
+  const write = (method, path, b) => { guardWrite(method, path, b, { full: job.full, branch: job.branch, base, pr }); return gh.call(method, path, { token, body: b }); };
+  return repairStep(ctx, gh, token, { full: job.full, branch: job.branch, sha: job.sha, write });
 }
 
 /**

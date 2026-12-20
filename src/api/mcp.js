@@ -9,6 +9,8 @@
 //   scan_repository    a public GitHub repository or GitLab project address in; its dead APIs, end-of-life runtimes and old or
 //                      deprecated packages out, with the risk score (row 6032; the same check as a saved project)
 // Nothing here logs a request, a body, an address or code. Code sent to rewrite_call is read, never run or stored.
+import { withEstimates } from '../lib/project-estimate.js';
+import { estimateFields } from '../../public/scan/estimate.js';
 import { detect } from '../../public/scan/engine/detect.js';
 import { emitJs, emitPy, emitCurl } from '../../public/scan/engine/emit.js';
 import { parseManifest, transitiveNote, lookupCounts } from '../../public/scan/manifests.js';
@@ -20,7 +22,7 @@ import { createLimiter } from '../lib/limits.js';
 import { checkProject } from '../lib/project-check.js';
 import { parseRepoTarget, repoWebUrl, scanPageUrl } from '../lib/repo-host.js';
 
-export const MCP_VERSION = '0.2.0';   // row 6032: scan_repository
+export const MCP_VERSION = '0.2.1';   // row 6032: scan_repository; row 6041: upgrade estimates in its answer
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const MAX_BODY = 200_000;
 const MAX_CODE = 100_000;
@@ -111,7 +113,7 @@ const tools = [
     name: 'scan_repository',
     title: 'Scan a public repository',
     description:
-      'Reads a public GitHub repository or GitLab project (gitlab.com, groups and subgroups too) from its default branch, in memory, and lists the listed dead, retiring and moved APIs its code calls (with file and line), runtimes and frameworks past or near end of life, and deprecated packages or packages a major version behind from its dependency files, with one risk score, 0 to 100 (100 = nothing to fix), in fix-first order. Send the address, for example https://github.com/owner/repository or https://gitlab.com/group/project. The code is not stored; only the findings come back. Up to 15 packages are looked up per call (the rest are named as not looked up); known vulnerabilities are not checked here: send a lock file to scan_dependencies, or open scan_page, which checks every package and its vulnerabilities in the browser. A very large repository is read in part, and the answer says so. 30 repository scans an hour per network.',
+      'Reads a public GitHub repository or GitLab project (gitlab.com, groups and subgroups too) from its default branch, in memory, and lists the listed dead, retiring and moved APIs its code calls (with file and line), runtimes and frameworks past or near end of life, and deprecated packages or packages a major version behind from its dependency files, with one risk score, 0 to 100 (100 = nothing to fix), in fix-first order, and for each finding an upgrade estimate: its size (small, medium or large) with hours, the files it touches, the breaking changes with links to the release notes, and "Upgrade now" or "Can wait until <date>". Send the address, for example https://github.com/owner/repository or https://gitlab.com/group/project. The code is not stored; only the findings come back. Up to 15 packages are looked up per call (the rest are named as not looked up); known vulnerabilities are not checked here: send a lock file to scan_dependencies, or open scan_page, which checks every package and its vulnerabilities in the browser. A very large repository is read in part, and the answer says so. 30 repository scans an hour per network.',
     inputSchema: {
       type: 'object',
       properties: { url: { type: 'string', description: 'A public GitHub repository or GitLab project address', maxLength: 500 } },
@@ -407,16 +409,21 @@ async function scanRepository(ctx, args, request) {
   if (!(ctx.repoScanLimiter || repoScanLimiter).hit(ip, ctx.now())) return toolError('30 repository scans an hour from one network. Try again in an hour.');
   const r = await checkProject(ctx, { kind: 'repo', target, inputs_json: '{}' }, null);
   if (r.error) return toolError(r.error);
-  const items = r.result.items;
+  // Row 6041: every finding carries its upgrade estimate (size and hours, files touched, breaking changes from the release
+  // notes, "Upgrade now" or "Can wait until <date>"), and the answer the project total.
+  const est = withEstimates(r.result.items, r.result.checked_at.slice(0, 10));
+  const items = est.items;
   const pick = (kind, st) => items.filter((i) => i.kind === kind && (!st || st.includes(i.status)));
+  const e = (i) => (i.estimate ? { upgrade_estimate: estimateFields(i.estimate) } : {});
   const risk = repoRisk(items);
   return text({
     repository: repoWebUrl(target),
     checked_on: r.result.checked_at.slice(0, 10),
     risk_score: { score: risk.score, points: risk.points, fix_first: risk.lines.slice(0, 10), ...(risk.lines.length > 10 ? { more_lines: risk.lines.length - 10 } : {}), formula: FORMULA, covers: 'APIs, runtimes and the packages looked up in this call; vulnerabilities are not counted here' },
-    apis: pick('api').map((i) => ({ id: i.key.slice(4), name: i.name, status: i.status, date: i.date || null, found_in: i.where, notice: i.url || null, fix: i.fix || null })),
-    runtimes: pick('runtime', ['ended', 'scheduled', 'unknown']).map((i) => ({ name: i.name, version: i.version, status: i.status, end_of_life: i.date || null, note: i.note || null, fix: i.fix || null })),
-    packages_flagged: pick('package', ['deprecated', 'behind']).map((i) => ({ eco: i.eco, name: i.name, version: i.version, status: i.status, latest: i.latest || null, note: i.note || null, fix: i.fix || null })),
+    apis: pick('api').map((i) => ({ id: i.key.slice(4), name: i.name, status: i.status, date: i.date || null, found_in: i.where, notice: i.url || null, fix: i.fix || null, ...e(i) })),
+    runtimes: pick('runtime', ['ended', 'scheduled', 'unknown']).map((i) => ({ name: i.name, version: i.version, status: i.status, end_of_life: i.date || null, note: i.note || null, fix: i.fix || null, ...(i.target ? { upgrade_to: i.target } : {}), ...e(i) })),
+    packages_flagged: pick('package', ['deprecated', 'behind']).map((i) => ({ eco: i.eco, name: i.name, version: i.version, status: i.status, latest: i.latest || null, note: i.note || null, fix: i.fix || null, ...e(i) })),
+    upgrade_estimate_total: est.total ? est.total.text : null,
     packages_ok: pick('package', ['ok']).length,
     packages_not_looked_up: pick('package', ['unknown']).length,
     partial: Boolean(r.result.partial),

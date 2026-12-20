@@ -4,7 +4,7 @@
 import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
 import { createLimiter } from '../lib/limits.js';
 import { vulnsFor, isExactVersion } from './scan-vulns.js';
-import { nextLine, packageSuccessor } from '../lib/successor.js';
+import { nextLine, packageSuccessor, upgradeLine } from '../lib/successor.js';
 import { PACKAGE_REPLACEMENTS } from '../generated/package-replacements.js';
 
 export const SCAN_CHECK_VERSION = '0.2.0';
@@ -40,6 +40,14 @@ export function behindMajor(used, latest) {
   return b[0] > a[0];
 }
 
+// Row 6041: the package's own release notes page, from its registry record only: a changelog link the maintainer set, or
+// the releases page of a GitHub repository the record names. null when the record names neither.
+export function notesLink(repoUrl, projectUrls = null) {
+  for (const [k, v] of Object.entries(projectUrls || {})) if (/change ?log|release ?notes|changes|history/i.test(k) && /^https:\/\//.test(String(v))) return String(v).slice(0, 300);
+  const m = /github\.com[/:]([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?(?:[/#?].*)?$/.exec(String(repoUrl || ''));
+  return m ? `https://github.com/${m[1]}/${m[2]}/releases` : null;
+}
+
 const goEscape = (path) => path.replace(/[A-Z]/g, (c) => `!${c.toLowerCase()}`);
 
 // -> { latest, deprecated: { message, replacement, source } | null, url }
@@ -67,7 +75,8 @@ async function lookupPackageRaw(ctx, p) {
       const v = await get(ctx, `https://registry.npmjs.org/${e(name)}/${e(version)}`);
       if (v.status === 200) dep = v.data.deprecated || null;
     }
-    return { latest: latest.data.version, deprecated: dep ? { message: String(dep).slice(0, 400), source: url } : null, url };
+    const repo = typeof latest.data.repository === 'string' ? latest.data.repository : latest.data.repository?.url;
+    return { latest: latest.data.version, deprecated: dep ? { message: String(dep).slice(0, 400), source: url } : null, url, notes: notesLink(repo) };
   }
   if (eco === 'pypi') {
     const r = await get(ctx, `https://pypi.org/pypi/${e(name)}/json`);
@@ -78,7 +87,8 @@ async function lookupPackageRaw(ctx, p) {
     const files = exact && version ? r.data.releases?.[version] : null;
     if (files && files.length && files.every((f) => f.yanked)) deprecated = { message: `Version ${version} was yanked by its maintainer${files[0].yanked_reason ? `: ${files[0].yanked_reason}` : '.'}`, source: url };
     else if ((info.classifiers || []).includes('Development Status :: 7 - Inactive')) deprecated = { message: 'The maintainer marks this project "Development Status :: 7 - Inactive".', source: `https://pypi.org/project/${name}/` };
-    return { latest: info.version, deprecated, url };
+    const pu = info.project_urls || {};
+    return { latest: info.version, deprecated, url, notes: notesLink(Object.values(pu).find((v) => /github\.com/.test(String(v))) || info.home_page, pu) };
   }
   if (eco === 'gem') {
     const url = `https://rubygems.org/gems/${name}${exact && version ? `/versions/${version}` : ''}`;
@@ -217,7 +227,10 @@ export async function checkItems(ctx, pk, rt, todayIso) {
   const runtimes = rt.map((r) => {
     const c = cycles[r.product];
     if (c.status !== 200 || !Array.isArray(c.data)) return { product: r.product, version: String(r.version), status: 'unknown', url: `https://endoflife.date/${r.product}` };
-    return { product: r.product, version: String(r.version), ...runtimeStatus(c.data, String(r.version), todayIso, r.product) };
+    const s = runtimeStatus(c.data, String(r.version), todayIso, r.product);
+    // Row 6041: the line an upgrade moves to (lowest one supported for 6+ months), for the estimate's breaking changes.
+    const up = s.status === 'ended' || s.status === 'scheduled' ? upgradeLine(c.data, cycleFor(c.data, String(r.version)), todayIso) : null;
+    return { product: r.product, version: String(r.version), ...s, ...(up ? { upgrade: up } : {}) };
   });
   return { checked_on: todayIso, packages, runtimes };
 }
