@@ -117,3 +117,14 @@ test('toEntry gives every retirement the fields the registry checks need', () =>
     assert.deepEqual(e.tokens, it.ids);
   }
 });
+
+// Row 6003: asking for a model id by name puts that exact model first, ahead of longer ids that contain it.
+test('api_status by model name: the exact model comes first', async () => {
+  const { findApis } = await import('../src/api/mcp.js');
+  const reg = JSON.parse((await import('node:fs')).readFileSync(new URL('../public/registry.json', import.meta.url), 'utf8'));
+  const found = findApis('gpt-4o', reg);
+  assert.ok(found.length > 1);
+  assert.equal(found[0].api.id, 'openai-gpt-4o');
+  assert.equal(found[0].api.date, '2027-01-14');
+  assert.equal(found[0].api.source.url, 'https://developers.openai.com/api/docs/deprecations');
+});

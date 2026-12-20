@@ -158,6 +158,9 @@ export function findApis(query, reg) {
       const names = [api.id, api.name, ...(api.hosts || []), ...Object.values(api.packages || {}).flat()].map(norm);
       if (names.some((n) => n && (n === q || (q.length >= 4 && (n.includes(q) || q.includes(n)))))) out.set(api.id, { api, endpoints: new Set(), evidence: ['name'] });
     }
+    // Row 6003: an exact match ("gpt-4o" -> OpenAI gpt-4o, not gpt-4o-audio-preview) comes first; the order is otherwise kept.
+    const exact = (api) => [api.id, api.name, ...(api.aliases || [])].map(norm).some((n) => n === q || n.endsWith(` ${q}`) || n.endsWith(`-${q}`));
+    return [...out.values()].sort((a, b) => (exact(b.api) ? 1 : 0) - (exact(a.api) ? 1 : 0));
   }
   return [...out.values()];
 }

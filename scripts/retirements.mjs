@@ -3,7 +3,10 @@
 //   node scripts/retirements.mjs --check    parse and print, write nothing
 // Every row comes from a table on the vendor's official page (the URL is stored with the date it was read). A row
 // without a firm date ("or later", blank, "Not sooner than") is left out: a guessed date is worse than none.
-// Pages that render their tables with JavaScript (Gemini API, Amazon Bedrock) give no table here and are not covered.
+// Pages that render their tables with JavaScript (Amazon Bedrock) give no table here and are not covered.
+// Gemini API (aistudio.google.com/docs/deprecations, also served as .md with tables) is left out on purpose (row 6003,
+// read 2026-12-20): Google says its shutdown dates are "the earliest possible dates" a model might be retired, which is
+// the "not sooner than" kind of date this file refuses. Gemini models are covered by the Vertex AI page's firm dates.
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
