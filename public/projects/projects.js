@@ -117,8 +117,9 @@ function vendorSection(p) {
       li.append(document.createTextNode(': '));
       sig.slice(0, 4).forEach((s, k) => {
         if (k) li.append(document.createTextNode('; '));
-        li.append(document.createTextNode(`${s.label}${s.date ? ` ${s.date}` : ''}`));
-        if (s.url) { li.append(document.createTextNode(' ')); li.append(el('a', { href: s.url, rel: 'noopener nofollow', target: '_blank', title: 'Open the public record behind this sign' }, 'Record')); }
+        // row 6055: a change on the vendor's own page shows the changed line on hover and links to the page
+        li.append(s.kind === 'page_change' ? el('span', { title: s.snippet ? `The changed line: "${s.snippet}"${s.seen ? ` (seen ${s.seen})` : ''}` : 'A change on the vendor\'s own page' }, s.label) : document.createTextNode(`${s.label}${s.date ? ` ${s.date}` : ''}`));
+        if (s.url) { li.append(document.createTextNode(' ')); li.append(el('a', { href: s.url, rel: 'noopener nofollow', target: '_blank', title: s.kind === 'page_change' ? 'Open the vendor page that changed' : 'Open the public record behind this sign' }, s.kind === 'page_change' ? 'Page' : 'Record')); }
       });
     } else if (v.tier === 'healthy') li.append(document.createTextNode(': no warning sign at the last check'));
     else if (v.tier === 'unknown') li.append(document.createTextNode(': not checked yet (vendors are checked once a week)'));
@@ -127,6 +128,8 @@ function vendorSection(p) {
       li.append(v.replacement.url ? el('a', { href: v.replacement.url, rel: 'noopener nofollow', target: '_blank', title: `A replacement on record${v.replacement.for ? ` for ${v.replacement.for}` : ''}` }, v.replacement.name) : document.createTextNode(v.replacement.name));
     }
     if (v.checked_on) li.append(el('span', { class: 'muted small', title: 'When this vendor was last checked' }, ` (checked ${v.checked_on})`));
+    // row 6055: how many of the vendor's own pages were read this week
+    li.append(el('span', { class: 'muted small', title: `The vendor's own price, docs, changelog and status pages, read once a week for retirement, deprecation and price-change notices${v.pages_checked_on ? `. Last read ${v.pages_checked_on}` : ''}. Pages that block readers or need JavaScript are skipped.` }, ` Last checked pages: ${v.pages_checked || 0}`));
     ul.append(li);
   }
   sec.append(ul, el('p', { class: 'muted small' }, 'Signals, not an announcement: nothing here says a vendor is closing. You get one email if a vendor of a watched project moves into "at risk".'));

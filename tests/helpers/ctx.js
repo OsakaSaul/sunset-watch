@@ -23,6 +23,8 @@ export const TEST_ENV = {
   APP_SECRET: 'test-app-secret-not-real-0123456789',
   SES_ACCESS_KEY_ID: 'TESTKEYID0000000000',
   SES_SECRET_ACCESS_KEY: 'test-secret-key-not-real-0000000000',
+  // Row 6055: the vendor page watch reads other sites; off in tests unless a test turns it on (tests/vendor-pages.test.js).
+  VENDOR_PAGES: '0',
 };
 
 export async function seedServices(ctx, registry = ctx.registry) {

@@ -6,10 +6,11 @@
 // stays there, and nothing for a rise inside watch): the 'vendor_at_risk' outbox row, with one link to each project.
 // Rises no longer go into the weekly digest.
 import { domainExpiry, healthOf, lookupVendor, replacementFor, replacementOptions, tierOf, vendorRiskLimits, vendorsOfResult } from '../lib/vendor-risk.js';
+import { pageSignOf } from '../lib/vendor-pages.js';
 import { minusHours, nowIso } from '../lib/time.js';
 import { queueStatement } from '../lib/outbox.js';
 
-async function watchedProjects(ctx) {
+export async function watchedProjects(ctx) {
   return (await ctx.db.prepare("SELECT p.id, p.subscriber_id, s.email, p.name, p.kind, p.result_json FROM projects p JOIN subscribers s ON s.id = p.subscriber_id AND s.status = 'confirmed' WHERE p.watched = 1 AND p.result_json IS NOT NULL ORDER BY p.id LIMIT 500").all()).results;
 }
 
@@ -44,7 +45,8 @@ export async function lookupAndStore(ctx, vendor, source = 'job') {
   const iso = nowIso(ctx);
   const today = iso.slice(0, 10);
   const prev = await ctx.db.prepare('SELECT * FROM vendor_risk WHERE domain = ?').bind(vendor.domain).first();
-  const prevTier = prev ? (prev.tier || tierOf(prev, today)) : null;
+  const pageSign = await pageSignOf(ctx, vendor.domain);   // row 6055: the vendor's own pages count as one more sign
+  const prevTier = prev ? (prev.tier || tierOf(prev, today, pageSign)) : null;
   const got = await lookupVendor(ctx, vendor);
   const stmts = [ctx.db.prepare('INSERT INTO vendor_risk_calls (domain, http, credits, created_at, source) VALUES (?, ?, ?, ?, ?)').bind(vendor.domain, got.http || 0, got.credits || 0, iso, source)];
   if (got.error) {
@@ -54,7 +56,7 @@ export async function lookupAndStore(ctx, vendor, source = 'job') {
     return { got, prevTier, tier: prevTier || 'unknown', row: await ctx.db.prepare('SELECT * FROM vendor_risk WHERE domain = ?').bind(vendor.domain).first() };
   }
   const expires = await domainExpiry(ctx, vendor.domain);
-  const tier = tierOf({ warning_signs: got.warning_signs, domain_expires: expires }, today);
+  const tier = tierOf({ warning_signs: got.warning_signs, domain_expires: expires }, today, pageSign);
   stmts.push(ctx.db.prepare('INSERT INTO vendor_risk (domain, name, warning_signs, checks_run, summary, signals_json, checked_at, error, domain_expires, tier) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?) ON CONFLICT(domain) DO UPDATE SET name = excluded.name, warning_signs = excluded.warning_signs, checks_run = excluded.checks_run, summary = excluded.summary, signals_json = excluded.signals_json, checked_at = excluded.checked_at, error = NULL, domain_expires = excluded.domain_expires, tier = excluded.tier')
     .bind(vendor.domain, vendor.name, got.warning_signs, got.checks_run, got.summary, JSON.stringify(got.signals), iso, expires, tier));
   await ctx.db.batch(stmts);
@@ -63,6 +65,22 @@ export async function lookupAndStore(ctx, vendor, source = 'job') {
 
 // The email trigger, on its own for the tests: only a move INTO at risk.
 export const movedToAtRisk = (prevTier, tier) => tier === 'at_risk' && prevTier !== 'at_risk';
+
+// One 'vendor_at_risk' email per owner, listing that owner's watched projects that use the vendor. Shared with the page
+// watch (src/jobs/vendor-pages.js), whose page sign can be what moves a vendor into "at risk". -> owners warned
+export async function queueAtRisk(ctx, vendor, projects, row, today, pageSign = null) {
+  const pages = pageSign ? { checked: 0, checked_on: null, sign: pageSign } : null;
+  const health = healthOf(vendor, row, { today, replacement: replacementFor(vendor.domain, ctx.registry, await replacementOptions(ctx)), pages });
+  const bySub = new Map();
+  for (const p of projects) {
+    const e = bySub.get(p.subscriber_id) || { email: p.email, projects: [] };
+    e.projects.push({ id: p.id, name: p.name, via: p.via });
+    bySub.set(p.subscriber_id, e);
+  }
+  const stmts = [...bySub].map(([sid, e]) => queueStatement(ctx, { subscriberId: sid, to: e.email, kind: 'vendor_at_risk', payload: { domain: vendor.domain, name: vendor.name, projects: e.projects.slice(0, 20), signals: health.signals, replacement: health.replacement } }));
+  if (stmts.length) await ctx.db.batch(stmts);
+  return bySub.size;
+}
 
 export const vendorRiskJob = {
   name: 'vendor-risk',
@@ -74,16 +92,7 @@ export const vendorRiskJob = {
     const { got, prevTier, tier, row } = await lookupAndStore(ctx, vendor, 'job');
     if (got.error) return { checked: 1, failed: true };
     if (!movedToAtRisk(prevTier, tier)) return { checked: 1, tier, warned: 0 };
-    const health = healthOf(vendor, row, { today: nowIso(ctx).slice(0, 10), replacement: replacementFor(vendor.domain, ctx.registry, await replacementOptions(ctx)) });
-    // One email per owner, listing that owner's projects that use the vendor.
-    const bySub = new Map();
-    for (const p of projects) {
-      const e = bySub.get(p.subscriber_id) || { email: p.email, projects: [] };
-      e.projects.push({ id: p.id, name: p.name, via: p.via });
-      bySub.set(p.subscriber_id, e);
-    }
-    const stmts = [...bySub].map(([sid, e]) => queueStatement(ctx, { subscriberId: sid, to: e.email, kind: 'vendor_at_risk', payload: { domain: vendor.domain, name: vendor.name, projects: e.projects.slice(0, 20), signals: health.signals, replacement: health.replacement } }));
-    if (stmts.length) await ctx.db.batch(stmts);
-    return { checked: 1, tier, warned: bySub.size };
+    const warned = await queueAtRisk(ctx, vendor, projects, row, nowIso(ctx).slice(0, 10), await pageSignOf(ctx, vendor.domain));
+    return { checked: 1, tier, warned };
   },
 };

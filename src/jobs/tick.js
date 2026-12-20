@@ -11,12 +11,14 @@ import { syncJob } from './sync.js';
 import { projectDigestJob, projectWatchJob } from './projects.js';
 import { vendorRiskJob } from './vendor-risk.js';
 import { githubAppStatusJob } from './github-app-status.js';
+import { vendorPagesJob } from './vendor-pages.js';
 import { nowIso, plusMinutes } from '../lib/time.js';
 
 // In priority order. The re-check is last: while a run is going it is due every tick, and the daily jobs go first.
 // Row 5919: the project jobs come before the re-check, which is due every tick while a run is going.
 // Row 5930: vendor-risk (the early warning) after the project watch, before the re-check.
-export const JOBS = [syncJob, remindersJob, alertsJob, cleanupJob, dailyCheckJob, recheckDigestJob, projectDigestJob, projectWatchJob, vendorRiskJob, githubAppStatusJob, recheckJob];
+// Row 6055: vendor-pages (the vendors' own pages, one step at most every 15 minutes) after the GitHub App status.
+export const JOBS = [syncJob, remindersJob, alertsJob, cleanupJob, dailyCheckJob, recheckDigestJob, projectDigestJob, projectWatchJob, vendorRiskJob, githubAppStatusJob, vendorPagesJob, recheckJob];
 export const LEASE_MINUTES = 10;
 
 export async function loadJobs(ctx) {

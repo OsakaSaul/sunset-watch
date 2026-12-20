@@ -22,6 +22,7 @@ import { vulnsFor, isExactVersion } from './scan-vulns.js';
 import { subscribe } from './links.js';
 import { createLimiter } from '../lib/limits.js';
 import { healthOf, replacementFor, replacementOptions, vendorRiskLimits, VENDOR_PACKAGES } from '../lib/vendor-risk.js';
+import { vendorPageInfo } from '../lib/vendor-pages.js';
 import { lookupAndStore } from '../jobs/vendor-risk.js';
 import { isoDate, minusHours } from '../lib/time.js';
 import { checkProject } from '../lib/project-check.js';
@@ -509,7 +510,7 @@ async function vendorHealth(ctx, args, request) {
     else row = (await lookupAndStore(ctx, vendor, 'mcp')).row;
   }
   if (row && row.error && row.warning_signs == null) note = note || (row.error === 'company not identified' ? 'The company could not be identified from this domain alone.' : 'The lookup could not be finished just now.');
-  const h = healthOf(vendor, row && row.warning_signs != null ? row : null, { today: isoDate(ctx), replacement: replacementFor(domain, watchReg, options) });
+  const h = healthOf(vendor, row && row.warning_signs != null ? row : null, { today: isoDate(ctx), replacement: replacementFor(domain, watchReg, options), pages: (await vendorPageInfo(ctx, [domain])).get(domain) || null });   // row 6055: the vendor's own pages
   return text({
     domain,
     vendor: vendor.name,
@@ -519,7 +520,8 @@ async function vendorHealth(ctx, args, request) {
     warning_signs: h.signs,
     checks_run: h.checks_run,
     checked_on: h.checked_on,
-    signals: h.signals.map((s) => ({ sign: s.label, date: s.date || null, record: s.url || null })),
+    pages_checked: h.pages_checked,   // row 6055: the vendor's own pricing, docs, changelog and status pages read this week
+    signals: h.signals.map((s) => ({ sign: s.label, date: s.date || null, record: s.url || null, ...(s.snippet ? { changed_line: s.snippet } : {}) })),
     named_replacement: h.replacement ? { name: h.replacement.name, url: h.replacement.url, for_api: h.replacement.for } : null,
     line: h.line,
     note: note || 'Signals, not an announcement: nothing here says the vendor is closing. From public filings and company signals; each vendor is looked up at most once a week.',

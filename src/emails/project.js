@@ -83,11 +83,12 @@ export function vendorAtRiskEmail({ origin, footerOrigin, vendor, projects, sign
   const names = projects.map((p) => p.name);
   const blocks = [
     { h: `Vendor health: ${vendor.name} is now at risk` },
-    { p: `${vendor.name} (${vendor.domain}), which ${names.length === 1 ? `your project ${names[0]} uses` : `${names.length} of your projects use`}, now shows two or more warning signs at once in public filings and company signals.` },
+    { p: `${vendor.name} (${vendor.domain}), which ${names.length === 1 ? `your project ${names[0]} uses` : `${names.length} of your projects use`}, now shows two or more warning signs at once in public filings, company signals and its own pages.` },
     { p: 'These are signals, not an announcement: nothing here says the vendor is closing, and healthy companies sometimes show them too. They are a reason to know where your exit is.' },
   ];
   const ev = (signals || []).filter((s) => s.label);
-  if (ev.length) blocks.push({ ul: ev.slice(0, 6).map((s) => (s.url ? [`${s.label}${s.date ? ` ${s.date}` : ''}`, ' ', { href: s.url, label: 'Record' }] : [`${s.label}${s.date ? ` ${s.date}` : ''}`])) });
+  // row 6055: a change on the vendor's own page links to that page, with the changed line quoted
+  if (ev.length) blocks.push({ ul: ev.slice(0, 6).map((s) => { const t = `${s.label}${s.date ? ` ${s.date}` : ''}${s.kind === 'page_change' && s.snippet ? `: "${s.snippet}"` : ''}`; return s.url ? [t, ' ', { href: s.url, label: s.kind === 'page_change' ? 'Page' : 'Record' }] : [t]; }) });
   if (replacement && replacement.name) blocks.push({ p: ['Named replacement on record: ', replacement.url ? { href: replacement.url, label: replacement.name } : replacement.name, replacement.for ? ` (for ${replacement.for}).` : '.'] });
   if (projects.length === 1) blocks.push({ p: [{ href: url(origin, `/projects/#p-${projects[0].id}`), label: `Open ${projects[0].name}` }, ' to see its vendor health and where the vendor is used.'] });
   else blocks.push({ ul: projects.slice(0, 20).map((p) => [{ href: url(origin, `/projects/#p-${p.id}`), label: `Open ${p.name}` }, p.via ? ` (uses it through ${String(p.via).replace(/^package /, 'the package ')})` : '']) });

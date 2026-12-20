@@ -7,6 +7,8 @@
 // these are signals, not an announcement. The first lookup of a vendor only sets the baseline; a warning is sent when the
 // count of signs goes up, with the new records' links.
 
+import { vendorPageInfo } from './vendor-pages.js';
+
 export const VENDOR_API = 'https://api.foxapis.com/v1/vendor_risk';
 
 // Official SDK package -> the vendor behind it. Only packages published by the vendor itself.
@@ -119,7 +121,7 @@ export const TIERS = {
 const SIGN_WORDS = {
   layoff_notice: 'Layoff notice', layoff_8k: 'Layoffs reported in a company filing', layoff_notice_same_name: 'Layoff notice under a similar name',
   funding_gap: 'No new funding filing since', executive_departure: 'Executive departure', acquisition: 'Acquisition',
-  changelog_silence: 'Changelog quiet since', domain_expiry: 'Domain registration ends',
+  changelog_silence: 'Changelog quiet since', domain_expiry: 'Domain registration ends', page_change: 'Vendor page change',
 };
 export const signWords = (kind) => SIGN_WORDS[kind] || 'Public record';
 
@@ -139,9 +141,12 @@ export async function domainExpiry(ctx, domain) {
 const expiringSoon = (expires, today) => Boolean(expires && today && Date.parse(`${expires}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`) <= DOMAIN_EXPIRY_DAYS * DAY && expires >= today);
 
 // The tier of a stored vendor_risk row (or null). today: 'YYYY-MM-DD'.
-export function tierOf(row, today) {
-  if (!row || row.warning_signs == null) return 'unknown';
-  const n = row.warning_signs + (expiringSoon(row.domain_expires, today) ? 1 : 0);
+// Row 6055: pageSign (a meaningful change on the vendor's own pricing, docs, changelog or status page in the last 90 days,
+// src/lib/vendor-pages.js) is one more sign; on its own, with no lookup yet, it makes the vendor "watch".
+export function tierOf(row, today, pageSign = null) {
+  const page = pageSign ? 1 : 0;
+  if (!row || row.warning_signs == null) return page ? 'watch' : 'unknown';
+  const n = row.warning_signs + (expiringSoon(row.domain_expires, today) ? 1 : 0) + page;
   return n === 0 ? 'healthy' : n === 1 ? 'watch' : 'at_risk';
 }
 
@@ -158,12 +163,16 @@ export function replacementFor(domain, registry, options) {
 }
 
 // One vendor's health, as every surface shows it. vendor: { domain, name, via }; row: its vendor_risk row or null.
-export function healthOf(vendor, row, { today, replacement = null } = {}) {
-  const tier = tierOf(row, today);
+// Row 6055: pages = { checked, checked_on, sign } from vendorPageInfo (the vendor's own pages read this week, and the page sign).
+export function healthOf(vendor, row, { today, replacement = null, pages = null } = {}) {
+  const pageSign = pages?.sign || null;
+  const tier = tierOf(row, today, pageSign);
   const signals = row && row.warning_signs != null ? JSON.parse(row.signals_json || '[]').map((s) => ({ kind: s.kind, label: signWords(s.kind), date: s.date || '', url: /^https?:\/\//.test(s.url || '') ? s.url : '' })) : [];
-  if (row && tier !== 'unknown' && expiringSoon(row.domain_expires, today)) signals.push({ kind: 'domain_expiry', label: signWords('domain_expiry'), date: row.domain_expires, url: `https://rdap.org/domain/${vendor.domain}` });
+  if (row && row.warning_signs != null && expiringSoon(row.domain_expires, today)) signals.push({ kind: 'domain_expiry', label: signWords('domain_expiry'), date: row.domain_expires, url: `https://rdap.org/domain/${vendor.domain}` });
   signals.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const n = tier === 'unknown' ? 0 : (row.warning_signs || 0) + (signals.some((s) => s.kind === 'domain_expiry') ? 1 : 0);
+  // the page sign first: it is this week's news, written as a sentence ("Docs mention retiring on 2027-03-01")
+  if (pageSign) signals.unshift({ kind: 'page_change', label: pageSign.text, date: '', seen: pageSign.seen, url: /^https:\/\//.test(pageSign.url || '') ? pageSign.url : '', snippet: pageSign.snippet || '' });
+  const n = tier === 'unknown' ? 0 : (row?.warning_signs || 0) + (signals.some((s) => s.kind === 'domain_expiry') ? 1 : 0) + (pageSign ? 1 : 0);
   const head = `${vendor.name} (${vendor.domain})`;
   const signText = signals.slice(0, 4).map((s) => `${s.label}${s.date ? ` ${s.date}` : ''}`).join('; ');
   const line = tier === 'unknown' ? `${head}: not checked yet.`
@@ -172,6 +181,7 @@ export function healthOf(vendor, row, { today, replacement = null } = {}) {
   return {
     domain: vendor.domain, name: vendor.name, via: vendor.via || null, tier, label: TIERS[tier].label, tip: TIERS[tier].tip,
     signs: tier === 'unknown' ? null : n, checks_run: row?.checks_run ?? null, checked_on: row?.checked_at ? String(row.checked_at).slice(0, 10) : null,
+    pages_checked: pages ? pages.checked || 0 : 0, pages_checked_on: pages?.checked_on || null,
     signals: signals.slice(0, 8), replacement: tier === 'healthy' || tier === 'unknown' ? null : replacement, line: replacement && tier !== 'healthy' && tier !== 'unknown' ? `${line} Named replacement: ${replacement.name}.` : line,
   };
 }
@@ -208,10 +218,12 @@ export async function vendorHealthFor(ctx, projects, today) {
     try { r = p.result_json ? JSON.parse(p.result_json) : null; } catch { r = null; }
     per.set(p.id, r ? vendorsOfResult(r, lim.perProject, ctx.registry) : []);
   }
-  const rows = await vendorRows(ctx, [...per.values()].flat().map((v) => v.domain));
+  const domains = [...per.values()].flat().map((v) => v.domain);
+  const rows = await vendorRows(ctx, domains);
+  const pages = await vendorPageInfo(ctx, domains);
   const options = await replacementOptions(ctx);
   const out = {};
-  for (const [id, vs] of per) out[id] = vs.map((v) => healthOf(v, rows.get(v.domain) || null, { today, replacement: replacementFor(v.domain, ctx.registry, options) }));
+  for (const [id, vs] of per) out[id] = vs.map((v) => healthOf(v, rows.get(v.domain) || null, { today, replacement: replacementFor(v.domain, ctx.registry, options), pages: pages.get(v.domain) || null }));
   return out;
 }
 
