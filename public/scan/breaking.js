@@ -43,7 +43,10 @@ export const BREAKING = {
         return [rest.length ? `${ind}from collections import ${rest.join(', ')}` : null, `${ind}from collections.abc import ${abc.join(', ')}`].filter(Boolean).join('\n');
       }
       return l.replace(/\bcollections\.(Mapping|MutableMapping|Sequence|MutableSequence|MutableSet|Iterable|Iterator|Callable|Hashable|Sized|Container)\b/g, 'collections.abc.$1');
-    }, lang: 'python' },
+    },
+    // After the lines are rewritten: "import collections" alone does not load collections.abc, so it is imported too.
+    post: (t) => (/\bcollections\.abc\.\w/.test(t) && !/^\s*(import collections\.abc\b|from collections import (\(|.*\babc\b))/m.test(t) ? t.replace(/^([ \t]*)import collections[ \t]*$/m, '$1import collections\n$1import collections.abc') : t),
+    lang: 'python' },
     { in: '3.11', what: 'the asyncio.coroutine decorator was removed (write async def)', find: /@asyncio\.coroutine\b/, todo: 'asyncio.coroutine was removed in Python 3.11: rewrite this function as "async def" with "await" in place of "yield from".', lang: 'python' },
     { in: '3.12', what: 'the distutils package was removed (PEP 632)', find: /^\s*(from distutils\b|import distutils\b)/, todo: 'distutils was removed in Python 3.12 (PEP 632): use setuptools, or shutil/sysconfig/packaging for the helper used here.', lang: 'python' },
     { in: '3.12', what: 'the imp module was removed (use importlib)', find: /^\s*(import imp\b|from imp import\b)/, todo: 'the imp module was removed in Python 3.12: use importlib.', lang: 'python' },

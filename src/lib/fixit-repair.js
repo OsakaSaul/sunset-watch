@@ -60,7 +60,17 @@ function rewrite(text, rule) {
   if (!rule?.fix) return null;
   let changed = false;
   const out = String(text).split('\n').flatMap((l) => { if (!rule.find.test(l)) return [l]; const f = rule.fix(l); if (f && f !== l) { changed = true; return f.split('\n'); } return [l]; });
-  return changed ? out.join('\n') : null;
+  return changed ? (rule.post ? rule.post(out.join('\n')) : out.join('\n')) : null;
+}
+
+/**
+ * What a failing job died of, comparable across commits: the last exception or "##[error]" line, without timestamps,
+ * runner paths, versions in paths or line numbers. Two logs with the same signature failed the same way.
+ */
+export function errorSignature(log) {
+  const lines = String(log || '').split('\n').map((l) => l.replace(/^\S+\t[^\t]*\t/, '').replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z\s?/, '').trim());
+  const err = [...lines].reverse().find((l) => /^[\w.]*(Error|Exception)\b|^npm ERR!|^error\b/i.test(l) || (/^##\[error\]/.test(l) && !/Process completed with exit code/.test(l)));
+  return err ? err.replace(/\/[^\s'"]+/g, '<path>').replace(/\bline \d+/g, 'line N').slice(0, 300) : null;
 }
 
 /** The last lines of a log that say what failed, secrets removed. */
@@ -103,19 +113,24 @@ export async function repairStep(ctx, gh, token, { full, branch, sha, write }) {
     if (row.repairs > 0) await comment(`Scriptsold Fix-it: the checks pass after ${row.repairs} follow-up commit${row.repairs === 1 ? '' : 's'} on this branch. Nothing else will be pushed here.`, 'green');
     return { state: 'green', repairs: row.repairs };
   }
-  // Fails on the default branch too: not this change. Said once, nothing pushed.
-  if (row.base_sha) {
-    const baseRuns = await checkRuns(gh, token, full, row.base_sha);
-    const baseFailed = new Set((baseRuns || []).filter((r) => FAILED.has(r.conclusion)).map((r) => r.name));
-    if (failed.every((r) => baseFailed.has(r.name))) {
-      await comment(`Scriptsold Fix-it: ${failed.map((r) => `"${r.name}"`).join(', ')} also failed on the commit this pull request started from, so the failure is not from this change. Scriptsold pushes nothing more here.`, 'base-fails');
-      return { state: 'base-fails' };
-    }
-  }
   // Read the first failing job's log (GitHub Actions jobs only).
   const run = failed[0];
-  const logRes = await gh.call('GET', `/repos/${full}/actions/jobs/${Number(run.id)}/logs`, { token, raw: true, accept: 'application/vnd.github+json' });
-  const log = logRes.status === 200 && typeof logRes.text === 'string' ? logRes.text.slice(-200000) : '';
+  const jobLog = async (id) => { const x = await gh.call('GET', `/repos/${full}/actions/jobs/${Number(id)}/logs`, { token, raw: true, accept: 'application/vnd.github+json' }); return x.status === 200 && typeof x.text === 'string' ? x.text.slice(-200000) : ''; };
+  const log = await jobLog(run.id);
+  // Failing the SAME WAY on the commit the pull request started from: not this change. Said once, nothing pushed. A check
+  // that failed there for another reason (often the old runtime itself: the runner no longer has it) does not count.
+  if (row.base_sha) {
+    const baseRuns = await checkRuns(gh, token, full, row.base_sha);
+    const baseRun = (baseRuns || []).find((r) => r.name === run.name && FAILED.has(r.conclusion));
+    if (baseRun) {
+      const baseLog = await jobLog(baseRun.id);
+      const sig = errorSignature(log);
+      if (!log || !baseLog || !sig || sig === errorSignature(baseLog)) {
+        await comment(`Scriptsold Fix-it: "${run.name}" failed the same way on the commit this pull request started from${sig ? ` (${sig})` : ''}, so the failure is not from this change. Scriptsold pushes nothing more here.`, 'base-fails');
+        return { state: 'base-fails' };
+      }
+    }
+  }
   const stop = async (why) => {
     const lines = log ? failureLines(log) : '(the log could not be read)';
     await comment(`Scriptsold Fix-it stopped: ${why}\n\nStill failing: ${failed.map((r) => `"${r.name}"`).join(', ')}${run.html_url ? ` (${run.html_url})` : ''}\n\n\`\`\`\n${lines}\n\`\`\`\n\nThis needs a person. Scriptsold pushes nothing more to this branch.`, 'stopped');

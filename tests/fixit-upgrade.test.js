@@ -7,7 +7,7 @@ import { generateKeyPairSync } from 'node:crypto';
 import { REGISTRY } from '../src/generated/registry.js';
 import { BRANCH_PREFIX as FIXIT_PREFIX } from '../src/lib/fixit.js';
 import { BRANCH_PREFIX, pinsIn, findPins, planRuntimeUpgrade, planRunnerUpgrade, planPackageUpgrade, pickPackageTarget, candidates, upgradePrText, planEstimate } from '../src/lib/fixit-upgrade.js';
-import { diagnose, repairStep, repoPath, failureLines, MAX_REPAIRS } from '../src/lib/fixit-repair.js';
+import { diagnose, repairStep, repoPath, failureLines, errorSignature, MAX_REPAIRS } from '../src/lib/fixit-repair.js';
 import { guardWrite } from '../src/lib/fixit-github.js';
 import { fixitJobFor, runFixit } from '../src/api/fixit.js';
 import { upgradeLine } from '../src/lib/successor.js';
@@ -178,6 +178,8 @@ test('repair diagnosis: only errors with one deterministic fix; anything else is
   assert.equal(d.rule, 'collections-abc');
   assert.deepEqual(d.paths, ['src/util.py']);
   assert.equal(d.apply('src/util.py', 'from collections import Iterable\n'), 'from collections.abc import Iterable\n');
+  // The attribute form: collections.abc is imported as well, since "import collections" alone does not load it.
+  assert.equal(d.apply('src/util.py', 'import collections\n\nx = collections.Callable\n'), 'import collections\nimport collections.abc\n\nx = collections.abc.Callable\n');
   const dist = diagnose("ModuleNotFoundError: No module named 'distutils'", { paths: ['requirements.txt'] });
   assert.equal(dist.apply('requirements.txt', 'flask==3.0.0\n'), 'flask==3.0.0\nsetuptools  # Scriptsold Fix-it: provides distutils on Python 3.12+\n');
   assert.equal(dist.apply('requirements.txt', 'setuptools>=70\n'), null);
@@ -268,14 +270,41 @@ test('repair loop: at most 2 follow-up commits, then it stops and says what stil
   assert.deepEqual({ ...row }, { repairs: 2, repair_note: 'stopped' });
 });
 
-test('repair loop: a check that fails on the default branch too is not this change: said once, nothing pushed', async () => {
+test('repair loop: failing the same way on the default branch is not this change; failing another way there is', async () => {
   const t = await makeTestCtx({ registry: REGISTRY, env: ON });
   await openRow(t.db);
   const seen = fakeChecks(t.ctx, { base: 'failure', log: TB('a.py', 'Mapping'), files: { 'a.py': 'from collections import Mapping\n' } });
   const r = await runFixit(t.ctx, { kind: 'checks', full: FULL, installation: 7, branch: 'scriptsold/fix-runtime-python', sha: SHA });
   assert.equal(r.state, 'base-fails');
   assert.deepEqual(seen.writes.map((w) => w.method), ['POST']);
-  assert.match(seen.writes[0].body.body, /not from this change/);
+  assert.match(seen.writes[0].body.body, /failed the same way .* not from this change/);
+  // The live case (row 6041 test repository): the default branch fails because the runner no longer has Python 3.8;
+  // the pull request fails on a removed import. That one is the change's, and is repaired.
+  const u = await makeTestCtx({ registry: REGISTRY, env: ON });
+  await openRow(u.db);
+  const files = { 'a.py': 'from collections import Mapping\n' };
+  const s2 = fakeChecks(u.ctx, { base: 'failure', files });
+  const f = u.ctx.fetch;
+  u.ctx.fetch = async (url, init) => {
+    if (String(url).endsWith('/actions/jobs/555/logs')) return new Response(/check-runs/.test(String(lastRuns)) && lastBase ? BASE_LOG : TB('a.py', 'Mapping'));
+    if (/check-runs/.test(String(url))) { lastRuns = url; lastBase = String(url).includes(BASE_SHA); }
+    return f(url, init);
+  };
+  let lastRuns = '';
+  let lastBase = false;
+  const r2 = await runFixit(u.ctx, { kind: 'checks', full: FULL, installation: 7, branch: 'scriptsold/fix-runtime-python', sha: SHA });
+  assert.equal(r2.state, 'repaired', JSON.stringify(r2));
+  assert.equal(files['a.py'], 'from collections.abc import Mapping\n');
+  assert.deepEqual(s2.writes.map((w) => w.method), ['PUT']);
+});
+const BASE_LOG = "test\tRun actions/setup-python@v5\t2026-12-20T07:03:39.4469854Z ##[error]The version '3.8' with architecture 'x64' was not found for Ubuntu 26.04.\n";
+
+test('error signature: the same failure on two commits matches; another failure does not', () => {
+  // The job-logs API format: one timestamp, then the line.
+  const a = '2026-12-20T07:04:13.18Z   File "/home/runner/work/r/r/dist/compat.py", line 5, in f\n2026-12-20T07:04:13.18Z AttributeError: module \'collections\' has no attribute \'Callable\'\n2026-12-20T07:04:13.19Z ##[error]Process completed with exit code 1.';
+  assert.equal(errorSignature(a), "AttributeError: module 'collections' has no attribute 'Callable'");
+  assert.equal(errorSignature(a.replace(/07:04/g, '09:00')), errorSignature(a));
+  assert.notEqual(errorSignature(BASE_LOG), errorSignature(a));
 });
 
 test('repair loop: green after a follow-up says so once; an unknown error stops at once', async () => {

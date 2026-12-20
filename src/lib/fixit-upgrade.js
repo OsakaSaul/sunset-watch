@@ -196,7 +196,8 @@ export function codeChanges(file, product, fromLine, toLine) {
     }
     out.push(l);
   }
-  const after = out.join('\n');
+  let after = out.join('\n');
+  for (const r of rules) if (r.post && done.some((d) => d.how === 'rewritten' && d.what === r.what)) after = r.post(after);
   return after === file.text ? null : { after, done };
 }
 
