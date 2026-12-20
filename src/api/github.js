@@ -57,7 +57,8 @@ export async function githubWebhook(ctx, request) {
   if (!job && !fix) return json({ ok: true, ignored: true });
   // GitHub waits 10 s for an answer; the scan runs after it.
   if (job) ctx.waitUntil(runCheck(ctx, job).catch(() => {}));
-  if (fix) ctx.waitUntil(runFixit(ctx, fix).catch(() => {}));
+  // Row 6056: one log line per Fix-it job (repository, kind, what happened; no token, no file text) for wrangler tail.
+  if (fix) ctx.waitUntil(runFixit(ctx, fix).then((r) => console.log('fixit', JSON.stringify({ full: fix.full, kind: fix.kind, ok: r?.ok, why: r?.why, api: r?.api || r?.upgrade, number: r?.number, requests: r?.requests }))).catch((e) => console.log('fixit error', fix.full, String(e?.message || e).slice(0, 200))));
   return json({ ok: true, queued: true }, 202);
 }
 
