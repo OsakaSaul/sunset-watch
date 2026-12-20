@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: OsakaSaul/scriptsold-action@v0.1.3
+      - uses: OsakaSaul/scriptsold-action@v0.1.4
         with:
           fail-on: scheduled   # kev | ended | scheduled | deprecated
           days: 90             # a scheduled end fails only within this many days
@@ -67,7 +67,7 @@ The same check runs in pre-commit, husky, lint-staged, GitLab CI/CD, Bitbucket P
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/OsakaSaul/scriptsold-action
-    rev: v0.1.3
+    rev: v0.1.4
     hooks:
       - id: scriptsold
 ```

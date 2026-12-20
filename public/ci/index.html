@@ -32,7 +32,7 @@
 <pre><code id="code-pre-commit"># .pre-commit-config.yaml
 repos:
   - repo: https://github.com/OsakaSaul/scriptsold-action
-    rev: v0.1.3
+    rev: v0.1.4
     hooks:
       - id: scriptsold
         # args: [--offline]          # nothing leaves the machine
@@ -61,7 +61,7 @@ npx --yes scriptsold scan --staged</code></pre></div>
 <div class="snip"><button type="button" class="copy" data-copy="code-gitlab" title="Copy this GitLab set-up to the clipboard" aria-label="Copy: copy this GitLab set-up to the clipboard">Copy</button>
 <pre><code id="code-gitlab"># .gitlab-ci.yml
 include:
-  - remote: 'https://raw.githubusercontent.com/OsakaSaul/scriptsold-action/v0.1.3/templates/scriptsold.yml'
+  - remote: 'https://raw.githubusercontent.com/OsakaSaul/scriptsold-action/v0.1.4/templates/scriptsold.yml'
     inputs:
       fail-on: scheduled   # kev | ended | scheduled | deprecated
       days: '90'</code></pre></div>

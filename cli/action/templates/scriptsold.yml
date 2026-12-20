@@ -1,7 +1,7 @@
 # Scriptsold GitLab CI/CD component. Use it in .gitlab-ci.yml:
 #
 #   include:
-#     - remote: 'https://raw.githubusercontent.com/OsakaSaul/scriptsold-action/v0.1.3/templates/scriptsold.yml'
+#     - remote: 'https://raw.githubusercontent.com/OsakaSaul/scriptsold-action/v0.1.4/templates/scriptsold.yml'
 #       inputs:
 #         fail-on: scheduled
 #
