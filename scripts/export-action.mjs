@@ -10,7 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dest = process.argv[2];
 if (!dest) { console.error('usage: node scripts/export-action.mjs <scriptsold-action folder>'); process.exit(2); }
 const copy = (from, to = from) => { mkdirSync(dirname(join(dest, to)), { recursive: true }); copyFileSync(join(root, from), join(dest, to)); };
-for (const f of ['cli/core.js', 'cli/scriptsold.js', 'cli/bin.js', 'cli/comment.mjs', 'public/scan/engine/detect.js', 'public/scan/manifests.js']) copy(f);
+for (const f of ['cli/core.js', 'cli/scriptsold.js', 'cli/bin.js', 'cli/comment.mjs', 'public/scan/engine/detect.js', 'public/scan/manifests.js', 'public/scan/score.js']) copy(f);
 copy('cli/action/action.yml', 'action.yml');
 copy('cli/action/README.md', 'README.md');
 copy('cli/action/package.json', 'package.json');

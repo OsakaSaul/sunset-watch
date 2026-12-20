@@ -84,3 +84,9 @@
 .estimate summary { cursor: pointer; }
 .estimate p { margin: 4px 0 0; }
 .deps-table .estimate { margin: 0; }
+/* row 6005: risk score */
+.risk-line { margin: 0.75rem 0 0.25rem; }
+.risk-score { font-size: 1.15rem; }
+.risk-pts { font-weight: 600; }
+.risk-table { border-collapse: collapse; font-size: 0.9rem; }
+.risk-table th, .risk-table td { text-align: left; vertical-align: top; padding: 0.3rem 0.6rem 0.3rem 0; border-bottom: 1px solid var(--line); }

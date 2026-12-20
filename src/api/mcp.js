@@ -10,6 +10,7 @@
 import { detect } from '../../public/scan/engine/detect.js';
 import { emitJs, emitPy, emitCurl } from '../../public/scan/engine/emit.js';
 import { parseManifest, transitiveNote, lookupCounts } from '../../public/scan/manifests.js';
+import { riskScore, itemsFromAnswers, FORMULA } from '../../public/scan/score.js';
 import { lookupPackage, runtimeStatus, behindMajor, get } from './scan-check.js';
 import { vulnsFor, isExactVersion } from './scan-vulns.js';
 import { subscribe } from './links.js';
@@ -74,7 +75,7 @@ const tools = [
     name: 'scan_dependencies',
     title: 'Scan a dependency file',
     description:
-      'Reads the text of one dependency file (package.json, package-lock.json, requirements.txt, pyproject.toml, Pipfile.lock, poetry.lock, Gemfile.lock, composer.json, composer.lock, go.mod, Cargo.toml, Cargo.lock, pom.xml, build.gradle, Dockerfile, .nvmrc, .python-version or a CycloneDX/SPDX SBOM) and lists runtimes and frameworks past end of life, packages marked deprecated, packages a major version or more behind (a runtime past or near its end names the release line to move to in next; a deprecated package names the replacement its maintainer gives in deprecated.successor, or null when none is named), and known vulnerabilities in exact versions (the ones on the US government list of vulnerabilities attackers are known to use are marked kev and listed first). Lockfiles are read whole: a transitive package says which direct dependency pulls it in. Only package names and versions are looked up; the file is not stored. At most 40 lookups a call.',
+      'Reads the text of one dependency file (package.json, package-lock.json, requirements.txt, pyproject.toml, Pipfile.lock, poetry.lock, Gemfile.lock, composer.json, composer.lock, go.mod, Cargo.toml, Cargo.lock, pom.xml, build.gradle, Dockerfile, .nvmrc, .python-version or a CycloneDX/SPDX SBOM) and lists runtimes and frameworks past end of life, packages marked deprecated, packages a major version or more behind (a runtime past or near its end names the release line to move to in next; a deprecated package names the replacement its maintainer gives in deprecated.successor, or null when none is named), and known vulnerabilities in exact versions (the ones on the US government list of vulnerabilities attackers are known to use are marked kev and listed first). Lockfiles are read whole: a transitive package says which direct dependency pulls it in. Gives one risk score, 0 to 100 (100 = nothing to fix), with the points of each finding in fix-first order. Only package names and versions are looked up; the file is not stored. At most 40 lookups a call.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -316,6 +317,10 @@ async function scanDependencies(ctx, args) {
     }
   }
   const flagged = (p) => p.deprecated || p.behind_major || (p.vulns && p.vulns.length) || (p.status && !['ok', 'current', 'unknown'].includes(p.status));
+  // Row 6005: one 0-100 score from these findings (public/scan/score.js, the same function as the CLI and the Scan page).
+  const risk = riskScore(itemsFromAnswers({ packages, runtimes }));
+  const inFile = parsed.packagesInFile ?? parsed.packages.length;
+  const riskOut = { score: risk.score, points: risk.points, fix_first: risk.lines.slice(0, 10), ...(risk.lines.length > 10 ? { more_lines: risk.lines.length - 10 } : {}), formula: FORMULA, ...(inFile > pk.length ? { covers: `the ${pk.length} of ${inFile} packages checked in this call` } : {}) };
   const flaggedList = packages.filter(flagged).sort((a, b) => (b.kev ? 1 : 0) - (a.kev ? 1 : 0));
   return text({
     file: fileName,
@@ -324,6 +329,7 @@ async function scanDependencies(ctx, args) {
     packages_in_file: parsed.packagesInFile ?? parsed.packages.length,
     packages_checked: pk.length,
     ...(parsed.packages.some((p) => p.direct !== undefined) ? { lookups: lookupCounts(parsed.packages, pk) } : {}),
+    risk_score: riskOut,
     runtimes,
     packages_flagged: flaggedList,
     vulnerabilities: vr ? { checked: exact.length, source: 'https://osv.dev', exploited_list: 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog', kev_loaded: vr.kev_loaded, ...(vr.details_capped ? { note: 'Some advisories were not read in full (CVE, severity, fixed version may be missing); scan the repository on https://scriptsold.com/scan/ for all of them.' } : {}) } : { checked: 0, note: exact.length ? 'The vulnerability database did not answer this time.' : 'No exact versions in this file (a lock file or SBOM has them), so no vulnerability check.' },

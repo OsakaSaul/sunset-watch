@@ -3,6 +3,7 @@
 // files (the Scan page's parser) whose package names and versions the CLI sends to scriptsold.com/scan/api/check.
 import { detect } from '../public/scan/engine/detect.js';
 import { kindOf, parseManifest, transitiveNote } from '../public/scan/manifests.js';
+import { riskScore, itemsFromAnswers, viaMap, scoreText, lineText, FORMULA } from '../public/scan/score.js';
 
 export const VERSION = '0.1.3';
 export const SITE = 'https://scriptsold.com';
@@ -168,9 +169,26 @@ export function failsBuild(f, failOn, days, todayIso) {
 export const WORD = { ended: 'Ended', scheduled: 'Scheduled', deprecated: 'Deprecated', moved: 'Moved', vulnerable: 'Vulnerable' };
 export const when = (f, todayIso) => (f.status === 'vulnerable' ? `${f.count} known vulnerabilit${f.count === 1 ? 'y' : 'ies'}${f.kev?.length ? `, ${f.kev.length} exploited (CISA KEV)` : ''}${f.fixed ? `, fixed in ${f.fixed}` : ''}` : f.status === 'ended' ? (f.date ? `ended ${f.date}` : 'ended') : f.status === 'scheduled' ? `ends ${f.date}${f.date ? ` (in ${daysUntil(f.date, todayIso)} days)` : ''}` : f.status === 'moved' ? 'moved' : 'deprecated');
 
-export function textReport(findings, { failing, todayIso, scanned }) {
+// Row 6005: the 0-100 risk score (public/scan/score.js, the same function as MCP and the Scan page). APIs come from the
+// code findings; runtimes and packages from the server's answers (behind-major packages count 1 point, though not listed).
+export function cliRisk(findings, manifests, answers) {
+  const apis = findings.filter((f) => f.kind === 'api').map((f) => ({ type: 'api', id: f.id, name: f.name, status: f.status }));
+  const r = riskScore([...apis, ...itemsFromAnswers(answers || {}, { names: PRODUCT_NAMES, via: viaMap(manifests) })]);
+  return { score: r.score, points: r.points, fix_first: r.lines.slice(0, 10), ...(r.lines.length > 10 ? { more_lines: r.lines.length - 10 } : {}), formula: FORMULA, lines: r.lines };
+}
+export function riskJson(risk) { const { lines, ...rest } = risk; return rest; }
+
+function riskText(risk, top = 3) {
+  if (!risk) return [];
+  const out = [scoreText(risk)];
+  if (risk.lines.length) out.push(`Fix first (${Math.min(top, risk.lines.length)} of ${risk.lines.length}, most points first):`, ...risk.lines.slice(0, top).map((l, i) => `  ${i + 1}. ${lineText(l)}`));
+  out.push(`How the score is worked out: ${SITE}/scan/#risk-score`);
+  return out;
+}
+
+export function textReport(findings, { failing, todayIso, scanned, risk = null }) {
   const lines = [`scriptsold ${VERSION}: ${scanned.code} code files and ${scanned.manifests} dependency files read on ${todayIso}.`];
-  if (!findings.length) { lines.push('No dead or dying APIs, ended runtimes, deprecated packages or known vulnerabilities found.'); return lines.join('\n'); }
+  if (!findings.length) { lines.push('No dead or dying APIs, ended runtimes, deprecated packages or known vulnerabilities found.', ...riskText(risk)); return lines.join('\n'); }
   for (const f of findings) {
     lines.push(`${failing.has(f) ? 'FAIL' : 'warn'}  ${WORD[f.status] || f.status}  ${f.what} (${when(f, todayIso)})  ${f.file}:${f.line}`);
     if (f.status === 'vulnerable') {
@@ -182,14 +200,18 @@ export function textReport(findings, { failing, todayIso, scanned }) {
     if (f.notice) lines.push(`      source: ${f.notice}`);
     lines.push(`      replacement: ${replacementLine(f)}`);
   }
-  lines.push(`${findings.length} finding${findings.length === 1 ? '' : 's'}, ${failing.size} failing the build.`);
+  lines.push(`${findings.length} finding${findings.length === 1 ? '' : 's'}, ${failing.size} failing the build.`, ...riskText(risk));
   return lines.join('\n');
 }
 
 // Markdown for the job summary and the PR comment. fileLink(file, line) -> URL or null.
 export const COMMENT_MARK = '<!-- scriptsold-scan -->';
-export function markdownReport(findings, { failing, todayIso, scanned, fileLink = () => null, failOn, days }) {
+export function markdownReport(findings, { failing, todayIso, scanned, fileLink = () => null, failOn, days, risk = null }) {
   const out = [COMMENT_MARK, '### Scriptsold scan', ''];
+  if (risk) {
+    out.push(`**${scoreText(risk)}**`, '');
+    if (risk.lines.length) { out.push('Fix first:', ''); risk.lines.slice(0, 5).forEach((l, i) => out.push(`${i + 1}. ${lineText(l)}`)); out.push(''); }
+  }
   if (!findings.length) {
     out.push(`No dead or dying APIs, ended runtimes or deprecated packages in ${scanned.code} code files and ${scanned.manifests} dependency files (${todayIso}).`);
     return out.join('\n');
@@ -208,7 +230,7 @@ export function markdownReport(findings, { failing, todayIso, scanned, fileLink 
 }
 
 // SARIF 2.1.0 for GitHub code scanning: one rule per API or runtime or package, one result per place.
-export function sarif(findings, { failing, todayIso }) {
+export function sarif(findings, { failing, todayIso, risk = null }) {
   const rules = new Map();
   for (const f of findings) {
     const id = `scriptsold/${f.kind}/${f.id}`;
@@ -228,6 +250,7 @@ export function sarif(findings, { failing, todayIso }) {
     version: '2.1.0',
     runs: [{
       tool: { driver: { name: 'Scriptsold', version: VERSION, informationUri: `${SITE}/scan/`, rules: [...rules.values()] } },
+      ...(risk ? { properties: { riskScore: risk.score, riskPoints: risk.points, fixFirst: risk.fix_first.map((l) => ({ points: l.points, what: l.what, rule: l.rule })), riskFormula: risk.formula } } : {}),
       results: findings.map((f) => ({
         ruleId: `scriptsold/${f.kind}/${f.id}`,
         level: failing.has(f) ? 'error' : 'warning',

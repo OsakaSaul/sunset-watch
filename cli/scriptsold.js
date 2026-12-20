@@ -13,7 +13,7 @@ import { join, relative, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   VERSION, SITE, MAX_FILE_BYTES, IGNORE_FILES, makeIgnore, fileRole, apiFindings, readManifests, checkJobs,
-  dependencyFindings, sortFindings, failsBuild, textReport, markdownReport, sarif, FAIL_ON,
+  dependencyFindings, sortFindings, failsBuild, textReport, markdownReport, sarif, FAIL_ON, cliRisk, riskJson,
 } from './core.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -152,16 +152,17 @@ export async function main(argv, log = console.log) {
   const answers = o.offline ? { packages: [], runtimes: [] } : await check(checkJobs(manifests));
   const findings = sortFindings([...apiFindings(code, registry, { repo: o.repo }), ...dependencyFindings(manifests, answers, { repo: o.repo })]);
   const failing = new Set(findings.filter((f) => failsBuild(f, o.failOn, o.days, todayIso)));
+  const risk = cliRisk(findings, manifests, answers);
   const scanned = { code: code.length, manifests: manifests.length };
   const server = process.env.GITHUB_SERVER_URL || 'https://github.com';
   // On a pull request GITHUB_SHA is a temporary merge commit; the Action passes the head commit so links keep working.
   const sha = process.env.SCRIPTSOLD_SHA || process.env.GITHUB_SHA;
   const fileLink = o.repo && sha ? (file, line) => `${server}/${o.repo}/blob/${sha}/${file.split('/').map(encodeURIComponent).join('/')}#L${line}` : () => null;
-  if (o.sarif) writeFileSync(o.sarif, JSON.stringify(sarif(findings, { failing, todayIso }), null, 1));
-  if (o.markdown) writeFileSync(o.markdown, `${markdownReport(findings, { failing, todayIso, scanned, fileLink, failOn: o.failOn, days: o.days })}\n`);
-  if (o.json) log(JSON.stringify({ version: VERSION, checked_on: todayIso, scanned, failing: failing.size, unchecked: answers.failed || 0, findings: findings.map((f) => ({ ...f, fails: failing.has(f) })) }, null, 1));
+  if (o.sarif) writeFileSync(o.sarif, JSON.stringify(sarif(findings, { failing, todayIso, risk }), null, 1));
+  if (o.markdown) writeFileSync(o.markdown, `${markdownReport(findings, { failing, todayIso, scanned, fileLink, failOn: o.failOn, days: o.days, risk })}\n`);
+  if (o.json) log(JSON.stringify({ version: VERSION, checked_on: todayIso, scanned, failing: failing.size, unchecked: answers.failed || 0, risk_score: riskJson(risk), findings: findings.map((f) => ({ ...f, fails: failing.has(f) })) }, null, 1));
   else {
-    log(textReport(findings, { failing, todayIso, scanned }));
+    log(textReport(findings, { failing, todayIso, scanned, risk }));
     if (answers.failed) log(`(${answers.failed} packages or runtimes could not be checked this time.)`);
   }
   return failing.size ? 1 : 0;

@@ -78,6 +78,29 @@
 <p class="muted small">Add <span class="mono">--json</span> or <span class="mono">--sarif file</span> for machines, <span class="mono">--fail-on ended</span> to fail only on what already ended. On GitHub, <a href="https://github.com/OsakaSaul/scriptsold-action" target="_blank" rel="noopener" title="The Scriptsold GitHub Action: one comment on each pull request and code scanning alerts">the Scriptsold Action</a> adds one comment on each pull request and code scanning alerts.</p>
 </section>
 
+<section class="risk-formula" id="risk-score" aria-labelledby="risk-score-h">
+<h2 id="risk-score-h">How the risk score is worked out</h2>
+<p>Every scan gives one number from 0 to 100. 100 means nothing to fix. The score is 100 minus the points of what the scan found, and never goes below 0. The same score comes from this page, the command line tool and the MCP server.</p>
+<table class="risk-table">
+<thead><tr><th>Points</th><th>For each</th></tr></thead>
+<tbody>
+<tr><td class="mono">-25</td><td>An API your code calls has shut down</td></tr>
+<tr><td class="mono">-25</td><td>A package version with a vulnerability attackers are known to use (CISA KEV list)</td></tr>
+<tr><td class="mono">-20</td><td>A runtime or framework past its end of life</td></tr>
+<tr><td class="mono">-15</td><td>A package version whose worst known vulnerability is critical</td></tr>
+<tr><td class="mono">-10</td><td>A package version whose worst known vulnerability is high</td></tr>
+<tr><td class="mono">-8</td><td>An API your code calls has a shutdown date</td></tr>
+<tr><td class="mono">-8</td><td>A runtime or framework that reaches its end of life within a year</td></tr>
+<tr><td class="mono">-5</td><td>A package version whose worst known vulnerability is medium, or of unknown severity</td></tr>
+<tr><td class="mono">-5</td><td>A package version its maintainers mark deprecated</td></tr>
+<tr><td class="mono">-3</td><td>An API your code calls has moved to a new address or version</td></tr>
+<tr><td class="mono">-2</td><td>A package version whose worst known vulnerability is low</td></tr>
+<tr><td class="mono">-1</td><td>A package a major version or more behind its latest release (at most 10 points in all)</td></tr>
+</tbody>
+</table>
+<p class="muted small">Each API, runtime and package version counts once, however many files name it. A package's vulnerabilities count once, by the worst of them, and if one of them is on the CISA list of vulnerabilities attackers are known to use, the package takes the 25 points of that row instead. The fix-first list puts the findings with the most points first.</p>
+</section>
+
 <p class="muted small">End-of-life dates from <a href="https://endoflife.date/" target="_blank" rel="noopener" title="endoflife.date: community-maintained end-of-life dates">endoflife.date</a>. Package status from npm, PyPI, RubyGems, Packagist, crates.io, the Go module proxy and Maven Central, checked once a day.</p>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
 <p class="muted small">Scriptsold's MCP server is <a href="https://glama.ai/mcp/connectors/io.github.OsakaSaul/scriptsold" target="_blank" rel="noopener" title="The Scriptsold MCP server on Glama, the directory of MCP servers">listed on Glama</a>.</p>

@@ -10,7 +10,7 @@ const dest = process.argv[2];
 if (!dest) { console.error('usage: node scripts/export-vscode.mjs <scriptsold-vscode folder>'); process.exit(2); }
 const copy = (from) => { const to = join(dest, 'engine', from); mkdirSync(dirname(to), { recursive: true }); copyFileSync(join(root, from), to); };
 for (const f of [
-  'cli/core.js', 'public/scan/manifests.js',
+  'cli/core.js', 'public/scan/manifests.js', 'public/scan/score.js',
   'public/scan/engine/detect.js', 'public/scan/engine/emit.js', 'public/scan/engine/registry.js', 'public/scan/engine/util.js',
   'src/lib/fixit-engine/resurrect.js', 'src/lib/fixit-engine/blocks.js', 'src/lib/fixit-engine/fieldtable.js', 'src/lib/fixit-engine/redact.js',
 ]) copy(f);

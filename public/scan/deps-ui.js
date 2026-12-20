@@ -172,5 +172,5 @@ export async function dependencyResults(manifests, watchRegistry, setStatus, { r
     wrap.append(table);
     section.append(wrap);
   }
-  return { section, findings };
+  return { section, findings, answers: res };   // answers: read by the risk score (row 6005)
 }

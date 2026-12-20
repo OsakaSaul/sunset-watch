@@ -34,7 +34,7 @@ export async function vulnResults(manifests, setStatus = () => {}) {
   section.append(el('h2', { id: 'vulns-h' }, 'Known vulnerabilities'));
   if (!want.length) {
     section.append(el('p', { class: 'muted' }, 'No exact package versions to check (a lock file or exact pins give them).'));
-    return { section, findings: [] };
+    return { section, findings: [], answers: [] };
   }
   const list = want.slice(0, MAX);
   let failed = 0;
@@ -85,5 +85,5 @@ export async function vulnResults(manifests, setStatus = () => {}) {
     if (findings.length > 200) section.append(el('p', { class: 'muted' }, `${findings.length - 200} more not shown.`));
   }
   section.append(el('p', { class: 'muted small' }, 'Vulnerabilities from OSV.dev; "Exploited" means the CVE is on CISA\'s Known Exploited Vulnerabilities catalog.'));
-  return { section, findings };
+  return { section, findings, answers };   // answers: per package, read by the risk score (row 6005)
 }

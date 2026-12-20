@@ -14,6 +14,7 @@ import { vulnResults } from './vulns-ui.js';
 import { snippet, foundCall, whyDead, sideBySide, unfillable, optionsList, runTest } from './card-extra.js';
 import { saveBlock } from './save-project.js';
 import { estimateApi, estimateBlock, projectTotal, sitesOf, RULES } from './estimate.js';
+import { riskScore, pageItems } from './score.js';
 
 const $ = (id) => document.getElementById(id);
 let watchRegistry = null;   // Sunset Watch list: every API we track (detection + the ids "Watch this" sends)
@@ -225,15 +226,19 @@ async function run(ev) {
   }
   const parts = [];
   const pageEstimates = [];
+  const riskSlot = el('div');
   const totalSlot = el('div');
-  out.append(totalSlot);
+  out.append(riskSlot, totalSlot);
+  let codeGroups = [];
   if (code.trim()) {
-    const cards = group([{ path: '', text: code }]).map((g) => card(g)).filter(Boolean);
+    codeGroups = group([{ path: '', text: code }]);
+    const cards = codeGroups.map((g) => card(g)).filter(Boolean);
     pageEstimates.push(...cards.map((c) => ({ key: c.estimateKey, e: c.estimate })));
     parts.push(cards.length ? `${cards.length} API${cards.length === 1 ? '' : 's'} in your code shut down, will shut down or moved.` : `No dead or dying API in your code among the ${watchRegistry.apis.length} we track.`);
     out.append(...cards);
   }
   $('summary').textContent = [...parts, ...notes].join(' ');
+  if (code.trim() && !manifests.length) riskSlot.append(riskBlock(pageRisk(codeGroups, null, null, []), 10));
   if (address) {
     const status = el('p', { class: 'muted', role: 'status' });
     out.append(status);
@@ -246,9 +251,13 @@ async function run(ev) {
   if (manifests.length) {
     const status = el('p', { class: 'muted', role: 'status' });
     out.append(status);
-    const { section, findings } = await dependencyResults(manifests, watchRegistry, (t) => { status.textContent = t; }, { replacements: optionTable });
-    status.remove();
+    const { section, findings, answers } = await dependencyResults(manifests, watchRegistry, (t) => { status.textContent = t; }, { replacements: optionTable });
     out.append(section);
+    // The same vulnerability check as a repository scan, so a file scores the same here, in the CLI and in MCP (row 6005).
+    const vul = await vulnResults(manifests, (t) => { status.textContent = t; });
+    out.append(vul.section);
+    status.remove();
+    riskSlot.append(riskBlock(pageRisk(codeGroups, answers, vul.answers, manifests), 10));
     pageEstimates.push(...findings.map((f) => ({ key: f.estimateKey, e: f.estimate })));
     const packages = manifests.flatMap((m) => m.packages).slice(0, 400);
     const runtimes = manifests.flatMap((m) => m.runtimes).map((r) => ({ product: r.product, version: r.version })).slice(0, 50);
@@ -266,25 +275,34 @@ $('example-btn').addEventListener('click', async () => {
 $('clear-btn').addEventListener('click', () => { $('code').value = ''; $('files').value = ''; $('site').value = ''; if ($('repo')) $('repo').value = ''; $('findings').replaceChildren(); $('results').hidden = true; $('code').focus(); });
 
 // ---- Row 5894: a public GitHub repository ----
-const RANK_TOP = { ended: 1, kev: 2, scheduled: 3, runtime: 4, deprecated: 5, moved: 6, vulnerable: 7 };
-
-function topList(apiGroups, depFindings, vulnFindings) {
-  const items = [];
-  for (const g of apiGroups) {
-    const api = watchRegistry.apis.find((a) => a.id === g.apiId);
-    if (!api) continue;
-    const where = g.locs[0] ? ` in ${g.locs[0].path}` : '';
-    items.push({ rank: RANK_TOP[api.status] || RANK_TOP.moved, label: api.status === 'ended' ? 'Ended' : api.status === 'scheduled' ? `Scheduled (${api.date})` : 'Moved', cls: api.status === 'ended' ? 'st-ended' : api.status === 'scheduled' ? 'st-scheduled' : 'st-moved', text: `${/\bAPIs?\b/.test(api.name) ? api.name : `${api.name} API`}${where}` });
+// Row 6005: one risk score per scan, from riskScore() in score.js (the same function as the CLI and the MCP tool).
+// apiGroups: the APIs found in code; dep / vul: the answers of dependencyResults and vulnResults.
+function pageRisk(apiGroups, dep, vul, manifests) {
+  const apis = apiGroups.map((g) => watchRegistry.apis.find((a) => a.id === g.apiId)).filter(Boolean);
+  return riskScore(pageItems({ apis, dep, vul, manifests, names: PRODUCT_WORDS }));
+}
+const PRODUCT_WORDS = { nodejs: 'Node.js', python: 'Python', ruby: 'Ruby', php: 'PHP', go: 'Go', 'eclipse-temurin': 'Java (Temurin)', django: 'Django', rails: 'Rails', laravel: 'Laravel', react: 'React', angularjs: 'AngularJS', nextjs: 'Next.js' };
+const RULE_WORD = { 'api-ended': 'Ended', kev: 'Exploited', 'runtime-ended': 'Ended', critical: 'Critical', high: 'High', 'api-scheduled': 'Scheduled', 'runtime-scheduled': 'Ending', medium: 'Vulnerable', deprecated: 'Deprecated', 'api-moved': 'Moved', low: 'Low', behind: 'Behind' };
+const RULE_RED = new Set(['api-ended', 'kev', 'runtime-ended', 'critical']);
+// The score, then the fix-first list: each finding with its points, most points first.
+function riskBlock(risk, top) {
+  const box = el('div', { class: 'risk' });
+  const p = el('p', { class: 'risk-line' });
+  p.append(el('strong', { class: 'risk-score' }, `Risk score ${risk.score}/100`), document.createTextNode(risk.lines.length ? ` (100 = nothing to fix; ${risk.points} point${risk.points === 1 ? '' : 's'} found). ` : ' (100 = nothing to fix). '));
+  p.append(el('a', { href: '#risk-score', title: 'The points for each kind of finding' }, 'How it is worked out'));
+  box.append(p);
+  if (!risk.lines.length) return box;
+  const shown = risk.lines.slice(0, top);
+  box.append(el('h3', {}, `Fix ${shown.length === 1 ? 'this' : `these ${shown.length}`} first`));
+  const ol = el('ol', { class: 'fix-first' });
+  for (const l of shown) {
+    const li = el('li');
+    li.append(el('span', { class: `st ${RULE_RED.has(l.rule) ? 'st-ended' : 'st-scheduled'}`, title: l.why }, RULE_WORD[l.rule] || l.rule), el('span', { class: 'mono risk-pts', title: `${l.points} of the 100 points` }, ` -${l.points} `), document.createTextNode(`${l.what}: ${l.why}`));
+    ol.append(li);
   }
-  for (const f of depFindings) {
-    if (f.rank >= 5) continue;
-    const rank = f.rank === 1 ? RANK_TOP.runtime : f.rank === 2 ? RANK_TOP.scheduled : f.rank === 3 ? RANK_TOP.ended : RANK_TOP.deprecated;
-    items.push({ rank, label: f.label === 'ended' ? 'Ended' : f.label === 'scheduled' ? `Scheduled${f.date ? ` (${f.date})` : ''}` : f.label === 'deprecated' ? 'Deprecated' : 'Moved', cls: f.label === 'ended' ? 'st-ended' : 'st-scheduled', text: `${f.what}${f.version && !String(f.what).endsWith(f.version) && !String(f.version).startsWith(String(f.what).split(' ').pop()) ? ` ${f.version}` : ''} in ${f.file}` });
-  }
-  const onePer = new Set();   // the worst vulnerability per package (the list is already worst first)
-  for (const v of vulnFindings.filter((x) => { const k = `${x.what}@${x.version}`; if (onePer.has(k)) return false; onePer.add(k); return true; })) items.push({ rank: v.kev ? RANK_TOP.kev : RANK_TOP.vulnerable, label: v.kev ? 'Exploited' : 'Vulnerable', cls: v.kev ? 'st-ended' : 'st-scheduled', text: `${v.what} ${v.version}: ${vulnFindings.filter((x) => x.what === v.what && x.version === v.version).length} known (worst ${v.cve || v.id}${v.fixed ? `, fixed in ${v.fixed}` : ''})` });
-  const seen = new Set();
-  return items.sort((a, b) => a.rank - b.rank).filter((i) => { const k = `${i.label}|${i.text}`; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 5);
+  box.append(ol);
+  if (risk.lines.length > shown.length) box.append(el('p', { class: 'muted small' }, `And ${risk.lines.length - shown.length} more with fewer points (below).`));
+  return box;
 }
 
 function shareBlock(repo, apiIds) {
@@ -347,12 +365,15 @@ async function runRepo(input) {
     if (parsed) manifests.push({ file: m.path, ...parsed });
   }
   let depFindings = [];
-  let vulnFindings = [];
+  let depAnswers = null;
+  let vulnAnswers = [];
+  let vulnCount = 0;
   if (manifests.length) {
     const status = el('p', { class: 'muted', role: 'status' });
     out.append(status);
     const dep = await dependencyResults(manifests, watchRegistry, (t) => { status.textContent = t; }, { replacements: optionTable });
     depFindings = dep.findings;
+    depAnswers = dep.answers;
     // One "Fix these first" for the whole repository (at the top), not a second one for the dependencies.
     const own = dep.section.querySelector('.fix-first');
     if (own) { if (own.previousElementSibling?.tagName === 'H3') own.previousElementSibling.remove(); own.remove(); }
@@ -360,25 +381,20 @@ async function runRepo(input) {
     for (const h of dep.section.querySelectorAll('.file-h')) { const path = h.textContent; h.textContent = ''; h.append(el('a', { href: blobUrl(repo, path), target: '_blank', rel: 'noopener', title: `Open ${path} on GitHub in a new tab` }, path)); }
     out.append(dep.section);
     const vul = await vulnResults(manifests, (t) => { status.textContent = t; });
-    vulnFindings = vul.findings;
+    vulnAnswers = vul.answers;
+    vulnCount = vul.findings.length;
     out.append(vul.section);
     status.remove();
   } else out.append(el('p', { class: 'muted' }, 'No dependency files found (package.json, requirements.txt, go.mod and the others).'));
 
   const tl = totalLine([...cards.map((c) => ({ key: c.estimateKey, e: c.estimate })), ...depFindings.map((f) => ({ key: f.estimateKey, e: f.estimate }))]);
   if (tl) topSlot.append(tl);
-  const top = topList(groups, depFindings, vulnFindings);
-  if (top.length) {
-    topSlot.append(el('h3', {}, `Fix ${top.length === 1 ? 'this' : `these ${top.length}`} first`));
-    const ol = el('ol', { class: 'fix-first' });
-    for (const t of top) { const li = el('li'); li.append(el('span', { class: `st ${t.cls}` }, t.label), document.createTextNode(` ${t.text}`)); ol.append(li); }
-    topSlot.append(ol);
-  }
+  topSlot.append(riskBlock(pageRisk(groups, depAnswers, vulnAnswers, manifests), 5));
   const counts = { dead: groups.filter((g) => watchRegistry.apis.find((a) => a.id === g.apiId)?.status === 'ended').length, ending: groups.filter((g) => watchRegistry.apis.find((a) => a.id === g.apiId)?.status === 'scheduled').length };
   const depr = depFindings.filter((f) => f.label === 'deprecated').length;
   const eol = depFindings.filter((f) => f.rank === 1).length;
   const behind = depFindings.filter((f) => f.rank === 5).length;
-  summary.textContent = `Scanned in ${Math.max(1, Math.round((Date.now() - started) / 1000))} s: ${counts.dead} dead API${counts.dead === 1 ? '' : 's'}, ${counts.ending} shutting down, ${eol} end-of-life runtime${eol === 1 ? '' : 's'} or framework${eol === 1 ? '' : 's'}, ${depr} deprecated or abandoned package${depr === 1 ? '' : 's'}, ${vulnFindings.length} known vulnerabilit${vulnFindings.length === 1 ? 'y' : 'ies'}, ${behind} just behind the latest major.`;
+  summary.textContent = `Scanned in ${Math.max(1, Math.round((Date.now() - started) / 1000))} s: ${counts.dead} dead API${counts.dead === 1 ? '' : 's'}, ${counts.ending} shutting down, ${eol} end-of-life runtime${eol === 1 ? '' : 's'} or framework${eol === 1 ? '' : 's'}, ${depr} deprecated or abandoned package${depr === 1 ? '' : 's'}, ${vulnCount} known vulnerabilit${vulnCount === 1 ? 'y' : 'ies'}, ${behind} just behind the latest major.`;
   topSlot.append(shareBlock(repo, groups.map((g) => g.apiId).filter((id) => { const a = watchRegistry.apis.find((x) => x.id === id); return !(a && a.retirement && a.status !== 'scheduled'); })));
   topSlot.append(saveBlock({ kind: 'repo', target: `${repo.owner}/${repo.repo}` }, 'this repository'));
 }
