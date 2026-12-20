@@ -58,3 +58,7 @@ PROJECT_SITE_RECHECK_HOURS = "168"
 VENDOR_RISK_DAYS = "7"
 VENDOR_RISK_PER_PROJECT = "5"
 VENDOR_RISK_WEEKLY_MAX = "50"
+# Row 6056 (2026-12-20 18:20 JST): Fix-it ON. The one Scriptsold App (id 6306894) has contents and pull_requests write,
+# actions read and the check_suite event, accepted by Saul on installation 195083869 at 17:44 JST; the github-app-status
+# job read fixit.token_granted = true at 18:15 JST. "0" turns it off again (docs/fixit.md).
+FIXIT_ENABLED = "1"

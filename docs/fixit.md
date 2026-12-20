@@ -1,12 +1,14 @@
-# Scriptsold Fix-it pull requests (row 5965, plan Phase 4A): DORMANT
+# Scriptsold Fix-it pull requests (row 5965, plan Phase 4A): ON since 2026-12-20 (row 6056)
 
 Hard rule: Scriptsold never changes code silently. Every change is a pull request that the repository's owner reads and
 merges. Scriptsold never merges, never pushes to the default branch, never reopens a pull request.
 
-Status: code and tests shipped, **off**. Nothing runs until the steps under "Turning it on" are done (row 6045: on the
-one existing Scriptsold App; no second App). While off:
-`/github/fixit/webhook` answers 503, `POST /projects/api/projects/<id>/fixit` answers 404, and the projects page shows
-no Fix-it button.
+Status: **on** since 2026-12-20 18:20 JST (row 6056), on the one Scriptsold App (id 6306894; no second App).
+`FIXIT_ENABLED` = `1` in wrangler.toml. The App has contents write, pull requests write, actions read, checks write and
+metadata read, and the check_suite event; Saul accepted them on installation 195083869 at 17:44 JST, and the
+github-app-status job read `fixit.token_granted` = true at 18:15 JST. It still opens a pull request only in a repository
+whose owner pressed Enable Fix-it on scriptsold.com/projects. While `FIXIT_ENABLED` is off: `/github/fixit/webhook`
+answers 503, `POST /projects/api/projects/<id>/fixit` answers 404, and the projects page shows no Fix-it button.
 
 ## How it works
 
@@ -74,7 +76,7 @@ Code: `src/lib/fixit.js` (plan, PR text), `src/lib/fixit-github.js` (GitHub writ
 switch), `migrations/0007_fixit.sql`. Tests: `tests/fixit.test.js` (fake GitHub; every request checked).
 Dry run: `node C:\Users\ritekit\cc-proof\r5965\dryrun.mjs <repo> <clone> <out>` writes `pr-body.md` and `diff.patch`.
 
-## Turning it on (row 6045: one App, no second App, no new keys)
+## Turning it on (row 6045: one App, no second App, no new keys) - DONE 2026-12-20 (row 6056)
 
 Fix-it runs on the Scriptsold App that already exists. Its id, key and webhook secret are the ones row 5958 stored
 (D1 `github_app`, sealed), so nothing is copied and no secret is added. The code: `fixitEnv()` in
