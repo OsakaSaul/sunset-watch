@@ -4,6 +4,8 @@
 import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
 import { createLimiter } from '../lib/limits.js';
 import { vulnsFor, isExactVersion } from './scan-vulns.js';
+import { nextLine, packageSuccessor } from '../lib/successor.js';
+import { PACKAGE_REPLACEMENTS } from '../generated/package-replacements.js';
 
 export const SCAN_CHECK_VERSION = '0.2.0';
 const MAX_ITEMS = 8;
@@ -41,7 +43,19 @@ export function behindMajor(used, latest) {
 const goEscape = (path) => path.replace(/[A-Z]/g, (c) => `!${c.toLowerCase()}`);
 
 // -> { latest, deprecated: { message, replacement, source } | null, url }
+// Row 6004: a deprecated package carries `successor`: the replacement its maintainer names (in the deprecation
+// message, or as Packagist's abandoned-for package), else a line of the reviewed table, else null.
 export async function lookupPackage(ctx, p) {
+  const r = await lookupPackageRaw(ctx, p);
+  if (r && r.deprecated) {
+    const ab = typeof r.deprecated.replacement === 'string' && r.deprecated.replacement;
+    r.deprecated.successor = ab
+      ? { names: [ab], upgrade: null, said: `The maintainer names ${ab} as the replacement on Packagist`, from: 'maintainer', source: r.deprecated.source || r.url || null }
+      : packageSuccessor(p.eco, p.name, r.deprecated.message, PACKAGE_REPLACEMENTS);
+  }
+  return r;
+}
+async function lookupPackageRaw(ctx, p) {
   const { eco, name, version, exact } = p;
   const e = encodeURIComponent;
   if (eco === 'npm') {
@@ -138,11 +152,13 @@ export function runtimeStatus(cycles, version, todayIso, product) {
   const c = cycleFor(cycles, version);
   if (!c) return { status: 'unknown', url };
   const base = { cycle: String(c.cycle), latest: c.latest || null, url, link: c.link || null, latestCycle: String(cycles[0]?.cycle ?? '') };
-  if (c.eol === true) return { ...base, status: 'ended', eol: null };
+  // Row 6004: an ended or ending line names the line to move to (newest LTS, or newest supported), from the same list.
+  const withNext = (o) => ({ ...o, next: nextLine(cycles, c, todayIso) });
+  if (c.eol === true) return withNext({ ...base, status: 'ended', eol: null });
   if (typeof c.eol === 'string') {
-    if (c.eol <= todayIso) return { ...base, status: 'ended', eol: c.eol };
+    if (c.eol <= todayIso) return withNext({ ...base, status: 'ended', eol: c.eol });
     const days = (Date.parse(c.eol) - Date.parse(todayIso)) / 86400000;
-    return { ...base, status: days <= 365 ? 'scheduled' : 'supported', eol: c.eol };
+    return days <= 365 ? withNext({ ...base, status: 'scheduled', eol: c.eol }) : { ...base, status: 'supported', eol: c.eol };
   }
   return { ...base, status: 'supported', eol: null };
 }

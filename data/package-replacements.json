@@ -1,0 +1,11 @@
+{
+ "about": "Row 6004: replacements for deprecated packages whose deprecation message names none, read on the maintainer's own pages (source, read_on). Only what a source names; a package with no named replacement has no line. Read by src/lib/successor.js through src/generated/package-replacements.js (npm run build).",
+ "packages": {
+  "npm:request": {
+   "names": ["node-fetch", "bent", "got", "make-fetch-happen", "axios", "unfetch", "superagent", "tiny-json-http", "needle", "urllib"],
+   "text": "No single replacement: the request README points to its deprecation issue #3142, and the request repository's list of alternatives (issue #3143) names node-fetch, bent, got, make-fetch-happen, axios, unfetch, superagent, tiny-json-http, needle and urllib",
+   "source": "https://github.com/request/request/issues/3143",
+   "read_on": "2026-12-20"
+  }
+ }
+}

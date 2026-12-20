@@ -19,6 +19,15 @@ const LABEL = {
 const PRODUCT_NAMES = { nodejs: 'Node.js', python: 'Python', ruby: 'Ruby', php: 'PHP', go: 'Go', 'eclipse-temurin': 'Java (Temurin)', postgresql: 'PostgreSQL', mysql: 'MySQL', mariadb: 'MariaDB', redis: 'Redis', mongodb: 'MongoDB', nginx: 'nginx', 'apache-http-server': 'Apache HTTP Server', 'alpine-linux': 'Alpine Linux', debian: 'Debian', ubuntu: 'Ubuntu', centos: 'CentOS', 'amazon-linux': 'Amazon Linux', elasticsearch: 'Elasticsearch', rabbitmq: 'RabbitMQ', react: 'React', vue: 'Vue', angular: 'Angular', angularjs: 'AngularJS', nextjs: 'Next.js', nuxt: 'Nuxt', electron: 'Electron', jquery: 'jQuery', bootstrap: 'Bootstrap', emberjs: 'Ember', django: 'Django', rails: 'Rails', laravel: 'Laravel', symfony: 'Symfony', drupal: 'Drupal', 'spring-boot': 'Spring Boot', 'spring-framework': 'Spring Framework', rust: 'Rust' };
 const ECO_NAMES = { npm: 'npm', pypi: 'PyPI', gem: 'RubyGems', composer: 'Packagist', cargo: 'crates.io', maven: 'Maven', go: 'Go' };
 
+// Row 6004: the replacement only as a source names it (the maintainer's deprecation message, Packagist, or the reviewed
+// table with its source); otherwise say there is none.
+function successorNote(name, s) {
+  if (!s) return 'No named replacement.';
+  if (s.from === 'reviewed table' || s.from === 'maintainer') return `Replacement: ${s.said}.`;
+  if (s.names && s.names.length) return `Replacement named by the maintainer: ${s.names.join(' or ')}.`;
+  if (s.upgrade) return `The maintainer says to upgrade ${name} to ${s.upgrade} or later.`;
+  return 'No named replacement.';
+}
 function el(tag, attrs = {}, text) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
@@ -94,7 +103,7 @@ export async function dependencyResults(manifests, watchRegistry, setStatus, { r
     for (const r of m.runtimes) {
       const i = rtInfo.get(`${r.product}:${r.version}`);
       if (!i || !['ended', 'scheduled'].includes(i.status)) continue;
-      findings.push({ file: m.file, estimateKey: `rt:${r.product}@${r.version}`, estimate: estimateRuntime({ product: r.product, version: r.version, latestCycle: i.latestCycle || i.cycle, status: i.status, eol: i.eol || null }, res.checkedOn), rank: i.status === 'ended' ? RANK.runtimeEnded : RANK.runtimeScheduled, label: i.status, what: `${PRODUCT_NAMES[r.product] || r.product} ${i.cycle}`, version: r.version, date: i.eol || '', note: `${r.from}.${i.latestCycle && i.latestCycle !== i.cycle ? ` Newest release line: ${i.latestCycle}.` : ''}`, sources: [[i.url, 'endoflife.date'], ...(i.link ? [[i.link, 'release notes']] : [])] });
+      findings.push({ file: m.file, estimateKey: `rt:${r.product}@${r.version}`, estimate: estimateRuntime({ product: r.product, version: r.version, latestCycle: i.latestCycle || i.cycle, status: i.status, eol: i.eol || null }, res.checkedOn), rank: i.status === 'ended' ? RANK.runtimeEnded : RANK.runtimeScheduled, label: i.status, what: `${PRODUCT_NAMES[r.product] || r.product} ${i.cycle}`, version: r.version, date: i.eol || '', note: `${r.from}.${i.next ? ` Move to ${PRODUCT_NAMES[r.product] || r.product} ${i.next.cycle}${i.next.lts ? ' (LTS)' : ''}${i.next.latest ? `, latest ${i.next.latest}` : ''}, ${i.next.eol ? `supported until ${i.next.eol}` : 'no end date set yet'}.` : i.latestCycle && i.latestCycle !== i.cycle ? ` Newest release line: ${i.latestCycle}.` : ''}`, sources: [[i.url, 'endoflife.date'], ...(i.link ? [[i.link, 'release notes']] : [])] });
     }
     for (const d of deadApis(m, watchRegistry)) {
       findings.push({ file: m.file, estimateKey: `api:${d.api.id}`, estimate: estimateApi({ status: d.api.status, date: d.api.date || null, options: replacements?.apis?.[d.api.id] || [] }, res.checkedOn), rank: RANK.deadApi, label: d.api.status, what: `${d.pkg.name} (${d.api.name} API)`, version: d.pkg.version, date: d.api.date || '', note: d.api.summary || '', sources: [[d.api.source.url, 'vendor notice']] });
@@ -102,7 +111,7 @@ export async function dependencyResults(manifests, watchRegistry, setStatus, { r
     for (const p of m.packages) {
       const i = pkInfo.get(`${p.eco}:${p.name}:${p.version}`);
       if (!i || i.error) continue;
-      if (i.deprecated) findings.push({ file: m.file, estimateKey: `pkg:${p.eco}:${p.name}@${p.version}`, estimate: estimatePackage({ status: 'deprecated', version: p.version, latest: i.latest, replacement: i.deprecated.replacement || null }), rank: RANK.deprecated, label: 'deprecated', what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `${i.deprecated.message}${i.deprecated.replacement ? ` Suggested replacement: ${i.deprecated.replacement}.` : ''}${transitiveNote(p) ? ` ${transitiveNote(p)}` : ''}`, sources: [[i.deprecated.source || i.url, ECO_NAMES[p.eco]]] });
+      if (i.deprecated) findings.push({ file: m.file, estimateKey: `pkg:${p.eco}:${p.name}@${p.version}`, estimate: estimatePackage({ status: 'deprecated', version: p.version, latest: i.latest, replacement: i.deprecated.replacement || null }), rank: RANK.deprecated, label: 'deprecated', what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `${i.deprecated.message}${/[.!?]\s*$/.test(String(i.deprecated.message || '')) ? '' : '.'} ${successorNote(p.name, i.deprecated.successor)}${transitiveNote(p) ? ` ${transitiveNote(p)}` : ''}`, sources: [[i.deprecated.source || i.url, ECO_NAMES[p.eco]], ...(i.deprecated.successor?.source && i.deprecated.successor.source !== (i.deprecated.source || i.url) ? [[i.deprecated.successor.source, 'replacement source']] : [])] });
       else if (i.behindMajor) findings.push({ file: m.file, estimateKey: `pkg:${p.eco}:${p.name}@${p.version}`, estimate: estimatePackage({ status: 'behind', version: p.version, latest: i.latest }), rank: RANK.behind, label: 'behind', what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `Latest is ${i.latest}. Not a problem by itself.`, sources: [[i.url, ECO_NAMES[p.eco]]] });
     }
   }
