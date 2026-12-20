@@ -91,6 +91,11 @@ test('doomsday: a result shows the meter, each sign with its record, the share c
   const tiny = await get(t, '/doomsday/tiny-vendor.example');
   assert.equal(tiny.headers.get('x-robots-tag'), 'noindex, follow', 'not on the well-known list');
   assert.match(await (await get(t, '/doomsday/twilio.com')).text(), /content="noindex, follow"[\s\S]*Healthy[\s\S]*0 of 6 signs/, 'no sign: thin, not indexed');
+  // checked, but no record at all: said so, not "not checked", and no button
+  await t.db.prepare("INSERT INTO vendor_risk (domain, name, checked_at) VALUES ('quiet.example', 'quiet.example', ?)").bind(t.clock.iso()).run();
+  const quiet = await (await get(t, '/doomsday/quiet.example')).text();
+  assert.match(quiet, />No records<[\s\S]*Nothing to count[\s\S]*no public filings or company signals were found/);
+  assert.doesNotMatch(quiet, /Not checked this week yet|Check it now/);
   // a sign with no record is not "sourced"
   await stored(t, 'slack.com', 1, { url: false });
   assert.match(await (await get(t, '/doomsday/slack.com')).text(), /content="noindex, follow"/);

@@ -80,7 +80,9 @@ export async function doomOf(ctx, domain) {
   const h = healthOf(vendor, row && row.warning_signs != null ? row : null, { today: isoDate(ctx), pages });
   const n = h.signs == null ? 0 : Math.min(SIX, h.signs);
   const sourced = h.signals.filter((s) => safeUrl(s.url)).length;
-  return { domain, name: vendor.name, row, fresh, h, n, sourced, failed: row && row.error && row.warning_signs == null ? row.error : null, graveyard: graveyardOf(domain, ctx.registry, await replacementOptions(ctx)) };
+  // checked, answered, and no record found at all (the lookup is free then): not the same as never checked
+  const nodata = Boolean(row && !row.error && row.warning_signs == null);
+  return { domain, name: vendor.name, row, fresh, h, n, sourced, nodata, failed: row && row.error && row.warning_signs == null ? row.error : null, graveyard: graveyardOf(domain, ctx.registry, await replacementOptions(ctx)) };
 }
 // Indexed only when it says something sourced about a company people search for.
 export const indexable = (d) => WELL_KNOWN.has(d.domain) && d.n >= 1 && d.sourced >= 1;
@@ -185,13 +187,13 @@ function resultBody(d, notice = null) {
   const signs = h.signals.length ? `<h2>The signs</h2><ul class="signs">${h.signals.map((s) => `<li><strong>${esc(s.label)}</strong>${s.date ? ` <span class="d">${esc(s.date)}</span>` : ''}${s.snippet ? `<br><span class="muted small">"${esc(s.snippet)}"</span>` : ''}${safeUrl(s.url) ? `<br><a href="${esc(s.url)}" rel="noopener nofollow" target="_blank" title="Open the public record behind this sign">Source</a>` : ''}</li>`).join('')}</ul>` : '';
   const checkBtn = !d.fresh ? `<form method="post" action="${BASE}/${esc(d.domain)}" style="margin:18px 0 0"><button type="submit" title="Look this company up now (free, a few a day per network)">${d.row ? 'Check it again now' : 'Check it now'}</button></form>` : '';
   const grave = d.graveyard.length ? `<h2>APIs of ${esc(d.name)} that already ended or are ending</h2><ul class="signs">${d.graveyard.map((a) => `<li><strong>${esc(a.name)}</strong> <span class="d">${esc(a.status)}${a.date ? ` ${esc(a.date)}` : ''}</span>${a.url ? ` <a href="${esc(a.url)}" rel="noopener nofollow" target="_blank" title="The company's own notice">Notice</a>` : ''}${a.options.length ? `<br>Replacement options: ${a.options.map((o) => `<a href="${esc(o.url)}" rel="noopener nofollow" target="_blank" title="Open ${esc(o.name)}">${esc(o.name)}</a>`).join(', ')}` : ''}</li>`).join('')}</ul>` : '';
-  const what = d.failed ? `<p class="err">${d.failed === 'company not identified' ? 'We could not tell which company runs this website from the domain alone.' : 'The last check could not be finished.'}</p>` : h.tier === 'unknown' ? '<p>Not checked this week yet.</p>' : '';
+  const what = d.nodata ? `<p>Checked ${esc(String(d.row.checked_at).slice(0, 10))}: no public filings or company signals were found for ${esc(d.name)}, so there is nothing to count. Small and private companies often leave no records.</p>` : d.failed ? `<p class="err">${d.failed === 'company not identified' ? 'We could not tell which company runs this website from the domain alone.' : 'The last check could not be finished.'}</p>` : h.tier === 'unknown' ? '<p>Not checked this week yet.</p>' : '';
   return `<p class="kicker">Doomsday meter</p>
 <h1>${esc(d.domain)}</h1>
 ${notice ? `<p class="err" role="alert">${esc(notice)}</p>` : ''}
 <div class="card">
-<p class="tier" style="color:${color}" title="${esc(h.tip)}">${esc(h.tier === 'unknown' ? 'Not checked' : h.label)}</p>
-<p class="count">${h.tier === 'unknown' ? 'No answer yet' : `${d.n} of ${SIX} signs`}</p>
+<p class="tier" style="color:${color}" title="${esc(d.nodata ? 'Checked, and no record about this company was found in public filings and company signals.' : h.tip)}">${esc(d.nodata ? 'No records' : h.tier === 'unknown' ? 'Not checked' : h.label)}</p>
+<p class="count">${d.nodata ? 'Nothing to count' : h.tier === 'unknown' ? 'No answer yet' : `${d.n} of ${SIX} signs`}</p>
 ${meter}<p class="scale" aria-hidden="true"><span>Healthy</span><span>Watch</span><span>At risk</span></p>
 <p class="not">Signals, not an announcement. Nothing here says ${esc(d.name)} is closing.</p>
 ${what}${signs}
