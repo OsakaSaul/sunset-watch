@@ -39,6 +39,10 @@
 /prescience
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://gitlab.com https://dev.azure.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+# Row 6103: /how-to-escape-a-dead-api runs the same in-page repository check as /prescience.
+/how-to-escape-a-dead-api
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://gitlab.com https://dev.azure.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 # Row 5919: the Projects page (an account page): never cached, not indexed.
 /projects/*
   Cache-Control: no-store

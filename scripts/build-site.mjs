@@ -14,6 +14,7 @@ import { buildPages, sitemapXml, INDEXNOW_KEY, graveyardOf, apiOnly } from './si
 import { homeAssets } from './home-page.mjs';
 import { prescienceAssets } from './prescience-page.mjs';   // row 6067
 import { aftergameAssets } from './aftergame-page.mjs';     // row 6095
+import { escapeAssets } from './escape-page.mjs';           // row 6103
 import { calendarAssets } from './calendar.mjs';
 import { packageAssets } from './package-pages.mjs';
 import { ciAssets } from './ci-pages.mjs';
@@ -88,6 +89,8 @@ export function build() {
   for (const [file, html] of Object.entries(prescienceAssets())) write(`public/${file}`, html);
   // Row 6095: scriptsold.com/aftergame and one page per game with enough sourced facts (data/aftergame.json).
   for (const [file, text] of Object.entries(aftergameAssets())) write(`public/${file}`, text);
+  // Row 6103: scriptsold.com/how-to-escape-a-dead-api (How to series, episode 2; the try box runs the Prescience check).
+  for (const [file, html] of Object.entries(escapeAssets())) write(`public/${file}`, html);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
