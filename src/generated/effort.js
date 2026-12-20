@@ -317,5 +317,489 @@ export const EFFORT = {
       "effort_why": "the vendor's own next version; its guide maps the old calls",
       "missing": []
     }
+  ],
+  "slack-files-upload": [
+    {
+      "name": "files.getUploadURLExternal and files.completeUploadExternal",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "slack-legacy-conversations": [
+    {
+      "name": "Conversations API (conversations.*)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "github-oauth-authorizations-api": [
+    {
+      "name": "OAuth web application flow",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "github-projects-classic-rest": [
+    {
+      "name": "Projects (the new Projects, GraphQL API)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "bitbucket-api-v1": [
+    {
+      "name": "Bitbucket Cloud REST API 2.0",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "google-cloud-debugger": [
+    {
+      "name": "Snapshot Debugger (open source, archived)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "google-contacts-api": [
+    {
+      "name": "Google People API",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "google-adwords-api": [
+    {
+      "name": "Google Ads API",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "ua-reporting-api": [
+    {
+      "name": "Google Analytics Data API (GA4)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "google-fusion-tables": [
+    {
+      "name": "BigQuery",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "google-sheets-api-v3": [
+    {
+      "name": "Google Sheets API v4",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "mozilla-location-service": [],
+  "outlook-rest-api-v2": [
+    {
+      "name": "Microsoft Graph",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-ad-graph": [
+    {
+      "name": "Microsoft Graph",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "adal": [
+    {
+      "name": "Microsoft Authentication Library (MSAL)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "aws-sdk-js-v2": [
+    {
+      "name": "AWS SDK for JavaScript v3",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "aws-sdk-java-v1": [
+    {
+      "name": "AWS SDK for Java 2.x",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "firebase-dynamic-links": [
+    {
+      "name": "App Links and Universal Links",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-media-services": [],
+  "microsoft-translator-v2": [
+    {
+      "name": "Translator V3",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "skype-for-business-online": [
+    {
+      "name": "Microsoft Teams",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "google-conversational-actions": [],
+  "google-photos-library-scopes": [
+    {
+      "name": "Google Photos Picker API",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-qna-maker": [
+    {
+      "name": "custom question answering (Azure AI Language)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-luis": [
+    {
+      "name": "conversational language understanding (CLU)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-content-moderator": [
+    {
+      "name": "Azure AI Content Safety",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-anomaly-detector": [
+    {
+      "name": "Microsoft Fabric or the open-source anomaly-detector",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-personalizer": [
+    {
+      "name": "microsoft/learning-loop (open source)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-metrics-advisor": [
+    {
+      "name": "Azure Monitor",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "google-signin-javascript": [
+    {
+      "name": "Google Identity Services",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "office-365-connectors-teams": [
+    {
+      "name": "Workflows webhooks (Power Automate)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "ua-measurement-protocol": [
+    {
+      "name": "Google Analytics 4 Measurement Protocol",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "gh-actions-artifact-v3": [
+    {
+      "name": "actions/upload-artifact@v4 and actions/download-artifact@v4",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "gh-actions-cache-v1-v2": [
+    {
+      "name": "actions/cache@v4",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "gh-actions-ubuntu-20-04": [
+    {
+      "name": "ubuntu-22.04 or ubuntu-24.04 runners",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "gh-actions-node16": [
+    {
+      "name": "Node20 actions (using: node20)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "visual-studio-app-center": [
+    {
+      "name": "Azure Monitor Mobile Analytics",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-maps-render-v1": [
+    {
+      "name": "Azure Maps Render v2",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-monitor-data-collector-api": [
+    {
+      "name": "Logs Ingestion API",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "facebook-graph-api-v20-and-older": [
+    {
+      "name": "a current Graph API version (v26.0 is the newest listed)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "facebook-graph-api-v21": [
+    {
+      "name": "a current Graph API version (v26.0 is the newest listed)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "facebook-graph-api-v22": [
+    {
+      "name": "a current Graph API version (v26.0 is the newest listed)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "gh-actions-windows-2019": [
+    {
+      "name": "windows-2022 or windows-2025 runners",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "gh-actions-macos-13": [
+    {
+      "name": "macos-14 or macos-15 runners",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "gh-actions-macos-12": [
+    {
+      "name": "a current macOS runner (macos-14 or later)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "gh-actions-macos-11": [
+    {
+      "name": "macos-14 or macos-latest",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "dataplex-attribute-store": [],
+  "fcm-instanceid-server-apis": [
+    {
+      "name": "FCM HTTP v1 API and topic messaging",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "fcm-device-groups": [
+    {
+      "name": "FCM HTTP v1 send to each token, or topics",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "google-container-registry": [
+    {
+      "name": "Artifact Registry",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-data-lake-storage-gen1": [
+    {
+      "name": "Azure Data Lake Storage Gen2",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-kinect-sdk": [],
+  "azure-object-anchors": [],
+  "azure-spatial-anchors": [],
+  "azure-storage-php-sdk": [],
+  "azure-time-series-insights": [
+    {
+      "name": "Real-Time Intelligence in Microsoft Fabric",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-maps-data-api": [],
+  "azure-consumption-api-legacy": [
+    {
+      "name": "Microsoft Cost Management APIs",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "opencensus-ext-azure": [
+    {
+      "name": "Azure Monitor OpenTelemetry Distro",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-storage-track1-sdks": [],
+  "azure-remote-rendering": [],
+  "app-insights-ikey-global-ingestion": [
+    {
+      "name": "Connection strings with regional ingestion endpoints",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-maps-creator-feature-state": [],
+  "log-analytics-legacy-alert-api": [
+    {
+      "name": "Scheduled Query Rules API",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-speech-to-text-v3-0": [
+    {
+      "name": "Speech to text REST API v3.1 or later",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-form-recognizer-v2-0": [
+    {
+      "name": "Document Intelligence v4.0",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-computer-vision-v1-v3-1": [
+    {
+      "name": "Azure AI Vision Image Analysis",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-maps-web-sdk-v1": [
+    {
+      "name": "Azure Maps Web SDK v3",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "app-insights-query-api-keys": [
+    {
+      "name": "Microsoft Entra ID authentication for the query API",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-tts-long-audio-api": [
+    {
+      "name": "Batch synthesis API",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-ml-studio-classic": [
+    {
+      "name": "Azure Machine Learning",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
   ]
 };

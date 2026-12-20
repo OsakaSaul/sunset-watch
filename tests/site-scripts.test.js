@@ -84,7 +84,7 @@ test('package names match the two services that record them, with the reason, an
   assert.deepEqual(rq.matches, [{ id: 'proxycurl', name: 'Proxycurl', reasons: ['package "proxycurl" on line 1'] }]);
   assert.deepEqual(analyse('{"dependencies":{"express":"4"}}', registry).matches, []);
   assert.deepEqual(analyse('requests\nflask\n', registry).matches, []);
-  assert.equal(registry.apis.filter((a) => a.packages).length, 2, 'the limit the page states');
+  assert.equal(registry.apis.filter((a) => a.packages).length, 9, 'the limit the page states');
   assert.deepEqual(matchPackages('package.json', [{ name: 'proxycurl', section: 'dependencies' }], [{ id: 'z', name: 'Z', packages: null }]), []);
 });
 

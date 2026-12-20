@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Azure AI Anomaly Detector shutdown
+BEGIN:VEVENT
+UID:azure-anomaly-detector@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20261001
+DTEND;VALUE=DATE:20261002
+SUMMARY:Azure AI Anomaly Detector shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
+ sions/azure/ai-services/anomaly-detector/overview (read 2026-12-20)\nRepla
+ cement: Microsoft Fabric or the open-source anomaly-detector\, https://lea
+ rn.microsoft.com/en-us/previous-versions/azure/ai-services/anomaly-detecto
+ r/overview\nDetails: https://watch.scriptsold.com/calendar/azure-anomaly-d
+ etector/
+URL:https://watch.scriptsold.com/calendar/azure-anomaly-detector/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Azure AI Anomaly Detector shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

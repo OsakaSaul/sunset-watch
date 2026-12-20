@@ -1,9 +1,9 @@
 {
  "counts": {
-  "total": 28,
-  "ended": 15,
-  "scheduled": 8,
-  "moved": 5
+  "total": 99,
+  "ended": 72,
+  "scheduled": 20,
+  "moved": 7
  },
  "foxapis_key_url": "https://foxapis.com/signup?from=scriptsold",
  "apis": [
@@ -1463,6 +1463,2971 @@
     "state": "mapped",
     "url": "https://docs.cloud.google.com/chronicle/docs/reference/rest",
     "note": "The notice names the Chronicle API as the replacement.",
+    "hasPage": false
+   }
+  },
+  {
+   "id": "slack-files-upload",
+   "name": "Slack files.upload API method",
+   "status": "ended",
+   "date": "2025-11-12",
+   "summary": "Slack's changelog says files.upload was sunset on 12 November 2025 and is no longer accessible; apps upload with files.getUploadURLExternal and files.completeUploadExternal instead.",
+   "source": {
+    "url": "https://docs.slack.dev/changelog/2024-04-a-better-way-to-upload-files-is-here-to-stay/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "files.getUploadURLExternal and files.completeUploadExternal",
+    "url": "https://docs.slack.dev/changelog/2024-04-a-better-way-to-upload-files-is-here-to-stay/",
+    "note": "Slack's notice names these two methods as the way to upload files. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "files.upload will be sunset and no longer accessible",
+   "hosts": [
+    "slack.com"
+   ],
+   "requirePath": true,
+   "sdk": [
+    "files\\.upload\\(",
+    "files_upload\\("
+   ],
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "files-upload",
+     "name": "files.upload",
+     "method": "POST",
+     "oldPath": "/api/files.upload",
+     "pathPattern": "^/api/files\\.upload$"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "slack-legacy-conversations",
+   "name": "Slack channels.*, groups.*, im.* and mpim.* methods",
+   "status": "ended",
+   "date": "2021-02-24",
+   "summary": "Slack retired the channels.*, groups.*, im.* and mpim.* Web API methods on 24 February 2021; the Conversations API replaces them.",
+   "source": {
+    "url": "https://docs.slack.dev/changelog/2020-01-deprecating-antecedents-to-the-conversations-api/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Conversations API (conversations.*)",
+    "url": "https://docs.slack.dev/changelog/2020-01-deprecating-antecedents-to-the-conversations-api/",
+    "note": "Slack's notice names the Conversations API methods as the replacement. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "They will retire and cease functioning on February 24th, 2021.",
+   "hosts": [
+    "slack.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "legacy-methods",
+     "name": "channels.*, groups.*, im.*, mpim.*",
+     "method": "POST",
+     "oldPath": "/api/channels.history",
+     "pathPattern": "^/api/(channels|groups|im|mpim)\\.[A-Za-z]+$"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "github-oauth-authorizations-api",
+   "name": "GitHub OAuth Authorizations API",
+   "status": "ended",
+   "date": "2020-11-13",
+   "summary": "GitHub removed the OAuth Authorizations API endpoints on 13 November 2020; calls return 404. GitHub recommends the web application flow to get access tokens.",
+   "source": {
+    "url": "https://developer.github.com/changes/2020-02-14-deprecating-oauth-auth-endpoint/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "OAuth web application flow",
+    "url": "https://developer.github.com/changes/2020-02-14-deprecating-oauth-auth-endpoint/",
+    "note": "GitHub's notice recommends the web application flow to generate access tokens. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "All calls to the OAuth authorization endpoints will return a status code of 404 starting on",
+   "hosts": [
+    "api.github.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "authorizations",
+     "name": "OAuth Authorizations",
+     "method": "POST",
+     "oldPath": "/authorizations",
+     "pathPattern": "^/authorizations(/.*)?$"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "github-projects-classic-rest",
+   "name": "GitHub Projects (classic) REST API",
+   "status": "ended",
+   "date": "2025-04-01",
+   "summary": "GitHub sunset Projects (classic) on GitHub.com on 23 August 2024 and its REST API on 1 April 2025; the new Projects replace it.",
+   "source": {
+    "url": "https://github.blog/changelog/2024-05-23-sunset-notice-projects-classic/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Projects (the new Projects, GraphQL API)",
+    "url": "https://github.blog/changelog/2024-05-23-sunset-notice-projects-classic/",
+    "note": "GitHub names the new Projects, built on GitHub Issues, as the place to migrate classic projects. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "The REST API for Projects (classic) will be sunset.",
+   "hosts": [
+    "api.github.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "project-ids",
+     "name": "projects, columns and cards by id",
+     "method": "GET",
+     "oldPath": "/projects/{project_id}",
+     "pathPattern": "^/projects/(columns/)?(cards/)?[0-9]+(/.*)?$"
+    },
+    {
+     "id": "owner-projects",
+     "name": "list or create classic projects",
+     "method": "GET",
+     "oldPath": "/repos/{owner}/{repo}/projects",
+     "pathPattern": "^/(repos/[^/]+/[^/]+|orgs/[^/]+|users/[^/]+|user)/projects$"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "bitbucket-api-v1",
+   "name": "Bitbucket Cloud REST API 1.0",
+   "status": "ended",
+   "date": "2019-04-29",
+   "summary": "Atlassian removed all version 1.0 APIs from Bitbucket Cloud on 29 April 2019, with a few exceptions; the 2.0 API replaces them.",
+   "source": {
+    "url": "https://developer.atlassian.com/cloud/bitbucket/deprecation-notice-v1-apis/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Bitbucket Cloud REST API 2.0",
+    "url": "https://developer.atlassian.com/cloud/bitbucket/deprecation-notice-v1-apis/",
+    "note": "The notice points 1.0 users to the 2.0 API. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "all version 1.0 APIs were removed from Bitbucket Cloud's API permanently on 29 April 2019",
+   "hosts": [
+    "api.bitbucket.org"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "v1",
+     "name": "any 1.0 resource",
+     "method": "GET",
+     "oldPath": "/1.0/repositories",
+     "pathPattern": "^/1\\.0(/.*)?$"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "google-cloud-debugger",
+   "name": "Google Cloud Debugger",
+   "status": "ended",
+   "date": "2023-05-31",
+   "summary": "Google deprecated Cloud Debugger on 16 May 2022 and shut the service down on 31 May 2023. It points to the open-source Snapshot Debugger, itself archived on 7 September 2023.",
+   "source": {
+    "url": "https://docs.cloud.google.com/stackdriver/docs/deprecations/debugger-deprecation",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Snapshot Debugger (open source, archived)",
+    "url": "https://docs.cloud.google.com/stackdriver/docs/deprecations/debugger-deprecation",
+    "note": "Google names the open-source Snapshot Debugger; it was archived on 7 September 2023 and gets no fixes. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Cloud Debugger was deprecated on May 16, 2022 and the service was shut down on May 31, 2023",
+   "hosts": [
+    "clouddebugger.googleapis.com"
+   ],
+   "requirePath": false,
+   "sdk": [
+    "require\\(['\"]@google-cloud/debug-agent['\"/]",
+    "from\\s+['\"]@google-cloud/debug-agent['\"/]",
+    "import\\s+googleclouddebugger",
+    "google-python-cloud-debugger"
+   ],
+   "packages": {
+    "npm": [
+     "@google-cloud/debug-agent"
+    ],
+    "pypi": [
+     "google-python-cloud-debugger"
+    ]
+   },
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "google-contacts-api",
+   "name": "Google Contacts API",
+   "status": "ended",
+   "date": "2022-01-19",
+   "summary": "Google turned down the Contacts API on 19 January 2022; the People API replaces it.",
+   "source": {
+    "url": "https://developers.google.com/people/contacts-api-migration?hl=en",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Google People API",
+    "url": "https://developers.google.com/people/contacts-api-migration?hl=en",
+    "note": "Google's migration guide names the People API. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "The Contacts API was turned down on January 19, 2022",
+   "hosts": [
+    "www.google.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "m8-feeds",
+     "name": "Contacts feeds",
+     "method": "GET",
+     "oldPath": "/m8/feeds/contacts/default/full",
+     "pathPattern": "^/m8/feeds(/.*)?$"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "google-adwords-api",
+   "name": "Google AdWords API",
+   "status": "ended",
+   "date": "2022-04-27",
+   "summary": "Google sunset the AdWords API on 27 April 2022; requests to it fail. The Google Ads API replaces it.",
+   "source": {
+    "url": "https://ads-developers.googleblog.com/2021/04/upgrade-to-google-ads-api-from-adwords.html",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Google Ads API",
+    "url": "https://ads-developers.googleblog.com/2021/04/upgrade-to-google-ads-api-from-adwords.html",
+    "note": "Google's notice tells AdWords API developers to upgrade to the Google Ads API. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Upgrade to the Google Ads API from the AdWords API by April 27, 2022",
+   "hosts": [
+    "adwords.google.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "adwords",
+     "name": "AdWords API services",
+     "method": "POST",
+     "oldPath": "/api/adwords/cm/v201809/CampaignService",
+     "pathPattern": "^/api/adwords(/.*)?$"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "ua-reporting-api",
+   "name": "Universal Analytics Reporting API v4 and Core Reporting API v3",
+   "status": "ended",
+   "date": "2024-07-01",
+   "summary": "Google says Universal Analytics has sunset and is no longer available as of 1 July 2024, which ends its Reporting API v4 and Core Reporting API v3. The Google Analytics Data API (GA4) replaces them.",
+   "source": {
+    "url": "https://developers.google.com/analytics/legacy/universal-analytics?hl=en",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Google Analytics Data API (GA4)",
+    "url": "https://developers.google.com/analytics/legacy/universal-analytics",
+    "note": "Google directs Universal Analytics users to Google Analytics 4. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Universal Analytics has sunset and is no longer available as of July 1, 2024.",
+   "hosts": [
+    "analyticsreporting.googleapis.com",
+    "www.googleapis.com"
+   ],
+   "requirePath": true,
+   "hostPathHint": "^/(v4/reports|analytics/v3/)",
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "reporting-v4",
+     "name": "reports:batchGet",
+     "method": "POST",
+     "oldPath": "/v4/reports:batchGet",
+     "pathPattern": "^/v4/reports"
+    },
+    {
+     "id": "core-v3",
+     "name": "Core Reporting and Management API v3",
+     "method": "GET",
+     "oldPath": "/analytics/v3/data/ga",
+     "pathPattern": "^/analytics/v3/"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "google-fusion-tables",
+   "name": "Google Fusion Tables API",
+   "status": "ended",
+   "date": "2019-12-03",
+   "summary": "Google's Fusion Tables help page, last updated 3 December 2019, says Fusion Tables and the Fusion Tables API have been discontinued and names BigQuery, Cloud SQL, Maps Platform and Data Studio as alternatives.",
+   "source": {
+    "url": "https://support.google.com/fusiontables/answer/9551050",
+    "read_on": "2026-12-20",
+    "official": true,
+    "override_reason": "The sentence is in the help page HTML (read 2026-12-20) but the entry tool text reader does not reach the article body on support.google.com."
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "BigQuery",
+    "url": "https://support.google.com/fusiontables/answer/9551050",
+    "note": "Google lists BigQuery, Cloud SQL, Maps Platform and Data Studio as alternatives. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Google Fusion Tables and the Fusion Tables API have been discontinued.",
+   "hosts": [
+    "www.googleapis.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "fusiontables",
+     "name": "Fusion Tables API",
+     "method": "GET",
+     "oldPath": "/fusiontables/v2/query",
+     "pathPattern": "^/fusiontables/"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "google-sheets-api-v3",
+   "name": "Google Sheets API v3",
+   "status": "ended",
+   "date": "2021-08-02",
+   "summary": "Google turned down the Sheets API v3 on 2 August 2021; the Sheets API v4 replaces it.",
+   "source": {
+    "url": "https://developers.google.com/workspace/sheets/api/guides/migration?hl=en",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Google Sheets API v4",
+    "url": "https://developers.google.com/workspace/sheets/api/guides/migration?hl=en",
+    "note": "Google's guide migrates v3 apps to the Sheets API v4. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "The Google Sheets API v3 was turned down on August 2, 2021.",
+   "hosts": [
+    "spreadsheets.google.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "feeds",
+     "name": "Sheets v3 feeds",
+     "method": "GET",
+     "oldPath": "/feeds/worksheets/{key}/private/full",
+     "pathPattern": "^/feeds/"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "mozilla-location-service",
+   "name": "Mozilla Location Service API",
+   "status": "ended",
+   "date": "2024-06-12",
+   "summary": "Mozilla retired the Mozilla Location Service in stages; on 12 June 2024 third-party API keys were removed and the service kept only for Mozilla's own use.",
+   "source": {
+    "url": "https://github.com/mozilla/ichnaea/issues/2065",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "third party API keys will be removed and the service will only be available for Mozilla",
+   "hosts": [
+    "location.services.mozilla.com"
+   ],
+   "requirePath": false,
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "outlook-rest-api-v2",
+   "name": "Outlook REST API v2.0 and beta",
+   "status": "ended",
+   "date": "2024-03-31",
+   "summary": "Microsoft decommissioned the Outlook REST API v2.0 and beta endpoints on 31 March 2024 and tells developers to move to Microsoft Graph.",
+   "source": {
+    "url": "https://devblogs.microsoft.com/microsoft365dev/outlook-rest-api-v2-0-and-beta-endpoints-decommissioning-update/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Microsoft Graph",
+    "url": "https://devblogs.microsoft.com/microsoft365dev/outlook-rest-api-v2-0-and-beta-endpoints-decommissioning-update/",
+    "note": "Microsoft's notice tells Outlook REST users to move to Microsoft Graph. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "we will fully deprecate Outlook REST v2.0 and beta endpoints on March 31",
+   "hosts": [
+    "outlook.office.com",
+    "outlook.office365.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "rest",
+     "name": "Outlook REST v2.0 and beta",
+     "method": "GET",
+     "oldPath": "/api/v2.0/me/messages",
+     "pathPattern": "^/api/(v2\\.0|beta)(/.*)?$"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-ad-graph",
+   "name": "Azure AD Graph API",
+   "status": "ended",
+   "date": "2025-08-31",
+   "summary": "Microsoft ended extended access to Azure AD Graph on 31 August 2025, when it was fully retired; Microsoft Graph replaces it.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/graph/migrate-azure-ad-graph-overview",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Microsoft Graph",
+    "url": "https://learn.microsoft.com/en-us/graph/migrate-azure-ad-graph-overview",
+    "note": "Microsoft's migration guide moves Azure AD Graph apps to Microsoft Graph. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure AD Graph will be fully retired",
+   "hosts": [
+    "graph.windows.net"
+   ],
+   "requirePath": false,
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "adal",
+   "name": "Azure Active Directory Authentication Library (ADAL)",
+   "status": "ended",
+   "date": "2023-06-30",
+   "summary": "Microsoft ended all support and development for ADAL, including security fixes, on 30 June 2023; MSAL replaces it.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/entra/identity-platform/msal-migration",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Microsoft Authentication Library (MSAL)",
+    "url": "https://learn.microsoft.com/en-us/entra/identity-platform/msal-migration",
+    "note": "Microsoft tells ADAL users to migrate to MSAL. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "All Microsoft support and development for ADAL, including security fixes, ended on June 30, 2023.",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "require\\(['\"]adal-node['\"/]",
+    "from\\s+['\"]adal-node['\"/]",
+    "require\\(['\"]adal-angular['\"/]",
+    "from\\s+['\"]adal-angular['\"/]",
+    "^\\s*import\\s+adal\\b",
+    "^\\s*from\\s+adal\\s+import"
+   ],
+   "packages": {
+    "npm": [
+     "adal-node",
+     "adal-angular"
+    ]
+   },
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "aws-sdk-js-v2",
+   "name": "AWS SDK for JavaScript v2 (aws-sdk)",
+   "status": "ended",
+   "date": "2025-09-08",
+   "summary": "AWS ended support for the AWS SDK for JavaScript v2 on 8 September 2025; the modular v3 SDK replaces it.",
+   "source": {
+    "url": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-javascript-v2/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "AWS SDK for JavaScript v3",
+    "url": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-javascript-v2/",
+    "note": "AWS's notice moves v2 users to the v3 SDK. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Announcing end-of-support for AWS SDK for JavaScript v2 effective September 8, 2025",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "require\\(['\"]aws-sdk['\"/]",
+    "from\\s+['\"]aws-sdk['\"/]"
+   ],
+   "packages": {
+    "npm": [
+     "aws-sdk"
+    ]
+   },
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "aws-sdk-java-v1",
+   "name": "AWS SDK for Java v1.x",
+   "status": "ended",
+   "date": "2025-12-31",
+   "summary": "AWS ended support for the AWS SDK for Java v1.x on 31 December 2025; the AWS SDK for Java 2.x replaces it.",
+   "source": {
+    "url": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-java-v1-x-on-december-31-2025/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "AWS SDK for Java 2.x",
+    "url": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-java-v1-x-on-december-31-2025/",
+    "note": "AWS's notice moves v1.x users to the 2.x SDK. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Announcing end-of-support for AWS SDK for Java v1.x effective December 31, 2025",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "import\\s+com\\.amazonaws\\."
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "firebase-dynamic-links",
+   "name": "Firebase Dynamic Links",
+   "status": "scheduled",
+   "date": "2027-01-11",
+   "summary": "Google says Firebase Dynamic Links will shut down on 11 January 2027. Until then, existing links and the Short Links and Analytics APIs keep working.",
+   "source": {
+    "url": "https://firebase.google.com/support/dynamic-links-faq?hl=en",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": [
+    "Links on page.link and custom Dynamic Links domains stop resolving after the shutdown.",
+    "Calls to the Firebase Dynamic Links Short Links and Analytics APIs stop answering."
+   ],
+   "steps": [
+    "List every place your apps and emails create or open a Dynamic Link.",
+    "Move deep linking to Android App Links and iOS Universal Links, as the FAQ guide shows.",
+    "Replace short link creation with your own redirect service or another link provider."
+   ],
+   "successor": {
+    "name": "App Links and Universal Links",
+    "url": "https://firebase.google.com/support/dynamic-links-faq?hl=en",
+    "note": "The Firebase FAQ links a guide to migrate to App Links and Universal Links. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "On January 11th, 2027, Firebase Dynamic Links will shut down.",
+   "hosts": [
+    "firebasedynamiclinks.googleapis.com",
+    "page.link"
+   ],
+   "requirePath": false,
+   "sdk": [
+    "require\\(['\"]@react-native-firebase/dynamic-links['\"/]",
+    "from\\s+['\"]@react-native-firebase/dynamic-links['\"/]",
+    "firebase/dynamic-links",
+    "FirebaseDynamicLinks"
+   ],
+   "packages": {
+    "npm": [
+     "@react-native-firebase/dynamic-links"
+    ]
+   },
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-media-services",
+   "name": "Azure Media Services",
+   "status": "ended",
+   "date": "2024-06-30",
+   "summary": "Microsoft retired Azure Media Services, both its v2 and v3 APIs and Azure Media Player, on 30 June 2024, and points to partner solutions.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/media-services/latest/azure-media-services-retirement",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Both v2 and v3 APIs will be retired simultaneously on 30 June 2024.",
+   "hosts": [
+    "media.azure.net",
+    "management.azure.com"
+   ],
+   "requirePath": true,
+   "sdk": [
+    "require\\(['\"]@azure/arm-mediaservices['\"/]",
+    "from\\s+['\"]@azure/arm-mediaservices['\"/]",
+    "azure\\.mgmt\\.media"
+   ],
+   "packages": {
+    "npm": [
+     "@azure/arm-mediaservices"
+    ]
+   },
+   "endpoints": [
+    {
+     "id": "arm",
+     "name": "Microsoft.Media resource provider",
+     "method": "GET",
+     "oldPath": "/subscriptions/{id}/resourceGroups/{rg}/providers/Microsoft.Media/mediaservices",
+     "pathPattern": "/providers/Microsoft\\.Media/"
+    },
+    {
+     "id": "v2",
+     "name": "Media Services v2 REST",
+     "method": "GET",
+     "oldPath": "/api/Assets",
+     "pathPattern": "^/api/"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "microsoft-translator-v2",
+   "name": "Microsoft Translator Text API V2",
+   "status": "ended",
+   "date": "2021-05-24",
+   "summary": "Microsoft deprecated Translator V2 on 30 April 2018 and retired it on 24 May 2021; Translator V3 replaces it.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/translator/text-translation/how-to/migrate-to-v3",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Translator V3",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/translator/text-translation/how-to/migrate-to-v3",
+    "note": "Microsoft's guide migrates V2 calls to V3 at api.cognitive.microsofttranslator.com. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "V2 was retired on May 24, 2021.",
+   "hosts": [
+    "api.microsofttranslator.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "v2",
+     "name": "Translator V2 Http, Ajax and SOAP",
+     "method": "GET",
+     "oldPath": "/V2/Http.svc/Translate",
+     "pathPattern": "^/[Vv]2/"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "skype-for-business-online",
+   "name": "Skype for Business Online (UCWA)",
+   "status": "ended",
+   "date": "2021-07-31",
+   "summary": "Microsoft retired Skype for Business Online on 31 July 2021, with Microsoft Teams as the upgrade; its online infrastructure is being decommissioned.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/microsoftteams/skype-for-business-online-retirement",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Microsoft Teams",
+    "url": "https://learn.microsoft.com/en-us/microsoftteams/skype-for-business-online-retirement",
+    "note": "The notice says customers were given notice to upgrade to Microsoft Teams. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "On July 31, 2021, Microsoft retired Skype for Business Online.",
+   "hosts": [
+    "online.lync.com"
+   ],
+   "requirePath": false,
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "google-conversational-actions",
+   "name": "Google Assistant Conversational Actions",
+   "status": "ended",
+   "date": "2023-06-13",
+   "summary": "Google sunset Conversational Actions for Google Assistant on 13 June 2023; they are no longer available to users or developers.",
+   "source": {
+    "url": "https://developers.google.com/assistant/ca-sunset?hl=en",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Google is sunsetting Conversational Actions on June 13, 2023",
+   "hosts": [
+    "actions.googleapis.com"
+   ],
+   "requirePath": false,
+   "sdk": [
+    "require\\(['\"]actions-on-google['\"/]",
+    "from\\s+['\"]actions-on-google['\"/]",
+    "require\\(['\"]@assistant/conversation['\"/]",
+    "from\\s+['\"]@assistant/conversation['\"/]"
+   ],
+   "packages": {
+    "npm": [
+     "actions-on-google",
+     "@assistant/conversation"
+    ]
+   },
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "google-photos-library-scopes",
+   "name": "Google Photos Library API readonly and sharing scopes",
+   "status": "ended",
+   "date": "2025-03-31",
+   "summary": "Google removed the photoslibrary.readonly, photoslibrary.sharing and photoslibrary scopes from the Library API after 31 March 2025; apps that read a user's whole library use the Picker API.",
+   "source": {
+    "url": "https://developers.google.com/photos/support/updates?hl=en",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Google Photos Picker API",
+    "url": "https://developers.google.com/photos/support/updates?hl=en",
+    "note": "The update page lists the Picker API for apps that let users pick photos from their library. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "the following scopes will be removed from the Library API after March 31, 2025",
+   "hosts": [
+    "www.googleapis.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "scopes",
+     "name": "removed OAuth scopes",
+     "method": "GET",
+     "oldPath": "/auth/photoslibrary.readonly",
+     "pathPattern": "^/auth/photoslibrary(\\.readonly|\\.sharing)?$"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-qna-maker",
+   "name": "QnA Maker",
+   "status": "scheduled",
+   "date": "2025-10-31",
+   "summary": "Microsoft set 31 October 2025 as the date QnA Maker is retired. Its successor is custom question answering in Azure AI Language.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/qnamaker/overview/overview",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": [
+    "Knowledge base and runtime calls under /qnamaker/ stop being served once the retirement takes effect."
+   ],
+   "steps": [
+    "Export each QnA Maker knowledge base.",
+    "Import it into a custom question answering project in an Azure AI Language resource.",
+    "Point your bot or app at the new endpoint and test the answers."
+   ],
+   "successor": {
+    "name": "custom question answering (Azure AI Language)",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/qnamaker/overview/overview",
+    "note": "Microsoft names custom question answering as the migration target. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "The QnA Maker service is being retired on the October 31, 2025",
+   "hosts": [
+    "cognitiveservices.azure.com",
+    "api.cognitive.microsoft.com",
+    "azurewebsites.net"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "qnamaker",
+     "name": "QnA Maker REST",
+     "method": "POST",
+     "oldPath": "/qnamaker/...",
+     "pathPattern": "^/qnamaker(/|$)"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-luis",
+   "name": "Language Understanding (LUIS)",
+   "status": "scheduled",
+   "date": "2026-03-31",
+   "summary": "Microsoft announced that Language Understanding (LUIS) is fully retired on 31 March 2026, and asks owners of LUIS apps to move them to conversational language understanding.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/luis/what-is-luis",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": [
+    "Prediction and authoring calls under /luis/ stop working once LUIS is retired."
+   ],
+   "steps": [
+    "Export each LUIS app.",
+    "Import it into conversational language understanding in Azure AI Language.",
+    "Retrain, deploy and switch your prediction calls to the new endpoint."
+   ],
+   "successor": {
+    "name": "conversational language understanding (CLU)",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/luis/what-is-luis",
+    "note": "Microsoft provides a LUIS to CLU migration path. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "will be fully retired on March 31, 2026",
+   "hosts": [
+    "cognitiveservices.azure.com",
+    "api.cognitive.microsoft.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "luis",
+     "name": "Language Understanding (LUIS) REST",
+     "method": "POST",
+     "oldPath": "/luis/...",
+     "pathPattern": "^/luis(/|$)"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-content-moderator",
+   "name": "Azure Content Moderator",
+   "status": "scheduled",
+   "date": "2027-03-15",
+   "summary": "Microsoft deprecated Azure Content Moderator in February 2024 and gives 15 March 2027 as its retirement date. Azure AI Content Safety takes its place.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-moderator/overview",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": [
+    "Calls under /contentmoderator/ stop working after the retirement date."
+   ],
+   "steps": [
+    "Create an Azure AI Content Safety resource.",
+    "Map your text and image moderation calls to the Content Safety APIs and categories.",
+    "Retune your thresholds, since the severity scores differ."
+   ],
+   "successor": {
+    "name": "Azure AI Content Safety",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-moderator/overview",
+    "note": "Microsoft says Content Safety replaces Content Moderator. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure Content Moderator is deprecated as of February 2024 and will be retired on March 15, 2027.",
+   "hosts": [
+    "cognitiveservices.azure.com",
+    "api.cognitive.microsoft.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "contentmoderator",
+     "name": "Azure Content Moderator REST",
+     "method": "POST",
+     "oldPath": "/contentmoderator/...",
+     "pathPattern": "^/contentmoderator(/|$)"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-anomaly-detector",
+   "name": "Azure AI Anomaly Detector",
+   "status": "scheduled",
+   "date": "2026-10-01",
+   "summary": "Microsoft announced the retirement of the Anomaly Detector service on 1 October 2026.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/anomaly-detector/overview",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": [
+    "Detection calls under /anomalydetector/ stop working once the service is retired."
+   ],
+   "steps": [
+    "Find every call to the Anomaly Detector endpoints.",
+    "Move detection to Microsoft Fabric, or run the open-source microsoft/anomaly-detector project yourself.",
+    "Compare results on your own data before switching over."
+   ],
+   "successor": {
+    "name": "Microsoft Fabric or the open-source anomaly-detector",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/anomaly-detector/overview",
+    "note": "Microsoft names Fabric and the open-source project as the ways forward. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "The Anomaly Detector service is being retired 1 October 2026.",
+   "hosts": [
+    "cognitiveservices.azure.com",
+    "api.cognitive.microsoft.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "anomalydetector",
+     "name": "Azure AI Anomaly Detector REST",
+     "method": "POST",
+     "oldPath": "/anomalydetector/...",
+     "pathPattern": "^/anomalydetector(/|$)"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-personalizer",
+   "name": "Azure AI Personalizer",
+   "status": "scheduled",
+   "date": "2026-08-25",
+   "summary": "Microsoft announced that the Personalizer service retires on 25 August 2026.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/personalizer/what-is-personalizer",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": [
+    "Rank and Reward calls under /personalizer/ stop working once the service is retired."
+   ],
+   "steps": [
+    "Export your Personalizer logs and model if you need them.",
+    "Move to the open-source microsoft/learning-loop and host it yourself.",
+    "Switch your Rank and Reward calls to the new service."
+   ],
+   "successor": {
+    "name": "microsoft/learning-loop (open source)",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/personalizer/what-is-personalizer",
+    "note": "Microsoft points owners to the open-source learning-loop project. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "The Personalizer service is retiring 25 August 2026.",
+   "hosts": [
+    "cognitiveservices.azure.com",
+    "api.cognitive.microsoft.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "personalizer",
+     "name": "Azure AI Personalizer REST",
+     "method": "POST",
+     "oldPath": "/personalizer/...",
+     "pathPattern": "^/personalizer(/|$)"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-metrics-advisor",
+   "name": "Azure AI Metrics Advisor",
+   "status": "ended",
+   "date": "2026-05-18",
+   "summary": "Microsoft's own page says: \"Azure AI Metrics Advisor has been retired as of 18 May 2026.\" The notice lists Azure Monitor first among its alternatives.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/metrics-advisor/overview",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Azure Monitor",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/metrics-advisor/overview",
+    "note": "The notice lists Azure Monitor first among its alternatives. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure AI Metrics Advisor has been retired as of 18 May 2026.",
+   "hosts": [
+    "cognitiveservices.azure.com",
+    "api.cognitive.microsoft.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "metricsadvisor",
+     "name": "Azure AI Metrics Advisor REST",
+     "method": "POST",
+     "oldPath": "/metricsadvisor/...",
+     "pathPattern": "^/metricsadvisor(/|$)"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "google-signin-javascript",
+   "name": "Google Sign-In JavaScript library (platform.js, gapi.auth2)",
+   "status": "moved",
+   "date": null,
+   "summary": "Google deprecated support for the Google Sign-In JavaScript library on 31 March 2023 and has not set a sunset date; Google Identity Services replaces it.",
+   "source": {
+    "url": "https://developers.google.com/identity/sign-in/web/deprecation-and-sunset?hl=en",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Google Identity Services",
+    "url": "https://developers.google.com/identity/sign-in/web/deprecation-and-sunset?hl=en",
+    "note": "Google moves Sign-In users to Google Identity Services. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Support for the Google Sign-In JavaScript library is deprecated as of March 31, 2023.",
+   "hosts": [
+    "apis.google.com"
+   ],
+   "requirePath": true,
+   "sdk": [
+    "gapi\\.auth2"
+   ],
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "platform-js",
+     "name": "platform.js",
+     "method": "GET",
+     "oldPath": "/js/platform.js",
+     "pathPattern": "^/js/(platform|client:platform)\\.js$"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "office-365-connectors-teams",
+   "name": "Office 365 Connectors in Microsoft Teams (incoming webhooks)",
+   "status": "scheduled",
+   "date": "2026-05-22",
+   "summary": "Microsoft scheduled the retirement of Office 365 Connectors in Teams for 18 to 22 May 2026. After that, posts to connector webhook URLs no longer arrive in channels.",
+   "source": {
+    "url": "https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": [
+    "POST requests to webhook.office.com connector URLs stop posting messages to Teams channels."
+   ],
+   "steps": [
+    "Find every webhook.office.com URL in your code and settings.",
+    "Create a Workflows (Power Automate) webhook for each channel.",
+    "Change the URL in each sender and check the message format still renders."
+   ],
+   "successor": {
+    "name": "Workflows webhooks (Power Automate)",
+    "url": "https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/",
+    "note": "Microsoft tells connector users to move to Workflows webhooks. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "After these dates, Office 365 Connectors will no longer function.",
+   "hosts": [
+    "webhook.office.com"
+   ],
+   "requirePath": false,
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "ua-measurement-protocol",
+   "name": "Universal Analytics Measurement Protocol and analytics.js",
+   "status": "ended",
+   "date": "2024-07-01",
+   "summary": "Google says Universal Analytics has sunset and is no longer available as of 1 July 2024; hits sent to the Universal Analytics collect endpoints are not processed. Google Analytics 4 replaces it.",
+   "source": {
+    "url": "https://developers.google.com/analytics/legacy/universal-analytics?hl=en",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Google Analytics 4 Measurement Protocol",
+    "url": "https://developers.google.com/analytics/legacy/universal-analytics",
+    "note": "Google directs Universal Analytics users to Google Analytics 4. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Universal Analytics has sunset and is no longer available as of July 1, 2024.",
+   "hosts": [
+    "www.google-analytics.com",
+    "ssl.google-analytics.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "collect",
+     "name": "Measurement Protocol v1 collect",
+     "method": "POST",
+     "oldPath": "/collect",
+     "pathPattern": "^/(r/|debug/)?collect$|^/batch$"
+    },
+    {
+     "id": "analytics-js",
+     "name": "analytics.js and ga.js",
+     "method": "GET",
+     "oldPath": "/analytics.js",
+     "pathPattern": "^/(analytics|ga)\\.js$"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "gh-actions-artifact-v3",
+   "name": "GitHub Actions upload-artifact and download-artifact v1 to v3",
+   "status": "ended",
+   "date": "2025-01-30",
+   "summary": "GitHub stopped v3 of actions/upload-artifact and actions/download-artifact on 30 January 2025, after v1 and v2 were deprecated on 30 June 2024; workflows must use v4.",
+   "source": {
+    "url": "https://github.blog/changelog/2024-04-16-deprecation-notice-v3-of-the-artifact-actions/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "actions/upload-artifact@v4 and actions/download-artifact@v4",
+    "url": "https://github.blog/changelog/2024-04-16-deprecation-notice-v3-of-the-artifact-actions/",
+    "note": "GitHub tells customers to update workflows to v4 of the artifact actions. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "GitHub Actions customers will no longer be able to use v3 of actions/upload-artifact or actions/download-artifact",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "actions/(upload|download)-artifact@v[1-3]\\b"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "gh-actions-cache-v1-v2",
+   "name": "GitHub Actions actions/cache v1 and v2",
+   "status": "ended",
+   "date": "2025-03-01",
+   "summary": "GitHub closed down v1 and v2 of actions/cache and @actions/cache before 4.0.0 when cache storage moved to a new architecture; they were fully retired on 1 March 2025 and workflows that call them fail.",
+   "source": {
+    "url": "https://github.blog/changelog/2024-12-05-notice-of-upcoming-releases-and-breaking-changes-for-github-actions/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "actions/cache@v4",
+    "url": "https://github.blog/changelog/2024-12-05-notice-of-upcoming-releases-and-breaking-changes-for-github-actions/",
+    "note": "The notice moves workflows to the current actions/cache release. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "as a result we are closing down v1-v2 of actions/cache",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "actions/cache@v[12]\\b"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "gh-actions-ubuntu-20-04",
+   "name": "GitHub Actions ubuntu-20.04 hosted runner image",
+   "status": "ended",
+   "date": "2025-04-15",
+   "summary": "GitHub fully retired the Ubuntu 20.04 hosted runner image by 15 April 2025; jobs that ask for ubuntu-20.04 do not run. GitHub recommends ubuntu-22.04 or ubuntu-24.04.",
+   "source": {
+    "url": "https://github.blog/changelog/2025-01-15-github-actions-ubuntu-20-runner-image-brownout-dates-and-other-breaking-changes/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "ubuntu-22.04 or ubuntu-24.04 runners",
+    "url": "https://github.blog/changelog/2025-01-15-github-actions-ubuntu-20-runner-image-brownout-dates-and-other-breaking-changes/",
+    "note": "GitHub recommends updating workflows to ubuntu-22.04 or ubuntu-24.04. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "This image will be fully retired by April 15, 2025.",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "runs-on:\\s*\\[?\\s*['\"]?ubuntu-20\\.04"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "gh-actions-node16",
+   "name": "GitHub Actions Node16 actions",
+   "status": "ended",
+   "date": "2024-11-12",
+   "summary": "GitHub removed Node16 from the Actions runner on 12 November 2024; actions that run on node16 no longer run. Actions must use Node20.",
+   "source": {
+    "url": "https://github.blog/changelog/2024-09-25-end-of-life-for-actions-node16/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Node20 actions (using: node20)",
+    "url": "https://github.blog/changelog/2024-09-25-end-of-life-for-actions-node16/",
+    "note": "GitHub defaults actions to Node20. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Node16 will reach end of life in the Actions runner on November 12, 2024",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "using:\\s*['\"]?node16\\b"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "visual-studio-app-center",
+   "name": "Visual Studio App Center",
+   "status": "ended",
+   "date": "2025-03-31",
+   "summary": "Microsoft retired Visual Studio App Center on 31 March 2025: after that date users cannot sign in or make API calls. Analytics and Diagnostics were kept until 30 June 2026.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/appcenter/retirement",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Azure Monitor Mobile Analytics",
+    "url": "https://learn.microsoft.com/en-us/appcenter/retirement",
+    "note": "The 15 April 2026 update on the retirement page names Azure Monitor Mobile Analytics as the migration path. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Visual Studio App Center is scheduled for retirement on March 31, 2025",
+   "hosts": [
+    "api.appcenter.ms",
+    "in.appcenter.ms"
+   ],
+   "requirePath": false,
+   "sdk": [
+    "require\\(['\"]appcenter['\"/]",
+    "from\\s+['\"]appcenter['\"/]",
+    "require\\(['\"]appcenter-analytics['\"/]",
+    "from\\s+['\"]appcenter-analytics['\"/]",
+    "require\\(['\"]appcenter-crashes['\"/]",
+    "from\\s+['\"]appcenter-crashes['\"/]",
+    "import\\s+AppCenter"
+   ],
+   "packages": {
+    "npm": [
+     "appcenter",
+     "appcenter-analytics",
+     "appcenter-crashes"
+    ]
+   },
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-maps-render-v1",
+   "name": "Azure Maps Render v1.0",
+   "status": "ended",
+   "date": "2026-09-17",
+   "summary": "Microsoft retired Azure Maps Render version 1.0 on 17 September 2026; the migration guide moves calls to Render v2.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/azure/azure-maps/migrate-render-v1-api",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Azure Maps Render v2",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-maps/migrate-render-v1-api",
+    "note": "Microsoft's migration guide moves Render v1 calls to Render v2. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure Maps Render version 1.0 retired on September 17, 2026.",
+   "hosts": [
+    "atlas.microsoft.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "render-v1",
+     "name": "Render v1 tile, static and imagery",
+     "method": "GET",
+     "oldPath": "/map/tile/png",
+     "pathPattern": "^/map/(tile|static|imagery)/(png|pbf|jpeg)$"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-monitor-data-collector-api",
+   "name": "Azure Monitor HTTP Data Collector API",
+   "status": "moved",
+   "date": null,
+   "summary": "Microsoft says support ended for the legacy HTTP Data Collector API on 14 September 2026, although ingestion continues to function, and tells users to migrate to the Logs Ingestion API.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/azure-monitor/logs/data-collector-api",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Logs Ingestion API",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/azure-monitor/logs/data-collector-api",
+    "note": "The notice says to migrate to the Logs ingestion API. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Support ended for the legacy Data Collector API September 14, 2026",
+   "hosts": [
+    "ods.opinsights.azure.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "logs",
+     "name": "POST /api/logs",
+     "method": "POST",
+     "oldPath": "/api/logs",
+     "pathPattern": "^/api/logs$"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "facebook-graph-api-v20-and-older",
+   "name": "Facebook Graph API v20.0 and older",
+   "status": "ended",
+   "date": "2026-09-24",
+   "summary": "Meta's Graph API versions table lists v20.0, the newest of these, as available until 24 September 2026; v19.0 ended 21 May 2026 and older versions before that.",
+   "source": {
+    "url": "https://developers.facebook.com/docs/graph-api/changelog/versions/?locale=en_US",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "a current Graph API version (v26.0 is the newest listed)",
+    "url": "https://developers.facebook.com/docs/graph-api/changelog/versions/?locale=en_US",
+    "note": "The versions table lists the versions still available and their end dates. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "v20.0 May 21, 2024 September 24, 2026",
+   "hosts": [
+    "graph.facebook.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "old-versions",
+     "name": "calls pinned to v20.0 or older",
+     "method": "GET",
+     "oldPath": "/v20.0/me",
+     "pathPattern": "^/v([1-9]|1[0-9]|20)\\.0/"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "facebook-graph-api-v21",
+   "name": "Facebook Graph API v21.0 endpoints",
+   "status": "scheduled",
+   "date": "2027-01-21",
+   "summary": "Meta's Graph API changelog lists v21.0 as available until 21 January 2027.",
+   "source": {
+    "url": "https://developers.facebook.com/docs/graph-api/changelog/versions/?locale=en_US",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": [
+    "Requests to graph.facebook.com/v21.0/ stop being served as v21.0 after 21 January 2027."
+   ],
+   "steps": [
+    "Search your code for /v21.0/ and SDK version settings.",
+    "Read the changelog for each version between v21.0 and the one you move to.",
+    "Change the version in your calls and test each edge you use."
+   ],
+   "successor": {
+    "name": "a current Graph API version (v26.0 is the newest listed)",
+    "url": "https://developers.facebook.com/docs/graph-api/changelog/versions/?locale=en_US",
+    "note": "The table shows which versions remain available, and until when. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "v21.0 October 2, 2024 January 21, 2027",
+   "hosts": [
+    "graph.facebook.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "v21",
+     "name": "calls pinned to v21.0",
+     "method": "GET",
+     "oldPath": "/v21.0/me",
+     "pathPattern": "^/v21\\.0/"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "facebook-graph-api-v22",
+   "name": "Facebook Graph API v22.0 endpoints",
+   "status": "scheduled",
+   "date": "2027-05-20",
+   "summary": "Meta's Graph API changelog lists v22.0 as available until 20 May 2027.",
+   "source": {
+    "url": "https://developers.facebook.com/docs/graph-api/changelog/versions/?locale=en_US",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": [
+    "Requests to graph.facebook.com/v22.0/ stop being served as v22.0 after 20 May 2027."
+   ],
+   "steps": [
+    "Search your code for /v22.0/ and SDK version settings.",
+    "Check the changes between v22.0 and your target version in the changelog.",
+    "Update the version string and test the edges you call."
+   ],
+   "successor": {
+    "name": "a current Graph API version (v26.0 is the newest listed)",
+    "url": "https://developers.facebook.com/docs/graph-api/changelog/versions/?locale=en_US",
+    "note": "Pick a version from the same table with a later end date. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "v22.0 January 21, 2025 May 20, 2027",
+   "hosts": [
+    "graph.facebook.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "v22",
+     "name": "calls pinned to v22.0",
+     "method": "GET",
+     "oldPath": "/v22.0/me",
+     "pathPattern": "^/v22\\.0/"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "gh-actions-windows-2019",
+   "name": "GitHub Actions windows-2019 hosted runner image",
+   "status": "ended",
+   "date": "2025-06-30",
+   "summary": "GitHub closed down the Windows Server 2019 hosted runner image; it was fully retired by 30 June 2025 and jobs that ask for windows-2019 do not run.",
+   "source": {
+    "url": "https://github.blog/changelog/2025-04-15-upcoming-breaking-changes-and-releases-for-github-actions/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "windows-2022 or windows-2025 runners",
+    "url": "https://github.blog/changelog/2025-04-15-upcoming-breaking-changes-and-releases-for-github-actions/",
+    "note": "GitHub recommends updating workflows to windows-2022 or windows-2025. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "This image will be fully retired by June 30, 2025.",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "runs-on:\\s*\\[?\\s*['\"]?windows-2019(-large|-xlarge)?['\"]?\\s*(\\]|$|#)"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "gh-actions-macos-13",
+   "name": "GitHub Actions macos-13 hosted runner image",
+   "status": "ended",
+   "date": "2025-12-04",
+   "summary": "GitHub closed down the macOS 13 hosted runner image from 1 October 2025; it was fully retired on 4 December 2025.",
+   "source": {
+    "url": "https://github.blog/changelog/2025-07-11-upcoming-changes-to-macos-hosted-runners-macos-latest-migration-and-xcode-support-policy-updates/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "macos-14 or macos-15 runners",
+    "url": "https://github.blog/changelog/2025-07-11-upcoming-changes-to-macos-hosted-runners-macos-latest-migration-and-xcode-support-policy-updates/",
+    "note": "GitHub recommends updating workflows to macos-14 or macos-15. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "the image will be fully retired on December 4, 2025",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "runs-on:\\s*\\[?\\s*['\"]?macos-13(-large|-xlarge)?['\"]?\\s*(\\]|$|#)"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "gh-actions-macos-12",
+   "name": "GitHub Actions macos-12 hosted runner image",
+   "status": "ended",
+   "date": "2024-12-03",
+   "summary": "GitHub deprecated the macOS 12 hosted runner image ahead of its macOS 15 launch; it was fully retired by 3 December 2024.",
+   "source": {
+    "url": "https://github.blog/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "a current macOS runner (macos-14 or later)",
+    "url": "https://github.blog/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/",
+    "note": "The notice retires macos-12 to make room for macOS 15. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "This image will be fully retired by the December 3rd, 2024.",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "runs-on:\\s*\\[?\\s*['\"]?macos-12(-large|-xlarge)?['\"]?\\s*(\\]|$|#)"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "gh-actions-macos-11",
+   "name": "GitHub Actions macos-11 hosted runner image",
+   "status": "ended",
+   "date": "2024-06-28",
+   "summary": "GitHub removed the macOS 11 hosted runner image on 28 June 2024.",
+   "source": {
+    "url": "https://github.blog/changelog/2024-05-20-actions-upcoming-changes-to-github-hosted-macos-runners/",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "macos-14 or macos-latest",
+    "url": "https://github.blog/changelog/2024-05-20-actions-upcoming-changes-to-github-hosted-macos-runners/",
+    "note": "GitHub recommended macos-14, macos-13, macos-12 or macos-latest; of those, only macos-14 and macos-latest still run. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "The macOS 11 runner image will be removed on 6/28/2024.",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "runs-on:\\s*\\[?\\s*['\"]?macos-11(-large|-xlarge)?['\"]?\\s*(\\]|$|#)"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "dataplex-attribute-store",
+   "name": "Dataplex Attribute Store",
+   "status": "ended",
+   "date": "2026-02-18",
+   "summary": "Google's Knowledge Catalog deprecations table lists Attribute Store as deprecated on 18 February 2025, shut down on 18 February 2026, and discontinued.",
+   "source": {
+    "url": "https://docs.cloud.google.com/knowledge-catalog/docs/deprecations",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Attribute Store February 18, 2025 February 18, 2026 Discontinued.",
+   "hosts": [
+    "dataplex.googleapis.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "attributes",
+     "name": "attribute taxonomies",
+     "method": "GET",
+     "oldPath": "/v1/projects/{p}/locations/{l}/dataAttributeBindings",
+     "pathPattern": "/(dataTaxonomies|dataAttributeBindings|attributes)(/|$)"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "fcm-instanceid-server-apis",
+   "name": "Firebase Cloud Messaging InstanceId server APIs",
+   "status": "scheduled",
+   "date": "2027-09-29",
+   "summary": "Google deprecated the Firebase Cloud Messaging InstanceId server APIs and will decommission them on 29 September 2027. New users cannot onboard them after 1 January 2027.",
+   "source": {
+    "url": "https://firebase.google.com/docs/cloud-messaging/troubleshooting?hl=en",
+    "read_on": "2026-12-20",
+    "official": true,
+    "override_reason": "The notice text sits past the first 200 KB of this Google docs page, which is all the entry tool reads; read in the full page on 2026-12-20."
+   },
+   "breaks": [
+    "Calls to iid.googleapis.com (token info, topic subscribe and unsubscribe through InstanceId) return errors after 29 September 2027."
+   ],
+   "steps": [
+    "Find every call to iid.googleapis.com in your servers.",
+    "Manage topic subscriptions through the Firebase Admin SDK instead.",
+    "Send with the FCM HTTP v1 API."
+   ],
+   "successor": {
+    "name": "FCM HTTP v1 API and topic messaging",
+    "url": "https://firebase.google.com/docs/cloud-messaging/troubleshooting?hl=en",
+    "note": "The FCM troubleshooting page lists the deprecated APIs and the date. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "All the InstanceId server APIs and the device group feature are deprecated and will be decommissioned on September 29, 2027.",
+   "hosts": [
+    "iid.googleapis.com"
+   ],
+   "requirePath": false,
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "fcm-device-groups",
+   "name": "Firebase Cloud Messaging device groups",
+   "status": "scheduled",
+   "date": "2027-09-29",
+   "summary": "Google says FCM device group messaging is deprecated and stops working after 29 September 2027, when the device group management API is removed.",
+   "source": {
+    "url": "https://firebase.google.com/docs/cloud-messaging/migrate-off-device-groups?hl=en",
+    "read_on": "2026-12-20",
+    "official": true,
+    "override_reason": "The notice text sits past the first 200 KB of this Google docs page, which is all the entry tool reads; read in the full page on 2026-12-20."
+   },
+   "breaks": [
+    "POST /fcm/notification on fcm.googleapis.com (create, add and remove device groups) stops working.",
+    "Messages addressed to a notification key no longer reach the group."
+   ],
+   "steps": [
+    "List the device groups and notification keys you keep.",
+    "Send to each registration token with the HTTP v1 API, or move the group to a topic.",
+    "Remove the notification key code once nothing uses it."
+   ],
+   "successor": {
+    "name": "FCM HTTP v1 send to each token, or topics",
+    "url": "https://firebase.google.com/docs/cloud-messaging/migrate-off-device-groups?hl=en",
+    "note": "Google gives a step-by-step guide to leaving device groups. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "The device group messaging feature has been deprecated and will stop working after September 29, 2027.",
+   "hosts": [
+    "fcm.googleapis.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "notification",
+     "name": "device group management",
+     "method": "POST",
+     "oldPath": "/fcm/notification",
+     "pathPattern": "^/fcm/notification$"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "google-container-registry",
+   "name": "Google Container Registry (pushing to gcr.io)",
+   "status": "ended",
+   "date": "2025-03-18",
+   "summary": "Google deprecated Container Registry on 15 May 2023 and shut it down starting 18 March 2025: images can no longer be written to Container Registry repositories. gcr.io addresses hosted on Artifact Registry keep working.",
+   "source": {
+    "url": "https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/container-registry?hl=en",
+    "read_on": "2026-12-20",
+    "official": true,
+    "override_reason": "The notice text sits past the first 200 KB of this Google docs page, which is all the entry tool reads; read in the full page on 2026-12-20."
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Artifact Registry",
+    "url": "https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/container-registry?hl=en",
+    "note": "Google moves Container Registry users to Artifact Registry. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Container Registry was deprecated on May 15, 2023 and will be shut down starting on March 18, 2025.",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "docker\\s+push\\s+([a-z]+\\.)?gcr\\.io/"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-data-lake-storage-gen1",
+   "name": "Azure Data Lake Storage Gen1",
+   "status": "ended",
+   "date": "2024-02-29",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2024\" gives Azure Data Lake Storage Gen1 a retirement date of 29 February 2024.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Azure Data Lake Storage Gen2",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/storage/blobs/data-lake-storage-migrate-gen1-to-gen2-azure-portal",
+    "note": "Microsoft's guide migrates Gen1 accounts to Gen2. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure Data Lake Storage Gen1 February 29, 2024",
+   "hosts": [
+    "azuredatalakestore.net"
+   ],
+   "requirePath": false,
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-kinect-sdk",
+   "name": "Azure Kinect SDK",
+   "status": "ended",
+   "date": "2024-08-16",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2024\" gives the Azure Kinect SDK a retirement date of 16 August 2024.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure Kinect SDK August 16, 2024",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "#include\\s*<k4a/k4a\\.h>",
+    "k4a_device_open\\("
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-object-anchors",
+   "name": "Azure Object Anchors",
+   "status": "ended",
+   "date": "2024-05-20",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2024\" gives Azure Object Anchors a retirement date of 20 May 2024.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure Object Anchors May 20, 2024",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "Microsoft\\.Azure\\.ObjectAnchors"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-spatial-anchors",
+   "name": "Azure Spatial Anchors",
+   "status": "ended",
+   "date": "2024-11-20",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2024\" gives Azure Spatial Anchors a retirement date of 20 November 2024.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure Spatial Anchors November 20, 2024",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "Microsoft\\.Azure\\.SpatialAnchors",
+    "SpatialAnchorManager"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-storage-php-sdk",
+   "name": "Azure Storage PHP SDK",
+   "status": "ended",
+   "date": "2024-03-17",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2024\" gives the Azure Storage PHP SDK a retirement date of 17 March 2024.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Retirement of Azure Storage PHP SDK March 17, 2024",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "MicrosoftAzure\\\\\\\\Storage\\\\\\\\",
+    "microsoft/azure-storage-(blob|queue|file|table|common)"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-time-series-insights",
+   "name": "Azure Time Series Insights",
+   "status": "ended",
+   "date": "2024-07-07",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2024\" gives Azure Time Series Insights a retirement date of 7 July 2024.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Real-Time Intelligence in Microsoft Fabric",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/time-series-insights/migration-to-fabric",
+    "note": "Microsoft's guide migrates Time Series Insights to Fabric. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure Time Series Insights July 7, 2024",
+   "hosts": [
+    "timeseries.azure.com"
+   ],
+   "requirePath": false,
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-maps-data-api",
+   "name": "Azure Maps Data API v1 and v2",
+   "status": "ended",
+   "date": "2024-09-16",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2024\" gives the Azure Maps Data V1 and Data V2 API a retirement date of 16 September 2024.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure Maps Data V1 & Data V2 API September 16, 2024",
+   "hosts": [
+    "atlas.microsoft.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "mapdata",
+     "name": "Data upload and download",
+     "method": "POST",
+     "oldPath": "/mapData/upload",
+     "pathPattern": "^/mapData(/|$)"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-consumption-api-legacy",
+   "name": "consumption.azure.com (Enterprise Agreement reporting API)",
+   "status": "ended",
+   "date": "2024-05-01",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2024\" gives the consumption.azure.com API a retirement date of 1 May 2024.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Microsoft Cost Management APIs",
+    "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/automate/migrate-ea-reporting-arm-apis-overview",
+    "note": "Microsoft's overview migrates Enterprise Reporting calls to Cost Management APIs. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "consumption.azure.com API retirement May 1, 2024",
+   "hosts": [
+    "consumption.azure.com"
+   ],
+   "requirePath": false,
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "opencensus-ext-azure",
+   "name": "Application Insights Python OpenCensus SDK (opencensus-ext-azure)",
+   "status": "ended",
+   "date": "2024-09-30",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2024\" gives the Azure Monitor Application Insights Python OpenCensus SDK a retirement date of 30 September 2024. The list gives one date for a group of items; this is one of them.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Azure Monitor OpenTelemetry Distro",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/migrate-to-opentelemetry",
+    "note": "Microsoft's guide migrates classic SDKs, OpenCensus included, to OpenTelemetry. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure Monitor Application Insights Python OpenCensus SDK",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "from\\s+opencensus\\.ext\\.azure",
+    "import\\s+opencensus\\.ext\\.azure",
+    "opencensus-ext-azure"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-storage-track1-sdks",
+   "name": "Azure Storage Track 1 SDKs (Go, Java, Android, Ruby)",
+   "status": "ended",
+   "date": "2024-09-13",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2024\" gives the Azure Storage Track 1 SDKs for Go, Java, Android and Ruby a retirement date of 13 September 2024. The list gives one date for a group of items; this is one of them.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure Storage for Go blob Track 1 SDK Azure Storage for Go file Track 1 SDK Azure Storage for Go queue Track 1 SDK Microsoft Azure Storage Track 1 SDK for Java",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "github\\.com/Azure/azure-storage-(blob|file|queue)-go",
+    "import\\s+com\\.microsoft\\.azure\\.storage\\.",
+    "require\\s+['\"]azure/storage"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-remote-rendering",
+   "name": "Azure Remote Rendering",
+   "status": "ended",
+   "date": "2025-09-30",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2025\" gives Azure Remote Rendering a retirement date of 30 September 2025. The list gives one date for a group of items; this is one of them.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2025",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure Remote Rendering",
+   "hosts": [],
+   "requirePath": false,
+   "sdk": [
+    "Microsoft\\.Azure\\.RemoteRendering"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "app-insights-ikey-global-ingestion",
+   "name": "Application Insights instrumentation-key global ingestion endpoint",
+   "status": "ended",
+   "date": "2025-03-31",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2025\" gives Application Insights' instrumentation-key based global ingestion a retirement date of 31 March 2025. Connection strings with regional ingestion endpoints replace it. The list gives one date for a group of items; this is one of them.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2025",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Connection strings with regional ingestion endpoints",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/azure-monitor/app/migrate-from-instrumentation-keys-to-connection-strings",
+    "note": "Microsoft's guide moves instrumentation keys to connection strings. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Application Insights ‘instrumentation key’ based global ingestion",
+   "hosts": [
+    "dc.services.visualstudio.com"
+   ],
+   "requirePath": false,
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-maps-creator-feature-state",
+   "name": "Azure Maps Creator Feature State APIs",
+   "status": "ended",
+   "date": "2025-03-31",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2025\" gives the Azure Maps Creator Feature State APIs a retirement date of 31 March 2025. The list gives one date for a group of items; this is one of them.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2025",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": null,
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure Maps Creator Feature State APIs",
+   "hosts": [
+    "atlas.microsoft.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "featurestatesets",
+     "name": "feature state sets",
+     "method": "GET",
+     "oldPath": "/featurestatesets",
+     "pathPattern": "^/featurestatesets(/|$)"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "log-analytics-legacy-alert-api",
+   "name": "Azure Monitor legacy Log Analytics alert API",
+   "status": "ended",
+   "date": "2025-10-01",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2025\" gives the Azure Monitor legacy Log Analytics API for log alerts a retirement date of 1 October 2025. Scheduled query rules replace it. The list gives one date for a group of items; this is one of them.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2025",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Scheduled Query Rules API",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-log-api-switch",
+    "note": "Microsoft's guide upgrades legacy rules to the scheduled query rules API. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure Monitor legacy Log Analytics API for log alerts",
+   "hosts": [
+    "management.azure.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "schedules",
+     "name": "savedSearches schedules and actions",
+     "method": "GET",
+     "oldPath": "/subscriptions/{s}/resourceGroups/{g}/providers/Microsoft.OperationalInsights/workspaces/{w}/savedSearches/{id}/schedules/{id}/actions/{id}",
+     "pathPattern": "/providers/Microsoft\\.OperationalInsights/workspaces/[^/]+/savedSearches/[^/]+/schedules"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-speech-to-text-v3-0",
+   "name": "Azure Speech to Text REST API v3.0",
+   "status": "ended",
+   "date": "2026-03-13",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2026\" gives the Speech to Text API v3.0 a retirement date of 13 March 2026.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2026",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Speech to text REST API v3.1 or later",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/migrate-v3-0-to-v3-1",
+    "note": "Microsoft's guide moves v3.0 calls to v3.1. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Speech to Text API v3.0 API Retirement March 13, 2026",
+   "hosts": [
+    "cognitiveservices.azure.com",
+    "api.cognitive.microsoft.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "stt-v3-0",
+     "name": "speechtotext v3.0",
+     "method": "GET",
+     "oldPath": "/speechtotext/v3.0/transcriptions",
+     "pathPattern": "^/speechtotext/v3\\.0/"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-form-recognizer-v2-0",
+   "name": "Azure Form Recognizer (Document Intelligence) v2.0 API",
+   "status": "ended",
+   "date": "2026-08-31",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2026\" gives the Azure AI Document Intelligence (Form Recognizer) v2.0 API a retirement date of 31 August 2026. The list gives one date for a group of items; this is one of them.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2026",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Document Intelligence v4.0",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/versioning/migration-guide-overview?view=doc-intel-4.0.0",
+    "note": "Microsoft's migration guide moves older versions to v4.0. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure AI Document Intelligence (formerly known as Azure Form Recognizer) v2.0 API Azure document Intelligence v2.1 Container August 31, 2026",
+   "hosts": [
+    "cognitiveservices.azure.com",
+    "api.cognitive.microsoft.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "fr-v2-0",
+     "name": "formrecognizer v2.0",
+     "method": "POST",
+     "oldPath": "/formrecognizer/v2.0/layout/analyze",
+     "pathPattern": "^/formrecognizer/v2\\.0/"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-computer-vision-v1-v3-1",
+   "name": "Azure Computer Vision API v1.0 to v3.1",
+   "status": "ended",
+   "date": "2026-09-13",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2026\" gives Computer Vision API v1.0, v2.0, v2.1, v3.0 and v3.1 a retirement date of 13 September 2026.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2026",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Azure AI Vision Image Analysis",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+    "note": "Microsoft's current Image Analysis docs cover the supported API versions. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Computer Vision API v1.0 Computer Vision API v2.0 Computer Vision API v2.1 Computer Vision API v3.0 Computer Vision API v3.1 September 13, 2026",
+   "hosts": [
+    "cognitiveservices.azure.com",
+    "api.cognitive.microsoft.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "vision-old",
+     "name": "vision v1.0 to v3.1",
+     "method": "POST",
+     "oldPath": "/vision/v3.1/analyze",
+     "pathPattern": "^/vision/v(1\\.0|2\\.0|2\\.1|3\\.0|3\\.1)/"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-maps-web-sdk-v1",
+   "name": "Azure Maps Web SDK map control v1",
+   "status": "ended",
+   "date": "2026-09-19",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2026\" gives Azure Maps Web SDK map controls version 1.xx a retirement date of 19 September 2026.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2026",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Azure Maps Web SDK v3",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-maps/web-sdk-migration-guide",
+    "note": "Microsoft's guide migrates map control v1 and v2.0.x to v3. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure Maps Web SDK Map Controls Version 1.xx September 19, 2026",
+   "hosts": [
+    "atlas.microsoft.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "mapcontrol-1",
+     "name": "map control 1.x script",
+     "method": "GET",
+     "oldPath": "/sdk/javascript/mapcontrol/1/atlas.min.js",
+     "pathPattern": "^/sdk/(javascript|js)/mapcontrol/1(\\.[0-9]+)*/"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "app-insights-query-api-keys",
+   "name": "Application Insights API keys for querying",
+   "status": "ended",
+   "date": "2026-03-31",
+   "summary": "Microsoft's lifecycle list \"Ending Support in 2026\" gives API keys for querying Application Insights a retirement date of 31 March 2026. Microsoft Entra authentication replaces them. The list gives one date for a group of items; this is one of them.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2026",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Microsoft Entra ID authentication for the query API",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/api/access-api",
+    "note": "Microsoft's API access page describes Entra ID authentication. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "API Keys for querying Application Insights",
+   "hosts": [
+    "api.applicationinsights.io"
+   ],
+   "requirePath": false,
+   "authHeaders": [
+    "x-api-key"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-tts-long-audio-api",
+   "name": "Azure text to speech Long Audio API",
+   "status": "scheduled",
+   "date": "2027-03-31",
+   "summary": "Microsoft lists the text to speech Long Audio API for retirement on 31 March 2027. The list gives one date for a group of items; this is one of them.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2027",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": [
+    "Long audio synthesis calls on customvoice.api.speech.microsoft.com stop working after the retirement date."
+   ],
+   "steps": [
+    "Find the code that submits long audio synthesis jobs.",
+    "Submit the same text to the batch synthesis API instead.",
+    "Update the code that polls for and downloads the results."
+   ],
+   "successor": {
+    "name": "Batch synthesis API",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/migrate-to-batch-synthesis",
+    "note": "Microsoft's guide moves Long Audio API users to batch synthesis. Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Azure text to speech long audio API",
+   "hosts": [
+    "customvoice.api.speech.microsoft.com"
+   ],
+   "requirePath": true,
+   "packages": null,
+   "endpoints": [
+    {
+     "id": "longaudio",
+     "name": "long audio synthesis",
+     "method": "GET",
+     "oldPath": "/api/texttospeech/v3.0/longaudiosynthesis",
+     "pathPattern": "/longaudiosynthesis"
+    }
+   ],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "azure-ml-studio-classic",
+   "name": "Azure Machine Learning Studio (classic)",
+   "status": "ended",
+   "date": "2024-08-31",
+   "summary": "Microsoft's lifecycle page says Machine Learning Studio (classic) retires on 31 August 2024 and links a migration to Azure Machine Learning; classic web services stop with it.",
+   "source": {
+    "url": "https://learn.microsoft.com/en-us/lifecycle/products/machine-learning-studio-classic",
+    "read_on": "2026-12-20",
+    "official": true
+   },
+   "breaks": null,
+   "steps": null,
+   "successor": {
+    "name": "Azure Machine Learning",
+    "url": "https://learn.microsoft.com/en-us/lifecycle/products/machine-learning-studio-classic",
+    "note": "The lifecycle page links \"Migrate to Azure Machine Learning\". Read on 2026-12-20."
+   },
+   "aliases": null,
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Machine Learning Studio (classic) will retire on August 31, 2024.",
+   "hosts": [
+    "services.azureml.net"
+   ],
+   "requirePath": false,
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
     "hasPage": false
    }
   },

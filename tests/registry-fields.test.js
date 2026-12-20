@@ -14,16 +14,16 @@ const withEntry = (id, change) => {
   return validateRegistry(r, { today: TODAY }).problems.map((p) => `${p.id}: ${p.problem}`).join('\n');
 };
 
-test('the real registry has 28 entries and passes every rule, with one warning', () => {
+test('the real registry has 99 entries and passes every rule, with one warning', () => {
   const { problems, warnings } = validateRegistry(real, { today: TODAY });
   assert.deepEqual(problems, []);
-  assert.equal(real.apis.length, 28);
-  assert.deepEqual(warnings.map((w) => w.id), ['lusha-person-v2']);
+  assert.equal(real.apis.length, 99);
+  assert.deepEqual(warnings.map((w) => w.id), ['lusha-person-v2', 'azure-qna-maker', 'azure-luis', 'azure-anomaly-detector', 'azure-personalizer', 'office-365-connectors-teams']); // announced dates passed, shutdown not confirmed: held off the graveyard
 });
 
 test('every announced shutdown carries its notice facts: official source, what breaks, steps, a replacement', () => {
   const scheduled = real.apis.filter((a) => a.status === 'scheduled');
-  assert.equal(scheduled.length, 8);
+  assert.equal(scheduled.length, 20);
   for (const a of scheduled) {
     assert.equal(a.source.official, true, `${a.id}: official`);
     assert.ok(a.breaks.length >= 1 && a.steps.length >= 2, `${a.id}: breaks and steps`);
@@ -34,8 +34,9 @@ test('every announced shutdown carries its notice facts: official source, what b
 
 test('an entry added with an override says why, and the reason is kept', () => {
   const overridden = real.apis.filter((a) => a.source.override_reason);
-  assert.deepEqual(overridden.map((a) => a.id).sort(), ['newrelic-rest-v2-deployments', 'sheerid-static-tokens']);
-  for (const a of overridden) assert.match(a.source.override_reason, /rendered copy of the page on 2026-12-01/);
+  assert.deepEqual(overridden.map((a) => a.id).sort(), ['fcm-device-groups', 'fcm-instanceid-server-apis', 'google-container-registry', 'google-fusion-tables', 'newrelic-rest-v2-deployments', 'sheerid-static-tokens']);
+  for (const a of overridden) assert.ok(a.source.override_reason.length >= 40, a.id);
+  for (const a of overridden.filter((x) => ['newrelic-rest-v2-deployments', 'sheerid-static-tokens'].includes(x.id))) assert.match(a.source.override_reason, /rendered copy of the page on 2026-12-01/);
 });
 
 test('the new fields are checked', () => {

@@ -1,146 +1,503 @@
 {
- "about": "Notice links checked by scripts/check-notices.mjs (row 5895). live = the notice answered 200 on checked_on; archived = it did not, and the Wayback Machine copy is linked instead.",
- "checked_on": "2026-12-19",
- "notices": {
-  "proxycurl": {
-   "url": "https://nubela.co/blog/goodbye-proxycurl/",
-   "status": 200,
-   "live": true
-  },
-  "clearbit-logo": {
-   "url": "https://clearbit.com/changelog",
-   "status": 200,
-   "live": true
-  },
-  "clearbit-enrichment": {
-   "url": "https://clearbit.com/",
-   "status": 200,
-   "live": true
-  },
-  "bing-search": {
-   "url": "https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement",
-   "status": 200,
-   "live": true
-  },
-  "instagram-basic-display": {
-   "url": "https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api",
-   "status": 200,
-   "live": true
-  },
-  "reversecontact-legacy": {
-   "url": "https://docs.reversecontact.com/changes",
-   "status": 200,
-   "live": true
-  },
-  "reversecontact-activities": {
-   "url": "https://docs.reversecontact.com/changes",
-   "status": 200,
-   "live": true
-  },
-  "dataforseo-pinterest": {
-   "url": "https://dataforseo.com/update/ending-support-pinterest-and-social-media-ap%D1%96",
-   "status": 200,
-   "live": true
-  },
-  "lusha-person-v2": {
-   "url": "https://docs.lusha.com/tutorials/v3-migration-guide",
-   "status": 200,
-   "live": true
-  },
-  "google-custom-search": {
-   "url": "https://developers.google.com/custom-search/v1/overview",
-   "status": 200,
-   "live": true
-  },
-  "google-plus-api": {
-   "url": "https://developers.google.com/+/api-shutdown",
-   "status": 200,
-   "live": true
-  },
-  "x-v11-search": {
-   "url": "https://docs.x.com/changelog",
-   "status": 200,
-   "live": true
-  },
-  "x-v11-statuses-filter": {
-   "url": "https://docs.x.com/changelog",
-   "status": 200,
-   "live": true
-  },
-  "x-v11-legacy-dm": {
-   "url": "https://docs.x.com/changelog",
-   "status": 200,
-   "live": true
-  },
-  "x-v11-help-configuration": {
-   "url": "https://docs.x.com/changelog",
-   "status": 200,
-   "live": true
-  },
-  "instagram-legacy-api": {
-   "url": "https://developers.facebook.com/blog/post/2020/03/10/final-reminder-Instagram-legacy-api-platform-disabled-mar-31/",
-   "status": 200,
-   "live": true
-  },
-  "crunchbase-v3": {
-   "url": "https://data.crunchbase.com/docs/api-release-history",
-   "status": 200,
-   "live": true
-  },
-  "yahoo-boss": {
-   "url": "https://web.archive.org/web/20160914184602/https://developer.yahoo.com/boss/search/",
-   "status": 200,
-   "live": true
-  },
-  "alexa-awis": {
-   "url": "https://www.securityweek.com/impact-alexa-ranking-service-shutdown-cybersecurity-industry",
-   "status": 200,
-   "live": true
-  },
-  "fullcontact-v2-company": {
-   "url": "https://docs.fullcontact.com/docs/v2-company-domain-lookup-migration",
-   "status": 200,
-   "live": true
-  },
-  "linkedin-open-apis": {
-   "url": "https://web.archive.org/web/20150327015224/https://developer.linkedin.com/blog/posts/2015/developer-program-changes",
-   "status": 200,
-   "live": true
-  },
-  "pinterest-v3-v4": {
-   "url": "https://community.pinterest.biz/t/pinterest-api-migration-required-by-june-2023/1374",
-   "status": 200,
-   "live": true
-  },
-  "circleci-graphql-unstable": {
-   "url": "https://circleci.com/changelog/deprecation-of-graphql-unstable-api-january-1st-2027/",
-   "status": 200,
-   "live": true
-  },
-  "bigquery-storage-v1beta1": {
-   "url": "https://docs.cloud.google.com/bigquery/docs/release-notes",
-   "status": 200,
-   "live": true
-  },
-  "shopify-script-tags": {
-   "url": "https://shopify.dev/changelog/posts/online-store-script-tags-deprecation",
-   "status": 200,
-   "live": true
-  },
-  "sheerid-static-tokens": {
-   "url": "https://developer.sheerid.com/migration-guides",
-   "status": 200,
-   "live": true
-  },
-  "newrelic-rest-v2-deployments": {
-   "url": "https://docs.newrelic.com/docs/apm/apm-ui-pages/events/record-deployments/",
-   "status": 200,
-   "live": true
-  },
-  "google-secops-legacy-apis": {
-   "url": "https://docs.cloud.google.com/chronicle/docs/deprecations",
-   "status": 200,
-   "live": true
+  "about": "Notice links checked by scripts/check-notices.mjs (row 5895). live = the notice answered 200 on checked_on; archived = it did not, and the Wayback Machine copy is linked instead.",
+  "checked_on": "2026-12-20",
+  "notices": {
+    "proxycurl": {
+      "url": "https://nubela.co/blog/goodbye-proxycurl/",
+      "status": 200,
+      "live": true
+    },
+    "clearbit-logo": {
+      "url": "https://clearbit.com/changelog",
+      "status": 200,
+      "live": true
+    },
+    "clearbit-enrichment": {
+      "url": "https://clearbit.com/",
+      "status": 200,
+      "live": true
+    },
+    "bing-search": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement",
+      "status": 200,
+      "live": true
+    },
+    "instagram-basic-display": {
+      "url": "https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api",
+      "status": 200,
+      "live": true
+    },
+    "reversecontact-legacy": {
+      "url": "https://docs.reversecontact.com/changes",
+      "status": 200,
+      "live": true
+    },
+    "reversecontact-activities": {
+      "url": "https://docs.reversecontact.com/changes",
+      "status": 200,
+      "live": true
+    },
+    "dataforseo-pinterest": {
+      "url": "https://dataforseo.com/update/ending-support-pinterest-and-social-media-ap%D1%96",
+      "status": 200,
+      "live": true
+    },
+    "lusha-person-v2": {
+      "url": "https://docs.lusha.com/tutorials/v3-migration-guide",
+      "status": 200,
+      "live": true
+    },
+    "google-custom-search": {
+      "url": "https://developers.google.com/custom-search/v1/overview",
+      "status": 200,
+      "live": true
+    },
+    "google-plus-api": {
+      "url": "https://developers.google.com/+/api-shutdown",
+      "status": 200,
+      "live": true
+    },
+    "x-v11-search": {
+      "url": "https://docs.x.com/changelog",
+      "status": 200,
+      "live": true
+    },
+    "x-v11-statuses-filter": {
+      "url": "https://docs.x.com/changelog",
+      "status": 200,
+      "live": true
+    },
+    "x-v11-legacy-dm": {
+      "url": "https://docs.x.com/changelog",
+      "status": 200,
+      "live": true
+    },
+    "x-v11-help-configuration": {
+      "url": "https://docs.x.com/changelog",
+      "status": 200,
+      "live": true
+    },
+    "instagram-legacy-api": {
+      "url": "https://developers.facebook.com/blog/post/2020/03/10/final-reminder-Instagram-legacy-api-platform-disabled-mar-31/",
+      "status": 200,
+      "live": true
+    },
+    "crunchbase-v3": {
+      "url": "https://data.crunchbase.com/docs/api-release-history",
+      "status": 200,
+      "live": true
+    },
+    "yahoo-boss": {
+      "url": "https://web.archive.org/web/20160914184602/https://developer.yahoo.com/boss/search/",
+      "status": 200,
+      "live": true,
+      "kept_from": "2026-12-19"
+    },
+    "alexa-awis": {
+      "url": "https://www.securityweek.com/impact-alexa-ranking-service-shutdown-cybersecurity-industry",
+      "status": 200,
+      "live": true
+    },
+    "fullcontact-v2-company": {
+      "url": "https://docs.fullcontact.com/docs/v2-company-domain-lookup-migration",
+      "status": 200,
+      "live": true
+    },
+    "linkedin-open-apis": {
+      "url": "https://web.archive.org/web/20150327015224/https://developer.linkedin.com/blog/posts/2015/developer-program-changes",
+      "status": 200,
+      "live": true,
+      "kept_from": "2026-12-19"
+    },
+    "pinterest-v3-v4": {
+      "url": "https://community.pinterest.biz/t/pinterest-api-migration-required-by-june-2023/1374",
+      "status": 200,
+      "live": true
+    },
+    "circleci-graphql-unstable": {
+      "url": "https://circleci.com/changelog/deprecation-of-graphql-unstable-api-january-1st-2027/",
+      "status": 200,
+      "live": true
+    },
+    "bigquery-storage-v1beta1": {
+      "url": "https://docs.cloud.google.com/bigquery/docs/release-notes",
+      "status": 200,
+      "live": true
+    },
+    "shopify-script-tags": {
+      "url": "https://shopify.dev/changelog/posts/online-store-script-tags-deprecation",
+      "status": 200,
+      "live": true
+    },
+    "sheerid-static-tokens": {
+      "url": "https://developer.sheerid.com/migration-guides",
+      "status": 200,
+      "live": true
+    },
+    "newrelic-rest-v2-deployments": {
+      "url": "https://docs.newrelic.com/docs/apm/apm-ui-pages/events/record-deployments/",
+      "status": 200,
+      "live": true
+    },
+    "google-secops-legacy-apis": {
+      "url": "https://docs.cloud.google.com/chronicle/docs/deprecations",
+      "status": 200,
+      "live": true
+    },
+    "slack-files-upload": {
+      "url": "https://docs.slack.dev/changelog/2024-04-a-better-way-to-upload-files-is-here-to-stay/",
+      "status": 200,
+      "live": true
+    },
+    "slack-legacy-conversations": {
+      "url": "https://docs.slack.dev/changelog/2020-01-deprecating-antecedents-to-the-conversations-api/",
+      "status": 200,
+      "live": true
+    },
+    "github-oauth-authorizations-api": {
+      "url": "https://developer.github.com/changes/2020-02-14-deprecating-oauth-auth-endpoint/",
+      "status": 200,
+      "live": true
+    },
+    "github-projects-classic-rest": {
+      "url": "https://github.blog/changelog/2024-05-23-sunset-notice-projects-classic/",
+      "status": 200,
+      "live": true
+    },
+    "bitbucket-api-v1": {
+      "url": "https://developer.atlassian.com/cloud/bitbucket/deprecation-notice-v1-apis/",
+      "status": 200,
+      "live": true
+    },
+    "google-cloud-debugger": {
+      "url": "https://docs.cloud.google.com/stackdriver/docs/deprecations/debugger-deprecation",
+      "status": 200,
+      "live": true
+    },
+    "google-contacts-api": {
+      "url": "https://developers.google.com/people/contacts-api-migration?hl=en",
+      "status": 200,
+      "live": true
+    },
+    "google-adwords-api": {
+      "url": "https://ads-developers.googleblog.com/2021/04/upgrade-to-google-ads-api-from-adwords.html",
+      "status": 200,
+      "live": true
+    },
+    "ua-reporting-api": {
+      "url": "https://developers.google.com/analytics/legacy/universal-analytics?hl=en",
+      "status": 200,
+      "live": true
+    },
+    "google-fusion-tables": {
+      "url": "https://support.google.com/fusiontables/answer/9551050",
+      "status": 200,
+      "live": true
+    },
+    "google-sheets-api-v3": {
+      "url": "https://developers.google.com/workspace/sheets/api/guides/migration?hl=en",
+      "status": 200,
+      "live": true
+    },
+    "mozilla-location-service": {
+      "url": "https://github.com/mozilla/ichnaea/issues/2065",
+      "status": 200,
+      "live": true
+    },
+    "outlook-rest-api-v2": {
+      "url": "https://devblogs.microsoft.com/microsoft365dev/outlook-rest-api-v2-0-and-beta-endpoints-decommissioning-update/",
+      "status": 200,
+      "live": true
+    },
+    "azure-ad-graph": {
+      "url": "https://learn.microsoft.com/en-us/graph/migrate-azure-ad-graph-overview",
+      "status": 200,
+      "live": true
+    },
+    "adal": {
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/msal-migration",
+      "status": 200,
+      "live": true
+    },
+    "aws-sdk-js-v2": {
+      "url": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-javascript-v2/",
+      "status": 200,
+      "live": true
+    },
+    "aws-sdk-java-v1": {
+      "url": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-java-v1-x-on-december-31-2025/",
+      "status": 200,
+      "live": true
+    },
+    "firebase-dynamic-links": {
+      "url": "https://firebase.google.com/support/dynamic-links-faq?hl=en",
+      "status": 200,
+      "live": true
+    },
+    "azure-media-services": {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/azure/media-services/latest/azure-media-services-retirement",
+      "status": 200,
+      "live": true
+    },
+    "microsoft-translator-v2": {
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/translator/text-translation/how-to/migrate-to-v3",
+      "status": 200,
+      "live": true
+    },
+    "skype-for-business-online": {
+      "url": "https://learn.microsoft.com/en-us/microsoftteams/skype-for-business-online-retirement",
+      "status": 200,
+      "live": true
+    },
+    "google-conversational-actions": {
+      "url": "https://developers.google.com/assistant/ca-sunset?hl=en",
+      "status": 200,
+      "live": true
+    },
+    "google-photos-library-scopes": {
+      "url": "https://developers.google.com/photos/support/updates?hl=en",
+      "status": 200,
+      "live": true
+    },
+    "azure-qna-maker": {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/qnamaker/overview/overview",
+      "status": 200,
+      "live": true
+    },
+    "azure-luis": {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/luis/what-is-luis",
+      "status": 200,
+      "live": true
+    },
+    "azure-content-moderator": {
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-moderator/overview",
+      "status": 200,
+      "live": true
+    },
+    "azure-anomaly-detector": {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/anomaly-detector/overview",
+      "status": 200,
+      "live": true
+    },
+    "azure-personalizer": {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/personalizer/what-is-personalizer",
+      "status": 200,
+      "live": true
+    },
+    "azure-metrics-advisor": {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/metrics-advisor/overview",
+      "status": 200,
+      "live": true
+    },
+    "google-signin-javascript": {
+      "url": "https://developers.google.com/identity/sign-in/web/deprecation-and-sunset?hl=en",
+      "status": 200,
+      "live": true
+    },
+    "office-365-connectors-teams": {
+      "url": "https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/",
+      "status": 200,
+      "live": true
+    },
+    "ua-measurement-protocol": {
+      "url": "https://developers.google.com/analytics/legacy/universal-analytics?hl=en",
+      "status": 200,
+      "live": true
+    },
+    "gh-actions-artifact-v3": {
+      "url": "https://github.blog/changelog/2024-04-16-deprecation-notice-v3-of-the-artifact-actions/",
+      "status": 200,
+      "live": true
+    },
+    "gh-actions-cache-v1-v2": {
+      "url": "https://github.blog/changelog/2024-12-05-notice-of-upcoming-releases-and-breaking-changes-for-github-actions/",
+      "status": 200,
+      "live": true
+    },
+    "gh-actions-ubuntu-20-04": {
+      "url": "https://github.blog/changelog/2025-01-15-github-actions-ubuntu-20-runner-image-brownout-dates-and-other-breaking-changes/",
+      "status": 200,
+      "live": true
+    },
+    "gh-actions-node16": {
+      "url": "https://github.blog/changelog/2024-09-25-end-of-life-for-actions-node16/",
+      "status": 200,
+      "live": true
+    },
+    "visual-studio-app-center": {
+      "url": "https://learn.microsoft.com/en-us/appcenter/retirement",
+      "status": 200,
+      "live": true
+    },
+    "azure-maps-render-v1": {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-maps/migrate-render-v1-api",
+      "status": 200,
+      "live": true
+    },
+    "azure-monitor-data-collector-api": {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/azure/azure-monitor/logs/data-collector-api",
+      "status": 200,
+      "live": true
+    },
+    "facebook-graph-api-v20-and-older": {
+      "url": "https://developers.facebook.com/docs/graph-api/changelog/versions/?locale=en_US",
+      "status": 200,
+      "live": true
+    },
+    "facebook-graph-api-v21": {
+      "url": "https://developers.facebook.com/docs/graph-api/changelog/versions/?locale=en_US",
+      "status": 200,
+      "live": true
+    },
+    "facebook-graph-api-v22": {
+      "url": "https://developers.facebook.com/docs/graph-api/changelog/versions/?locale=en_US",
+      "status": 200,
+      "live": true
+    },
+    "gh-actions-windows-2019": {
+      "url": "https://github.blog/changelog/2025-04-15-upcoming-breaking-changes-and-releases-for-github-actions/",
+      "status": 200,
+      "live": true
+    },
+    "gh-actions-macos-13": {
+      "url": "https://github.blog/changelog/2025-07-11-upcoming-changes-to-macos-hosted-runners-macos-latest-migration-and-xcode-support-policy-updates/",
+      "status": 200,
+      "live": true
+    },
+    "gh-actions-macos-12": {
+      "url": "https://github.blog/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/",
+      "status": 200,
+      "live": true
+    },
+    "gh-actions-macos-11": {
+      "url": "https://github.blog/changelog/2024-05-20-actions-upcoming-changes-to-github-hosted-macos-runners/",
+      "status": 200,
+      "live": true
+    },
+    "dataplex-attribute-store": {
+      "url": "https://docs.cloud.google.com/knowledge-catalog/docs/deprecations",
+      "status": 200,
+      "live": true
+    },
+    "fcm-instanceid-server-apis": {
+      "url": "https://firebase.google.com/docs/cloud-messaging/troubleshooting?hl=en",
+      "status": 200,
+      "live": true
+    },
+    "fcm-device-groups": {
+      "url": "https://firebase.google.com/docs/cloud-messaging/migrate-off-device-groups?hl=en",
+      "status": 200,
+      "live": true
+    },
+    "google-container-registry": {
+      "url": "https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/container-registry?hl=en",
+      "status": 200,
+      "live": true
+    },
+    "azure-data-lake-storage-gen1": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+      "status": 200,
+      "live": true
+    },
+    "azure-kinect-sdk": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+      "status": 200,
+      "live": true
+    },
+    "azure-object-anchors": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+      "status": 200,
+      "live": true
+    },
+    "azure-spatial-anchors": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+      "status": 200,
+      "live": true
+    },
+    "azure-storage-php-sdk": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+      "status": 200,
+      "live": true
+    },
+    "azure-time-series-insights": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+      "status": 200,
+      "live": true
+    },
+    "azure-maps-data-api": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+      "status": 200,
+      "live": true
+    },
+    "azure-consumption-api-legacy": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+      "status": 200,
+      "live": true
+    },
+    "opencensus-ext-azure": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+      "status": 200,
+      "live": true
+    },
+    "azure-storage-track1-sdks": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024",
+      "status": 200,
+      "live": true
+    },
+    "azure-remote-rendering": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2025",
+      "status": 200,
+      "live": true
+    },
+    "app-insights-ikey-global-ingestion": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2025",
+      "status": 200,
+      "live": true
+    },
+    "azure-maps-creator-feature-state": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2025",
+      "status": 200,
+      "live": true
+    },
+    "log-analytics-legacy-alert-api": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2025",
+      "status": 200,
+      "live": true
+    },
+    "azure-speech-to-text-v3-0": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2026",
+      "status": 200,
+      "live": true
+    },
+    "azure-form-recognizer-v2-0": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2026",
+      "status": 200,
+      "live": true
+    },
+    "azure-computer-vision-v1-v3-1": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2026",
+      "status": 200,
+      "live": true
+    },
+    "azure-maps-web-sdk-v1": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2026",
+      "status": 200,
+      "live": true
+    },
+    "app-insights-query-api-keys": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2026",
+      "status": 200,
+      "live": true
+    },
+    "azure-tts-long-audio-api": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2027",
+      "status": 200,
+      "live": true
+    },
+    "azure-ml-studio-classic": {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/products/machine-learning-studio-classic",
+      "status": 200,
+      "live": true
+    }
   }
- }
 }

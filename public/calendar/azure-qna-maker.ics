@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:QnA Maker shutdown
+BEGIN:VEVENT
+UID:azure-qna-maker@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20251031
+DTEND;VALUE=DATE:20251101
+SUMMARY:QnA Maker shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
+ sions/azure/ai-services/qnamaker/overview/overview (read 2026-12-20)\nRepl
+ acement: custom question answering (Azure AI Language)\, https://learn.mic
+ rosoft.com/en-us/previous-versions/azure/ai-services/qnamaker/overview/ove
+ rview\nDetails: https://watch.scriptsold.com/calendar/azure-qna-maker/
+URL:https://watch.scriptsold.com/calendar/azure-qna-maker/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:QnA Maker shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

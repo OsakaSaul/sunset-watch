@@ -130,7 +130,9 @@ test('home page: one line, the counts from the data, the search-or-paste field, 
     if (a.date) assert.ok(row.includes(`<time class="d" datetime="${a.date}">${a.date}</time>`), `${a.id}: date`);
     assert.ok(!row.includes('<a '), `${a.id}: no per-row links (Details and Source are in More)`);
   }
-  assert.match(html, /recorded for 2 services only: Proxycurl, Clearbit Enrichment\./);
+  const withPkg = reg.apis.filter((a) => a.packages).map((a) => a.name);
+  assert.equal(withPkg.length, 9);
+  assert.ok(html.includes(`recorded for 9 services only: ${withPkg.join(', ')}.`.replace(/&/g, '&amp;')));
   assert.match(html, /<p id="q-result" class="q-result" aria-live="polite" tabindex="-1">/);
   for (const gone of ['Where should the alerts go?', 'Already watching?', 'How it works', 'What is watched']) assert.ok(!html.includes(gone), `removed: ${gone}`);
 });

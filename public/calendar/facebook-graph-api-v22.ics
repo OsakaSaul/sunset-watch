@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Facebook Graph API v22.0 endpoints shutdown
+BEGIN:VEVENT
+UID:facebook-graph-api-v22@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270520
+DTEND;VALUE=DATE:20270521
+SUMMARY:Facebook Graph API v22.0 endpoints shuts down
+DESCRIPTION:Official notice: https://developers.facebook.com/docs/graph-api
+ /changelog/versions/?locale=en_US (read 2026-12-20)\nReplacement: a curren
+ t Graph API version (v26.0 is the newest listed)\, https://developers.face
+ book.com/docs/graph-api/changelog/versions/?locale=en_US\nDetails: https:/
+ /watch.scriptsold.com/calendar/facebook-graph-api-v22/
+URL:https://watch.scriptsold.com/calendar/facebook-graph-api-v22/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Facebook Graph API v22.0 endpoints shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

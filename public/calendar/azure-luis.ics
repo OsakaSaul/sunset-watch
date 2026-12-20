@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Language Understanding (LUIS) shutdown
+BEGIN:VEVENT
+UID:azure-luis@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20260331
+DTEND;VALUE=DATE:20260401
+SUMMARY:Language Understanding (LUIS) shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
+ sions/azure/ai-services/luis/what-is-luis (read 2026-12-20)\nReplacement: 
+ conversational language understanding (CLU)\, https://learn.microsoft.com/
+ en-us/previous-versions/azure/ai-services/luis/what-is-luis\nDetails: http
+ s://watch.scriptsold.com/calendar/azure-luis/
+URL:https://watch.scriptsold.com/calendar/azure-luis/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Language Understanding (LUIS) shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -921,6 +921,903 @@
     "effort_why": "the vendor's own next version; its guide maps the old calls",
     "checked": null
    }
+  ],
+  "slack-files-upload": [
+   {
+    "kind": "successor",
+    "name": "files.getUploadURLExternal and files.completeUploadExternal",
+    "url": "https://docs.slack.dev/changelog/2024-04-a-better-way-to-upload-files-is-here-to-stay/",
+    "covers": "Slack's notice names these two methods as the way to upload files. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "slack-legacy-conversations": [
+   {
+    "kind": "successor",
+    "name": "Conversations API (conversations.*)",
+    "url": "https://docs.slack.dev/changelog/2020-01-deprecating-antecedents-to-the-conversations-api/",
+    "covers": "Slack's notice names the Conversations API methods as the replacement. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "github-oauth-authorizations-api": [
+   {
+    "kind": "successor",
+    "name": "OAuth web application flow",
+    "url": "https://developer.github.com/changes/2020-02-14-deprecating-oauth-auth-endpoint/",
+    "covers": "GitHub's notice recommends the web application flow to generate access tokens. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "github-projects-classic-rest": [
+   {
+    "kind": "successor",
+    "name": "Projects (the new Projects, GraphQL API)",
+    "url": "https://github.blog/changelog/2024-05-23-sunset-notice-projects-classic/",
+    "covers": "GitHub names the new Projects, built on GitHub Issues, as the place to migrate classic projects. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "bitbucket-api-v1": [
+   {
+    "kind": "successor",
+    "name": "Bitbucket Cloud REST API 2.0",
+    "url": "https://developer.atlassian.com/cloud/bitbucket/deprecation-notice-v1-apis/",
+    "covers": "The notice points 1.0 users to the 2.0 API. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "google-cloud-debugger": [
+   {
+    "kind": "successor",
+    "name": "Snapshot Debugger (open source, archived)",
+    "url": "https://docs.cloud.google.com/stackdriver/docs/deprecations/debugger-deprecation",
+    "covers": "Google names the open-source Snapshot Debugger; it was archived on 7 September 2023 and gets no fixes. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "google-contacts-api": [
+   {
+    "kind": "successor",
+    "name": "Google People API",
+    "url": "https://developers.google.com/people/contacts-api-migration?hl=en",
+    "covers": "Google's migration guide names the People API. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "google-adwords-api": [
+   {
+    "kind": "successor",
+    "name": "Google Ads API",
+    "url": "https://ads-developers.googleblog.com/2021/04/upgrade-to-google-ads-api-from-adwords.html",
+    "covers": "Google's notice tells AdWords API developers to upgrade to the Google Ads API. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "ua-reporting-api": [
+   {
+    "kind": "successor",
+    "name": "Google Analytics Data API (GA4)",
+    "url": "https://developers.google.com/analytics/legacy/universal-analytics",
+    "covers": "Google directs Universal Analytics users to Google Analytics 4. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "google-fusion-tables": [
+   {
+    "kind": "successor",
+    "name": "BigQuery",
+    "url": "https://support.google.com/fusiontables/answer/9551050",
+    "covers": "Google lists BigQuery, Cloud SQL, Maps Platform and Data Studio as alternatives. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "google-sheets-api-v3": [
+   {
+    "kind": "successor",
+    "name": "Google Sheets API v4",
+    "url": "https://developers.google.com/workspace/sheets/api/guides/migration?hl=en",
+    "covers": "Google's guide migrates v3 apps to the Sheets API v4. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "mozilla-location-service": [],
+  "outlook-rest-api-v2": [
+   {
+    "kind": "successor",
+    "name": "Microsoft Graph",
+    "url": "https://devblogs.microsoft.com/microsoft365dev/outlook-rest-api-v2-0-and-beta-endpoints-decommissioning-update/",
+    "covers": "Microsoft's notice tells Outlook REST users to move to Microsoft Graph. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-ad-graph": [
+   {
+    "kind": "successor",
+    "name": "Microsoft Graph",
+    "url": "https://learn.microsoft.com/en-us/graph/migrate-azure-ad-graph-overview",
+    "covers": "Microsoft's migration guide moves Azure AD Graph apps to Microsoft Graph. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "adal": [
+   {
+    "kind": "successor",
+    "name": "Microsoft Authentication Library (MSAL)",
+    "url": "https://learn.microsoft.com/en-us/entra/identity-platform/msal-migration",
+    "covers": "Microsoft tells ADAL users to migrate to MSAL. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "aws-sdk-js-v2": [
+   {
+    "kind": "successor",
+    "name": "AWS SDK for JavaScript v3",
+    "url": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-javascript-v2/",
+    "covers": "AWS's notice moves v2 users to the v3 SDK. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "aws-sdk-java-v1": [
+   {
+    "kind": "successor",
+    "name": "AWS SDK for Java 2.x",
+    "url": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-java-v1-x-on-december-31-2025/",
+    "covers": "AWS's notice moves v1.x users to the 2.x SDK. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "firebase-dynamic-links": [
+   {
+    "kind": "successor",
+    "name": "App Links and Universal Links",
+    "url": "https://firebase.google.com/support/dynamic-links-faq?hl=en",
+    "covers": "The Firebase FAQ links a guide to migrate to App Links and Universal Links. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-media-services": [],
+  "microsoft-translator-v2": [
+   {
+    "kind": "successor",
+    "name": "Translator V3",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/translator/text-translation/how-to/migrate-to-v3",
+    "covers": "Microsoft's guide migrates V2 calls to V3 at api.cognitive.microsofttranslator.com. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "skype-for-business-online": [
+   {
+    "kind": "successor",
+    "name": "Microsoft Teams",
+    "url": "https://learn.microsoft.com/en-us/microsoftteams/skype-for-business-online-retirement",
+    "covers": "The notice says customers were given notice to upgrade to Microsoft Teams. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "google-conversational-actions": [],
+  "google-photos-library-scopes": [
+   {
+    "kind": "successor",
+    "name": "Google Photos Picker API",
+    "url": "https://developers.google.com/photos/support/updates?hl=en",
+    "covers": "The update page lists the Picker API for apps that let users pick photos from their library. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-qna-maker": [
+   {
+    "kind": "successor",
+    "name": "custom question answering (Azure AI Language)",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/qnamaker/overview/overview",
+    "covers": "Microsoft names custom question answering as the migration target. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-luis": [
+   {
+    "kind": "successor",
+    "name": "conversational language understanding (CLU)",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/luis/what-is-luis",
+    "covers": "Microsoft provides a LUIS to CLU migration path. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-content-moderator": [
+   {
+    "kind": "successor",
+    "name": "Azure AI Content Safety",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-moderator/overview",
+    "covers": "Microsoft says Content Safety replaces Content Moderator. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-anomaly-detector": [
+   {
+    "kind": "successor",
+    "name": "Microsoft Fabric or the open-source anomaly-detector",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/anomaly-detector/overview",
+    "covers": "Microsoft names Fabric and the open-source project as the ways forward. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-personalizer": [
+   {
+    "kind": "successor",
+    "name": "microsoft/learning-loop (open source)",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/personalizer/what-is-personalizer",
+    "covers": "Microsoft points owners to the open-source learning-loop project. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-metrics-advisor": [
+   {
+    "kind": "successor",
+    "name": "Azure Monitor",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/metrics-advisor/overview",
+    "covers": "The notice lists Azure Monitor first among its alternatives. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "google-signin-javascript": [
+   {
+    "kind": "successor",
+    "name": "Google Identity Services",
+    "url": "https://developers.google.com/identity/sign-in/web/deprecation-and-sunset?hl=en",
+    "covers": "Google moves Sign-In users to Google Identity Services. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "office-365-connectors-teams": [
+   {
+    "kind": "successor",
+    "name": "Workflows webhooks (Power Automate)",
+    "url": "https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/",
+    "covers": "Microsoft tells connector users to move to Workflows webhooks. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "ua-measurement-protocol": [
+   {
+    "kind": "successor",
+    "name": "Google Analytics 4 Measurement Protocol",
+    "url": "https://developers.google.com/analytics/legacy/universal-analytics",
+    "covers": "Google directs Universal Analytics users to Google Analytics 4. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "gh-actions-artifact-v3": [
+   {
+    "kind": "successor",
+    "name": "actions/upload-artifact@v4 and actions/download-artifact@v4",
+    "url": "https://github.blog/changelog/2024-04-16-deprecation-notice-v3-of-the-artifact-actions/",
+    "covers": "GitHub tells customers to update workflows to v4 of the artifact actions. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "gh-actions-cache-v1-v2": [
+   {
+    "kind": "successor",
+    "name": "actions/cache@v4",
+    "url": "https://github.blog/changelog/2024-12-05-notice-of-upcoming-releases-and-breaking-changes-for-github-actions/",
+    "covers": "The notice moves workflows to the current actions/cache release. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "gh-actions-ubuntu-20-04": [
+   {
+    "kind": "successor",
+    "name": "ubuntu-22.04 or ubuntu-24.04 runners",
+    "url": "https://github.blog/changelog/2025-01-15-github-actions-ubuntu-20-runner-image-brownout-dates-and-other-breaking-changes/",
+    "covers": "GitHub recommends updating workflows to ubuntu-22.04 or ubuntu-24.04. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "gh-actions-node16": [
+   {
+    "kind": "successor",
+    "name": "Node20 actions (using: node20)",
+    "url": "https://github.blog/changelog/2024-09-25-end-of-life-for-actions-node16/",
+    "covers": "GitHub defaults actions to Node20. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "visual-studio-app-center": [
+   {
+    "kind": "successor",
+    "name": "Azure Monitor Mobile Analytics",
+    "url": "https://learn.microsoft.com/en-us/appcenter/retirement",
+    "covers": "The 15 April 2026 update on the retirement page names Azure Monitor Mobile Analytics as the migration path. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-maps-render-v1": [
+   {
+    "kind": "successor",
+    "name": "Azure Maps Render v2",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-maps/migrate-render-v1-api",
+    "covers": "Microsoft's migration guide moves Render v1 calls to Render v2. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-monitor-data-collector-api": [
+   {
+    "kind": "successor",
+    "name": "Logs Ingestion API",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/azure-monitor/logs/data-collector-api",
+    "covers": "The notice says to migrate to the Logs ingestion API. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "facebook-graph-api-v20-and-older": [
+   {
+    "kind": "successor",
+    "name": "a current Graph API version (v26.0 is the newest listed)",
+    "url": "https://developers.facebook.com/docs/graph-api/changelog/versions/?locale=en_US",
+    "covers": "The versions table lists the versions still available and their end dates. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "facebook-graph-api-v21": [
+   {
+    "kind": "successor",
+    "name": "a current Graph API version (v26.0 is the newest listed)",
+    "url": "https://developers.facebook.com/docs/graph-api/changelog/versions/?locale=en_US",
+    "covers": "The table shows which versions remain available, and until when. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "facebook-graph-api-v22": [
+   {
+    "kind": "successor",
+    "name": "a current Graph API version (v26.0 is the newest listed)",
+    "url": "https://developers.facebook.com/docs/graph-api/changelog/versions/?locale=en_US",
+    "covers": "Pick a version from the same table with a later end date. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "gh-actions-windows-2019": [
+   {
+    "kind": "successor",
+    "name": "windows-2022 or windows-2025 runners",
+    "url": "https://github.blog/changelog/2025-04-15-upcoming-breaking-changes-and-releases-for-github-actions/",
+    "covers": "GitHub recommends updating workflows to windows-2022 or windows-2025. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "gh-actions-macos-13": [
+   {
+    "kind": "successor",
+    "name": "macos-14 or macos-15 runners",
+    "url": "https://github.blog/changelog/2025-07-11-upcoming-changes-to-macos-hosted-runners-macos-latest-migration-and-xcode-support-policy-updates/",
+    "covers": "GitHub recommends updating workflows to macos-14 or macos-15. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "gh-actions-macos-12": [
+   {
+    "kind": "successor",
+    "name": "a current macOS runner (macos-14 or later)",
+    "url": "https://github.blog/changelog/2024-08-19-notice-of-upcoming-deprecations-and-breaking-changes-in-github-actions-runners/",
+    "covers": "The notice retires macos-12 to make room for macOS 15. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "gh-actions-macos-11": [
+   {
+    "kind": "successor",
+    "name": "macos-14 or macos-latest",
+    "url": "https://github.blog/changelog/2024-05-20-actions-upcoming-changes-to-github-hosted-macos-runners/",
+    "covers": "GitHub recommended macos-14, macos-13, macos-12 or macos-latest; of those, only macos-14 and macos-latest still run. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "dataplex-attribute-store": [],
+  "fcm-instanceid-server-apis": [
+   {
+    "kind": "successor",
+    "name": "FCM HTTP v1 API and topic messaging",
+    "url": "https://firebase.google.com/docs/cloud-messaging/troubleshooting?hl=en",
+    "covers": "The FCM troubleshooting page lists the deprecated APIs and the date. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "fcm-device-groups": [
+   {
+    "kind": "successor",
+    "name": "FCM HTTP v1 send to each token, or topics",
+    "url": "https://firebase.google.com/docs/cloud-messaging/migrate-off-device-groups?hl=en",
+    "covers": "Google gives a step-by-step guide to leaving device groups. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "google-container-registry": [
+   {
+    "kind": "successor",
+    "name": "Artifact Registry",
+    "url": "https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/container-registry?hl=en",
+    "covers": "Google moves Container Registry users to Artifact Registry. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-data-lake-storage-gen1": [
+   {
+    "kind": "successor",
+    "name": "Azure Data Lake Storage Gen2",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/storage/blobs/data-lake-storage-migrate-gen1-to-gen2-azure-portal",
+    "covers": "Microsoft's guide migrates Gen1 accounts to Gen2. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-kinect-sdk": [],
+  "azure-object-anchors": [],
+  "azure-spatial-anchors": [],
+  "azure-storage-php-sdk": [],
+  "azure-time-series-insights": [
+   {
+    "kind": "successor",
+    "name": "Real-Time Intelligence in Microsoft Fabric",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/time-series-insights/migration-to-fabric",
+    "covers": "Microsoft's guide migrates Time Series Insights to Fabric. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-maps-data-api": [],
+  "azure-consumption-api-legacy": [
+   {
+    "kind": "successor",
+    "name": "Microsoft Cost Management APIs",
+    "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/automate/migrate-ea-reporting-arm-apis-overview",
+    "covers": "Microsoft's overview migrates Enterprise Reporting calls to Cost Management APIs. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "opencensus-ext-azure": [
+   {
+    "kind": "successor",
+    "name": "Azure Monitor OpenTelemetry Distro",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/migrate-to-opentelemetry",
+    "covers": "Microsoft's guide migrates classic SDKs, OpenCensus included, to OpenTelemetry. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-storage-track1-sdks": [],
+  "azure-remote-rendering": [],
+  "app-insights-ikey-global-ingestion": [
+   {
+    "kind": "successor",
+    "name": "Connection strings with regional ingestion endpoints",
+    "url": "https://learn.microsoft.com/en-us/previous-versions/azure/azure-monitor/app/migrate-from-instrumentation-keys-to-connection-strings",
+    "covers": "Microsoft's guide moves instrumentation keys to connection strings. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-maps-creator-feature-state": [],
+  "log-analytics-legacy-alert-api": [
+   {
+    "kind": "successor",
+    "name": "Scheduled Query Rules API",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-log-api-switch",
+    "covers": "Microsoft's guide upgrades legacy rules to the scheduled query rules API. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-speech-to-text-v3-0": [
+   {
+    "kind": "successor",
+    "name": "Speech to text REST API v3.1 or later",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/migrate-v3-0-to-v3-1",
+    "covers": "Microsoft's guide moves v3.0 calls to v3.1. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-form-recognizer-v2-0": [
+   {
+    "kind": "successor",
+    "name": "Document Intelligence v4.0",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/versioning/migration-guide-overview?view=doc-intel-4.0.0",
+    "covers": "Microsoft's migration guide moves older versions to v4.0. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-computer-vision-v1-v3-1": [
+   {
+    "kind": "successor",
+    "name": "Azure AI Vision Image Analysis",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+    "covers": "Microsoft's current Image Analysis docs cover the supported API versions. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-maps-web-sdk-v1": [
+   {
+    "kind": "successor",
+    "name": "Azure Maps Web SDK v3",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-maps/web-sdk-migration-guide",
+    "covers": "Microsoft's guide migrates map control v1 and v2.0.x to v3. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "app-insights-query-api-keys": [
+   {
+    "kind": "successor",
+    "name": "Microsoft Entra ID authentication for the query API",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/api/access-api",
+    "covers": "Microsoft's API access page describes Entra ID authentication. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-tts-long-audio-api": [
+   {
+    "kind": "successor",
+    "name": "Batch synthesis API",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/migrate-to-batch-synthesis",
+    "covers": "Microsoft's guide moves Long Audio API users to batch synthesis. Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
+  ],
+  "azure-ml-studio-classic": [
+   {
+    "kind": "successor",
+    "name": "Azure Machine Learning",
+    "url": "https://learn.microsoft.com/en-us/lifecycle/products/machine-learning-studio-classic",
+    "covers": "The lifecycle page links \"Migrate to Azure Machine Learning\". Read on 2026-12-20.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null
+   }
   ]
  }
 }

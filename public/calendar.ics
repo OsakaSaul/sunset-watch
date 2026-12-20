@@ -5,6 +5,106 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 X-WR-CALNAME:API shutdown dates
 BEGIN:VEVENT
+UID:azure-qna-maker@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20251031
+DTEND;VALUE=DATE:20251101
+SUMMARY:QnA Maker shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
+ sions/azure/ai-services/qnamaker/overview/overview (read 2026-12-20)\nRepl
+ acement: custom question answering (Azure AI Language)\, https://learn.mic
+ rosoft.com/en-us/previous-versions/azure/ai-services/qnamaker/overview/ove
+ rview\nDetails: https://watch.scriptsold.com/calendar/azure-qna-maker/
+URL:https://watch.scriptsold.com/calendar/azure-qna-maker/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:QnA Maker shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:azure-luis@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20260331
+DTEND;VALUE=DATE:20260401
+SUMMARY:Language Understanding (LUIS) shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
+ sions/azure/ai-services/luis/what-is-luis (read 2026-12-20)\nReplacement: 
+ conversational language understanding (CLU)\, https://learn.microsoft.com/
+ en-us/previous-versions/azure/ai-services/luis/what-is-luis\nDetails: http
+ s://watch.scriptsold.com/calendar/azure-luis/
+URL:https://watch.scriptsold.com/calendar/azure-luis/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Language Understanding (LUIS) shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:office-365-connectors-teams@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20260522
+DTEND;VALUE=DATE:20260523
+SUMMARY:Office 365 Connectors in Microsoft Teams (incoming webhooks) shuts 
+ down
+DESCRIPTION:Official notice: https://devblogs.microsoft.com/microsoft365dev
+ /retirement-of-office-365-connectors-within-microsoft-teams/ (read 2026-12
+ -20)\nReplacement: Workflows webhooks (Power Automate)\, https://devblogs.
+ microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-m
+ icrosoft-teams/\nDetails: https://watch.scriptsold.com/calendar/office-365
+ -connectors-teams/
+URL:https://watch.scriptsold.com/calendar/office-365-connectors-teams/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Office 365 Connectors in Microsoft Teams (incoming webhooks) sh
+ uts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:azure-personalizer@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20260825
+DTEND;VALUE=DATE:20260826
+SUMMARY:Azure AI Personalizer shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
+ sions/azure/ai-services/personalizer/what-is-personalizer (read 2026-12-20
+ )\nReplacement: microsoft/learning-loop (open source)\, https://learn.micr
+ osoft.com/en-us/previous-versions/azure/ai-services/personalizer/what-is-p
+ ersonalizer\nDetails: https://watch.scriptsold.com/calendar/azure-personal
+ izer/
+URL:https://watch.scriptsold.com/calendar/azure-personalizer/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Azure AI Personalizer shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:azure-anomaly-detector@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20261001
+DTEND;VALUE=DATE:20261002
+SUMMARY:Azure AI Anomaly Detector shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
+ sions/azure/ai-services/anomaly-detector/overview (read 2026-12-20)\nRepla
+ cement: Microsoft Fabric or the open-source anomaly-detector\, https://lea
+ rn.microsoft.com/en-us/previous-versions/azure/ai-services/anomaly-detecto
+ r/overview\nDetails: https://watch.scriptsold.com/calendar/azure-anomaly-d
+ etector/
+URL:https://watch.scriptsold.com/calendar/azure-anomaly-detector/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Azure AI Anomaly Detector shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:lusha-person-v2@watch.scriptsold.com
 DTSTAMP:20261130T000000Z
 DTSTART;VALUE=DATE:20261130
@@ -125,6 +225,24 @@ TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:OpenAI tts-1-hd retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:firebase-dynamic-links@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Firebase Dynamic Links shuts down
+DESCRIPTION:Official notice: https://firebase.google.com/support/dynamic-li
+ nks-faq?hl=en (read 2026-12-20)\nReplacement: App Links and Universal Link
+ s\, https://firebase.google.com/support/dynamic-links-faq?hl=en\nDetails: 
+ https://watch.scriptsold.com/calendar/firebase-dynamic-links/
+URL:https://watch.scriptsold.com/calendar/firebase-dynamic-links/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Firebase Dynamic Links shuts down in 7 days
 TRIGGER:-P7D
 END:VALARM
 END:VEVENT
@@ -364,6 +482,25 @@ TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:facebook-graph-api-v21@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:Facebook Graph API v21.0 endpoints shuts down
+DESCRIPTION:Official notice: https://developers.facebook.com/docs/graph-api
+ /changelog/versions/?locale=en_US (read 2026-12-20)\nReplacement: a curren
+ t Graph API version (v26.0 is the newest listed)\, https://developers.face
+ book.com/docs/graph-api/changelog/versions/?locale=en_US\nDetails: https:/
+ /watch.scriptsold.com/calendar/facebook-graph-api-v21/
+URL:https://watch.scriptsold.com/calendar/facebook-graph-api-v21/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Facebook Graph API v21.0 endpoints shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:anthropic-claude-opus-4-5-20251101@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20270122
@@ -564,6 +701,25 @@ TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:azure-content-moderator@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Azure Content Moderator shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/azure/ai-ser
+ vices/content-moderator/overview (read 2026-12-20)\nReplacement: Azure AI 
+ Content Safety\, https://learn.microsoft.com/en-us/azure/ai-services/conte
+ nt-moderator/overview\nDetails: https://watch.scriptsold.com/calendar/azur
+ e-content-moderator/
+URL:https://watch.scriptsold.com/calendar/azure-content-moderator/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Azure Content Moderator shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:vertex-gemini-2-5-flash-image@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20270315
@@ -579,6 +735,25 @@ TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Google Vertex AI gemini-2.5-flash-image retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:azure-tts-long-audio-api@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Azure text to speech Long Audio API shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/lifecycle/en
+ d-of-support/end-of-support-2027 (read 2026-12-20)\nReplacement: Batch syn
+ thesis API\, https://learn.microsoft.com/en-us/azure/ai-services/speech-se
+ rvice/migrate-to-batch-synthesis\nDetails: https://watch.scriptsold.com/ca
+ lendar/azure-tts-long-audio-api/
+URL:https://watch.scriptsold.com/calendar/azure-tts-long-audio-api/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Azure text to speech Long Audio API shuts down in 7 days
 TRIGGER:-P7D
 END:VALARM
 END:VEVENT
@@ -798,6 +973,25 @@ TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:facebook-graph-api-v22@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270520
+DTEND;VALUE=DATE:20270521
+SUMMARY:Facebook Graph API v22.0 endpoints shuts down
+DESCRIPTION:Official notice: https://developers.facebook.com/docs/graph-api
+ /changelog/versions/?locale=en_US (read 2026-12-20)\nReplacement: a curren
+ t Graph API version (v26.0 is the newest listed)\, https://developers.face
+ book.com/docs/graph-api/changelog/versions/?locale=en_US\nDetails: https:/
+ /watch.scriptsold.com/calendar/facebook-graph-api-v22/
+URL:https://watch.scriptsold.com/calendar/facebook-graph-api-v22/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Facebook Graph API v22.0 endpoints shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:openai-gpt-live-1@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20270601
@@ -886,6 +1080,45 @@ TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:BigQuery Storage API v1beta1 shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:fcm-device-groups@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270929
+DTEND;VALUE=DATE:20270930
+SUMMARY:Firebase Cloud Messaging device groups shuts down
+DESCRIPTION:Official notice: https://firebase.google.com/docs/cloud-messagi
+ ng/migrate-off-device-groups?hl=en (read 2026-12-20)\nReplacement: FCM HTT
+ P v1 send to each token\, or topics\, https://firebase.google.com/docs/clo
+ ud-messaging/migrate-off-device-groups?hl=en\nDetails: https://watch.scrip
+ tsold.com/calendar/fcm-device-groups/
+URL:https://watch.scriptsold.com/calendar/fcm-device-groups/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Firebase Cloud Messaging device groups shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:fcm-instanceid-server-apis@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270929
+DTEND;VALUE=DATE:20270930
+SUMMARY:Firebase Cloud Messaging InstanceId server APIs shuts down
+DESCRIPTION:Official notice: https://firebase.google.com/docs/cloud-messagi
+ ng/troubleshooting?hl=en (read 2026-12-20)\nReplacement: FCM HTTP v1 API a
+ nd topic messaging\, https://firebase.google.com/docs/cloud-messaging/trou
+ bleshooting?hl=en\nDetails: https://watch.scriptsold.com/calendar/fcm-inst
+ anceid-server-apis/
+URL:https://watch.scriptsold.com/calendar/fcm-instanceid-server-apis/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Firebase Cloud Messaging InstanceId server APIs shuts down in 7
+  days
 TRIGGER:-P7D
 END:VALARM
 END:VEVENT

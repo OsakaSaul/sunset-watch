@@ -21,12 +21,12 @@
 </header>
 <main id="main-content">
 <h1>Know before an API you use shuts down.</h1>
-<p class="sub">28 APIs from official notices: 15 ended, 8 scheduled, 5 moved. Tick the ones you use and sign up for one email per recorded change.</p>
+<p class="sub">99 APIs from official notices: 72 ended, 20 scheduled, 7 moved. Tick the ones you use and sign up for one email per recorded change.</p>
 <div class="q"><label for="q" class="vh">Search by name, or paste code, package.json or requirements.txt</label>
 <textarea id="q" rows="1" spellcheck="false" autocomplete="off" placeholder="Search by name, or paste code, package.json or requirements.txt (it stays in your browser)" title="Search the list, or paste code to find the APIs it calls. Nothing you type or paste leaves your browser." aria-label="Search by name, or paste code, package.json or requirements.txt: nothing you type or paste leaves your browser"></textarea>
 <button type="button" id="q-clear" class="btn-quiet" hidden title="Clear the search and show every API" aria-label="Show all: Clear the search and show every API">Show all</button></div>
 <p id="q-result" class="q-result" aria-live="polite" tabindex="-1"></p>
-<p id="pkg-note" class="muted" hidden>Dependency files are matched by package name, which is recorded for 2 services only: Proxycurl, Clearbit Enrichment.</p>
+<p id="pkg-note" class="muted" hidden>Dependency files are matched by package name, which is recorded for 9 services only: Proxycurl, Clearbit Enrichment, Google Cloud Debugger, Azure Active Directory Authentication Library (ADAL), AWS SDK for JavaScript v2 (aws-sdk), Firebase Dynamic Links, Azure Media Services, Google Assistant Conversational Actions, Visual Studio App Center.</p>
 <table class="svc" id="w-table">
 <caption class="vh">Every watched API, with its status. Tick the ones you use.</caption>
 <thead><tr><th scope="col" class="c-check"><span class="vh">Watch</span></th><th scope="col">API</th><th scope="col">Status</th><th scope="col" class="c-more"><span class="vh">Details</span></th></tr></thead>
@@ -198,6 +198,432 @@
 <td class="c-name"><label for="w-google-secops-legacy-apis">Google SecOps legacy Backstory and Ingestion APIs</label></td>
 <td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-07-20">2027-07-20</time></td>
 <td class="c-more"><button type="button" class="more" data-more="google-secops-legacy-apis" title="Details, source and replacement for Google SecOps legacy Backstory and Ingestion APIs" aria-label="More: Details, source and replacement for Google SecOps legacy Backstory and Ingestion APIs">More</button></td>
+</tr>
+<tr data-id="slack-files-upload" data-name="slack files.upload api method">
+<td class="c-check"><input type="checkbox" id="w-slack-files-upload" data-service="slack-files-upload" title="Watch Slack files.upload API method" aria-label="Watch Slack files.upload API method (ended 2025-11-12)"></td>
+<td class="c-name"><label for="w-slack-files-upload">Slack files.upload API method</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-11-12">2025-11-12</time></td>
+<td class="c-more"><button type="button" class="more" data-more="slack-files-upload" title="Details, source and replacement for Slack files.upload API method" aria-label="More: Details, source and replacement for Slack files.upload API method">More</button></td>
+</tr>
+<tr data-id="slack-legacy-conversations" data-name="slack channels.*, groups.*, im.* and mpim.* methods">
+<td class="c-check"><input type="checkbox" id="w-slack-legacy-conversations" data-service="slack-legacy-conversations" title="Watch Slack channels.*, groups.*, im.* and mpim.* methods" aria-label="Watch Slack channels.*, groups.*, im.* and mpim.* methods (ended 2021-02-24)"></td>
+<td class="c-name"><label for="w-slack-legacy-conversations">Slack channels.*, groups.*, im.* and mpim.* methods</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2021-02-24">2021-02-24</time></td>
+<td class="c-more"><button type="button" class="more" data-more="slack-legacy-conversations" title="Details, source and replacement for Slack channels.*, groups.*, im.* and mpim.* methods" aria-label="More: Details, source and replacement for Slack channels.*, groups.*, im.* and mpim.* methods">More</button></td>
+</tr>
+<tr data-id="github-oauth-authorizations-api" data-name="github oauth authorizations api">
+<td class="c-check"><input type="checkbox" id="w-github-oauth-authorizations-api" data-service="github-oauth-authorizations-api" title="Watch GitHub OAuth Authorizations API" aria-label="Watch GitHub OAuth Authorizations API (ended 2020-11-13)"></td>
+<td class="c-name"><label for="w-github-oauth-authorizations-api">GitHub OAuth Authorizations API</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2020-11-13">2020-11-13</time></td>
+<td class="c-more"><button type="button" class="more" data-more="github-oauth-authorizations-api" title="Details, source and replacement for GitHub OAuth Authorizations API" aria-label="More: Details, source and replacement for GitHub OAuth Authorizations API">More</button></td>
+</tr>
+<tr data-id="github-projects-classic-rest" data-name="github projects (classic) rest api">
+<td class="c-check"><input type="checkbox" id="w-github-projects-classic-rest" data-service="github-projects-classic-rest" title="Watch GitHub Projects (classic) REST API" aria-label="Watch GitHub Projects (classic) REST API (ended 2025-04-01)"></td>
+<td class="c-name"><label for="w-github-projects-classic-rest">GitHub Projects (classic) REST API</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-04-01">2025-04-01</time></td>
+<td class="c-more"><button type="button" class="more" data-more="github-projects-classic-rest" title="Details, source and replacement for GitHub Projects (classic) REST API" aria-label="More: Details, source and replacement for GitHub Projects (classic) REST API">More</button></td>
+</tr>
+<tr data-id="bitbucket-api-v1" data-name="bitbucket cloud rest api 1.0">
+<td class="c-check"><input type="checkbox" id="w-bitbucket-api-v1" data-service="bitbucket-api-v1" title="Watch Bitbucket Cloud REST API 1.0" aria-label="Watch Bitbucket Cloud REST API 1.0 (ended 2019-04-29)"></td>
+<td class="c-name"><label for="w-bitbucket-api-v1">Bitbucket Cloud REST API 1.0</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2019-04-29">2019-04-29</time></td>
+<td class="c-more"><button type="button" class="more" data-more="bitbucket-api-v1" title="Details, source and replacement for Bitbucket Cloud REST API 1.0" aria-label="More: Details, source and replacement for Bitbucket Cloud REST API 1.0">More</button></td>
+</tr>
+<tr data-id="google-cloud-debugger" data-name="google cloud debugger">
+<td class="c-check"><input type="checkbox" id="w-google-cloud-debugger" data-service="google-cloud-debugger" title="Watch Google Cloud Debugger" aria-label="Watch Google Cloud Debugger (ended 2023-05-31)"></td>
+<td class="c-name"><label for="w-google-cloud-debugger">Google Cloud Debugger</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2023-05-31">2023-05-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="google-cloud-debugger" title="Details, source and replacement for Google Cloud Debugger" aria-label="More: Details, source and replacement for Google Cloud Debugger">More</button></td>
+</tr>
+<tr data-id="google-contacts-api" data-name="google contacts api">
+<td class="c-check"><input type="checkbox" id="w-google-contacts-api" data-service="google-contacts-api" title="Watch Google Contacts API" aria-label="Watch Google Contacts API (ended 2022-01-19)"></td>
+<td class="c-name"><label for="w-google-contacts-api">Google Contacts API</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2022-01-19">2022-01-19</time></td>
+<td class="c-more"><button type="button" class="more" data-more="google-contacts-api" title="Details, source and replacement for Google Contacts API" aria-label="More: Details, source and replacement for Google Contacts API">More</button></td>
+</tr>
+<tr data-id="google-adwords-api" data-name="google adwords api">
+<td class="c-check"><input type="checkbox" id="w-google-adwords-api" data-service="google-adwords-api" title="Watch Google AdWords API" aria-label="Watch Google AdWords API (ended 2022-04-27)"></td>
+<td class="c-name"><label for="w-google-adwords-api">Google AdWords API</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2022-04-27">2022-04-27</time></td>
+<td class="c-more"><button type="button" class="more" data-more="google-adwords-api" title="Details, source and replacement for Google AdWords API" aria-label="More: Details, source and replacement for Google AdWords API">More</button></td>
+</tr>
+<tr data-id="ua-reporting-api" data-name="universal analytics reporting api v4 and core reporting api v3">
+<td class="c-check"><input type="checkbox" id="w-ua-reporting-api" data-service="ua-reporting-api" title="Watch Universal Analytics Reporting API v4 and Core Reporting API v3" aria-label="Watch Universal Analytics Reporting API v4 and Core Reporting API v3 (ended 2024-07-01)"></td>
+<td class="c-name"><label for="w-ua-reporting-api">Universal Analytics Reporting API v4 and Core Reporting API v3</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-07-01">2024-07-01</time></td>
+<td class="c-more"><button type="button" class="more" data-more="ua-reporting-api" title="Details, source and replacement for Universal Analytics Reporting API v4 and Core Reporting API v3" aria-label="More: Details, source and replacement for Universal Analytics Reporting API v4 and Core Reporting API v3">More</button></td>
+</tr>
+<tr data-id="google-fusion-tables" data-name="google fusion tables api">
+<td class="c-check"><input type="checkbox" id="w-google-fusion-tables" data-service="google-fusion-tables" title="Watch Google Fusion Tables API" aria-label="Watch Google Fusion Tables API (ended 2019-12-03)"></td>
+<td class="c-name"><label for="w-google-fusion-tables">Google Fusion Tables API</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2019-12-03">2019-12-03</time></td>
+<td class="c-more"><button type="button" class="more" data-more="google-fusion-tables" title="Details, source and replacement for Google Fusion Tables API" aria-label="More: Details, source and replacement for Google Fusion Tables API">More</button></td>
+</tr>
+<tr data-id="google-sheets-api-v3" data-name="google sheets api v3">
+<td class="c-check"><input type="checkbox" id="w-google-sheets-api-v3" data-service="google-sheets-api-v3" title="Watch Google Sheets API v3" aria-label="Watch Google Sheets API v3 (ended 2021-08-02)"></td>
+<td class="c-name"><label for="w-google-sheets-api-v3">Google Sheets API v3</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2021-08-02">2021-08-02</time></td>
+<td class="c-more"><button type="button" class="more" data-more="google-sheets-api-v3" title="Details, source and replacement for Google Sheets API v3" aria-label="More: Details, source and replacement for Google Sheets API v3">More</button></td>
+</tr>
+<tr data-id="mozilla-location-service" data-name="mozilla location service api">
+<td class="c-check"><input type="checkbox" id="w-mozilla-location-service" data-service="mozilla-location-service" title="Watch Mozilla Location Service API" aria-label="Watch Mozilla Location Service API (ended 2024-06-12)"></td>
+<td class="c-name"><label for="w-mozilla-location-service">Mozilla Location Service API</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-06-12">2024-06-12</time></td>
+<td class="c-more"><button type="button" class="more" data-more="mozilla-location-service" title="Details, source and replacement for Mozilla Location Service API" aria-label="More: Details, source and replacement for Mozilla Location Service API">More</button></td>
+</tr>
+<tr data-id="outlook-rest-api-v2" data-name="outlook rest api v2.0 and beta">
+<td class="c-check"><input type="checkbox" id="w-outlook-rest-api-v2" data-service="outlook-rest-api-v2" title="Watch Outlook REST API v2.0 and beta" aria-label="Watch Outlook REST API v2.0 and beta (ended 2024-03-31)"></td>
+<td class="c-name"><label for="w-outlook-rest-api-v2">Outlook REST API v2.0 and beta</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-03-31">2024-03-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="outlook-rest-api-v2" title="Details, source and replacement for Outlook REST API v2.0 and beta" aria-label="More: Details, source and replacement for Outlook REST API v2.0 and beta">More</button></td>
+</tr>
+<tr data-id="azure-ad-graph" data-name="azure ad graph api">
+<td class="c-check"><input type="checkbox" id="w-azure-ad-graph" data-service="azure-ad-graph" title="Watch Azure AD Graph API" aria-label="Watch Azure AD Graph API (ended 2025-08-31)"></td>
+<td class="c-name"><label for="w-azure-ad-graph">Azure AD Graph API</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-08-31">2025-08-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-ad-graph" title="Details, source and replacement for Azure AD Graph API" aria-label="More: Details, source and replacement for Azure AD Graph API">More</button></td>
+</tr>
+<tr data-id="adal" data-name="azure active directory authentication library (adal)">
+<td class="c-check"><input type="checkbox" id="w-adal" data-service="adal" title="Watch Azure Active Directory Authentication Library (ADAL)" aria-label="Watch Azure Active Directory Authentication Library (ADAL) (ended 2023-06-30)"></td>
+<td class="c-name"><label for="w-adal">Azure Active Directory Authentication Library (ADAL)</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2023-06-30">2023-06-30</time></td>
+<td class="c-more"><button type="button" class="more" data-more="adal" title="Details, source and replacement for Azure Active Directory Authentication Library (ADAL)" aria-label="More: Details, source and replacement for Azure Active Directory Authentication Library (ADAL)">More</button></td>
+</tr>
+<tr data-id="aws-sdk-js-v2" data-name="aws sdk for javascript v2 (aws-sdk)">
+<td class="c-check"><input type="checkbox" id="w-aws-sdk-js-v2" data-service="aws-sdk-js-v2" title="Watch AWS SDK for JavaScript v2 (aws-sdk)" aria-label="Watch AWS SDK for JavaScript v2 (aws-sdk) (ended 2025-09-08)"></td>
+<td class="c-name"><label for="w-aws-sdk-js-v2">AWS SDK for JavaScript v2 (aws-sdk)</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-09-08">2025-09-08</time></td>
+<td class="c-more"><button type="button" class="more" data-more="aws-sdk-js-v2" title="Details, source and replacement for AWS SDK for JavaScript v2 (aws-sdk)" aria-label="More: Details, source and replacement for AWS SDK for JavaScript v2 (aws-sdk)">More</button></td>
+</tr>
+<tr data-id="aws-sdk-java-v1" data-name="aws sdk for java v1.x">
+<td class="c-check"><input type="checkbox" id="w-aws-sdk-java-v1" data-service="aws-sdk-java-v1" title="Watch AWS SDK for Java v1.x" aria-label="Watch AWS SDK for Java v1.x (ended 2025-12-31)"></td>
+<td class="c-name"><label for="w-aws-sdk-java-v1">AWS SDK for Java v1.x</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-12-31">2025-12-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="aws-sdk-java-v1" title="Details, source and replacement for AWS SDK for Java v1.x" aria-label="More: Details, source and replacement for AWS SDK for Java v1.x">More</button></td>
+</tr>
+<tr data-id="firebase-dynamic-links" data-name="firebase dynamic links">
+<td class="c-check"><input type="checkbox" id="w-firebase-dynamic-links" data-service="firebase-dynamic-links" title="Watch Firebase Dynamic Links" aria-label="Watch Firebase Dynamic Links (ends 2027-01-11)"></td>
+<td class="c-name"><label for="w-firebase-dynamic-links">Firebase Dynamic Links</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-01-11">2027-01-11</time></td>
+<td class="c-more"><button type="button" class="more" data-more="firebase-dynamic-links" title="Details, source and replacement for Firebase Dynamic Links" aria-label="More: Details, source and replacement for Firebase Dynamic Links">More</button></td>
+</tr>
+<tr data-id="azure-media-services" data-name="azure media services">
+<td class="c-check"><input type="checkbox" id="w-azure-media-services" data-service="azure-media-services" title="Watch Azure Media Services" aria-label="Watch Azure Media Services (ended 2024-06-30)"></td>
+<td class="c-name"><label for="w-azure-media-services">Azure Media Services</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-06-30">2024-06-30</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-media-services" title="Details, source and replacement for Azure Media Services" aria-label="More: Details, source and replacement for Azure Media Services">More</button></td>
+</tr>
+<tr data-id="microsoft-translator-v2" data-name="microsoft translator text api v2">
+<td class="c-check"><input type="checkbox" id="w-microsoft-translator-v2" data-service="microsoft-translator-v2" title="Watch Microsoft Translator Text API V2" aria-label="Watch Microsoft Translator Text API V2 (ended 2021-05-24)"></td>
+<td class="c-name"><label for="w-microsoft-translator-v2">Microsoft Translator Text API V2</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2021-05-24">2021-05-24</time></td>
+<td class="c-more"><button type="button" class="more" data-more="microsoft-translator-v2" title="Details, source and replacement for Microsoft Translator Text API V2" aria-label="More: Details, source and replacement for Microsoft Translator Text API V2">More</button></td>
+</tr>
+<tr data-id="skype-for-business-online" data-name="skype for business online (ucwa)">
+<td class="c-check"><input type="checkbox" id="w-skype-for-business-online" data-service="skype-for-business-online" title="Watch Skype for Business Online (UCWA)" aria-label="Watch Skype for Business Online (UCWA) (ended 2021-07-31)"></td>
+<td class="c-name"><label for="w-skype-for-business-online">Skype for Business Online (UCWA)</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2021-07-31">2021-07-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="skype-for-business-online" title="Details, source and replacement for Skype for Business Online (UCWA)" aria-label="More: Details, source and replacement for Skype for Business Online (UCWA)">More</button></td>
+</tr>
+<tr data-id="google-conversational-actions" data-name="google assistant conversational actions">
+<td class="c-check"><input type="checkbox" id="w-google-conversational-actions" data-service="google-conversational-actions" title="Watch Google Assistant Conversational Actions" aria-label="Watch Google Assistant Conversational Actions (ended 2023-06-13)"></td>
+<td class="c-name"><label for="w-google-conversational-actions">Google Assistant Conversational Actions</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2023-06-13">2023-06-13</time></td>
+<td class="c-more"><button type="button" class="more" data-more="google-conversational-actions" title="Details, source and replacement for Google Assistant Conversational Actions" aria-label="More: Details, source and replacement for Google Assistant Conversational Actions">More</button></td>
+</tr>
+<tr data-id="google-photos-library-scopes" data-name="google photos library api readonly and sharing scopes">
+<td class="c-check"><input type="checkbox" id="w-google-photos-library-scopes" data-service="google-photos-library-scopes" title="Watch Google Photos Library API readonly and sharing scopes" aria-label="Watch Google Photos Library API readonly and sharing scopes (ended 2025-03-31)"></td>
+<td class="c-name"><label for="w-google-photos-library-scopes">Google Photos Library API readonly and sharing scopes</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-03-31">2025-03-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="google-photos-library-scopes" title="Details, source and replacement for Google Photos Library API readonly and sharing scopes" aria-label="More: Details, source and replacement for Google Photos Library API readonly and sharing scopes">More</button></td>
+</tr>
+<tr data-id="azure-qna-maker" data-name="qna maker">
+<td class="c-check"><input type="checkbox" id="w-azure-qna-maker" data-service="azure-qna-maker" title="Watch QnA Maker" aria-label="Watch QnA Maker (ends 2025-10-31)"></td>
+<td class="c-name"><label for="w-azure-qna-maker">QnA Maker</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2025-10-31">2025-10-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-qna-maker" title="Details, source and replacement for QnA Maker" aria-label="More: Details, source and replacement for QnA Maker">More</button></td>
+</tr>
+<tr data-id="azure-luis" data-name="language understanding (luis)">
+<td class="c-check"><input type="checkbox" id="w-azure-luis" data-service="azure-luis" title="Watch Language Understanding (LUIS)" aria-label="Watch Language Understanding (LUIS) (ends 2026-03-31)"></td>
+<td class="c-name"><label for="w-azure-luis">Language Understanding (LUIS)</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2026-03-31">2026-03-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-luis" title="Details, source and replacement for Language Understanding (LUIS)" aria-label="More: Details, source and replacement for Language Understanding (LUIS)">More</button></td>
+</tr>
+<tr data-id="azure-content-moderator" data-name="azure content moderator">
+<td class="c-check"><input type="checkbox" id="w-azure-content-moderator" data-service="azure-content-moderator" title="Watch Azure Content Moderator" aria-label="Watch Azure Content Moderator (ends 2027-03-15)"></td>
+<td class="c-name"><label for="w-azure-content-moderator">Azure Content Moderator</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-03-15">2027-03-15</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-content-moderator" title="Details, source and replacement for Azure Content Moderator" aria-label="More: Details, source and replacement for Azure Content Moderator">More</button></td>
+</tr>
+<tr data-id="azure-anomaly-detector" data-name="azure ai anomaly detector">
+<td class="c-check"><input type="checkbox" id="w-azure-anomaly-detector" data-service="azure-anomaly-detector" title="Watch Azure AI Anomaly Detector" aria-label="Watch Azure AI Anomaly Detector (ends 2026-10-01)"></td>
+<td class="c-name"><label for="w-azure-anomaly-detector">Azure AI Anomaly Detector</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2026-10-01">2026-10-01</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-anomaly-detector" title="Details, source and replacement for Azure AI Anomaly Detector" aria-label="More: Details, source and replacement for Azure AI Anomaly Detector">More</button></td>
+</tr>
+<tr data-id="azure-personalizer" data-name="azure ai personalizer">
+<td class="c-check"><input type="checkbox" id="w-azure-personalizer" data-service="azure-personalizer" title="Watch Azure AI Personalizer" aria-label="Watch Azure AI Personalizer (ends 2026-08-25)"></td>
+<td class="c-name"><label for="w-azure-personalizer">Azure AI Personalizer</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2026-08-25">2026-08-25</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-personalizer" title="Details, source and replacement for Azure AI Personalizer" aria-label="More: Details, source and replacement for Azure AI Personalizer">More</button></td>
+</tr>
+<tr data-id="azure-metrics-advisor" data-name="azure ai metrics advisor">
+<td class="c-check"><input type="checkbox" id="w-azure-metrics-advisor" data-service="azure-metrics-advisor" title="Watch Azure AI Metrics Advisor" aria-label="Watch Azure AI Metrics Advisor (ended 2026-05-18)"></td>
+<td class="c-name"><label for="w-azure-metrics-advisor">Azure AI Metrics Advisor</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2026-05-18">2026-05-18</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-metrics-advisor" title="Details, source and replacement for Azure AI Metrics Advisor" aria-label="More: Details, source and replacement for Azure AI Metrics Advisor">More</button></td>
+</tr>
+<tr data-id="google-signin-javascript" data-name="google sign-in javascript library (platform.js, gapi.auth2)">
+<td class="c-check"><input type="checkbox" id="w-google-signin-javascript" data-service="google-signin-javascript" title="Watch Google Sign-In JavaScript library (platform.js, gapi.auth2)" aria-label="Watch Google Sign-In JavaScript library (platform.js, gapi.auth2) (moved, no end date published)"></td>
+<td class="c-name"><label for="w-google-signin-javascript">Google Sign-In JavaScript library (platform.js, gapi.auth2)</label></td>
+<td class="c-status"><span class="dot moved" aria-hidden="true"></span><span class="st moved">moved</span> <span class="d muted">no end date</span></td>
+<td class="c-more"><button type="button" class="more" data-more="google-signin-javascript" title="Details, source and replacement for Google Sign-In JavaScript library (platform.js, gapi.auth2)" aria-label="More: Details, source and replacement for Google Sign-In JavaScript library (platform.js, gapi.auth2)">More</button></td>
+</tr>
+<tr data-id="office-365-connectors-teams" data-name="office 365 connectors in microsoft teams (incoming webhooks)">
+<td class="c-check"><input type="checkbox" id="w-office-365-connectors-teams" data-service="office-365-connectors-teams" title="Watch Office 365 Connectors in Microsoft Teams (incoming webhooks)" aria-label="Watch Office 365 Connectors in Microsoft Teams (incoming webhooks) (ends 2026-05-22)"></td>
+<td class="c-name"><label for="w-office-365-connectors-teams">Office 365 Connectors in Microsoft Teams (incoming webhooks)</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2026-05-22">2026-05-22</time></td>
+<td class="c-more"><button type="button" class="more" data-more="office-365-connectors-teams" title="Details, source and replacement for Office 365 Connectors in Microsoft Teams (incoming webhooks)" aria-label="More: Details, source and replacement for Office 365 Connectors in Microsoft Teams (incoming webhooks)">More</button></td>
+</tr>
+<tr data-id="ua-measurement-protocol" data-name="universal analytics measurement protocol and analytics.js">
+<td class="c-check"><input type="checkbox" id="w-ua-measurement-protocol" data-service="ua-measurement-protocol" title="Watch Universal Analytics Measurement Protocol and analytics.js" aria-label="Watch Universal Analytics Measurement Protocol and analytics.js (ended 2024-07-01)"></td>
+<td class="c-name"><label for="w-ua-measurement-protocol">Universal Analytics Measurement Protocol and analytics.js</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-07-01">2024-07-01</time></td>
+<td class="c-more"><button type="button" class="more" data-more="ua-measurement-protocol" title="Details, source and replacement for Universal Analytics Measurement Protocol and analytics.js" aria-label="More: Details, source and replacement for Universal Analytics Measurement Protocol and analytics.js">More</button></td>
+</tr>
+<tr data-id="gh-actions-artifact-v3" data-name="github actions upload-artifact and download-artifact v1 to v3">
+<td class="c-check"><input type="checkbox" id="w-gh-actions-artifact-v3" data-service="gh-actions-artifact-v3" title="Watch GitHub Actions upload-artifact and download-artifact v1 to v3" aria-label="Watch GitHub Actions upload-artifact and download-artifact v1 to v3 (ended 2025-01-30)"></td>
+<td class="c-name"><label for="w-gh-actions-artifact-v3">GitHub Actions upload-artifact and download-artifact v1 to v3</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-01-30">2025-01-30</time></td>
+<td class="c-more"><button type="button" class="more" data-more="gh-actions-artifact-v3" title="Details, source and replacement for GitHub Actions upload-artifact and download-artifact v1 to v3" aria-label="More: Details, source and replacement for GitHub Actions upload-artifact and download-artifact v1 to v3">More</button></td>
+</tr>
+<tr data-id="gh-actions-cache-v1-v2" data-name="github actions actions/cache v1 and v2">
+<td class="c-check"><input type="checkbox" id="w-gh-actions-cache-v1-v2" data-service="gh-actions-cache-v1-v2" title="Watch GitHub Actions actions/cache v1 and v2" aria-label="Watch GitHub Actions actions/cache v1 and v2 (ended 2025-03-01)"></td>
+<td class="c-name"><label for="w-gh-actions-cache-v1-v2">GitHub Actions actions/cache v1 and v2</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-03-01">2025-03-01</time></td>
+<td class="c-more"><button type="button" class="more" data-more="gh-actions-cache-v1-v2" title="Details, source and replacement for GitHub Actions actions/cache v1 and v2" aria-label="More: Details, source and replacement for GitHub Actions actions/cache v1 and v2">More</button></td>
+</tr>
+<tr data-id="gh-actions-ubuntu-20-04" data-name="github actions ubuntu-20.04 hosted runner image">
+<td class="c-check"><input type="checkbox" id="w-gh-actions-ubuntu-20-04" data-service="gh-actions-ubuntu-20-04" title="Watch GitHub Actions ubuntu-20.04 hosted runner image" aria-label="Watch GitHub Actions ubuntu-20.04 hosted runner image (ended 2025-04-15)"></td>
+<td class="c-name"><label for="w-gh-actions-ubuntu-20-04">GitHub Actions ubuntu-20.04 hosted runner image</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-04-15">2025-04-15</time></td>
+<td class="c-more"><button type="button" class="more" data-more="gh-actions-ubuntu-20-04" title="Details, source and replacement for GitHub Actions ubuntu-20.04 hosted runner image" aria-label="More: Details, source and replacement for GitHub Actions ubuntu-20.04 hosted runner image">More</button></td>
+</tr>
+<tr data-id="gh-actions-node16" data-name="github actions node16 actions">
+<td class="c-check"><input type="checkbox" id="w-gh-actions-node16" data-service="gh-actions-node16" title="Watch GitHub Actions Node16 actions" aria-label="Watch GitHub Actions Node16 actions (ended 2024-11-12)"></td>
+<td class="c-name"><label for="w-gh-actions-node16">GitHub Actions Node16 actions</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-11-12">2024-11-12</time></td>
+<td class="c-more"><button type="button" class="more" data-more="gh-actions-node16" title="Details, source and replacement for GitHub Actions Node16 actions" aria-label="More: Details, source and replacement for GitHub Actions Node16 actions">More</button></td>
+</tr>
+<tr data-id="visual-studio-app-center" data-name="visual studio app center">
+<td class="c-check"><input type="checkbox" id="w-visual-studio-app-center" data-service="visual-studio-app-center" title="Watch Visual Studio App Center" aria-label="Watch Visual Studio App Center (ended 2025-03-31)"></td>
+<td class="c-name"><label for="w-visual-studio-app-center">Visual Studio App Center</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-03-31">2025-03-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="visual-studio-app-center" title="Details, source and replacement for Visual Studio App Center" aria-label="More: Details, source and replacement for Visual Studio App Center">More</button></td>
+</tr>
+<tr data-id="azure-maps-render-v1" data-name="azure maps render v1.0">
+<td class="c-check"><input type="checkbox" id="w-azure-maps-render-v1" data-service="azure-maps-render-v1" title="Watch Azure Maps Render v1.0" aria-label="Watch Azure Maps Render v1.0 (ended 2026-09-17)"></td>
+<td class="c-name"><label for="w-azure-maps-render-v1">Azure Maps Render v1.0</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2026-09-17">2026-09-17</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-maps-render-v1" title="Details, source and replacement for Azure Maps Render v1.0" aria-label="More: Details, source and replacement for Azure Maps Render v1.0">More</button></td>
+</tr>
+<tr data-id="azure-monitor-data-collector-api" data-name="azure monitor http data collector api">
+<td class="c-check"><input type="checkbox" id="w-azure-monitor-data-collector-api" data-service="azure-monitor-data-collector-api" title="Watch Azure Monitor HTTP Data Collector API" aria-label="Watch Azure Monitor HTTP Data Collector API (moved, no end date published)"></td>
+<td class="c-name"><label for="w-azure-monitor-data-collector-api">Azure Monitor HTTP Data Collector API</label></td>
+<td class="c-status"><span class="dot moved" aria-hidden="true"></span><span class="st moved">moved</span> <span class="d muted">no end date</span></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-monitor-data-collector-api" title="Details, source and replacement for Azure Monitor HTTP Data Collector API" aria-label="More: Details, source and replacement for Azure Monitor HTTP Data Collector API">More</button></td>
+</tr>
+<tr data-id="facebook-graph-api-v20-and-older" data-name="facebook graph api v20.0 and older">
+<td class="c-check"><input type="checkbox" id="w-facebook-graph-api-v20-and-older" data-service="facebook-graph-api-v20-and-older" title="Watch Facebook Graph API v20.0 and older" aria-label="Watch Facebook Graph API v20.0 and older (ended 2026-09-24)"></td>
+<td class="c-name"><label for="w-facebook-graph-api-v20-and-older">Facebook Graph API v20.0 and older</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2026-09-24">2026-09-24</time></td>
+<td class="c-more"><button type="button" class="more" data-more="facebook-graph-api-v20-and-older" title="Details, source and replacement for Facebook Graph API v20.0 and older" aria-label="More: Details, source and replacement for Facebook Graph API v20.0 and older">More</button></td>
+</tr>
+<tr data-id="facebook-graph-api-v21" data-name="facebook graph api v21.0 endpoints">
+<td class="c-check"><input type="checkbox" id="w-facebook-graph-api-v21" data-service="facebook-graph-api-v21" title="Watch Facebook Graph API v21.0 endpoints" aria-label="Watch Facebook Graph API v21.0 endpoints (ends 2027-01-21)"></td>
+<td class="c-name"><label for="w-facebook-graph-api-v21">Facebook Graph API v21.0 endpoints</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-01-21">2027-01-21</time></td>
+<td class="c-more"><button type="button" class="more" data-more="facebook-graph-api-v21" title="Details, source and replacement for Facebook Graph API v21.0 endpoints" aria-label="More: Details, source and replacement for Facebook Graph API v21.0 endpoints">More</button></td>
+</tr>
+<tr data-id="facebook-graph-api-v22" data-name="facebook graph api v22.0 endpoints">
+<td class="c-check"><input type="checkbox" id="w-facebook-graph-api-v22" data-service="facebook-graph-api-v22" title="Watch Facebook Graph API v22.0 endpoints" aria-label="Watch Facebook Graph API v22.0 endpoints (ends 2027-05-20)"></td>
+<td class="c-name"><label for="w-facebook-graph-api-v22">Facebook Graph API v22.0 endpoints</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-05-20">2027-05-20</time></td>
+<td class="c-more"><button type="button" class="more" data-more="facebook-graph-api-v22" title="Details, source and replacement for Facebook Graph API v22.0 endpoints" aria-label="More: Details, source and replacement for Facebook Graph API v22.0 endpoints">More</button></td>
+</tr>
+<tr data-id="gh-actions-windows-2019" data-name="github actions windows-2019 hosted runner image">
+<td class="c-check"><input type="checkbox" id="w-gh-actions-windows-2019" data-service="gh-actions-windows-2019" title="Watch GitHub Actions windows-2019 hosted runner image" aria-label="Watch GitHub Actions windows-2019 hosted runner image (ended 2025-06-30)"></td>
+<td class="c-name"><label for="w-gh-actions-windows-2019">GitHub Actions windows-2019 hosted runner image</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-06-30">2025-06-30</time></td>
+<td class="c-more"><button type="button" class="more" data-more="gh-actions-windows-2019" title="Details, source and replacement for GitHub Actions windows-2019 hosted runner image" aria-label="More: Details, source and replacement for GitHub Actions windows-2019 hosted runner image">More</button></td>
+</tr>
+<tr data-id="gh-actions-macos-13" data-name="github actions macos-13 hosted runner image">
+<td class="c-check"><input type="checkbox" id="w-gh-actions-macos-13" data-service="gh-actions-macos-13" title="Watch GitHub Actions macos-13 hosted runner image" aria-label="Watch GitHub Actions macos-13 hosted runner image (ended 2025-12-04)"></td>
+<td class="c-name"><label for="w-gh-actions-macos-13">GitHub Actions macos-13 hosted runner image</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-12-04">2025-12-04</time></td>
+<td class="c-more"><button type="button" class="more" data-more="gh-actions-macos-13" title="Details, source and replacement for GitHub Actions macos-13 hosted runner image" aria-label="More: Details, source and replacement for GitHub Actions macos-13 hosted runner image">More</button></td>
+</tr>
+<tr data-id="gh-actions-macos-12" data-name="github actions macos-12 hosted runner image">
+<td class="c-check"><input type="checkbox" id="w-gh-actions-macos-12" data-service="gh-actions-macos-12" title="Watch GitHub Actions macos-12 hosted runner image" aria-label="Watch GitHub Actions macos-12 hosted runner image (ended 2024-12-03)"></td>
+<td class="c-name"><label for="w-gh-actions-macos-12">GitHub Actions macos-12 hosted runner image</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-12-03">2024-12-03</time></td>
+<td class="c-more"><button type="button" class="more" data-more="gh-actions-macos-12" title="Details, source and replacement for GitHub Actions macos-12 hosted runner image" aria-label="More: Details, source and replacement for GitHub Actions macos-12 hosted runner image">More</button></td>
+</tr>
+<tr data-id="gh-actions-macos-11" data-name="github actions macos-11 hosted runner image">
+<td class="c-check"><input type="checkbox" id="w-gh-actions-macos-11" data-service="gh-actions-macos-11" title="Watch GitHub Actions macos-11 hosted runner image" aria-label="Watch GitHub Actions macos-11 hosted runner image (ended 2024-06-28)"></td>
+<td class="c-name"><label for="w-gh-actions-macos-11">GitHub Actions macos-11 hosted runner image</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-06-28">2024-06-28</time></td>
+<td class="c-more"><button type="button" class="more" data-more="gh-actions-macos-11" title="Details, source and replacement for GitHub Actions macos-11 hosted runner image" aria-label="More: Details, source and replacement for GitHub Actions macos-11 hosted runner image">More</button></td>
+</tr>
+<tr data-id="dataplex-attribute-store" data-name="dataplex attribute store">
+<td class="c-check"><input type="checkbox" id="w-dataplex-attribute-store" data-service="dataplex-attribute-store" title="Watch Dataplex Attribute Store" aria-label="Watch Dataplex Attribute Store (ended 2026-02-18)"></td>
+<td class="c-name"><label for="w-dataplex-attribute-store">Dataplex Attribute Store</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2026-02-18">2026-02-18</time></td>
+<td class="c-more"><button type="button" class="more" data-more="dataplex-attribute-store" title="Details, source and replacement for Dataplex Attribute Store" aria-label="More: Details, source and replacement for Dataplex Attribute Store">More</button></td>
+</tr>
+<tr data-id="fcm-instanceid-server-apis" data-name="firebase cloud messaging instanceid server apis">
+<td class="c-check"><input type="checkbox" id="w-fcm-instanceid-server-apis" data-service="fcm-instanceid-server-apis" title="Watch Firebase Cloud Messaging InstanceId server APIs" aria-label="Watch Firebase Cloud Messaging InstanceId server APIs (ends 2027-09-29)"></td>
+<td class="c-name"><label for="w-fcm-instanceid-server-apis">Firebase Cloud Messaging InstanceId server APIs</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-09-29">2027-09-29</time></td>
+<td class="c-more"><button type="button" class="more" data-more="fcm-instanceid-server-apis" title="Details, source and replacement for Firebase Cloud Messaging InstanceId server APIs" aria-label="More: Details, source and replacement for Firebase Cloud Messaging InstanceId server APIs">More</button></td>
+</tr>
+<tr data-id="fcm-device-groups" data-name="firebase cloud messaging device groups">
+<td class="c-check"><input type="checkbox" id="w-fcm-device-groups" data-service="fcm-device-groups" title="Watch Firebase Cloud Messaging device groups" aria-label="Watch Firebase Cloud Messaging device groups (ends 2027-09-29)"></td>
+<td class="c-name"><label for="w-fcm-device-groups">Firebase Cloud Messaging device groups</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-09-29">2027-09-29</time></td>
+<td class="c-more"><button type="button" class="more" data-more="fcm-device-groups" title="Details, source and replacement for Firebase Cloud Messaging device groups" aria-label="More: Details, source and replacement for Firebase Cloud Messaging device groups">More</button></td>
+</tr>
+<tr data-id="google-container-registry" data-name="google container registry (pushing to gcr.io)">
+<td class="c-check"><input type="checkbox" id="w-google-container-registry" data-service="google-container-registry" title="Watch Google Container Registry (pushing to gcr.io)" aria-label="Watch Google Container Registry (pushing to gcr.io) (ended 2025-03-18)"></td>
+<td class="c-name"><label for="w-google-container-registry">Google Container Registry (pushing to gcr.io)</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-03-18">2025-03-18</time></td>
+<td class="c-more"><button type="button" class="more" data-more="google-container-registry" title="Details, source and replacement for Google Container Registry (pushing to gcr.io)" aria-label="More: Details, source and replacement for Google Container Registry (pushing to gcr.io)">More</button></td>
+</tr>
+<tr data-id="azure-data-lake-storage-gen1" data-name="azure data lake storage gen1">
+<td class="c-check"><input type="checkbox" id="w-azure-data-lake-storage-gen1" data-service="azure-data-lake-storage-gen1" title="Watch Azure Data Lake Storage Gen1" aria-label="Watch Azure Data Lake Storage Gen1 (ended 2024-02-29)"></td>
+<td class="c-name"><label for="w-azure-data-lake-storage-gen1">Azure Data Lake Storage Gen1</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-02-29">2024-02-29</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-data-lake-storage-gen1" title="Details, source and replacement for Azure Data Lake Storage Gen1" aria-label="More: Details, source and replacement for Azure Data Lake Storage Gen1">More</button></td>
+</tr>
+<tr data-id="azure-kinect-sdk" data-name="azure kinect sdk">
+<td class="c-check"><input type="checkbox" id="w-azure-kinect-sdk" data-service="azure-kinect-sdk" title="Watch Azure Kinect SDK" aria-label="Watch Azure Kinect SDK (ended 2024-08-16)"></td>
+<td class="c-name"><label for="w-azure-kinect-sdk">Azure Kinect SDK</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-08-16">2024-08-16</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-kinect-sdk" title="Details, source and replacement for Azure Kinect SDK" aria-label="More: Details, source and replacement for Azure Kinect SDK">More</button></td>
+</tr>
+<tr data-id="azure-object-anchors" data-name="azure object anchors">
+<td class="c-check"><input type="checkbox" id="w-azure-object-anchors" data-service="azure-object-anchors" title="Watch Azure Object Anchors" aria-label="Watch Azure Object Anchors (ended 2024-05-20)"></td>
+<td class="c-name"><label for="w-azure-object-anchors">Azure Object Anchors</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-05-20">2024-05-20</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-object-anchors" title="Details, source and replacement for Azure Object Anchors" aria-label="More: Details, source and replacement for Azure Object Anchors">More</button></td>
+</tr>
+<tr data-id="azure-spatial-anchors" data-name="azure spatial anchors">
+<td class="c-check"><input type="checkbox" id="w-azure-spatial-anchors" data-service="azure-spatial-anchors" title="Watch Azure Spatial Anchors" aria-label="Watch Azure Spatial Anchors (ended 2024-11-20)"></td>
+<td class="c-name"><label for="w-azure-spatial-anchors">Azure Spatial Anchors</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-11-20">2024-11-20</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-spatial-anchors" title="Details, source and replacement for Azure Spatial Anchors" aria-label="More: Details, source and replacement for Azure Spatial Anchors">More</button></td>
+</tr>
+<tr data-id="azure-storage-php-sdk" data-name="azure storage php sdk">
+<td class="c-check"><input type="checkbox" id="w-azure-storage-php-sdk" data-service="azure-storage-php-sdk" title="Watch Azure Storage PHP SDK" aria-label="Watch Azure Storage PHP SDK (ended 2024-03-17)"></td>
+<td class="c-name"><label for="w-azure-storage-php-sdk">Azure Storage PHP SDK</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-03-17">2024-03-17</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-storage-php-sdk" title="Details, source and replacement for Azure Storage PHP SDK" aria-label="More: Details, source and replacement for Azure Storage PHP SDK">More</button></td>
+</tr>
+<tr data-id="azure-time-series-insights" data-name="azure time series insights">
+<td class="c-check"><input type="checkbox" id="w-azure-time-series-insights" data-service="azure-time-series-insights" title="Watch Azure Time Series Insights" aria-label="Watch Azure Time Series Insights (ended 2024-07-07)"></td>
+<td class="c-name"><label for="w-azure-time-series-insights">Azure Time Series Insights</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-07-07">2024-07-07</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-time-series-insights" title="Details, source and replacement for Azure Time Series Insights" aria-label="More: Details, source and replacement for Azure Time Series Insights">More</button></td>
+</tr>
+<tr data-id="azure-maps-data-api" data-name="azure maps data api v1 and v2">
+<td class="c-check"><input type="checkbox" id="w-azure-maps-data-api" data-service="azure-maps-data-api" title="Watch Azure Maps Data API v1 and v2" aria-label="Watch Azure Maps Data API v1 and v2 (ended 2024-09-16)"></td>
+<td class="c-name"><label for="w-azure-maps-data-api">Azure Maps Data API v1 and v2</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-09-16">2024-09-16</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-maps-data-api" title="Details, source and replacement for Azure Maps Data API v1 and v2" aria-label="More: Details, source and replacement for Azure Maps Data API v1 and v2">More</button></td>
+</tr>
+<tr data-id="azure-consumption-api-legacy" data-name="consumption.azure.com (enterprise agreement reporting api)">
+<td class="c-check"><input type="checkbox" id="w-azure-consumption-api-legacy" data-service="azure-consumption-api-legacy" title="Watch consumption.azure.com (Enterprise Agreement reporting API)" aria-label="Watch consumption.azure.com (Enterprise Agreement reporting API) (ended 2024-05-01)"></td>
+<td class="c-name"><label for="w-azure-consumption-api-legacy">consumption.azure.com (Enterprise Agreement reporting API)</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-05-01">2024-05-01</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-consumption-api-legacy" title="Details, source and replacement for consumption.azure.com (Enterprise Agreement reporting API)" aria-label="More: Details, source and replacement for consumption.azure.com (Enterprise Agreement reporting API)">More</button></td>
+</tr>
+<tr data-id="opencensus-ext-azure" data-name="application insights python opencensus sdk (opencensus-ext-azure)">
+<td class="c-check"><input type="checkbox" id="w-opencensus-ext-azure" data-service="opencensus-ext-azure" title="Watch Application Insights Python OpenCensus SDK (opencensus-ext-azure)" aria-label="Watch Application Insights Python OpenCensus SDK (opencensus-ext-azure) (ended 2024-09-30)"></td>
+<td class="c-name"><label for="w-opencensus-ext-azure">Application Insights Python OpenCensus SDK (opencensus-ext-azure)</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-09-30">2024-09-30</time></td>
+<td class="c-more"><button type="button" class="more" data-more="opencensus-ext-azure" title="Details, source and replacement for Application Insights Python OpenCensus SDK (opencensus-ext-azure)" aria-label="More: Details, source and replacement for Application Insights Python OpenCensus SDK (opencensus-ext-azure)">More</button></td>
+</tr>
+<tr data-id="azure-storage-track1-sdks" data-name="azure storage track 1 sdks (go, java, android, ruby)">
+<td class="c-check"><input type="checkbox" id="w-azure-storage-track1-sdks" data-service="azure-storage-track1-sdks" title="Watch Azure Storage Track 1 SDKs (Go, Java, Android, Ruby)" aria-label="Watch Azure Storage Track 1 SDKs (Go, Java, Android, Ruby) (ended 2024-09-13)"></td>
+<td class="c-name"><label for="w-azure-storage-track1-sdks">Azure Storage Track 1 SDKs (Go, Java, Android, Ruby)</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-09-13">2024-09-13</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-storage-track1-sdks" title="Details, source and replacement for Azure Storage Track 1 SDKs (Go, Java, Android, Ruby)" aria-label="More: Details, source and replacement for Azure Storage Track 1 SDKs (Go, Java, Android, Ruby)">More</button></td>
+</tr>
+<tr data-id="azure-remote-rendering" data-name="azure remote rendering">
+<td class="c-check"><input type="checkbox" id="w-azure-remote-rendering" data-service="azure-remote-rendering" title="Watch Azure Remote Rendering" aria-label="Watch Azure Remote Rendering (ended 2025-09-30)"></td>
+<td class="c-name"><label for="w-azure-remote-rendering">Azure Remote Rendering</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-09-30">2025-09-30</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-remote-rendering" title="Details, source and replacement for Azure Remote Rendering" aria-label="More: Details, source and replacement for Azure Remote Rendering">More</button></td>
+</tr>
+<tr data-id="app-insights-ikey-global-ingestion" data-name="application insights instrumentation-key global ingestion endpoint">
+<td class="c-check"><input type="checkbox" id="w-app-insights-ikey-global-ingestion" data-service="app-insights-ikey-global-ingestion" title="Watch Application Insights instrumentation-key global ingestion endpoint" aria-label="Watch Application Insights instrumentation-key global ingestion endpoint (ended 2025-03-31)"></td>
+<td class="c-name"><label for="w-app-insights-ikey-global-ingestion">Application Insights instrumentation-key global ingestion endpoint</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-03-31">2025-03-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="app-insights-ikey-global-ingestion" title="Details, source and replacement for Application Insights instrumentation-key global ingestion endpoint" aria-label="More: Details, source and replacement for Application Insights instrumentation-key global ingestion endpoint">More</button></td>
+</tr>
+<tr data-id="azure-maps-creator-feature-state" data-name="azure maps creator feature state apis">
+<td class="c-check"><input type="checkbox" id="w-azure-maps-creator-feature-state" data-service="azure-maps-creator-feature-state" title="Watch Azure Maps Creator Feature State APIs" aria-label="Watch Azure Maps Creator Feature State APIs (ended 2025-03-31)"></td>
+<td class="c-name"><label for="w-azure-maps-creator-feature-state">Azure Maps Creator Feature State APIs</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-03-31">2025-03-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-maps-creator-feature-state" title="Details, source and replacement for Azure Maps Creator Feature State APIs" aria-label="More: Details, source and replacement for Azure Maps Creator Feature State APIs">More</button></td>
+</tr>
+<tr data-id="log-analytics-legacy-alert-api" data-name="azure monitor legacy log analytics alert api">
+<td class="c-check"><input type="checkbox" id="w-log-analytics-legacy-alert-api" data-service="log-analytics-legacy-alert-api" title="Watch Azure Monitor legacy Log Analytics alert API" aria-label="Watch Azure Monitor legacy Log Analytics alert API (ended 2025-10-01)"></td>
+<td class="c-name"><label for="w-log-analytics-legacy-alert-api">Azure Monitor legacy Log Analytics alert API</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-10-01">2025-10-01</time></td>
+<td class="c-more"><button type="button" class="more" data-more="log-analytics-legacy-alert-api" title="Details, source and replacement for Azure Monitor legacy Log Analytics alert API" aria-label="More: Details, source and replacement for Azure Monitor legacy Log Analytics alert API">More</button></td>
+</tr>
+<tr data-id="azure-speech-to-text-v3-0" data-name="azure speech to text rest api v3.0">
+<td class="c-check"><input type="checkbox" id="w-azure-speech-to-text-v3-0" data-service="azure-speech-to-text-v3-0" title="Watch Azure Speech to Text REST API v3.0" aria-label="Watch Azure Speech to Text REST API v3.0 (ended 2026-03-13)"></td>
+<td class="c-name"><label for="w-azure-speech-to-text-v3-0">Azure Speech to Text REST API v3.0</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2026-03-13">2026-03-13</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-speech-to-text-v3-0" title="Details, source and replacement for Azure Speech to Text REST API v3.0" aria-label="More: Details, source and replacement for Azure Speech to Text REST API v3.0">More</button></td>
+</tr>
+<tr data-id="azure-form-recognizer-v2-0" data-name="azure form recognizer (document intelligence) v2.0 api">
+<td class="c-check"><input type="checkbox" id="w-azure-form-recognizer-v2-0" data-service="azure-form-recognizer-v2-0" title="Watch Azure Form Recognizer (Document Intelligence) v2.0 API" aria-label="Watch Azure Form Recognizer (Document Intelligence) v2.0 API (ended 2026-08-31)"></td>
+<td class="c-name"><label for="w-azure-form-recognizer-v2-0">Azure Form Recognizer (Document Intelligence) v2.0 API</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2026-08-31">2026-08-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-form-recognizer-v2-0" title="Details, source and replacement for Azure Form Recognizer (Document Intelligence) v2.0 API" aria-label="More: Details, source and replacement for Azure Form Recognizer (Document Intelligence) v2.0 API">More</button></td>
+</tr>
+<tr data-id="azure-computer-vision-v1-v3-1" data-name="azure computer vision api v1.0 to v3.1">
+<td class="c-check"><input type="checkbox" id="w-azure-computer-vision-v1-v3-1" data-service="azure-computer-vision-v1-v3-1" title="Watch Azure Computer Vision API v1.0 to v3.1" aria-label="Watch Azure Computer Vision API v1.0 to v3.1 (ended 2026-09-13)"></td>
+<td class="c-name"><label for="w-azure-computer-vision-v1-v3-1">Azure Computer Vision API v1.0 to v3.1</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2026-09-13">2026-09-13</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-computer-vision-v1-v3-1" title="Details, source and replacement for Azure Computer Vision API v1.0 to v3.1" aria-label="More: Details, source and replacement for Azure Computer Vision API v1.0 to v3.1">More</button></td>
+</tr>
+<tr data-id="azure-maps-web-sdk-v1" data-name="azure maps web sdk map control v1">
+<td class="c-check"><input type="checkbox" id="w-azure-maps-web-sdk-v1" data-service="azure-maps-web-sdk-v1" title="Watch Azure Maps Web SDK map control v1" aria-label="Watch Azure Maps Web SDK map control v1 (ended 2026-09-19)"></td>
+<td class="c-name"><label for="w-azure-maps-web-sdk-v1">Azure Maps Web SDK map control v1</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2026-09-19">2026-09-19</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-maps-web-sdk-v1" title="Details, source and replacement for Azure Maps Web SDK map control v1" aria-label="More: Details, source and replacement for Azure Maps Web SDK map control v1">More</button></td>
+</tr>
+<tr data-id="app-insights-query-api-keys" data-name="application insights api keys for querying">
+<td class="c-check"><input type="checkbox" id="w-app-insights-query-api-keys" data-service="app-insights-query-api-keys" title="Watch Application Insights API keys for querying" aria-label="Watch Application Insights API keys for querying (ended 2026-03-31)"></td>
+<td class="c-name"><label for="w-app-insights-query-api-keys">Application Insights API keys for querying</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2026-03-31">2026-03-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="app-insights-query-api-keys" title="Details, source and replacement for Application Insights API keys for querying" aria-label="More: Details, source and replacement for Application Insights API keys for querying">More</button></td>
+</tr>
+<tr data-id="azure-tts-long-audio-api" data-name="azure text to speech long audio api">
+<td class="c-check"><input type="checkbox" id="w-azure-tts-long-audio-api" data-service="azure-tts-long-audio-api" title="Watch Azure text to speech Long Audio API" aria-label="Watch Azure text to speech Long Audio API (ends 2027-03-31)"></td>
+<td class="c-name"><label for="w-azure-tts-long-audio-api">Azure text to speech Long Audio API</label></td>
+<td class="c-status"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2027-03-31">2027-03-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-tts-long-audio-api" title="Details, source and replacement for Azure text to speech Long Audio API" aria-label="More: Details, source and replacement for Azure text to speech Long Audio API">More</button></td>
+</tr>
+<tr data-id="azure-ml-studio-classic" data-name="azure machine learning studio (classic)">
+<td class="c-check"><input type="checkbox" id="w-azure-ml-studio-classic" data-service="azure-ml-studio-classic" title="Watch Azure Machine Learning Studio (classic)" aria-label="Watch Azure Machine Learning Studio (classic) (ended 2024-08-31)"></td>
+<td class="c-name"><label for="w-azure-ml-studio-classic">Azure Machine Learning Studio (classic)</label></td>
+<td class="c-status"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2024-08-31">2024-08-31</time></td>
+<td class="c-more"><button type="button" class="more" data-more="azure-ml-studio-classic" title="Details, source and replacement for Azure Machine Learning Studio (classic)" aria-label="More: Details, source and replacement for Azure Machine Learning Studio (classic)">More</button></td>
 </tr>
 </tbody>
 </table>

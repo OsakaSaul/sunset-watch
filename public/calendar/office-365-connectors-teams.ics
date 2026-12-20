@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Office 365 Connectors in Microsoft Teams (incoming webhooks) s
+ hutdown
+BEGIN:VEVENT
+UID:office-365-connectors-teams@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20260522
+DTEND;VALUE=DATE:20260523
+SUMMARY:Office 365 Connectors in Microsoft Teams (incoming webhooks) shuts 
+ down
+DESCRIPTION:Official notice: https://devblogs.microsoft.com/microsoft365dev
+ /retirement-of-office-365-connectors-within-microsoft-teams/ (read 2026-12
+ -20)\nReplacement: Workflows webhooks (Power Automate)\, https://devblogs.
+ microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-m
+ icrosoft-teams/\nDetails: https://watch.scriptsold.com/calendar/office-365
+ -connectors-teams/
+URL:https://watch.scriptsold.com/calendar/office-365-connectors-teams/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Office 365 Connectors in Microsoft Teams (incoming webhooks) sh
+ uts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

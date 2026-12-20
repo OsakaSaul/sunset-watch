@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Firebase Cloud Messaging InstanceId server APIs shutdown
+BEGIN:VEVENT
+UID:fcm-instanceid-server-apis@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270929
+DTEND;VALUE=DATE:20270930
+SUMMARY:Firebase Cloud Messaging InstanceId server APIs shuts down
+DESCRIPTION:Official notice: https://firebase.google.com/docs/cloud-messagi
+ ng/troubleshooting?hl=en (read 2026-12-20)\nReplacement: FCM HTTP v1 API a
+ nd topic messaging\, https://firebase.google.com/docs/cloud-messaging/trou
+ bleshooting?hl=en\nDetails: https://watch.scriptsold.com/calendar/fcm-inst
+ anceid-server-apis/
+URL:https://watch.scriptsold.com/calendar/fcm-instanceid-server-apis/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Firebase Cloud Messaging InstanceId server APIs shuts down in 7
+  days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

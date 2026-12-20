@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Firebase Dynamic Links shutdown
+BEGIN:VEVENT
+UID:firebase-dynamic-links@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Firebase Dynamic Links shuts down
+DESCRIPTION:Official notice: https://firebase.google.com/support/dynamic-li
+ nks-faq?hl=en (read 2026-12-20)\nReplacement: App Links and Universal Link
+ s\, https://firebase.google.com/support/dynamic-links-faq?hl=en\nDetails: 
+ https://watch.scriptsold.com/calendar/firebase-dynamic-links/
+URL:https://watch.scriptsold.com/calendar/firebase-dynamic-links/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Firebase Dynamic Links shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

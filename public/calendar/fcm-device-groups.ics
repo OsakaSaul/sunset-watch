@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Firebase Cloud Messaging device groups shutdown
+BEGIN:VEVENT
+UID:fcm-device-groups@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270929
+DTEND;VALUE=DATE:20270930
+SUMMARY:Firebase Cloud Messaging device groups shuts down
+DESCRIPTION:Official notice: https://firebase.google.com/docs/cloud-messagi
+ ng/migrate-off-device-groups?hl=en (read 2026-12-20)\nReplacement: FCM HTT
+ P v1 send to each token\, or topics\, https://firebase.google.com/docs/clo
+ ud-messaging/migrate-off-device-groups?hl=en\nDetails: https://watch.scrip
+ tsold.com/calendar/fcm-device-groups/
+URL:https://watch.scriptsold.com/calendar/fcm-device-groups/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Firebase Cloud Messaging device groups shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

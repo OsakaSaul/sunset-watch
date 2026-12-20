@@ -9,7 +9,7 @@ const check = (s) => checkApi(s, data, { today: TODAY });
 const one = (s) => { const r = check(s); assert.equal(r.matches.length, 1, `${s}: ${r.matches.map((m) => m.id)}`); return r.matches[0]; };
 
 test('the guard reads the repository registry and the checked FoxAPIs links, and nothing else', () => {
-  assert.equal(data.registry.apis.length, 28);
+  assert.equal(data.registry.apis.length, 99); // 28 + 71 graveyard entries from vendor notices (row 5994)
   assert.ok(data.links.endpoints.length >= 3);
 });
 

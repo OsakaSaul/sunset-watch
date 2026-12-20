@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Azure AI Personalizer shutdown
+BEGIN:VEVENT
+UID:azure-personalizer@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20260825
+DTEND;VALUE=DATE:20260826
+SUMMARY:Azure AI Personalizer shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
+ sions/azure/ai-services/personalizer/what-is-personalizer (read 2026-12-20
+ )\nReplacement: microsoft/learning-loop (open source)\, https://learn.micr
+ osoft.com/en-us/previous-versions/azure/ai-services/personalizer/what-is-p
+ ersonalizer\nDetails: https://watch.scriptsold.com/calendar/azure-personal
+ izer/
+URL:https://watch.scriptsold.com/calendar/azure-personalizer/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Azure AI Personalizer shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

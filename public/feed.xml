@@ -8,6 +8,41 @@
     <lastBuildDate>Sun, 20 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://watch.scriptsold.com/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>QnA Maker shuts down on October 31, 2025</title>
+      <link>https://watch.scriptsold.com/calendar/azure-qna-maker/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/azure-qna-maker/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Microsoft set 31 October 2025 as the date QnA Maker is retired. Its successor is custom question answering in Azure AI Language.</description>
+    </item>
+    <item>
+      <title>Language Understanding (LUIS) shuts down on March 31, 2026</title>
+      <link>https://watch.scriptsold.com/calendar/azure-luis/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/azure-luis/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Microsoft announced that Language Understanding (LUIS) is fully retired on 31 March 2026, and asks owners of LUIS apps to move them to conversational language understanding.</description>
+    </item>
+    <item>
+      <title>Office 365 Connectors in Microsoft Teams (incoming webhooks) shuts down on May 22, 2026</title>
+      <link>https://watch.scriptsold.com/calendar/office-365-connectors-teams/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/office-365-connectors-teams/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Microsoft scheduled the retirement of Office 365 Connectors in Teams for 18 to 22 May 2026. After that, posts to connector webhook URLs no longer arrive in channels.</description>
+    </item>
+    <item>
+      <title>Azure AI Personalizer shuts down on August 25, 2026</title>
+      <link>https://watch.scriptsold.com/calendar/azure-personalizer/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/azure-personalizer/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Microsoft announced that the Personalizer service retires on 25 August 2026.</description>
+    </item>
+    <item>
+      <title>Azure AI Anomaly Detector shuts down on October 1, 2026</title>
+      <link>https://watch.scriptsold.com/calendar/azure-anomaly-detector/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/azure-anomaly-detector/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Microsoft announced the retirement of the Anomaly Detector service on 1 October 2026.</description>
+    </item>
+    <item>
       <title>Lusha Person API v2 shuts down on November 30, 2026</title>
       <link>https://watch.scriptsold.com/calendar/lusha-person-v2/</link>
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/lusha-person-v2/</guid>
@@ -55,6 +90,13 @@
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-tts-1-hd/</guid>
       <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
       <description>OpenAI lists tts-1-hd on its deprecations page: it retires on January 6, 2027. The replacement it names is gpt-realtime-2.1-mini.</description>
+    </item>
+    <item>
+      <title>Firebase Dynamic Links shuts down on January 11, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/firebase-dynamic-links/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/firebase-dynamic-links/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Google says Firebase Dynamic Links will shut down on 11 January 2027. Until then, existing links and the Short Links and Analytics APIs keep working.</description>
     </item>
     <item>
       <title>OpenAI gpt-4.1 retires on January 14, 2027</title>
@@ -148,6 +190,13 @@
       <description>OpenAI lists gpt-realtime-mini (also gpt-realtime-mini-2025-12-15) on its deprecations page: it retires on January 20, 2027. The replacement it names is gpt-realtime-2.1-mini.</description>
     </item>
     <item>
+      <title>Facebook Graph API v21.0 endpoints shuts down on January 21, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/facebook-graph-api-v21/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/facebook-graph-api-v21/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Meta's Graph API changelog lists v21.0 as available until 21 January 2027.</description>
+    </item>
+    <item>
       <title>Anthropic claude-opus-4-5-20251101 retires on January 22, 2027</title>
       <link>https://watch.scriptsold.com/calendar/anthropic-claude-opus-4-5-20251101/</link>
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/anthropic-claude-opus-4-5-20251101/</guid>
@@ -225,11 +274,25 @@
       <description>Shopify's changelog says script tags are deprecated: from October 1, 2026 creating and updating them fails, and on March 1, 2027 Shopify stops injecting them into storefronts. It applies to all API versions.</description>
     </item>
     <item>
+      <title>Azure Content Moderator shuts down on March 15, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/azure-content-moderator/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/azure-content-moderator/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Microsoft deprecated Azure Content Moderator in February 2024 and gives 15 March 2027 as its retirement date. Azure AI Content Safety takes its place.</description>
+    </item>
+    <item>
       <title>Google Vertex AI gemini-2.5-flash-image retires on March 15, 2027</title>
       <link>https://watch.scriptsold.com/calendar/vertex-gemini-2-5-flash-image/</link>
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/vertex-gemini-2-5-flash-image/</guid>
       <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
       <description>Google Vertex AI lists gemini-2.5-flash-image on its deprecations page: it retires on March 15, 2027. The replacement it names is gemini-3.1-flash-lite-image.</description>
+    </item>
+    <item>
+      <title>Azure text to speech Long Audio API shuts down on March 31, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/azure-tts-long-audio-api/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/azure-tts-long-audio-api/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Microsoft lists the text to speech Long Audio API for retirement on 31 March 2027. The list gives one date for a group of items; this is one of them.</description>
     </item>
     <item>
       <title>Google Vertex AI gemini-live-2.5-flash-native-audio retires on March 31, 2027</title>
@@ -316,6 +379,13 @@
       <description>Mistral AI lists voxtral-mini-tts-2603 on its deprecations page: it retires on April 30, 2027. The replacement it names is Voxtral Mini TTS 3.</description>
     </item>
     <item>
+      <title>Facebook Graph API v22.0 endpoints shuts down on May 20, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/facebook-graph-api-v22/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/facebook-graph-api-v22/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Meta's Graph API changelog lists v22.0 as available until 20 May 2027.</description>
+    </item>
+    <item>
       <title>OpenAI gpt-live-1 retires on June 1, 2027</title>
       <link>https://watch.scriptsold.com/calendar/openai-gpt-live-1/</link>
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-live-1/</guid>
@@ -349,6 +419,20 @@
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/bigquery-storage-v1beta1/</guid>
       <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
       <description>Google's BigQuery release notes of 25 November 2026 say the Storage API v1beta1 is deprecated and fully shut down on 31 August 2027, after which calls to the v1beta1 endpoint fail with a not-found error.</description>
+    </item>
+    <item>
+      <title>Firebase Cloud Messaging device groups shuts down on September 29, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/fcm-device-groups/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/fcm-device-groups/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Google says FCM device group messaging is deprecated and stops working after 29 September 2027, when the device group management API is removed.</description>
+    </item>
+    <item>
+      <title>Firebase Cloud Messaging InstanceId server APIs shuts down on September 29, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/fcm-instanceid-server-apis/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/fcm-instanceid-server-apis/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Google deprecated the Firebase Cloud Messaging InstanceId server APIs and will decommission them on 29 September 2027. New users cannot onboard them after 1 January 2027.</description>
     </item>
   </channel>
 </rss>

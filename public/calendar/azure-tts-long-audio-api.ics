@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Azure text to speech Long Audio API shutdown
+BEGIN:VEVENT
+UID:azure-tts-long-audio-api@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Azure text to speech Long Audio API shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/lifecycle/en
+ d-of-support/end-of-support-2027 (read 2026-12-20)\nReplacement: Batch syn
+ thesis API\, https://learn.microsoft.com/en-us/azure/ai-services/speech-se
+ rvice/migrate-to-batch-synthesis\nDetails: https://watch.scriptsold.com/ca
+ lendar/azure-tts-long-audio-api/
+URL:https://watch.scriptsold.com/calendar/azure-tts-long-audio-api/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Azure text to speech Long Audio API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
