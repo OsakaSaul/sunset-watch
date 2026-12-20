@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:OpenAI gpt-4.1 shutdown
+BEGIN:VEVENT
+UID:openai-gpt-4-1@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:OpenAI gpt-4.1 retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-6-luna\, https://developers.open
+ ai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/calend
+ ar/openai-gpt-4-1/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4-1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4.1 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

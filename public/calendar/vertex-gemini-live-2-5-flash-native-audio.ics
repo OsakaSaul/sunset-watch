@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Google Vertex AI gemini-live-2.5-flash-native-audio shutdown
+BEGIN:VEVENT
+UID:vertex-gemini-live-2-5-flash-native-audio@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Google Vertex AI gemini-live-2.5-flash-native-audio retires
+DESCRIPTION:Official notice: https://docs.cloud.google.com/gemini/platform/
+ models/model-versions (read 2026-12-20)\nReplacement: gemini-3.8-live\, ht
+ tps://docs.cloud.google.com/gemini/platform/models/model-versions\nDetails
+ : https://watch.scriptsold.com/calendar/vertex-gemini-live-2-5-flash-nativ
+ e-audio/
+URL:https://watch.scriptsold.com/calendar/vertex-gemini-live-2-5-flash-nati
+ ve-audio/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Google Vertex AI gemini-live-2.5-flash-native-audio retires in 
+ 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

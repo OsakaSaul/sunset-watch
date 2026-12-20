@@ -83,6 +83,20 @@ export function detect(code, registry) {
           matches.push({ kind: 'sdk', apiId: api.id, endpointId: null, line: i, urlText: line.trim(), evidence: ['SDK import'] });
         }
       }
+      // Row 5992: a retirement entry's model ids, as a whole quoted string ("gpt-4o", never "gpt-4o-mini") or a
+      // models/<id> path segment (Vertex AI).
+      for (const tok of api.tokens || []) {
+        if (!line.includes(tok)) continue;
+        const e = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (!new RegExp(`(['"\`])${e}\\1|models/${e}(?=[:/?#'"\`\\s]|$)`).test(line)) continue;
+        const key = `${i}:${api.id}:token`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const r = api.retirement || {};
+        const rep = r.replacement && r.replacement[0];
+        const finding = `${tok} ${api.status === 'ended' ? 'retired' : 'retires'} ${api.date} (${r.vendorName || 'vendor'} notice).${rep ? ` Replace with ${rep}.` : r.replacementText ? ` Replacement named: ${r.replacementText}.` : ''}`;
+        matches.push({ kind: 'model', apiId: api.id, endpointId: null, line: i, urlText: tok, finding, evidence: [`model id ${tok}`, ...(rep ? [`replace with ${rep}`] : [])] });
+      }
     }
   }
   // Second pass: pick up URLs assembled from string variables.

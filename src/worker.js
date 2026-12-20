@@ -1,6 +1,11 @@
 // The Worker: fetch() routes /api, /u and /ses, everything else is a static asset; scheduled() runs one tick.
 // Nothing here logs a request, a header, a body, an address or a token. A failure answers with a fixed message.
-import { REGISTRY, REGISTRY_REV } from './generated/registry.js';
+import { REGISTRY as API_REGISTRY, REGISTRY_REV as API_REV } from './generated/registry.js';
+import { RETIREMENTS, RETIREMENTS_REV } from './generated/retirements.js';
+// Row 5992: the API registry plus the upcoming AI model retirements, so they can be watched and are found by server
+// scans and MCP. The revision changes when either does, so the sync job copies new entries to D1.
+const REGISTRY = { ...API_REGISTRY, apis: [...API_REGISTRY.apis, ...RETIREMENTS] };
+const REGISTRY_REV = `${API_REV}+${RETIREMENTS_REV.slice(0, 16)}`;
 import { confirm, changeWatches, createSessionFromLink, deleteAccount, logout, me, requestService, whoami } from './api/account.js';
 import { signin, subscribe } from './api/links.js';
 import { rechecks } from './api/rechecks.js';

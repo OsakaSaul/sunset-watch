@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:OpenAI gpt-5.1 shutdown
+BEGIN:VEVENT
+UID:openai-gpt-5-1@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:OpenAI gpt-5.1 retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-6.2-sol\, https://developers.ope
+ nai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/calen
+ dar/openai-gpt-5-1/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-5-1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-5.1 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

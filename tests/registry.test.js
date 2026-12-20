@@ -204,7 +204,11 @@ test('src/generated/registry.js is current and its revision is the registry\'s h
 
 test('public/registry.json is current, has no mapping data, and carries the replacement state and counts', () => {
   const file = readFileSync(join(root, 'public', 'registry.json'), 'utf8');
-  assert.deepEqual(JSON.parse(file), JSON.parse(JSON.stringify(browserRegistry(full))));
+  // Row 5992: the browser copy also carries the AI model retirements, after the APIs; counts are the APIs'.
+  const retirements = JSON.parse(readFileSync(join(root, 'data', 'retirements.json'), 'utf8'));
+  const apis = JSON.parse(file).apis;
+  assert.deepEqual({ ...JSON.parse(file), apis: apis.filter((a) => !a.retirement) }, JSON.parse(JSON.stringify(browserRegistry(full))));
+  assert.equal(apis.filter((a) => a.retirement).length, retirements.items.length);
   assert.ok(!file.includes('"mapping"'));
   const b = JSON.parse(file);
   assert.deepEqual(b.counts, { total: 28, ended: 15, scheduled: 8, moved: 5 }, '22 starting entries plus 6 announced shutdowns');

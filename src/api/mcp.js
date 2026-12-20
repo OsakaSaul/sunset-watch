@@ -113,7 +113,7 @@ async function data(ctx) {
   const [watchReg, fixReg, options] = await Promise.all([read('/registry.json'), read('/scan/engine/resurrect-registry.json'), read('/scan/replacements.json')]);
   // The APIs with a graveyard page (not every listed API has one).
   const pages = new Set();
-  await Promise.all(watchReg.apis.map(async (a) => {
+  await Promise.all(watchReg.apis.filter((a) => !a.retirement).map(async (a) => {   // row 5992: model retirements have no graveyard page
     try { if ((await ctx.env.ASSETS.fetch(new Request(`https://assets.local/graveyard/${a.id}/`))).ok) pages.add(a.id); } catch { /* no page */ }
   }));
   cache = { watchReg, fixReg, options, pages };
@@ -246,6 +246,12 @@ async function rewriteCall(ctx, args) {
         code: out,
         cannot_fill: (ep.mapping.result?.fieldMap || []).filter((r) => r.rule === 'null').map((r) => ({ field: r.old, why: r.reason || r.note || '' })),
       });
+    }
+    // Row 5992: an AI model retirement: the sentence, the notice and the model id to change to.
+    if (api && api.retirement) {
+      const h = hits.find((x) => x.apiId === apiId && x.finding);
+      found.push({ ...apiCard(api), lines: [...g.lines].sort((a, b) => a - b), finding: h ? h.finding : api.summary, notice: api.source?.url || null, notice_read_on: api.source?.read_on || null, replace_with: (api.retirement.replacement || []).map((id) => ({ kind: 'model', name: id, url: api.source?.url || null })), rewrites: [], page: api.status === 'scheduled' ? `https://watch.scriptsold.com/calendar/${api.id}/` : null, watch: api.status === 'scheduled' ? `https://watch.scriptsold.com/#watch=${api.id}` : null, note: 'Change the model id in the request to the replacement, then run your tests before the date.' });
+      continue;
     }
     found.push({
       ...(api ? apiCard(api) : { id: apiId }),

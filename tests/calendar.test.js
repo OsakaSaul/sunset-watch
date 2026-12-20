@@ -18,9 +18,13 @@ const assets = calendarAssets(reg);
 const shutdownFiles = Object.keys(pages).filter((f) => /^calendar\/.+\/index\.html$/.test(f));
 const mainOf = (html) => html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 
-test('the committed calendar files are what the build writes', () => {
-  for (const f of Object.keys(pages).filter((x) => x.startsWith('calendar'))) assert.equal(read('public', f), pages[f], f);
-  for (const [f, text] of Object.entries(assets)) assert.equal(read('public', f), text, f);
+test('the committed calendar files are what the build writes', async () => {
+  // Row 5992: the build adds the AI model retirements (data/retirements.json) to the calendar.
+  const { browserCopy } = await import('../scripts/build-site.mjs');
+  const built = browserCopy(REGISTRY, JSON.parse(read('data', 'retirements.json')));
+  const fullPages = buildPages(built);
+  for (const f of Object.keys(fullPages).filter((x) => x.startsWith('calendar'))) assert.equal(read('public', f), fullPages[f], f);
+  for (const [f, text] of Object.entries(calendarAssets(built))) assert.equal(read('public', f), text, f);
 });
 
 test('announced shutdowns are listed soonest first, then the ones that happened, most recent first', () => {

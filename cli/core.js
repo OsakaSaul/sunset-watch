@@ -62,7 +62,7 @@ export function apiFindings(files, registry, { repo } = {}) {
       seen.add(key);
       out.push({
         kind: 'api', id: api.id, name: api.name, status: api.status, date: api.date || null, file: f.path, line,
-        what: `${api.name}`, notice: api.source?.url || null, noticeRead: api.source?.read_on || null,
+        what: h.finding || `${api.name}`, notice: api.source?.url || null, noticeRead: api.source?.read_on || null,
         summary: api.summary || '', more: moreLink(repo), evidence: (h.evidence || []).slice(0, 3),
       });
     }

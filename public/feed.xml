@@ -5,7 +5,7 @@
     <link>https://watch.scriptsold.com/calendar/</link>
     <description>Announced API shutdown dates, soonest first, sourced from official notices.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 01 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://watch.scriptsold.com/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>Lusha Person API v2 shuts down on November 30, 2026</title>
@@ -13,6 +13,13 @@
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/lusha-person-v2/</guid>
       <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
       <description>The vendor's guide says the v2 person call carries a Sunset header since 18 May 2026 and is retired after a six-month overlap. The vendor's announced retirement date is 30 November 2026.</description>
+    </item>
+    <item>
+      <title>Mistral AI codestral-2508 retires on December 31, 2026</title>
+      <link>https://watch.scriptsold.com/calendar/mistral-codestral-2508/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/mistral-codestral-2508/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Mistral AI lists codestral-2508 on its deprecations page: it retires on December 31, 2026.</description>
     </item>
     <item>
       <title>CircleCI GraphQL Unstable API shuts down on January 1, 2027</title>
@@ -29,6 +36,139 @@
       <description>Google's overview page says the API is closed to new customers and that existing customers have until 1 January 2027 to move to another solution. It still answers today.</description>
     </item>
     <item>
+      <title>OpenAI gpt-4o-mini-tts retires on January 6, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-tts/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-tts/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-4o-mini-tts (also gpt-4o-mini-tts-2025-03-20, gpt-4o-mini-tts-2025-12-15) on its deprecations page: it retires on January 6, 2027. The replacement it names is gpt-realtime-2.1-mini.</description>
+    </item>
+    <item>
+      <title>OpenAI tts-1 retires on January 6, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-tts-1/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-tts-1/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists tts-1 on its deprecations page: it retires on January 6, 2027. The replacement it names is gpt-realtime-2.1-mini.</description>
+    </item>
+    <item>
+      <title>OpenAI tts-1-hd retires on January 6, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-tts-1-hd/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-tts-1-hd/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists tts-1-hd on its deprecations page: it retires on January 6, 2027. The replacement it names is gpt-realtime-2.1-mini.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-4.1 retires on January 14, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-4-1/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4-1/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-4.1 (also gpt-4.1-2025-04-14) on its deprecations page: it retires on January 14, 2027. The replacement it names is gpt-6-luna.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-4.1-mini retires on January 14, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-4-1-mini/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4-1-mini/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-4.1-mini (also gpt-4.1-mini-2025-04-14) on its deprecations page: it retires on January 14, 2027. The replacement it names is gpt-6-luna.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-4o retires on January 14, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-4o/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4o/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-4o (also gpt-4o-2024-08-06, gpt-4o-2024-11-20) on its deprecations page: it retires on January 14, 2027. The replacement it names is gpt-6-luna.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-4o-mini retires on January 14, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-4o-mini/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4o-mini/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-4o-mini (also gpt-4o-mini-2024-07-18) on its deprecations page: it retires on January 14, 2027. The replacement it names is gpt-6-luna.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-4o-audio retires on January 20, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-4o-audio/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4o-audio/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-4o-audio on its deprecations page: it retires on January 20, 2027. The replacement it names is gpt-audio-1.5.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-4o-mini-audio retires on January 20, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-audio/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-audio/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-4o-mini-audio on its deprecations page: it retires on January 20, 2027. The replacement it names is gpt-audio-1.5.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-4o-mini-realtime retires on January 20, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-realtime/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-realtime/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-4o-mini-realtime on its deprecations page: it retires on January 20, 2027. The replacement it names is gpt-realtime-2.1-mini.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-4o-mini-transcribe-2025-03-20 retires on January 20, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-transcribe-2025-03-20/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-transcribe-2025-03-20/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-4o-mini-transcribe-2025-03-20 on its deprecations page: it retires on January 20, 2027. The replacement it names is gpt-4o-mini-transcribe-2025-12-15.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-4o-realtime retires on January 20, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-4o-realtime/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4o-realtime/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-4o-realtime on its deprecations page: it retires on January 20, 2027. The replacement it names is gpt-realtime-2.1.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-audio retires on January 20, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-audio/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-audio/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-audio (also gpt-audio-2025-08-28) on its deprecations page: it retires on January 20, 2027. The replacement it names is gpt-audio-1.5.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-audio-mini retires on January 20, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-audio-mini/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-audio-mini/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-audio-mini (also gpt-audio-mini-2025-12-15) on its deprecations page: it retires on January 20, 2027. The replacement it names is gpt-audio-1.5.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-realtime retires on January 20, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-realtime/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-realtime/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-realtime (also gpt-realtime-2025-08-28) on its deprecations page: it retires on January 20, 2027. The replacement it names is gpt-realtime-2.1.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-realtime-mini retires on January 20, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-realtime-mini/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-realtime-mini/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-realtime-mini (also gpt-realtime-mini-2025-12-15) on its deprecations page: it retires on January 20, 2027. The replacement it names is gpt-realtime-2.1-mini.</description>
+    </item>
+    <item>
+      <title>Anthropic claude-opus-4-5-20251101 retires on January 22, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/anthropic-claude-opus-4-5-20251101/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/anthropic-claude-opus-4-5-20251101/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Anthropic lists claude-opus-4-5-20251101 on its deprecations page: it retires on January 22, 2027. The replacement it names is claude-opus-5-5.</description>
+    </item>
+    <item>
+      <title>Google Vertex AI gemini-3.6-flash retires on January 28, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/vertex-gemini-3-6-flash/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/vertex-gemini-3-6-flash/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Google Vertex AI lists gemini-3.6-flash on its deprecations page: it retires on January 28, 2027. The replacement it names is gemini-4-hydrogen.</description>
+    </item>
+    <item>
+      <title>Google Vertex AI gemini-3.7-flash retires on January 28, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/vertex-gemini-3-7-flash/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/vertex-gemini-3-7-flash/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Google Vertex AI lists gemini-3.7-flash on its deprecations page: it retires on January 28, 2027. The replacement it names is gemini-4-hydrogen.</description>
+    </item>
+    <item>
       <title>SheerID static API access tokens shuts down on January 31, 2027</title>
       <link>https://watch.scriptsold.com/calendar/sheerid-static-tokens/</link>
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/sheerid-static-tokens/</guid>
@@ -36,11 +176,158 @@
       <description>SheerID's migration guide says static API access tokens are retired on 31 January 2027 and replaced by Applications, which issue dynamically generated OAuth 2.0 tokens (Client Credentials grant).</description>
     </item>
     <item>
+      <title>OpenAI gpt-5.5-cyber-preview retires on February 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-5-5-cyber-preview/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-5-5-cyber-preview/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-5.5-cyber-preview on its deprecations page: it retires on February 1, 2027. The replacement it names is The most capable cyber model available to you..</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-image-2 retires on February 10, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-image-2/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-image-2/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-image-2 (also gpt-image-2-2026-04-21) on its deprecations page: it retires on February 10, 2027. The replacement it names is gpt-image-2.6-sunburst or gpt-image-2.6-flare.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-4o-mini-transcribe retires on February 26, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-transcribe/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-transcribe/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-4o-mini-transcribe (also gpt-4o-mini-transcribe-2025-12-15) on its deprecations page: it retires on February 26, 2027. The replacement it names is gpt-live-transcribe or gpt-transcribe.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-4o-transcribe retires on February 26, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-4o-transcribe/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4o-transcribe/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-4o-transcribe on its deprecations page: it retires on February 26, 2027. The replacement it names is gpt-live-transcribe or gpt-transcribe.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-4o-transcribe-diarize retires on February 26, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-4o-transcribe-diarize/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4o-transcribe-diarize/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-4o-transcribe-diarize on its deprecations page: it retires on February 26, 2027. The replacement it names is gpt-live-transcribe or gpt-transcribe.</description>
+    </item>
+    <item>
+      <title>OpenAI whisper-1 retires on February 26, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-whisper-1/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-whisper-1/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists whisper-1 on its deprecations page: it retires on February 26, 2027. The replacement it names is gpt-live-transcribe or gpt-transcribe.</description>
+    </item>
+    <item>
       <title>Shopify script tags shuts down on March 1, 2027</title>
       <link>https://watch.scriptsold.com/calendar/shopify-script-tags/</link>
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/shopify-script-tags/</guid>
       <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
       <description>Shopify's changelog says script tags are deprecated: from October 1, 2026 creating and updating them fails, and on March 1, 2027 Shopify stops injecting them into storefronts. It applies to all API versions.</description>
+    </item>
+    <item>
+      <title>Google Vertex AI gemini-2.5-flash-image retires on March 15, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/vertex-gemini-2-5-flash-image/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/vertex-gemini-2-5-flash-image/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Google Vertex AI lists gemini-2.5-flash-image on its deprecations page: it retires on March 15, 2027. The replacement it names is gemini-3.1-flash-lite-image.</description>
+    </item>
+    <item>
+      <title>Google Vertex AI gemini-live-2.5-flash-native-audio retires on March 31, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/vertex-gemini-live-2-5-flash-native-audio/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/vertex-gemini-live-2-5-flash-native-audio/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Google Vertex AI lists gemini-live-2.5-flash-native-audio on its deprecations page: it retires on March 31, 2027. The replacement it names is gemini-3.8-live.</description>
+    </item>
+    <item>
+      <title>Google Vertex AI text-embedding-004 retires on April 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/vertex-text-embedding-004/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/vertex-text-embedding-004/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Google Vertex AI lists text-embedding-004 on its deprecations page: it retires on April 1, 2027.</description>
+    </item>
+    <item>
+      <title>Google Vertex AI text-embedding-005 retires on April 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/vertex-text-embedding-005/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/vertex-text-embedding-005/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Google Vertex AI lists text-embedding-005 on its deprecations page: it retires on April 1, 2027.</description>
+    </item>
+    <item>
+      <title>Google Vertex AI text-multilingual-embedding-002 retires on April 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/vertex-text-multilingual-embedding-002/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/vertex-text-multilingual-embedding-002/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Google Vertex AI lists text-multilingual-embedding-002 on its deprecations page: it retires on April 1, 2027.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-5.1 retires on April 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-5-1/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-5-1/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-5.1 (also gpt-5.1-2025-11-13) on its deprecations page: it retires on April 1, 2027. The replacement it names is gpt-6.2-sol.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-5.3-codex retires on April 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-5-3-codex/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-5-3-codex/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-5.3-codex on its deprecations page: it retires on April 1, 2027. The replacement it names is gpt-6.2-sol.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-5.4-nano retires on April 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-5-4-nano/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-5-4-nano/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-5.4-nano (also gpt-5.4-nano-2026-03-17) on its deprecations page: it retires on April 1, 2027. The replacement it names is gpt-6-luna.</description>
+    </item>
+    <item>
+      <title>Mistral AI mistral-large-2512 retires on April 30, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/mistral-mistral-large-2512/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/mistral-mistral-large-2512/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Mistral AI lists mistral-large-2512 on its deprecations page: it retires on April 30, 2027. The replacement it names is Mistral Large 4.</description>
+    </item>
+    <item>
+      <title>Mistral AI mistral-medium-3-5 retires on April 30, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/mistral-mistral-medium-3-5/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/mistral-mistral-medium-3-5/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Mistral AI lists mistral-medium-3-5 on its deprecations page: it retires on April 30, 2027. The replacement it names is Mistral Large 4.</description>
+    </item>
+    <item>
+      <title>Mistral AI voxtral-mini-2602 retires on April 30, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/mistral-voxtral-mini-2602/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/mistral-voxtral-mini-2602/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Mistral AI lists voxtral-mini-2602 on its deprecations page: it retires on April 30, 2027. The replacement it names is Voxtral Mini Transcribe 3.</description>
+    </item>
+    <item>
+      <title>Mistral AI voxtral-mini-transcribe-realtime-2602 retires on April 30, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/mistral-voxtral-mini-transcribe-realtime-2602/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/mistral-voxtral-mini-transcribe-realtime-2602/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Mistral AI lists voxtral-mini-transcribe-realtime-2602 on its deprecations page: it retires on April 30, 2027. The replacement it names is Voxtral Mini Transcribe Realtime 3.</description>
+    </item>
+    <item>
+      <title>Mistral AI voxtral-mini-tts-2603 retires on April 30, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/mistral-voxtral-mini-tts-2603/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/mistral-voxtral-mini-tts-2603/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Mistral AI lists voxtral-mini-tts-2603 on its deprecations page: it retires on April 30, 2027. The replacement it names is Voxtral Mini TTS 3.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-live-1 retires on June 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-live-1/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-live-1/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-live-1 on its deprecations page: it retires on June 1, 2027. The replacement it names is gpt-live-1.1.</description>
+    </item>
+    <item>
+      <title>OpenAI gpt-realtime-2 retires on June 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/openai-gpt-realtime-2/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-realtime-2/</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>OpenAI lists gpt-realtime-2 on its deprecations page: it retires on June 1, 2027. The replacement it names is gpt-realtime-2.1.</description>
     </item>
     <item>
       <title>Google SecOps legacy Backstory and Ingestion APIs shuts down on July 20, 2027</title>

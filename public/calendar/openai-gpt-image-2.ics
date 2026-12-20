@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:OpenAI gpt-image-2 shutdown
+BEGIN:VEVENT
+UID:openai-gpt-image-2@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+SUMMARY:OpenAI gpt-image-2 retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-image-2.6-sunburst\, https://dev
+ elopers.openai.com/api/docs/deprecations\nDetails: https://watch.scriptsol
+ d.com/calendar/openai-gpt-image-2/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-image-2/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-image-2 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

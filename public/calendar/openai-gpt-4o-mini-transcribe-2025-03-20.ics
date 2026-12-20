@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:OpenAI gpt-4o-mini-transcribe-2025-03-20 shutdown
+BEGIN:VEVENT
+UID:openai-gpt-4o-mini-transcribe-2025-03-20@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:OpenAI gpt-4o-mini-transcribe-2025-03-20 retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-4o-mini-transcribe-2025-12-15\, 
+ https://developers.openai.com/api/docs/deprecations\nDetails: https://watc
+ h.scriptsold.com/calendar/openai-gpt-4o-mini-transcribe-2025-03-20/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-transcribe-202
+ 5-03-20/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4o-mini-transcribe-2025-03-20 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

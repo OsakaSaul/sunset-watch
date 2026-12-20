@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:OpenAI gpt-5.5-cyber-preview shutdown
+BEGIN:VEVENT
+UID:openai-gpt-5-5-cyber-preview@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:OpenAI gpt-5.5-cyber-preview retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nDetails: https://watch.scriptsold.com/calendar/op
+ enai-gpt-5-5-cyber-preview/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-5-5-cyber-preview/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-5.5-cyber-preview retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

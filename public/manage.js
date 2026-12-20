@@ -48,6 +48,31 @@ export function init(doc, win) {
     const watching = new Set(res.data.watches.map((w) => w.id));
     for (const b of boxes) b.checked = watching.has(b.getAttribute('data-service'));
     updateCount();
+    // Row 5992: a watched AI model retirement has no row in the table: list it under the count, with a way to stop.
+    let extra = res.data.watches.filter((w) => !boxes.some((b) => b.getAttribute('data-service') === w.id));
+    if (extra.length) {
+      const ul = doc.createElement('ul');
+      const draw = () => ul.replaceChildren(...extra.map((w) => {
+        const li = doc.createElement('li');
+        li.append(`Also watching: ${w.name}${w.date ? ` (${w.date})` : ''} `);
+        const stop = doc.createElement('button');
+        stop.setAttribute('type', 'button');
+        stop.className = 'btn-quiet';
+        stop.setAttribute('title', `Stop the emails about ${w.name}`);
+        stop.textContent = 'Stop watching';
+        stop.addEventListener('click', async () => {
+          const r = await callApi(win, 'POST', '/api/watch', { remove: [w.id] });
+          if (!r.ok) { err.textContent = r.error; err.hidden = false; return; }
+          extra = extra.filter((x) => x.id !== w.id);
+          draw();
+          say('Saved: removed.');
+        });
+        li.append(stop);
+        return li;
+      }));
+      draw();
+      (count.parentNode || inn).append(ul);
+    }
     renderSent(res.data.sent);
     inn.hidden = false;
     if (hash === '#welcome') { $('manage-welcome').hidden = false; clearHash(); }

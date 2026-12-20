@@ -23,6 +23,22 @@ TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:mistral-codestral-2508@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Mistral AI codestral-2508 retires
+DESCRIPTION:Official notice: https://docs.mistral.ai/models (read 2026-12-2
+ 0)\nDetails: https://watch.scriptsold.com/calendar/mistral-codestral-2508/
+URL:https://watch.scriptsold.com/calendar/mistral-codestral-2508/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mistral AI codestral-2508 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:circleci-graphql-unstable@watch.scriptsold.com
 DTSTAMP:20261201T000000Z
 DTSTART;VALUE=DATE:20270101
@@ -59,6 +75,351 @@ TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:openai-gpt-4o-mini-tts@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:OpenAI gpt-4o-mini-tts retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-realtime-2.1-mini\, https://deve
+ lopers.openai.com/api/docs/deprecations\nDetails: https://watch.scriptsold
+ .com/calendar/openai-gpt-4o-mini-tts/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-tts/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4o-mini-tts retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-tts-1@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:OpenAI tts-1 retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-realtime-2.1-mini\, https://deve
+ lopers.openai.com/api/docs/deprecations\nDetails: https://watch.scriptsold
+ .com/calendar/openai-tts-1/
+URL:https://watch.scriptsold.com/calendar/openai-tts-1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI tts-1 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-tts-1-hd@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:OpenAI tts-1-hd retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-realtime-2.1-mini\, https://deve
+ lopers.openai.com/api/docs/deprecations\nDetails: https://watch.scriptsold
+ .com/calendar/openai-tts-1-hd/
+URL:https://watch.scriptsold.com/calendar/openai-tts-1-hd/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI tts-1-hd retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-4-1@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:OpenAI gpt-4.1 retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-6-luna\, https://developers.open
+ ai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/calend
+ ar/openai-gpt-4-1/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4-1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4.1 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-4-1-mini@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:OpenAI gpt-4.1-mini retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-6-luna\, https://developers.open
+ ai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/calend
+ ar/openai-gpt-4-1-mini/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4-1-mini/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4.1-mini retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-4o@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:OpenAI gpt-4o retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-6-luna\, https://developers.open
+ ai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/calend
+ ar/openai-gpt-4o/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4o/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4o retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-4o-mini@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:OpenAI gpt-4o-mini retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-6-luna\, https://developers.open
+ ai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/calend
+ ar/openai-gpt-4o-mini/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4o-mini/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4o-mini retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-4o-audio@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:OpenAI gpt-4o-audio retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-audio-1.5\, https://developers.o
+ penai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/cal
+ endar/openai-gpt-4o-audio/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4o-audio/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4o-audio retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-4o-mini-audio@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:OpenAI gpt-4o-mini-audio retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-audio-1.5\, https://developers.o
+ penai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/cal
+ endar/openai-gpt-4o-mini-audio/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-audio/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4o-mini-audio retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-4o-mini-realtime@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:OpenAI gpt-4o-mini-realtime retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-realtime-2.1-mini\, https://deve
+ lopers.openai.com/api/docs/deprecations\nDetails: https://watch.scriptsold
+ .com/calendar/openai-gpt-4o-mini-realtime/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-realtime/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4o-mini-realtime retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-4o-mini-transcribe-2025-03-20@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:OpenAI gpt-4o-mini-transcribe-2025-03-20 retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-4o-mini-transcribe-2025-12-15\, 
+ https://developers.openai.com/api/docs/deprecations\nDetails: https://watc
+ h.scriptsold.com/calendar/openai-gpt-4o-mini-transcribe-2025-03-20/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-transcribe-202
+ 5-03-20/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4o-mini-transcribe-2025-03-20 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-4o-realtime@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:OpenAI gpt-4o-realtime retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-realtime-2.1\, https://developer
+ s.openai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/
+ calendar/openai-gpt-4o-realtime/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4o-realtime/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4o-realtime retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-audio@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:OpenAI gpt-audio retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-audio-1.5\, https://developers.o
+ penai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/cal
+ endar/openai-gpt-audio/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-audio/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-audio retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-audio-mini@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:OpenAI gpt-audio-mini retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-audio-1.5\, https://developers.o
+ penai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/cal
+ endar/openai-gpt-audio-mini/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-audio-mini/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-audio-mini retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-realtime@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:OpenAI gpt-realtime retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-realtime-2.1\, https://developer
+ s.openai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/
+ calendar/openai-gpt-realtime/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-realtime/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-realtime retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-realtime-mini@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:OpenAI gpt-realtime-mini retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-realtime-2.1-mini\, https://deve
+ lopers.openai.com/api/docs/deprecations\nDetails: https://watch.scriptsold
+ .com/calendar/openai-gpt-realtime-mini/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-realtime-mini/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-realtime-mini retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:anthropic-claude-opus-4-5-20251101@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:Anthropic claude-opus-4-5-20251101 retires
+DESCRIPTION:Official notice: https://platform.claude.com/docs/en/about-clau
+ de/model-deprecations (read 2026-12-20)\nReplacement: claude-opus-5-5\, ht
+ tps://platform.claude.com/docs/en/about-claude/model-deprecations\nDetails
+ : https://watch.scriptsold.com/calendar/anthropic-claude-opus-4-5-20251101
+ /
+URL:https://watch.scriptsold.com/calendar/anthropic-claude-opus-4-5-2025110
+ 1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anthropic claude-opus-4-5-20251101 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:vertex-gemini-3-6-flash@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:Google Vertex AI gemini-3.6-flash retires
+DESCRIPTION:Official notice: https://docs.cloud.google.com/gemini/platform/
+ models/model-versions (read 2026-12-20)\nReplacement: gemini-4-hydrogen\, 
+ https://docs.cloud.google.com/gemini/platform/models/model-versions\nDetai
+ ls: https://watch.scriptsold.com/calendar/vertex-gemini-3-6-flash/
+URL:https://watch.scriptsold.com/calendar/vertex-gemini-3-6-flash/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Google Vertex AI gemini-3.6-flash retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:vertex-gemini-3-7-flash@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:Google Vertex AI gemini-3.7-flash retires
+DESCRIPTION:Official notice: https://docs.cloud.google.com/gemini/platform/
+ models/model-versions (read 2026-12-20)\nReplacement: gemini-4-hydrogen\, 
+ https://docs.cloud.google.com/gemini/platform/models/model-versions\nDetai
+ ls: https://watch.scriptsold.com/calendar/vertex-gemini-3-7-flash/
+URL:https://watch.scriptsold.com/calendar/vertex-gemini-3-7-flash/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Google Vertex AI gemini-3.7-flash retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:sheerid-static-tokens@watch.scriptsold.com
 DTSTAMP:20261201T000000Z
 DTSTART;VALUE=DATE:20270131
@@ -73,6 +434,113 @@ TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:SheerID static API access tokens shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-5-5-cyber-preview@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:OpenAI gpt-5.5-cyber-preview retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nDetails: https://watch.scriptsold.com/calendar/op
+ enai-gpt-5-5-cyber-preview/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-5-5-cyber-preview/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-5.5-cyber-preview retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-image-2@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+SUMMARY:OpenAI gpt-image-2 retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-image-2.6-sunburst\, https://dev
+ elopers.openai.com/api/docs/deprecations\nDetails: https://watch.scriptsol
+ d.com/calendar/openai-gpt-image-2/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-image-2/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-image-2 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-4o-mini-transcribe@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:OpenAI gpt-4o-mini-transcribe retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-live-transcribe\, https://develo
+ pers.openai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.c
+ om/calendar/openai-gpt-4o-mini-transcribe/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-transcribe/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4o-mini-transcribe retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-4o-transcribe@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:OpenAI gpt-4o-transcribe retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-live-transcribe\, https://develo
+ pers.openai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.c
+ om/calendar/openai-gpt-4o-transcribe/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4o-transcribe/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4o-transcribe retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-4o-transcribe-diarize@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:OpenAI gpt-4o-transcribe-diarize retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-live-transcribe\, https://develo
+ pers.openai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.c
+ om/calendar/openai-gpt-4o-transcribe-diarize/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-4o-transcribe-diarize/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-4o-transcribe-diarize retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-whisper-1@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:OpenAI whisper-1 retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-live-transcribe\, https://develo
+ pers.openai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.c
+ om/calendar/openai-whisper-1/
+URL:https://watch.scriptsold.com/calendar/openai-whisper-1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI whisper-1 retires in 7 days
 TRIGGER:-P7D
 END:VALARM
 END:VEVENT
@@ -92,6 +560,276 @@ TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Shopify script tags shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:vertex-gemini-2-5-flash-image@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Google Vertex AI gemini-2.5-flash-image retires
+DESCRIPTION:Official notice: https://docs.cloud.google.com/gemini/platform/
+ models/model-versions (read 2026-12-20)\nReplacement: gemini-3.1-flash-lit
+ e-image\, https://docs.cloud.google.com/gemini/platform/models/model-versi
+ ons\nDetails: https://watch.scriptsold.com/calendar/vertex-gemini-2-5-flas
+ h-image/
+URL:https://watch.scriptsold.com/calendar/vertex-gemini-2-5-flash-image/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Google Vertex AI gemini-2.5-flash-image retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:vertex-gemini-live-2-5-flash-native-audio@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Google Vertex AI gemini-live-2.5-flash-native-audio retires
+DESCRIPTION:Official notice: https://docs.cloud.google.com/gemini/platform/
+ models/model-versions (read 2026-12-20)\nReplacement: gemini-3.8-live\, ht
+ tps://docs.cloud.google.com/gemini/platform/models/model-versions\nDetails
+ : https://watch.scriptsold.com/calendar/vertex-gemini-live-2-5-flash-nativ
+ e-audio/
+URL:https://watch.scriptsold.com/calendar/vertex-gemini-live-2-5-flash-nati
+ ve-audio/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Google Vertex AI gemini-live-2.5-flash-native-audio retires in 
+ 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:vertex-text-embedding-004@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Google Vertex AI text-embedding-004 retires
+DESCRIPTION:Official notice: https://docs.cloud.google.com/gemini/platform/
+ models/model-versions (read 2026-12-20)\nDetails: https://watch.scriptsold
+ .com/calendar/vertex-text-embedding-004/
+URL:https://watch.scriptsold.com/calendar/vertex-text-embedding-004/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Google Vertex AI text-embedding-004 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:vertex-text-embedding-005@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Google Vertex AI text-embedding-005 retires
+DESCRIPTION:Official notice: https://docs.cloud.google.com/gemini/platform/
+ models/model-versions (read 2026-12-20)\nDetails: https://watch.scriptsold
+ .com/calendar/vertex-text-embedding-005/
+URL:https://watch.scriptsold.com/calendar/vertex-text-embedding-005/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Google Vertex AI text-embedding-005 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:vertex-text-multilingual-embedding-002@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Google Vertex AI text-multilingual-embedding-002 retires
+DESCRIPTION:Official notice: https://docs.cloud.google.com/gemini/platform/
+ models/model-versions (read 2026-12-20)\nDetails: https://watch.scriptsold
+ .com/calendar/vertex-text-multilingual-embedding-002/
+URL:https://watch.scriptsold.com/calendar/vertex-text-multilingual-embeddin
+ g-002/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Google Vertex AI text-multilingual-embedding-002 retires in 7 d
+ ays
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-5-1@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:OpenAI gpt-5.1 retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-6.2-sol\, https://developers.ope
+ nai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/calen
+ dar/openai-gpt-5-1/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-5-1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-5.1 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-5-3-codex@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:OpenAI gpt-5.3-codex retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-6.2-sol\, https://developers.ope
+ nai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/calen
+ dar/openai-gpt-5-3-codex/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-5-3-codex/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-5.3-codex retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-5-4-nano@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:OpenAI gpt-5.4-nano retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-6-luna\, https://developers.open
+ ai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/calend
+ ar/openai-gpt-5-4-nano/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-5-4-nano/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-5.4-nano retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:mistral-mistral-large-2512@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Mistral AI mistral-large-2512 retires
+DESCRIPTION:Official notice: https://docs.mistral.ai/models (read 2026-12-2
+ 0)\nDetails: https://watch.scriptsold.com/calendar/mistral-mistral-large-2
+ 512/
+URL:https://watch.scriptsold.com/calendar/mistral-mistral-large-2512/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mistral AI mistral-large-2512 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:mistral-mistral-medium-3-5@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Mistral AI mistral-medium-3-5 retires
+DESCRIPTION:Official notice: https://docs.mistral.ai/models (read 2026-12-2
+ 0)\nDetails: https://watch.scriptsold.com/calendar/mistral-mistral-medium-
+ 3-5/
+URL:https://watch.scriptsold.com/calendar/mistral-mistral-medium-3-5/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mistral AI mistral-medium-3-5 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:mistral-voxtral-mini-2602@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Mistral AI voxtral-mini-2602 retires
+DESCRIPTION:Official notice: https://docs.mistral.ai/models (read 2026-12-2
+ 0)\nDetails: https://watch.scriptsold.com/calendar/mistral-voxtral-mini-26
+ 02/
+URL:https://watch.scriptsold.com/calendar/mistral-voxtral-mini-2602/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mistral AI voxtral-mini-2602 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:mistral-voxtral-mini-transcribe-realtime-2602@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Mistral AI voxtral-mini-transcribe-realtime-2602 retires
+DESCRIPTION:Official notice: https://docs.mistral.ai/models (read 2026-12-2
+ 0)\nDetails: https://watch.scriptsold.com/calendar/mistral-voxtral-mini-tr
+ anscribe-realtime-2602/
+URL:https://watch.scriptsold.com/calendar/mistral-voxtral-mini-transcribe-r
+ ealtime-2602/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mistral AI voxtral-mini-transcribe-realtime-2602 retires in 7 d
+ ays
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:mistral-voxtral-mini-tts-2603@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Mistral AI voxtral-mini-tts-2603 retires
+DESCRIPTION:Official notice: https://docs.mistral.ai/models (read 2026-12-2
+ 0)\nDetails: https://watch.scriptsold.com/calendar/mistral-voxtral-mini-tt
+ s-2603/
+URL:https://watch.scriptsold.com/calendar/mistral-voxtral-mini-tts-2603/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mistral AI voxtral-mini-tts-2603 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-live-1@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270601
+DTEND;VALUE=DATE:20270602
+SUMMARY:OpenAI gpt-live-1 retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-live-1.1\, https://developers.op
+ enai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/cale
+ ndar/openai-gpt-live-1/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-live-1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-live-1 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:openai-gpt-realtime-2@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270601
+DTEND;VALUE=DATE:20270602
+SUMMARY:OpenAI gpt-realtime-2 retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-realtime-2.1\, https://developer
+ s.openai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/
+ calendar/openai-gpt-realtime-2/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-realtime-2/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-realtime-2 retires in 7 days
 TRIGGER:-P7D
 END:VALARM
 END:VEVENT

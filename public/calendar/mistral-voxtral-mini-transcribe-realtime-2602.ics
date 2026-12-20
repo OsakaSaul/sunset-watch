@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Mistral AI voxtral-mini-transcribe-realtime-2602 shutdown
+BEGIN:VEVENT
+UID:mistral-voxtral-mini-transcribe-realtime-2602@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Mistral AI voxtral-mini-transcribe-realtime-2602 retires
+DESCRIPTION:Official notice: https://docs.mistral.ai/models (read 2026-12-2
+ 0)\nDetails: https://watch.scriptsold.com/calendar/mistral-voxtral-mini-tr
+ anscribe-realtime-2602/
+URL:https://watch.scriptsold.com/calendar/mistral-voxtral-mini-transcribe-r
+ ealtime-2602/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mistral AI voxtral-mini-transcribe-realtime-2602 retires in 7 d
+ ays
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

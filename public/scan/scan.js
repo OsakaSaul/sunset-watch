@@ -56,6 +56,7 @@ function group(files) {
         if (g.snips.length < 2 && !g.snips.some((x) => x.path === f.path && x.line === line)) { const sn = snippet(f.text, line); if (sn) g.snips.push({ path: f.path, ...sn }); }
       }
       if (hit.endpointId) g.endpointIds.add(hit.endpointId);
+      if (hit.finding && !g.finding) g.finding = hit.finding;   // row 5992: an AI model retirement's sentence
       for (const e of hit.evidence || []) if (!g.evidence.includes(e)) g.evidence.push(e);
       byApi.set(hit.apiId, g);
     }
@@ -123,6 +124,7 @@ function card(g, repo = null) {
   if (api.source?.url) { notice.href = api.source.url; notice.setAttribute('aria-label', `Vendor notice for ${api.name}, opens in a new tab`); } else notice.remove();
   const lines = [...new Set(g.lines)].sort((a, b) => a - b);
   if (repo && g.locs.length) whereRepo(node, g, repo, api);
+  else if (g.finding) node.querySelector('.finding-where').textContent = `Line ${lines.join(', ')}: ${g.finding}`;
   else node.querySelector('.finding-where').textContent = `Found ${lines.length ? `on line ${lines.join(', ')}` : 'in your code'}${g.evidence.length ? ` (${g.evidence.slice(0, 3).join(', ')})` : ''}. ${api.summary || ''}`;
 
   // Replacement code: the endpoints the code calls that have a drop-in; if the code only imports the library, every
@@ -141,6 +143,7 @@ function card(g, repo = null) {
   box.append(estimateBlock(node.estimate));
   const newCode = el('div', {});
   if (eps.length) for (const ep of eps) newCode.append(codeTabs(fixApi, ep));
+  else if (api.retirement) newCode.append(el('p', { class: 'muted' }, api.retirement.replacement.length ? `Change the model id to ${api.retirement.replacement.join(' or ')}, the replacement the notice names, and run your tests before the date.` : 'The notice names no replacement model id: pick a current model from the vendor list.'));
   else newCode.append(el('p', { class: 'muted' }, options.length ? 'No drop-in code for this one yet: the options below say what replaces it.' : 'No drop-in replacement yet. The vendor notice names the official way forward.'));
   box.append(sideBySide(found, newCode));
   // The fields that cannot be filled: from the endpoint the code calls when it has a table, else from the best FoxAPIs match.
@@ -155,6 +158,8 @@ function card(g, repo = null) {
 
   // Watch this: only the API id and the email address are sent.
   const open = node.querySelector('.watch-open');
+  // Row 5992: a model that is already retired has nothing left to watch.
+  if (api.retirement && api.status !== 'scheduled') { node.querySelector('.watch-form').remove(); open.remove(); return node; }
   const form = node.querySelector('.watch-form');
   const result = node.querySelector('.watch-result');
   open.setAttribute('aria-label', `Watch this: email me before ${api.name} changes`);
@@ -374,7 +379,7 @@ async function runRepo(input) {
   const eol = depFindings.filter((f) => f.rank === 1).length;
   const behind = depFindings.filter((f) => f.rank === 5).length;
   summary.textContent = `Scanned in ${Math.max(1, Math.round((Date.now() - started) / 1000))} s: ${counts.dead} dead API${counts.dead === 1 ? '' : 's'}, ${counts.ending} shutting down, ${eol} end-of-life runtime${eol === 1 ? '' : 's'} or framework${eol === 1 ? '' : 's'}, ${depr} deprecated or abandoned package${depr === 1 ? '' : 's'}, ${vulnFindings.length} known vulnerabilit${vulnFindings.length === 1 ? 'y' : 'ies'}, ${behind} just behind the latest major.`;
-  topSlot.append(shareBlock(repo, groups.map((g) => g.apiId)));
+  topSlot.append(shareBlock(repo, groups.map((g) => g.apiId).filter((id) => { const a = watchRegistry.apis.find((x) => x.id === id); return !(a && a.retirement && a.status !== 'scheduled'); })));
   topSlot.append(saveBlock({ kind: 'repo', target: `${repo.owner}/${repo.repo}` }, 'this repository'));
 }
 

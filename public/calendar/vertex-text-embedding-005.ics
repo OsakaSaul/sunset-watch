@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Google Vertex AI text-embedding-005 shutdown
+BEGIN:VEVENT
+UID:vertex-text-embedding-005@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Google Vertex AI text-embedding-005 retires
+DESCRIPTION:Official notice: https://docs.cloud.google.com/gemini/platform/
+ models/model-versions (read 2026-12-20)\nDetails: https://watch.scriptsold
+ .com/calendar/vertex-text-embedding-005/
+URL:https://watch.scriptsold.com/calendar/vertex-text-embedding-005/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Google Vertex AI text-embedding-005 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

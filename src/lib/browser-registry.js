@@ -30,6 +30,7 @@ export function browserRegistry(registry) {
         packages: a.packages || null,
         endpoints: (a.endpoints || []).map((e) => ({ id: e.id, name: e.name, method: e.method, oldPath: e.oldPath, pathPattern: e.pathPattern })),
         replacement: { state: r.state, url: r.url, note: r.note, hasPage: r.hasPage },
+        ...(a.retirement ? { tokens: a.tokens, retirement: a.retirement } : {}),   // row 5992: AI model retirements
       };
     }),
   };

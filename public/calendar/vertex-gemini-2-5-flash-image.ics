@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Google Vertex AI gemini-2.5-flash-image shutdown
+BEGIN:VEVENT
+UID:vertex-gemini-2-5-flash-image@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Google Vertex AI gemini-2.5-flash-image retires
+DESCRIPTION:Official notice: https://docs.cloud.google.com/gemini/platform/
+ models/model-versions (read 2026-12-20)\nReplacement: gemini-3.1-flash-lit
+ e-image\, https://docs.cloud.google.com/gemini/platform/models/model-versi
+ ons\nDetails: https://watch.scriptsold.com/calendar/vertex-gemini-2-5-flas
+ h-image/
+URL:https://watch.scriptsold.com/calendar/vertex-gemini-2-5-flash-image/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Google Vertex AI gemini-2.5-flash-image retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

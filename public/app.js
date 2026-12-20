@@ -9,7 +9,9 @@ export function init(doc, win) {
   const $ = (id) => doc.getElementById(id);
   const boxes = [...doc.querySelectorAll('input[data-service]')];
   const rows = [...doc.querySelectorAll('tr[data-id]')];
-  const chosen = () => boxes.filter((b) => b.checked).map((b) => b.getAttribute('data-service'));
+  // Row 5992: a "Watch this" link for an id the table does not list (an AI model retirement) is chosen here.
+  const extra = new Set();
+  const chosen = () => [...boxes.filter((b) => b.checked).map((b) => b.getAttribute('data-service')), ...extra];
   const header = initHeader(doc, win, { services: chosen });
   let signedIn = false;
   header.whoami.then((email) => { signedIn = Boolean(email); updateBar(); });
@@ -28,7 +30,7 @@ export function init(doc, win) {
     go.setAttribute('aria-label', `${text}: get an email when one of the chosen APIs changes`);
   }
   for (const b of boxes) b.addEventListener('change', updateBar);
-  $('pick-clear').addEventListener('click', () => { for (const b of boxes) b.checked = false; updateBar(); });
+  $('pick-clear').addEventListener('click', () => { for (const b of boxes) b.checked = false; extra.clear(); updateBar(); });
   go.addEventListener('click', async () => {
     const ids = chosen();
     if (!ids.length) return;
@@ -37,7 +39,7 @@ export function init(doc, win) {
     say(res.ok ? `Added ${ids.length} to your list.` : res.error, !res.ok);
   });
   const m = /^#watch=([a-z0-9-]+)$/.exec((win.location && win.location.hash) || '');
-  if (m) { const box = boxes.find((b) => b.getAttribute('data-service') === m[1]); if (box) box.checked = true; updateBar(); }
+  if (m) { const box = boxes.find((b) => b.getAttribute('data-service') === m[1]); if (box) box.checked = true; else extra.add(m[1]); updateBar(); }
   // ---- search or paste ----
   const result = $('q-result');
   const none = $('no-match');

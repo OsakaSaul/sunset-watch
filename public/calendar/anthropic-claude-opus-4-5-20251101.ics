@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Anthropic claude-opus-4-5-20251101 shutdown
+BEGIN:VEVENT
+UID:anthropic-claude-opus-4-5-20251101@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:Anthropic claude-opus-4-5-20251101 retires
+DESCRIPTION:Official notice: https://platform.claude.com/docs/en/about-clau
+ de/model-deprecations (read 2026-12-20)\nReplacement: claude-opus-5-5\, ht
+ tps://platform.claude.com/docs/en/about-claude/model-deprecations\nDetails
+ : https://watch.scriptsold.com/calendar/anthropic-claude-opus-4-5-20251101
+ /
+URL:https://watch.scriptsold.com/calendar/anthropic-claude-opus-4-5-2025110
+ 1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anthropic claude-opus-4-5-20251101 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

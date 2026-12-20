@@ -294,7 +294,16 @@ function notFoundPage() {
   return shell({ title: `Page not found | ${SITE_NAME}`, description: 'There is no page at this address.', heading: 'Nothing here', body });
 }
 // Returns { 'path under public/': html }.
-export function buildPages(reg) {
+// Row 5992: the registry without AI model retirements. Those have no service page, graveyard row or home row; their
+// page is the Sunset Calendar page (calendar.mjs), and the calendar, its feeds and the sitemap take the whole registry.
+const apiOnlyCache = new WeakMap();
+export function apiOnly(reg) {
+  if (!reg.apis.some((a) => a.retirement)) return reg;
+  if (!apiOnlyCache.has(reg)) apiOnlyCache.set(reg, { ...reg, apis: reg.apis.filter((a) => !a.retirement) });
+  return apiOnlyCache.get(reg);
+}
+export function buildPages(full) {
+  const reg = apiOnly(full);
   const out = {
     'index.html': homePage(reg),
     'confirm.html': confirmPage(),
@@ -305,12 +314,12 @@ export function buildPages(reg) {
     '404.html': notFoundPage(),
   };
   for (const a of reg.apis) out[`service/${a.id}/index.html`] = servicePage(a);
-  Object.assign(out, calendarPages(reg));
+  Object.assign(out, calendarPages(full));
   Object.assign(out, migratePages(reg));
   const g = graveyardOf(reg);
   for (const f of g.pages) out[f] = g.files[f];
   // every page meant to be found names its own address
-  for (const file of publicFiles(reg)) out[file] = out[file].replace(/<meta name="description"[^>]*>/, (tag) => `${tag}<link rel="canonical" href="${SITE_ORIGIN}${addressOf(file)}">`);
+  for (const file of publicFiles(full)) out[file] = out[file].replace(/<meta name="description"[^>]*>/, (tag) => `${tag}<link rel="canonical" href="${SITE_ORIGIN}${addressOf(file)}">`);
   return out;
 }
 
@@ -319,7 +328,7 @@ export const SITE_ORIGIN = 'https://watch.scriptsold.com';
 // IndexNow: the key is public by design (the file proves we run the host). The same public key our other sites serve.
 export const INDEXNOW_KEY = '0efdb37f20753eb2c669c88f6ac4ffe4';
 // The pages meant to be found. Pages reached from an emailed link, and the 404 page, are not among them.
-export const publicFiles = (reg) => ['index.html', 'about.html', 'privacy.html', 'calendar/index.html', ...calendarPagesOf(reg).map((a) => calendarPageFile(a.id)), ...reg.apis.map((a) => `service/${a.id}/index.html`), ...migrateFiles(), ...graveyardOf(reg).pages];
+export const publicFiles = (full) => { const reg = apiOnly(full); return ['index.html', 'about.html', 'privacy.html', 'calendar/index.html', ...calendarPagesOf(full).filter((a) => !a.retirement || a.retirement.indexable).map((a) => calendarPageFile(a.id)), ...reg.apis.map((a) => `service/${a.id}/index.html`), ...migrateFiles(), ...graveyardOf(reg).pages]; };
 // Row 5895: the graveyard pages, built once per registry object.
 const graveyardCache = new WeakMap();
 export function graveyardOf(reg) {

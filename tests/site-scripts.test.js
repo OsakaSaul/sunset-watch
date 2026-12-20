@@ -17,7 +17,9 @@ import { makeTestCtx } from './helpers/ctx.js';
 
 const root = join(fileURLToPath(import.meta.url), '..', '..');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
-const registry = JSON.parse(read('public', 'registry.json'));
+// Row 5992: the home and manage tables list the APIs; the AI model retirements in registry.json are not rows there.
+const browserFile = JSON.parse(read('public', 'registry.json'));
+const registry = { ...browserFile, apis: browserFile.apis.filter((a) => !a.retirement) };
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 // A fake browser window. routes maps "METHOD /path" to a body object, or a function (init) => { status, body }.

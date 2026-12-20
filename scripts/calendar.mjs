@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, link, shell, SITE_ORIGIN, statusCell } from './site-pages.mjs';
 import { guideFor, guideHref } from './migrate.mjs';
+import { callExample } from '../src/lib/retirements.js';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const FOXAPIS_KEY_URL = 'https://foxapis.com/signup?from=scriptsold';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -23,9 +24,11 @@ let foxplugCache;
 export const foxplugLinks = () => (foxplugCache ||= JSON.parse(readFileSync(join(root, 'data', 'foxplug-links.json'), 'utf8')));
 // ---- which entries ----
 export const announced = (reg) => reg.apis.filter((a) => a.status === 'scheduled' && a.date).sort((x, y) => x.date.localeCompare(y.date) || x.name.localeCompare(y.name));
-export const happened = (reg) => reg.apis.filter((a) => a.status === 'ended' && a.date).sort((x, y) => y.date.localeCompare(x.date) || x.name.localeCompare(y.name));
+// Row 5992: past AI model retirements are found by scans but not listed here (hundreds of rows, no action left to take).
+export const happened = (reg) => reg.apis.filter((a) => a.status === 'ended' && a.date && !a.retirement).sort((x, y) => y.date.localeCompare(x.date) || x.name.localeCompare(y.name));
 // An announced shutdown gets a page when there is an official notice or a replacement to point to.
-export const hasPage = (a) => a.status === 'scheduled' && Boolean(a.date) && (a.source.official === true || Boolean(a.successor) || (a.replacement && a.replacement.state === 'mapped'));
+// Row 5992: an upcoming AI model retirement always has its page (kept out of search when it has fewer than 5 facts).
+export const hasPage = (a) => a.status === 'scheduled' && Boolean(a.date) && (Boolean(a.retirement) || a.source.official === true || Boolean(a.successor) || (a.replacement && a.replacement.state === 'mapped'));
 export const pagesOf = (reg) => announced(reg).filter(hasPage);
 export const pageFile = (id) => `calendar/${id}/index.html`;
 export const pageUrl = (id) => `${SITE_ORIGIN}/calendar/${id}/`;
@@ -69,10 +72,17 @@ function replacementItems(a) {
   }
   return items;
 }
+// Row 5992: the words for a model retirement ("retires") and for an API ("shuts down").
+const ends = (a) => (a.retirement ? 'retires' : 'shuts down');
+const code = (s) => `<code>${esc(s)}</code>`;
 export function shutdownPage(a) {
   const rep = replacementItems(a);
+  const ret = a.retirement || null;
   const facts = [
-    ['Shutdown date', timeTag(a.date)],
+    [ret ? 'Retirement date' : 'Shutdown date', timeTag(a.date)],
+    ...(ret ? [['Affected model ids', ret.ids.map(code).join(', ')]] : []),
+    ...(ret && (ret.replacement.length || ret.replacementText) ? [['Replacement named in the notice', ret.replacement.length ? ret.replacement.map(code).join(' or ') : esc(ret.replacementText)]] : []),
+    ...(ret && ret.noticeDate ? [['Notice date', timeTag(ret.noticeDate)]] : []),
     [noticeLabel(a), link(a.source.url, new URL(a.source.url).host, `${noticeLabel(a)} for ${a.name}`, 'rel="noopener"')],
     ['Notice read on', timeTag(a.source.read_on)],
     ...(a.status_note ? [['Status note', esc(a.status_note)]] : []),
@@ -85,10 +95,13 @@ export function shutdownPage(a) {
   const guide = guideFor(a.id);
   if (guide) parts.push(`<p>${link(guideHref(guide), `Migration guide: ${a.name} to ${guide.to}`, `The code before and after, and the gotchas, for moving off ${a.name}`)}</p>`);
   if (a.steps) parts.push(`<h2>Migration steps</h2>\n<ol>\n${a.steps.map((s) => `<li>${rich(s)}</li>`).join('\n')}\n</ol>`);
+  const ex = ret ? callExample(ret) : null;
+  if (ex) parts.push(`<h2>The call before and after</h2>\n<pre><code>${esc(`// before\n${ex.before}\n// after\n${ex.after}`)}</code></pre>`);
   if (a.quote) parts.push(`<h2>What the notice says</h2>\n<blockquote>${esc(a.quote)}</blockquote>`);
-  parts.push(`<p class="actions">${link(`/calendar/${a.id}.ics`, 'Add to calendar', `Add the ${a.name} shutdown date to your calendar app (iCal)`)} · ${link('/calendar/', 'All announced shutdowns', 'The list of every announced API shutdown date')} · ${link(`/#watch=${a.id}`, 'Watch this service', `Get an email when the ${a.name} notice changes`)}</p>`);
-  const first = String(a.summary).split(/(?<=[.!?])\s/)[0];
-  return shell({ title: `${a.name} shuts down on ${longDate(a.date)}: what to do | Scriptsold`, description: first, heading: `${a.name} shuts down on ${longDate(a.date)}: what to do`, body: parts.join('\n'), script: '/calendar.js' });
+  parts.push(`<p class="actions">${link(`/calendar/${a.id}.ics`, 'Add to calendar', `Add the ${a.name} ${ret ? 'retirement' : 'shutdown'} date to your calendar app (iCal)`)} · ${link('/calendar/', 'All announced shutdowns', 'The list of every announced API shutdown date')} · ${link(`/#watch=${a.id}`, ret ? 'Watch this' : 'Watch this service', `Get an email when the ${a.name} notice changes`)}</p>`);
+  const first = String(a.summary).replace(/`/g, '').split(/(?<=[.!?])\s/)[0];
+  const head = ret && !ret.indexable ? '<meta name="robots" content="noindex">' : '';
+  return shell({ title: `${a.name} ${ends(a)} on ${longDate(a.date)}: what to do | Scriptsold`, description: first, heading: `${a.name} ${ends(a)} on ${longDate(a.date)}: what to do`, body: parts.join('\n'), script: '/calendar.js', head });
 }
 export function calendarPages(reg) {
   const out = { 'calendar/index.html': indexPage(reg) };
@@ -118,7 +131,7 @@ const compact = (iso) => iso.replace(/-/g, '');
 const nextDay = (iso) => new Date(Date.parse(`${iso}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
 export function vevent(a) {
   const desc = [`${noticeLabel(a)}: ${a.source.url} (read ${a.source.read_on})`, a.successor ? `Replacement: ${a.successor.name}, ${a.successor.url}` : null, `Details: ${pageUrl(a.id)}`].filter(Boolean).join('\n');
-  return ['BEGIN:VEVENT', `UID:${a.id}@watch.scriptsold.com`, `DTSTAMP:${compact(a.source.read_on)}T000000Z`, `DTSTART;VALUE=DATE:${compact(a.date)}`, `DTEND;VALUE=DATE:${compact(nextDay(a.date))}`, `SUMMARY:${icsEscape(`${a.name} shuts down`)}`, `DESCRIPTION:${icsEscape(desc)}`, `URL:${hasPage(a) ? pageUrl(a.id) : `${SITE_ORIGIN}/service/${a.id}/`}`, 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(`${a.name} shuts down in 7 days`)}`, 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT'];
+  return ['BEGIN:VEVENT', `UID:${a.id}@watch.scriptsold.com`, `DTSTAMP:${compact(a.source.read_on)}T000000Z`, `DTSTART;VALUE=DATE:${compact(a.date)}`, `DTEND;VALUE=DATE:${compact(nextDay(a.date))}`, `SUMMARY:${icsEscape(`${a.name} ${ends(a)}`)}`, `DESCRIPTION:${icsEscape(desc)}`, `URL:${hasPage(a) ? pageUrl(a.id) : `${SITE_ORIGIN}/service/${a.id}/`}`, 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(`${a.name} ${ends(a)} in 7 days`)}`, 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT'];
 }
 export function ics(entries, name = 'API shutdown dates') {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Scriptsold//API Sunset Calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${icsEscape(name)}`, ...entries.flatMap(vevent), 'END:VCALENDAR'];
@@ -130,11 +143,11 @@ export function rss(reg) {
   const list = announced(reg);
   const built = list.reduce((m, a) => (a.source.read_on > m ? a.source.read_on : m), '2026-01-01');
   const items = list.map((a) => `    <item>
-      <title>${xml(`${a.name} shuts down on ${longDate(a.date)}`)}</title>
+      <title>${xml(`${a.name} ${ends(a)} on ${longDate(a.date)}`)}</title>
       <link>${hasPage(a) ? pageUrl(a.id) : `${SITE_ORIGIN}/service/${a.id}/`}</link>
       <guid isPermaLink="true">${hasPage(a) ? pageUrl(a.id) : `${SITE_ORIGIN}/service/${a.id}/`}</guid>
       <pubDate>${rfc822(a.source.read_on)}</pubDate>
-      <description>${xml(a.summary)}</description>
+      <description>${xml(String(a.summary).replace(/`/g, ''))}</description>
     </item>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">

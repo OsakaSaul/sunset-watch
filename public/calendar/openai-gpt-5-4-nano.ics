@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:OpenAI gpt-5.4-nano shutdown
+BEGIN:VEVENT
+UID:openai-gpt-5-4-nano@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:OpenAI gpt-5.4-nano retires
+DESCRIPTION:Official notice: https://developers.openai.com/api/docs/depreca
+ tions (read 2026-12-20)\nReplacement: gpt-6-luna\, https://developers.open
+ ai.com/api/docs/deprecations\nDetails: https://watch.scriptsold.com/calend
+ ar/openai-gpt-5-4-nano/
+URL:https://watch.scriptsold.com/calendar/openai-gpt-5-4-nano/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OpenAI gpt-5.4-nano retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

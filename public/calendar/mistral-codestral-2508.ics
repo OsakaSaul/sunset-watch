@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Mistral AI codestral-2508 shutdown
+BEGIN:VEVENT
+UID:mistral-codestral-2508@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Mistral AI codestral-2508 retires
+DESCRIPTION:Official notice: https://docs.mistral.ai/models (read 2026-12-2
+ 0)\nDetails: https://watch.scriptsold.com/calendar/mistral-codestral-2508/
+URL:https://watch.scriptsold.com/calendar/mistral-codestral-2508/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mistral AI codestral-2508 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
