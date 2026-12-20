@@ -1,0 +1,5 @@
+const tileUrl = "https://atlas.microsoft.com/map/tile?tilesetId=microsoft.base.road&zoom={z}&x={x}&y={y}&api-version=2024-04-01&subscription-key=" + key;
+async function tile(z, x, y, key) {
+  const r = await fetch(`https://atlas.microsoft.com/map/tile?tilesetId=microsoft.base.darkgrey&zoom=${z}&x=${x}&y=${y}&subscription-key=${key}&api-version=2024-04-01`);
+  return r.arrayBuffer();
+}

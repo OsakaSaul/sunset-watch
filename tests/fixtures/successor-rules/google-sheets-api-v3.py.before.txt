@@ -1,0 +1,6 @@
+import requests
+
+
+def tabs(key):
+    r = requests.get(f"https://spreadsheets.google.com/feeds/worksheets/{key}/public/basic?alt=json")
+    return r.json()

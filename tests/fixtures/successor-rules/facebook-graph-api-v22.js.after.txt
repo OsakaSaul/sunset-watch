@@ -1,0 +1,6 @@
+async function send(pageToken, body) {
+  // SCRIPTSOLD: Facebook Graph API v22.0 -> Facebook Graph API v26.0 (https://developers.facebook.com/docs/graph-api/changelog/versions/).
+  // SCRIPTSOLD TODO: read the Graph API changelog between your old version and v26.0 for the endpoints this call uses; a field or permission may have changed.
+  const r = await fetch(`https://graph.facebook.com/v26.0/me/messages?access_token=${pageToken}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return r.json();
+}

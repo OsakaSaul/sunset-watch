@@ -1,0 +1,3 @@
+import requests
+
+ENDPOINT = "https://dc.services.visualstudio.com/v2/track"

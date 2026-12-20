@@ -1,0 +1,5 @@
+async function history(token, channel) {
+  // SCRIPTSOLD: Slack channels.*, groups.*, im.* and mpim.* methods -> Slack Conversations API (https://docs.slack.dev/apis/web-api/using-the-conversations-api).
+  const r = await fetch(`https://slack.com/api/conversations.history?channel=${channel}&limit=100`, { headers: { Authorization: `Bearer ${token}` } });
+  return r.json();
+}

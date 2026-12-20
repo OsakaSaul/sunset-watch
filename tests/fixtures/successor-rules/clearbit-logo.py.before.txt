@@ -1,0 +1,2 @@
+def logo_url(domain):
+    return f"https://logo.clearbit.com/{domain}?size=128"

@@ -1,0 +1,4 @@
+async function history(token, channel) {
+  const r = await fetch(`https://slack.com/api/channels.history?channel=${channel}&count=100`, { headers: { Authorization: `Bearer ${token}` } });
+  return r.json();
+}

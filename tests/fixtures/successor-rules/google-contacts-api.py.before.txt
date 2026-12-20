@@ -1,0 +1,6 @@
+import requests
+
+
+def groups(headers):
+    r = requests.get("https://www.google.com/m8/feeds/groups/default/full?alt=json", headers=headers)
+    return r.json()

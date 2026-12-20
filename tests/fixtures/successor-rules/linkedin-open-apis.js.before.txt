@@ -1,0 +1,4 @@
+async function me(token) {
+  const r = await fetch("https://api.linkedin.com/v1/people/~:(id,first-name,last-name,email-address)?format=json", { headers: { Authorization: `Bearer ${token}` } });
+  return r.json();
+}

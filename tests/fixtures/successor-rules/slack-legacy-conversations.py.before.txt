@@ -1,0 +1,6 @@
+import requests
+
+
+def private_channels(token):
+    r = requests.get("https://slack.com/api/groups.list", params={"token": token, "exclude_archived": "true"})
+    return r.json()

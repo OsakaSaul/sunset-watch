@@ -1,0 +1,10 @@
+import requests
+
+
+def tabs(key):
+    # SCRIPTSOLD: Google Sheets API v3 (feeds) -> Google Sheets API v4 (https://developers.google.com/workspace/sheets/api/guides/migration).
+    # SCRIPTSOLD: response fields renamed: feed.entry[].gsx$<column>.$t -> values[row][column], feed.entry[].gs$cell -> values[row][column], feed.entry[].title.$t (worksheets) -> sheets[].properties.title.
+    # SCRIPTSOLD TODO: replace TODO_SHEET_NAME with the sheet name (the v3 address used a worksheet id such as od6).
+    # SCRIPTSOLD TODO: a public sheet needs an API key (TODO_google_api_key); a private one an OAuth token instead.
+    r = requests.get(f"https://sheets.googleapis.com/v4/spreadsheets/{key}?fields=sheets.properties&key=TODO_google_api_key")
+    return r.json()

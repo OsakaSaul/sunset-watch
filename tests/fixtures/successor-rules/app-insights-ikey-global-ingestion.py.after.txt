@@ -1,0 +1,3 @@
+import requests
+
+ENDPOINT = "https://TODO-IngestionEndpoint-from-connection-string.in.applicationinsights.azure.com/v2/track"

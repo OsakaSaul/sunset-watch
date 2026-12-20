@@ -4,6 +4,8 @@
 //                       [--markdown FILE] [--repo owner/name] [--offline]
 //   npx scriptsold scan --files a.js b.py ...   only these files (pre-commit passes the staged file names)
 //   npx scriptsold scan --staged                 only the staged copy of staged files, read through git (husky, lint-staged)
+//   npx scriptsold scan --fix                    also print the rewrite for each dead API call it can replace (row 6033);
+//                                                a preview: nothing is written
 // Code is read here and never sent anywhere. For the end-of-life and deprecation check, only package names, versions and
 // runtime versions are sent to scriptsold.com (8 at a time), as on the Scan page. --offline skips that check.
 // Exit code: 0 nothing fails, 1 a finding fails the build, 2 the command could not run.
@@ -15,13 +17,15 @@ import {
   VERSION, SITE, MAX_FILE_BYTES, IGNORE_FILES, makeIgnore, fileRole, apiFindings, readManifests, checkJobs,
   dependencyFindings, sortFindings, failsBuild, textReport, markdownReport, sarif, FAIL_ON, cliRisk, riskJson,
 } from './core.js';
+import { rewriteFile } from '../src/lib/fixit-engine/preview.js';
+import { simpleDiff } from '../src/lib/fixit-engine/diff.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const UA = `scriptsold-cli/${VERSION} (+${SITE}/scan/)`;
 const MAX_FILES = 20000;
 
 export function parseArgs(argv) {
-  const o = { cmd: null, path: '.', failOn: 'scheduled', days: 90, json: false, sarif: null, markdown: null, repo: process.env.GITHUB_REPOSITORY || null, offline: false, help: false, version: false, files: null, staged: false };
+  const o = { cmd: null, path: '.', failOn: 'scheduled', days: 90, json: false, sarif: null, markdown: null, repo: process.env.GITHUB_REPOSITORY || null, offline: false, help: false, version: false, files: null, staged: false, fix: false };
   const a = [...argv];
   while (a.length) {
     const t = a.shift();
@@ -30,6 +34,7 @@ export function parseArgs(argv) {
     else if (t === '--json') o.json = true;
     else if (t === '--offline') o.offline = true;
     else if (t === '--staged') o.staged = true;
+    else if (t === '--fix') o.fix = true;
     else if (t === '--files') o.files = o.files || [];
     else if (t === '--fail-on') o.failOn = a.shift();
     else if (t === '--days') o.days = Number(a.shift());
@@ -91,6 +96,44 @@ async function loadRegistry(offline) {
   return { registry: JSON.parse(readFileSync(file, 'utf8')), from: 'bundled' };
 }
 
+// The rewrite registry (FoxAPIs mappings), shipped next to the CLI or, in the sunset-watch repo, the Scan engine's copy.
+function loadFixRegistry() {
+  const file = [join(here, 'resurrect-registry.json'), join(here, '..', 'public', 'scan', 'engine', 'resurrect-registry.json')].find((f) => existsSync(f));
+  try { return file ? JSON.parse(readFileSync(file, 'utf8')) : null; } catch { return null; }
+}
+
+/**
+ * --fix: for each dead API found in code, the whole-file rewrite of every file where each call to it can be replaced in
+ * full (the same engine and the same rule as Fix-it pull requests). A preview: nothing is written.
+ * -> { fixes: [{ api, name, file, diff, notes, unfilled }], left: [{ api, name, file }] }
+ */
+export function fixPreview(findings, code, registry, fixRegistry) {
+  const fixes = [];
+  const left = [];
+  const byKey = new Map();
+  for (const f of findings) if (f.kind === 'api' && !byKey.has(`${f.id} ${f.file}`)) byKey.set(`${f.id} ${f.file}`, f);
+  for (const f of byKey.values()) {
+    const file = code.find((c) => c.path === f.file);
+    const r = file ? rewriteFile(file.text, f.id, { registry, fixRegistry }) : null;
+    if (!r) { left.push({ api: f.id, name: f.name, file: f.file }); continue; }
+    fixes.push({ api: f.id, name: f.name, file: f.file, diff: simpleDiff(f.file, file.text, r.code), notes: r.notes, unfilled: r.unfilled });
+  }
+  return { fixes, left };
+}
+
+function fixText({ fixes, left }) {
+  const out = ['', `Rewrite preview (--fix): ${fixes.length} file change${fixes.length === 1 ? '' : 's'}. Nothing was written.`];
+  for (const x of fixes) {
+    out.push('', `${x.file}: ${x.name}`, x.diff);
+    if (x.unfilled.length) out.push(`Fields the new call does not return: ${x.unfilled.join(', ')}.`);
+  }
+  if (left.length) {
+    out.push('', 'Not rewritten (no rule for this API, or a call in the file cannot be replaced in full):');
+    for (const x of left) out.push(`  ${x.file}: ${x.name}`);
+  }
+  return out.join('\n');
+}
+
 async function check(jobs) {
   const res = { packages: [], runtimes: [], checked_on: null, failed: 0 };
   for (const job of jobs) {
@@ -121,6 +164,7 @@ const HELP = `scriptsold ${VERSION}: find dead and dying APIs, ended runtimes an
   --markdown FILE write a Markdown report (job summary, PR comment)
   --repo o/name   link findings to scriptsold.com/repo/o/name (default: $GITHUB_REPOSITORY)
   --offline       skip the end-of-life and vulnerability checks (nothing is sent anywhere)
+  --fix           also show the rewrite for each dead API call that can be replaced in full (a preview: nothing is written)
 
 Code never leaves this machine. Only package names and versions are sent to scriptsold.com for the end-of-life and vulnerability checks.
 Exit code 1 when a finding fails the build. Ignore paths in .scriptsoldignore.`;
@@ -160,10 +204,12 @@ export async function main(argv, log = console.log) {
   const fileLink = o.repo && sha ? (file, line) => `${server}/${o.repo}/blob/${sha}/${file.split('/').map(encodeURIComponent).join('/')}#L${line}` : () => null;
   if (o.sarif) writeFileSync(o.sarif, JSON.stringify(sarif(findings, { failing, todayIso, risk }), null, 1));
   if (o.markdown) writeFileSync(o.markdown, `${markdownReport(findings, { failing, todayIso, scanned, fileLink, failOn: o.failOn, days: o.days, risk })}\n`);
-  if (o.json) log(JSON.stringify({ version: VERSION, checked_on: todayIso, scanned, failing: failing.size, unchecked: answers.failed || 0, risk_score: riskJson(risk), findings: findings.map((f) => ({ ...f, fails: failing.has(f) })) }, null, 1));
+  const fix = o.fix ? fixPreview(findings, code, registry, loadFixRegistry()) : null;
+  if (o.json) log(JSON.stringify({ version: VERSION, checked_on: todayIso, scanned, failing: failing.size, unchecked: answers.failed || 0, risk_score: riskJson(risk), findings: findings.map((f) => ({ ...f, fails: failing.has(f) })), ...(fix ? { fix_preview: fix } : {}) }, null, 1));
   else {
     log(textReport(findings, { failing, todayIso, scanned, risk }));
     if (answers.failed) log(`(${answers.failed} packages or runtimes could not be checked this time.)`);
+    if (fix) log(fixText(fix));
   }
   return failing.size ? 1 : 0;
 }

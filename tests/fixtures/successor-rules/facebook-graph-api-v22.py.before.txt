@@ -1,0 +1,6 @@
+import requests
+
+
+def me(token):
+    r = requests.get("https://graph.facebook.com/v22.0/me", params={"access_token": token})
+    return r.json()

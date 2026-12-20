@@ -1,0 +1,2 @@
+def logo_url(domain):
+    return f"https://img.logo.dev/{domain}?size=128&token=TODO_logo_dev_publishable_key&fallback=404"

@@ -1,0 +1,4 @@
+async function search(q, bearer) {
+  const r = await fetch(`https://api.twitter.com/1.1/search/tweets.json?q=${encodeURIComponent(q)}&count=50&tweet_mode=extended`, { headers: { Authorization: `Bearer ${bearer}` } });
+  return r.json();
+}

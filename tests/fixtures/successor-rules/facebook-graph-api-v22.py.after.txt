@@ -1,0 +1,8 @@
+import requests
+
+
+def me(token):
+    # SCRIPTSOLD: Facebook Graph API v22.0 -> Facebook Graph API v26.0 (https://developers.facebook.com/docs/graph-api/changelog/versions/).
+    # SCRIPTSOLD TODO: read the Graph API changelog between your old version and v26.0 for the endpoints this call uses; a field or permission may have changed.
+    r = requests.get("https://graph.facebook.com/v26.0/me", params={"access_token": token})
+    return r.json()

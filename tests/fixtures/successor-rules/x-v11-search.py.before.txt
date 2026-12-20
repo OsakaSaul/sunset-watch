@@ -1,0 +1,6 @@
+import requests
+
+
+def search(q, headers):
+    r = requests.get("https://api.twitter.com/1.1/search/tweets.json", params={"q": q, "count": 100, "since_id": "1"}, headers=headers)
+    return r.json()

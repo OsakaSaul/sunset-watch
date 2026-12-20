@@ -1,0 +1,5 @@
+import requests
+
+
+def me(token):
+    return requests.get("https://www.googleapis.com/plus/v1/people/me", params={"access_token": token}).json()

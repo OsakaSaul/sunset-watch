@@ -11,6 +11,13 @@ const dest = process.argv[2];
 if (!dest) { console.error('usage: node scripts/export-action.mjs <scriptsold-action folder>'); process.exit(2); }
 const copy = (from, to = from) => { mkdirSync(dirname(join(dest, to)), { recursive: true }); copyFileSync(join(root, from), join(dest, to)); };
 for (const f of ['cli/core.js', 'cli/scriptsold.js', 'cli/bin.js', 'cli/comment.mjs', 'public/scan/engine/detect.js', 'public/scan/manifests.js', 'public/scan/score.js']) copy(f);
+// Row 6033: scan --fix (a rewrite preview) runs the rewrite engine, so the engine and its rules ship with the CLI too.
+for (const f of [
+  'public/scan/engine/emit.js', 'public/scan/engine/registry.js', 'public/scan/engine/util.js',
+  'src/lib/fixit-engine/resurrect.js', 'src/lib/fixit-engine/blocks.js', 'src/lib/fixit-engine/fieldtable.js', 'src/lib/fixit-engine/redact.js',
+  'src/lib/fixit-engine/successors.js', 'src/lib/fixit-engine/successor-rules.js', 'src/lib/fixit-engine/preview.js', 'src/lib/fixit-engine/diff.js',
+]) copy(f);
+writeFileSync(join(dest, 'cli', 'resurrect-registry.json'), `${JSON.stringify(JSON.parse(readFileSync(join(root, 'public', 'scan', 'engine', 'resurrect-registry.json'), 'utf8')))}\n`);
 copy('cli/action/action.yml', 'action.yml');
 copy('cli/action/README.md', 'README.md');
 copy('cli/action/package.json', 'package.json');

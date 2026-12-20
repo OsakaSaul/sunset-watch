@@ -1,0 +1,7 @@
+async function org(permalink, key) {
+  // SCRIPTSOLD: Crunchbase API v3.1 -> Crunchbase API v4 (https://data.crunchbase.com/docs/using-the-api).
+  // SCRIPTSOLD: response fields renamed: data.properties.name -> properties.identifier.value, data.properties.short_description -> properties.short_description, data.properties.homepage_url -> properties.website_url, data.properties.founded_on -> properties.founded_on.value.
+  // SCRIPTSOLD: no equivalent, now missing: data.relationships.
+  const r = await fetch(`https://api.crunchbase.com/api/v4/entities/organizations/${permalink}?user_key=${key}&field_ids=identifier,short_description,website_url,founded_on,location_identifiers,categories`);
+  return r.json();
+}

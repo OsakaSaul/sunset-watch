@@ -1,0 +1,6 @@
+import requests
+
+
+def static_map(key):
+    r = requests.get("https://atlas.microsoft.com/map/static/png?api-version=1.0&layer=basic&style=main&zoom=10&center=-122.33,47.6&subscription-key=" + key)
+    return r.content

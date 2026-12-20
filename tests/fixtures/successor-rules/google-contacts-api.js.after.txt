@@ -1,0 +1,7 @@
+async function contacts(token) {
+  // SCRIPTSOLD: Google Contacts API -> Google People API (https://developers.google.com/people/contacts-api-migration).
+  // SCRIPTSOLD: response fields renamed: feed.entry -> connections, gd$name.gd$fullName.$t -> names[0].displayName, gd$email[].address -> emailAddresses[].value, gd$phoneNumber[].$t -> phoneNumbers[].value, id.$t -> resourceName, openSearch$totalResults.$t -> totalPeople.
+  // SCRIPTSOLD TODO: scope: https://www.googleapis.com/auth/contacts.readonly; remove the GData-Version header if the call sends one.
+  const r = await fetch(`https://people.googleapis.com/v1/people/me/connections?pageSize=500&access_token=${token}&personFields=names,emailAddresses,phoneNumbers`);
+  return r.json();
+}

@@ -1,0 +1,9 @@
+async function search(q, bearer) {
+  // SCRIPTSOLD: X API v1.1 search -> X API v2 recent search (https://docs.x.com/x-api/posts/search/api-reference/get-tweets-search-recent).
+  // SCRIPTSOLD: response fields renamed: statuses -> data, id_str -> id, full_text -> text, user.screen_name -> includes.users[].username, retweet_count -> public_metrics.retweet_count, favorite_count -> public_metrics.like_count, search_metadata -> meta.
+  // SCRIPTSOLD: no equivalent, now missing: place.
+  // SCRIPTSOLD TODO: max_results must be between 10 and 100 (v1.1 count allowed 1 to 100).
+  // SCRIPTSOLD TODO: X API v2 needs a bearer token on a plan that includes search.
+  const r = await fetch(`https://api.x.com/2/tweets/search/recent?query=${encodeURIComponent(q)}&max_results=50&tweet.fields=created_at,public_metrics,lang,author_id&expansions=author_id`, { headers: { Authorization: `Bearer ${bearer}` } });
+  return r.json();
+}

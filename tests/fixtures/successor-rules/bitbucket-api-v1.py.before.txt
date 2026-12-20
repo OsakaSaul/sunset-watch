@@ -1,0 +1,6 @@
+import requests
+
+
+def branches(owner, repo, auth):
+    r = requests.get(f"https://api.bitbucket.org/1.0/repositories/{owner}/{repo}/branches", auth=auth)
+    return r.json()

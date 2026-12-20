@@ -1,0 +1,8 @@
+import requests
+
+
+def insights(ig_id, token):
+    # SCRIPTSOLD: Facebook Graph API v21.0 -> Facebook Graph API v26.0 (https://developers.facebook.com/docs/graph-api/changelog/versions/).
+    # SCRIPTSOLD TODO: read the Graph API changelog between your old version and v26.0 for the endpoints this call uses; a field or permission may have changed.
+    r = requests.get(f"https://graph.facebook.com/v26.0/{ig_id}/insights", params={"metric": "reach", "access_token": token})
+    return r.json()

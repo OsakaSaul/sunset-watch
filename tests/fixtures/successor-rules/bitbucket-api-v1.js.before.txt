@@ -1,0 +1,4 @@
+async function commits(owner, repo, auth) {
+  const r = await fetch(`https://api.bitbucket.org/1.0/repositories/${owner}/${repo}/changesets?limit=50`, { headers: { Authorization: auth } });
+  return r.json();
+}

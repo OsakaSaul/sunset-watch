@@ -1,0 +1,4 @@
+async function users(tenant, token) {
+  const r = await fetch(`https://graph.windows.net/${tenant}/users?api-version=1.6&$top=50`, { headers: { Authorization: `Bearer ${token}` } });
+  return r.json();
+}

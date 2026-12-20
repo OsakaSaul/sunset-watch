@@ -1,0 +1,1 @@
+export const logoFor = (domain) => `https://logo.clearbit.com/${domain}?size=64&greyscale=true`;

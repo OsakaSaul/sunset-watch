@@ -1,0 +1,4 @@
+async function org(permalink, key) {
+  const r = await fetch(`https://api.crunchbase.com/v3.1/organizations/${permalink}?user_key=${key}`);
+  return r.json();
+}

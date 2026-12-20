@@ -1,0 +1,9 @@
+import requests
+
+
+def me(token):
+    # SCRIPTSOLD: Google+ API -> Google People API (https://developers.google.com/people/api/rest/v1/people/get).
+    # SCRIPTSOLD: response fields renamed: displayName -> names[0].displayName, name.givenName -> names[0].givenName, name.familyName -> names[0].familyName, emails[].value -> emailAddresses[].value, image.url -> photos[0].url, id -> resourceName.
+    # SCRIPTSOLD: no equivalent, now missing: url, aboutMe.
+    # SCRIPTSOLD TODO: sign-in scopes: use "profile email"; plus.login and plus.me no longer exist.
+    return requests.get("https://people.googleapis.com/v1/people/me?personFields=names,emailAddresses,photos", params={"access_token": token}).json()

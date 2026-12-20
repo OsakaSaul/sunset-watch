@@ -1,0 +1,1 @@
+const appInsights = new ApplicationInsights({ config: { instrumentationKey: IKEY, endpointUrl: "https://TODO-IngestionEndpoint-from-connection-string.in.applicationinsights.azure.com/v2/track" } });

@@ -1,0 +1,8 @@
+import requests
+
+
+def posts(page_id, token):
+    # SCRIPTSOLD: Facebook Graph API v20.0 and older -> Facebook Graph API v26.0 (https://developers.facebook.com/docs/graph-api/changelog/versions/).
+    # SCRIPTSOLD TODO: read the Graph API changelog between your old version and v26.0 for the endpoints this call uses; a field or permission may have changed.
+    r = requests.get(f"https://graph.facebook.com/v26.0/{page_id}/posts", params={"access_token": token, "limit": 25})
+    return r.json()

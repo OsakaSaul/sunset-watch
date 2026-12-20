@@ -1,0 +1,6 @@
+import requests
+
+
+def me(token):
+    r = requests.get("https://api.linkedin.com/v1/people/~?format=json", headers={"Authorization": "Bearer " + token})
+    return r.json()

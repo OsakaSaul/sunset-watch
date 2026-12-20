@@ -1,0 +1,9 @@
+import requests
+
+
+def branches(owner, repo, auth):
+    # SCRIPTSOLD: Bitbucket Cloud REST API 1.0 -> Bitbucket Cloud REST API 2.0 (https://developer.atlassian.com/cloud/bitbucket/rest/intro/).
+    # SCRIPTSOLD: response fields renamed: changesets[] -> values[], node / raw_node -> hash, raw_author -> author.raw, timestamp / utctimestamp -> date, branches (an object keyed by name) -> values[].name, count -> size.
+    # SCRIPTSOLD TODO: follow the next link for more pages (2.0 answers a page at a time).
+    r = requests.get(f"https://api.bitbucket.org/2.0/repositories/{owner}/{repo}/refs/branches", auth=auth)
+    return r.json()

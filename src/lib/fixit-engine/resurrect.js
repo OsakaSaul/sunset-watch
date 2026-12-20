@@ -4,6 +4,9 @@
 // Changes from the original: `return <call>` blocks keep their return (or are left alone), JS calls without await are
 // left alone (both row 5965), and option { redact: false } keeps the code as written (a Fix-it pull request must not replace
 // the owner's values with <redacted>); the default stays true.
+// Row 6033 (2026-12-20): a call to a dead API whose vendor names a successor is first rewritten to that successor by a
+// deterministic rule (./successors.js, rules in ./successor-rules.js); the FoxAPIs mapping is used only when no rule
+// rewrites the call. A rule that cannot account for the whole call leaves it as written (same rule as before).
 // The engine: detect, map, generate. Pure, no I/O, no network, no dependencies.
 // Works in Node and in the browser.
 
@@ -13,6 +16,7 @@ import { findBlock, extractParam } from './blocks.js';
 import { detectLanguage, commentLine, leadingWhitespace } from '../../../public/scan/engine/util.js';
 import { emitSplice, emitStandalone, statusPhrase } from '../../../public/scan/engine/emit.js';
 import { fieldRows } from './fieldtable.js';
+import { successorRule, applySuccessor, applyLineRule } from './successors.js';
 import { creditsText, copyNote, isUnverified } from '../../../public/scan/engine/registry.js';
 
 export const MAX_INPUT_BYTES = 100 * 1024;
@@ -75,6 +79,7 @@ export function resurrect(input, { registry, catalog, language = 'auto', redact:
   const helpers = new Set();
   const helperTexts = [];
   let seq = 0;
+  const viaRule = new Map();   // block start -> the rule result for that block (several matches in one call)
   const noted = new Set();
   const note = (s) => {
     if (!noted.has(s)) {
@@ -101,6 +106,78 @@ export function resurrect(input, { registry, catalog, language = 'auto', redact:
     };
     if (api.ambiguous) note(`${api.name}: the same hosts are also used by a live product, so check that your code really calls the ended one.`);
     result.matches.push(entry);
+
+    // Row 6033: the vendor's own successor first.
+    const rule = successorRule(api.id);
+    if (rule && rule.kind === 'line' && m.kind === 'sdk') {
+      const r = applyLineRule(rule, lines[m.line]);
+      if (r && r.ok) {
+        edits.set(m.line, { start: m.line, end: m.line, text: r.text, kind: 'splice' });
+        entry.replaced = true;
+        entry.mapped = true;
+        entry.successor = r.to;
+        for (const c of r.changes) if (!result.changes.includes(c)) result.changes.push(c);
+        for (const n of r.notes) note(n);
+        continue;
+      }
+      entry.mapped = false;
+      result.unmapped.push({ api: api.id, endpoint: null, reason: r ? r.reason : `${api.name}: this line is not one the rule rewrites.`, source: api.source.url });
+      continue;
+    }
+    if (rule && rule.kind === 'url' && rule.addressOnly && m.kind === 'url') {
+      const prev = viaRule.get(`line:${m.line}`);
+      const r = prev || applySuccessor(rule, api, (edits.get(m.line)?.text) ?? lines[m.line], lang, { addressOnly: true });
+      viaRule.set(`line:${m.line}`, r);
+      if (r.ok) {
+        if (!prev) {
+          edits.set(m.line, { start: m.line, end: m.line, text: r.text, kind: 'splice' });
+          for (const c of r.changes) if (!result.changes.includes(c)) result.changes.push(c);
+          for (const n of r.notes) note(n);
+        }
+        entry.replaced = true;
+        entry.mapped = true;
+        entry.successor = r.to;
+        continue;
+      }
+      if (!(ep && ep.mapping)) {
+        entry.replaced = false;
+        entry.mapped = false;
+        result.unmapped.push({ api: api.id, endpoint: ep ? ep.id : null, reason: `${api.name} to ${rule.to}: left as it is because ${r.reason}.`, source: api.source.url });
+        continue;
+      }
+    }
+    if (rule && rule.kind === 'url' && !rule.addressOnly && m.kind === 'url') {
+      const block = findBlock(lines, m.line, lang);
+      const start = block.urlAssign ? Math.min(block.start, block.urlAssign.start) : block.start;
+      const end = block.urlAssign ? Math.max(block.end, block.urlAssign.end) : block.end;
+      let r = viaRule.get(start);
+      if (!r) {
+        r = block.complete && SPLICEABLE.has(lang)
+          ? applySuccessor(rule, api, lines.slice(start, end + 1).join('\n'), lang)
+          : { ok: false, reason: `the whole call could not be located in ${lang} code` };
+        viaRule.set(start, r);
+        if (r.ok) {
+          edits.set(start, { start, end, text: r.text, kind: 'splice' });
+          for (const c of r.changes) if (!result.changes.includes(c)) result.changes.push(c);
+          for (const u of r.unfilled) if (!result.unfilled.some((x) => x.field === u.field && x.api === u.api)) result.unfilled.push(u);
+          for (const n of r.notes) note(n);
+          if (api.status !== 'ended') note(`${api.name}: ${statusLabel(api)}.`);
+        }
+      }
+      if (r.ok) {
+        entry.replaced = true;
+        entry.mapped = true;
+        entry.successor = r.to;
+        continue;
+      }
+      if (!(ep && ep.mapping)) {
+        entry.replaced = false;
+        entry.mapped = false;
+        result.unmapped.push({ api: api.id, endpoint: ep ? ep.id : null, reason: `${api.name} to ${rule.to}: left as it is because ${r.reason}.`, source: api.source.url });
+        continue;
+      }
+      note(`${api.name}: not rewritten to ${rule.to} because ${r.reason}; the FoxAPIs replacement is used instead.`);
+    }
 
     if (m.kind === 'sdk') {
       entry.mapped = false;

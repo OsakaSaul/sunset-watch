@@ -1,0 +1,9 @@
+import requests
+
+
+def me(token):
+    # SCRIPTSOLD: Azure AD Graph -> Microsoft Graph v1.0 (https://learn.microsoft.com/en-us/graph/migrate-azure-ad-graph-request-differences).
+    # SCRIPTSOLD: response fields renamed: objectId -> id, odata.nextLink -> @odata.nextLink, odata.metadata -> @odata.context, objectType -> @odata.type.
+    # SCRIPTSOLD TODO: request the token for https://graph.microsoft.com (not the old Azure AD Graph resource), with the matching Microsoft Graph permissions.
+    r = requests.get("https://graph.microsoft.com/v1.0/me", headers={"Authorization": "Bearer " + token})
+    return r.json()

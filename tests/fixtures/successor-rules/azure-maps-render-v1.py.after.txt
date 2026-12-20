@@ -1,0 +1,6 @@
+import requests
+
+
+def static_map(key):
+    r = requests.get("https://atlas.microsoft.com/map/static?tilesetId=microsoft.base.road&zoom=10&center=-122.33,47.6&api-version=2024-04-01&subscription-key=" + key)
+    return r.content

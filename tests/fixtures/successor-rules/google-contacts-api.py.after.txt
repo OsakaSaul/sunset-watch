@@ -1,0 +1,9 @@
+import requests
+
+
+def groups(headers):
+    # SCRIPTSOLD: Google Contacts API -> Google People API (https://developers.google.com/people/contacts-api-migration).
+    # SCRIPTSOLD: response fields renamed: feed.entry -> connections, gd$name.gd$fullName.$t -> names[0].displayName, gd$email[].address -> emailAddresses[].value, gd$phoneNumber[].$t -> phoneNumbers[].value, id.$t -> resourceName, openSearch$totalResults.$t -> totalPeople.
+    # SCRIPTSOLD TODO: scope: https://www.googleapis.com/auth/contacts.readonly; remove the GData-Version header if the call sends one.
+    r = requests.get("https://people.googleapis.com/v1/contactGroups", headers=headers)
+    return r.json()

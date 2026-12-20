@@ -1,0 +1,6 @@
+import requests
+
+
+def posts(page_id, token):
+    r = requests.get(f"https://graph.facebook.com/v12.0/{page_id}/posts", params={"access_token": token, "limit": 25})
+    return r.json()

@@ -7,7 +7,7 @@
   "repository": { "type": "git", "url": "git+https://github.com/OsakaSaul/scriptsold-action.git" },
   "homepage": "https://scriptsold.com/scan/",
   "bin": { "scriptsold": "cli/bin.js" },
-  "files": ["cli", "public", "action.yml", "README.md", "LICENSE"],
+  "files": ["cli", "public", "src", "action.yml", "README.md", "LICENSE"],
   "engines": { "node": ">=20" },
   "keywords": ["dead-api", "deprecation", "end-of-life", "sunset", "github-action", "sarif", "ci"]
 }

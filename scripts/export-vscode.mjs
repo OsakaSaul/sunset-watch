@@ -13,6 +13,8 @@ for (const f of [
   'cli/core.js', 'public/scan/manifests.js', 'public/scan/score.js',
   'public/scan/engine/detect.js', 'public/scan/engine/emit.js', 'public/scan/engine/registry.js', 'public/scan/engine/util.js',
   'src/lib/fixit-engine/resurrect.js', 'src/lib/fixit-engine/blocks.js', 'src/lib/fixit-engine/fieldtable.js', 'src/lib/fixit-engine/redact.js',
+  // Row 6033: vendor-successor rules, the shared whole-file rewrite and its diff.
+  'src/lib/fixit-engine/successors.js', 'src/lib/fixit-engine/successor-rules.js', 'src/lib/fixit-engine/preview.js', 'src/lib/fixit-engine/diff.js',
 ]) copy(f);
 // Data, minified: the watch list (what is dead or dying), the rewrite mappings and the replacement options.
 const min = (from, to) => { const p = join(dest, 'engine', 'data', to); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, `${JSON.stringify(JSON.parse(readFileSync(join(root, from), 'utf8')))}\n`); };

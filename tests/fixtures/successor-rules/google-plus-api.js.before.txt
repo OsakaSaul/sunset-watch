@@ -1,0 +1,4 @@
+async function me(token) {
+  const r = await fetch(`https://www.googleapis.com/plus/v1/people/me?access_token=${token}`);
+  return r.json();
+}

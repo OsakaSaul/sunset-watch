@@ -1,0 +1,8 @@
+import requests
+
+
+def private_channels(token):
+    # SCRIPTSOLD: Slack channels.*, groups.*, im.* and mpim.* methods -> Slack Conversations API (https://docs.slack.dev/apis/web-api/using-the-conversations-api).
+    # SCRIPTSOLD: response fields renamed: groups -> channels.
+    r = requests.get("https://slack.com/api/conversations.list?types=private_channel", params={"token": token, "exclude_archived": "true"})
+    return r.json()

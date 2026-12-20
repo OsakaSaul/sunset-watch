@@ -1,0 +1,8 @@
+async function me(token) {
+  // SCRIPTSOLD: LinkedIn v1 profile API -> Sign In with LinkedIn using OpenID Connect (userinfo) (https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2).
+  // SCRIPTSOLD: response fields renamed: id -> sub, firstName -> given_name, lastName -> family_name, formattedName -> name, emailAddress -> email, pictureUrl -> picture.
+  // SCRIPTSOLD: no equivalent, now missing: headline, publicProfileUrl, positions.
+  // SCRIPTSOLD TODO: sign-in scopes: openid profile email (the r_basicprofile and r_emailaddress scopes are gone).
+  const r = await fetch("https://api.linkedin.com/v2/userinfo", { headers: { Authorization: `Bearer ${token}` } });
+  return r.json();
+}

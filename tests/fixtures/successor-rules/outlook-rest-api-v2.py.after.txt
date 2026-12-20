@@ -1,0 +1,9 @@
+import requests
+
+
+def events(headers):
+    # SCRIPTSOLD: Outlook REST API v2.0 -> Microsoft Graph v1.0 (https://learn.microsoft.com/en-us/outlook/rest/compare-graph).
+    # SCRIPTSOLD: response fields renamed: PascalCase properties (Subject, From, ReceivedDateTime, Id, Body.Content) -> camelCase (subject, from, receivedDateTime, id, body.content).
+    # SCRIPTSOLD TODO: request the token for https://graph.microsoft.com (Mail.Read, Calendars.Read ...); an Outlook token is refused.
+    r = requests.get("https://graph.microsoft.com/v1.0/me/events?$orderby=start/dateTime&$top=25", headers=headers)
+    return r.json()

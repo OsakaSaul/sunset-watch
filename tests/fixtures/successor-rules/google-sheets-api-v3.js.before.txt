@@ -1,0 +1,4 @@
+async function rows(sheetKey) {
+  const r = await fetch(`https://spreadsheets.google.com/feeds/list/${sheetKey}/od6/public/values?alt=json`);
+  return r.json();
+}

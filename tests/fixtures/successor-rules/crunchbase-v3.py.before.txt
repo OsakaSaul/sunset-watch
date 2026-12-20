@@ -1,0 +1,6 @@
+import requests
+
+
+def org(permalink, key):
+    r = requests.get(f"https://api.crunchbase.com/v3.1/organizations/{permalink}", params={"user_key": key})
+    return r.json()

@@ -1,0 +1,6 @@
+import requests
+
+
+def events(headers):
+    r = requests.get("https://outlook.office.com/api/v2.0/me/events?$orderby=Start/DateTime&$top=25", headers=headers)
+    return r.json()

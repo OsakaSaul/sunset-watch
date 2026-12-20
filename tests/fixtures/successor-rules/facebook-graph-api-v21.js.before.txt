@@ -1,0 +1,4 @@
+async function me(token) {
+  const r = await fetch(`https://graph.facebook.com/v21.0/me?fields=id,name&access_token=${token}`);
+  return r.json();
+}

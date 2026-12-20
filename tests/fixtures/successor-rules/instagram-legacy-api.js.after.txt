@@ -1,0 +1,8 @@
+async function recent(token) {
+  // SCRIPTSOLD: Instagram legacy API (v1) -> Instagram API with Instagram Login (https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/get-started).
+  // SCRIPTSOLD: response fields renamed: images.standard_resolution.url -> media_url, caption.text -> caption, created_time -> timestamp, link -> permalink, type -> media_type, likes.count -> like_count, comments.count -> comments_count, pagination.next_url -> paging.next.
+  // SCRIPTSOLD: no equivalent, now missing: location, users_in_photo, counts.followed_by.
+  // SCRIPTSOLD TODO: the access token must come from Instagram Login (scope instagram_business_basic); a legacy token is refused, and only business or creator accounts can sign in.
+  const res = await fetch(`https://graph.instagram.com/me/media?access_token=${token}&limit=12&fields=id,caption,media_type,media_url,permalink,thumbnail_url,timestamp,username,like_count,comments_count`);
+  return res.json();
+}

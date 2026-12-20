@@ -144,3 +144,51 @@ test('the exported Action repository runs on its own', () => {
   assert.match(run.stdout, /FAIL\s+Ended\s+Proxycurl/);
   assert.equal(JSON.parse(readFileSync(join(dest, 'package.json'), 'utf8')).bin.scriptsold, 'cli/bin.js');
 });
+
+// Row 6033: scan --fix prints the rewrite the vendor-successor rules make, and writes nothing.
+test('scan --fix: a rewrite preview for each file every call can be replaced in, files left untouched', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'scriptsold-fix-'));
+  const SEARCH = 'async function search(q) {\n  const r = await fetch(`https://api.twitter.com/1.1/search/tweets.json?q=${encodeURIComponent(q)}&count=50`);\n  return r.json();\n}\n';
+  const MIXED = 'async function a(q) {\n  const r = await fetch(`https://api.twitter.com/1.1/search/tweets.json?q=${q}`);\n  return r.json();\n}\nasync function b(q) {\n  const r = await fetch(`https://api.twitter.com/1.1/search/tweets.json?q=${q}&result_type=mixed`);\n  return r.json();\n}\n';
+  const WF = 'jobs:\n  build:\n    runs-on: ubuntu-20.04\n    steps:\n      - uses: actions/upload-artifact@v3\n        with:\n          name: dist\n          path: dist/\n';
+  mkdirSync(join(dir, 'src'));
+  mkdirSync(join(dir, '.github', 'workflows'), { recursive: true });
+  writeFileSync(join(dir, 'src', 'search.js'), SEARCH);
+  writeFileSync(join(dir, 'src', 'mixed.js'), MIXED);
+  writeFileSync(join(dir, '.github', 'workflows', 'ci.yml'), WF);
+  const out = [];
+  await main(['scan', dir, '--offline', '--fix'], (s) => out.push(s));
+  const text = out.join('\n');
+  assert.match(text, /Rewrite preview \(--fix\): \d+ file changes?\. Nothing was written\./);
+  assert.match(text, /\+  const r = await fetch\(`https:\/\/api\.x\.com\/2\/tweets\/search\/recent\?query=\$\{encodeURIComponent\(q\)\}&max_results=50/);
+  assert.match(text, /\+      - uses: actions\/upload-artifact@v4/);
+  assert.match(text, /\+    runs-on: ubuntu-22\.04/);
+  assert.match(text, /Not rewritten[^]*src\/mixed\.js: /);
+  // Nothing written.
+  assert.equal(readFileSync(join(dir, 'src', 'search.js'), 'utf8'), SEARCH);
+  assert.equal(readFileSync(join(dir, 'src', 'mixed.js'), 'utf8'), MIXED);
+  assert.equal(readFileSync(join(dir, '.github', 'workflows', 'ci.yml'), 'utf8'), WF);
+  // JSON carries the same preview; without --fix there is none.
+  const j = [];
+  await main(['scan', dir, '--offline', '--json', '--fix'], (s) => j.push(s));
+  const d = JSON.parse(j.join('\n'));
+  assert.ok(d.fix_preview.fixes.some((x) => x.file === 'src/search.js' && x.api === 'x-v11-search'));
+  assert.ok(d.fix_preview.left.some((x) => x.file === 'src/mixed.js'));
+  const plain = [];
+  await main(['scan', dir, '--offline', '--json'], (s) => plain.push(s));
+  assert.equal(JSON.parse(plain.join('\n')).fix_preview, undefined);
+  assert.equal(parseArgs(['scan', '--fix']).fix, true);
+});
+
+test('the exported Action repository runs scan --fix on its own', () => {
+  const dest = mkdtempSync(join(tmpdir(), 'scriptsold-action-fix-'));
+  const ex = spawnSync(process.execPath, [join(root, 'scripts', 'export-action.mjs'), dest], { encoding: 'utf8' });
+  assert.equal(ex.status, 0, ex.stderr);
+  for (const f of ['src/lib/fixit-engine/successor-rules.js', 'src/lib/fixit-engine/preview.js', 'cli/resurrect-registry.json']) assert.ok(existsSync(join(dest, f)), f);
+  assert.ok(JSON.parse(readFileSync(join(dest, 'package.json'), 'utf8')).files.includes('src'));
+  const dir = mkdtempSync(join(tmpdir(), 'scriptsold-fix-x-'));
+  writeFileSync(join(dir, 'me.py'), 'import requests\n\n\ndef me(token):\n    return requests.get("https://www.googleapis.com/plus/v1/people/me", params={"access_token": token}).json()\n');
+  const run = spawnSync(process.execPath, [join(dest, 'cli', 'bin.js'), 'scan', dir, '--offline', '--fix'], { encoding: 'utf8' });
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  assert.match(run.stdout, /\+    return requests\.get\("https:\/\/people\.googleapis\.com\/v1\/people\/me\?personFields=names,emailAddresses,photos"/);
+});

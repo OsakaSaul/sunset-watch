@@ -1,0 +1,6 @@
+import requests
+
+
+def me(token):
+    r = requests.get("https://graph.windows.net/me?api-version=1.6", headers={"Authorization": "Bearer " + token})
+    return r.json()

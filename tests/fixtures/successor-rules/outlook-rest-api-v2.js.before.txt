@@ -1,0 +1,4 @@
+async function inbox(token) {
+  const r = await fetch("https://outlook.office.com/api/v2.0/me/messages?$select=Subject,From,ReceivedDateTime&$top=10", { headers: { Authorization: `Bearer ${token}` } });
+  return r.json();
+}

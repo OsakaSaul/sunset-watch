@@ -1,0 +1,4 @@
+async function send(pageToken, body) {
+  const r = await fetch(`https://graph.facebook.com/v22.0/me/messages?access_token=${pageToken}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return r.json();
+}

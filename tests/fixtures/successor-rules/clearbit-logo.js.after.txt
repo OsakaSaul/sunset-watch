@@ -1,0 +1,1 @@
+export const logoFor = (domain) => `https://img.logo.dev/${domain}?size=64&greyscale=true&token=TODO_logo_dev_publishable_key&fallback=404`;

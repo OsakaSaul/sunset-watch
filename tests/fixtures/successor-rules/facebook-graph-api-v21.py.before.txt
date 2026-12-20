@@ -1,0 +1,6 @@
+import requests
+
+
+def insights(ig_id, token):
+    r = requests.get(f"https://graph.facebook.com/v21.0/{ig_id}/insights", params={"metric": "reach", "access_token": token})
+    return r.json()
