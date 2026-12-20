@@ -15,7 +15,14 @@ import { mintToken } from './tokens.js';
 import { isoDate, minusHours, nowIso, plusMinutes } from './time.js';
 
 // The query of the projects sign-in link: ?open=fleet, or (row 6064) ?watch_company=<domain> for the Doomsday Check's "Watch this company".
-const nextQuery = (next) => (next === 'fleet' ? '?open=fleet' : /^company:[a-z0-9.-]+$/.test(String(next || '')) ? `?watch_company=${String(next).slice(8)}` : '');
+// Row 6095: 'game:<slug>' -> ?watch_game=<slug>; 'game:<name slug>@<page>' -> ?watch_game_name=<name>&watch_game_site=<page>.
+const gameQuery = (n) => {
+  const v = n.slice(5);
+  const at = v.indexOf('@');
+  if (at < 0) return `?watch_game=${encodeURIComponent(v)}`;
+  return `?watch_game_name=${encodeURIComponent(v.slice(0, at).split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' '))}&watch_game_site=${encodeURIComponent(v.slice(at + 1))}`;
+};
+const nextQuery = (next) => (next === 'fleet' ? '?open=fleet' : /^company:[a-z0-9.-]+$/.test(String(next || '')) ? `?watch_company=${String(next).slice(8)}` : /^game:[A-Za-z0-9._~\/@-]+$/.test(String(next || '')) ? gameQuery(String(next)) : '');
 
 export const ALERT_RESERVE = 30; // the last 30 sends of a day are kept for confirmation, sign-in and maintainer mail
 export const MAX_ATTEMPTS = 5;

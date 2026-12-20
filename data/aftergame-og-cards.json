@@ -1,0 +1,2240 @@
+{
+ "aftergame": {
+  "top": "AFTERGAME",
+  "name": "Where did this online game go?",
+  "when": "509 closed or closing online worlds",
+  "foot": "scriptsold.com/aftergame"
+ },
+ "ace-combat-infinity": {
+  "top": "SERVERS CLOSED",
+  "name": "Ace Combat Infinity",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/ace-combat-infinity"
+ },
+ "age-of-empires-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Age of Empires Online",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/age-of-empires-online"
+ },
+ "alchemy-stars": {
+  "top": "SERVERS CLOSED",
+  "name": "Alchemy Stars",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/alchemy-stars"
+ },
+ "anno-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Anno Online",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/anno-online"
+ },
+ "anthem": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Anthem",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/anthem"
+ },
+ "archlord": {
+  "top": "SERVERS CLOSED",
+  "name": "ArchLord",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/archlord"
+ },
+ "armageddon-mud": {
+  "top": "SERVERS CLOSED",
+  "name": "Armageddon (MUD)",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/armageddon-mud"
+ },
+ "army-of-two": {
+  "top": "SERVERS CLOSED",
+  "name": "Army of Two",
+  "when": "Offline since 2011",
+  "foot": "scriptsold.com/aftergame/army-of-two"
+ },
+ "asda-story": {
+  "top": "SERVERS CLOSED",
+  "name": "Asda Story",
+  "when": "Offline since 15 July 2015",
+  "foot": "scriptsold.com/aftergame/asda-story"
+ },
+ "asheron-s-call": {
+  "top": "SERVERS CLOSED",
+  "name": "Asheron's Call",
+  "when": "Offline since 2017",
+  "foot": "scriptsold.com/aftergame/asheron-s-call"
+ },
+ "asheron-s-call-2-fallen-kings": {
+  "top": "SERVERS CLOSED",
+  "name": "Asheron's Call 2: Fallen Kings",
+  "when": "Offline since 2017",
+  "foot": "scriptsold.com/aftergame/asheron-s-call-2-fallen-kings"
+ },
+ "assassin-s-creed-identity": {
+  "top": "SERVERS CLOSED",
+  "name": "Assassin's Creed Identity",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/assassin-s-creed-identity"
+ },
+ "asta-the-war-of-tears-and-winds": {
+  "top": "SERVERS CLOSED",
+  "name": "ASTA: The War of Tears and Winds",
+  "when": "Offline since 2015",
+  "foot": "scriptsold.com/aftergame/asta-the-war-of-tears-and-winds"
+ },
+ "astellia": {
+  "top": "SERVERS CLOSED",
+  "name": "Astellia",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/astellia"
+ },
+ "auto-assault": {
+  "top": "SERVERS CLOSED",
+  "name": "Auto Assault",
+  "when": "Offline since 2007",
+  "foot": "scriptsold.com/aftergame/auto-assault"
+ },
+ "babylon-s-fall": {
+  "top": "SERVERS CLOSED",
+  "name": "Babylon's Fall",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/babylon-s-fall"
+ },
+ "battle-for-graxia": {
+  "top": "SERVERS CLOSED",
+  "name": "Battle for Graxia",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/battle-for-graxia"
+ },
+ "battleborn": {
+  "top": "SERVERS CLOSED",
+  "name": "Battleborn",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/battleborn"
+ },
+ "battlefield-2-modern-combat": {
+  "top": "SERVERS CLOSED",
+  "name": "Battlefield 2: Modern Combat",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/battlefield-2-modern-combat"
+ },
+ "battlefield-3": {
+  "top": "SERVERS CLOSED",
+  "name": "Battlefield 3",
+  "when": "Offline since 7 November 2024",
+  "foot": "scriptsold.com/aftergame/battlefield-3"
+ },
+ "battlefield-4": {
+  "top": "SERVERS CLOSED",
+  "name": "Battlefield 4",
+  "when": "Offline since 7 November 2024",
+  "foot": "scriptsold.com/aftergame/battlefield-4"
+ },
+ "battlefield-hardline": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Battlefield Hardline",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/battlefield-hardline"
+ },
+ "battlefield-heroes": {
+  "top": "SERVERS CLOSED",
+  "name": "Battlefield Heroes",
+  "when": "Offline since 14 July 2015",
+  "foot": "scriptsold.com/aftergame/battlefield-heroes"
+ },
+ "battlefield-play4free": {
+  "top": "SERVERS CLOSED",
+  "name": "Battlefield Play4Free",
+  "when": "Offline since 2015",
+  "foot": "scriptsold.com/aftergame/battlefield-play4free"
+ },
+ "battlefield-bad-company": {
+  "top": "SERVERS CLOSED",
+  "name": "Battlefield: Bad Company",
+  "when": "Offline since 8 December 2023",
+  "foot": "scriptsold.com/aftergame/battlefield-bad-company"
+ },
+ "battlefield-bad-company-2": {
+  "top": "SERVERS CLOSED",
+  "name": "Battlefield: Bad Company 2",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/battlefield-bad-company-2"
+ },
+ "battleforge": {
+  "top": "SERVERS CLOSED",
+  "name": "BattleForge",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/battleforge"
+ },
+ "battlestar-galactica-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Battlestar Galactica Online",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/battlestar-galactica-online"
+ },
+ "battleswarm-field-of-honor": {
+  "top": "SERVERS CLOSED",
+  "name": "Battleswarm: Field of Honor",
+  "when": "Offline since 2011",
+  "foot": "scriptsold.com/aftergame/battleswarm-field-of-honor"
+ },
+ "between-the-sky-and-sea": {
+  "top": "SERVERS CLOSED",
+  "name": "Between the Sky and Sea",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/between-the-sky-and-sea"
+ },
+ "black-prophecy": {
+  "top": "SERVERS CLOSED",
+  "name": "Black Prophecy",
+  "when": "Offline since 26 September 2012",
+  "foot": "scriptsold.com/aftergame/black-prophecy"
+ },
+ "blacklight-retribution": {
+  "top": "SERVERS CLOSED",
+  "name": "Blacklight: Retribution",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/blacklight-retribution"
+ },
+ "bless-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Bless Online",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/bless-online"
+ },
+ "blitzkrieg-3": {
+  "top": "SERVERS CLOSED",
+  "name": "Blitzkrieg 3",
+  "when": "Offline since 2022",
+  "foot": "scriptsold.com/aftergame/blitzkrieg-3"
+ },
+ "block-n-load": {
+  "top": "SERVERS CLOSED",
+  "name": "Block N Load",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/block-n-load"
+ },
+ "boundary": {
+  "top": "SERVERS CLOSED",
+  "name": "Boundary",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/boundary"
+ },
+ "brave-frontier": {
+  "top": "SERVERS CLOSED",
+  "name": "Brave Frontier",
+  "when": "Offline since 2022",
+  "foot": "scriptsold.com/aftergame/brave-frontier"
+ },
+ "bravely-default-fairy-s-effect": {
+  "top": "SERVERS CLOSED",
+  "name": "Bravely Default: Fairy's Effect",
+  "when": "Offline since 2020",
+  "foot": "scriptsold.com/aftergame/bravely-default-fairy-s-effect"
+ },
+ "brawl-busters": {
+  "top": "SERVERS CLOSED",
+  "name": "Brawl Busters",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/brawl-busters"
+ },
+ "bullet-run": {
+  "top": "SERVERS CLOSED",
+  "name": "Bullet Run",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/bullet-run"
+ },
+ "cal-ripken-s-real-baseball": {
+  "top": "SERVERS CLOSED",
+  "name": "Cal Ripken's Real Baseball",
+  "when": "Offline since 2008",
+  "foot": "scriptsold.com/aftergame/cal-ripken-s-real-baseball"
+ },
+ "call-of-duty-warzone": {
+  "top": "SERVERS CLOSED",
+  "name": "Call of Duty: Warzone",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/call-of-duty-warzone"
+ },
+ "call-of-duty-warzone-mobile": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Call of Duty: Warzone Mobile",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/call-of-duty-warzone-mobile"
+ },
+ "castleville": {
+  "top": "SERVERS CLOSED",
+  "name": "CastleVille",
+  "when": "Offline since 2016",
+  "foot": "scriptsold.com/aftergame/castleville"
+ },
+ "chromehounds": {
+  "top": "SERVERS CLOSED",
+  "name": "Chromehounds",
+  "when": "Offline since 2010",
+  "foot": "scriptsold.com/aftergame/chromehounds"
+ },
+ "city-of-heroes": {
+  "top": "SERVERS CLOSED",
+  "name": "City of Heroes",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/city-of-heroes"
+ },
+ "civilization-world": {
+  "top": "SERVERS CLOSED",
+  "name": "Civilization World",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/civilization-world"
+ },
+ "club-penguin": {
+  "top": "SERVERS CLOSED",
+  "name": "Club Penguin",
+  "when": "Offline since 29 March 2017",
+  "foot": "scriptsold.com/aftergame/club-penguin"
+ },
+ "concord": {
+  "top": "SERVERS CLOSED",
+  "name": "Concord",
+  "when": "Offline since 6 September 2024",
+  "foot": "scriptsold.com/aftergame/concord"
+ },
+ "cosmic-break": {
+  "top": "SERVERS CLOSED",
+  "name": "Cosmic Break",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/cosmic-break"
+ },
+ "crazy-arcade": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Crazy Arcade",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/crazy-arcade"
+ },
+ "crazyracing-kartrider": {
+  "top": "SERVERS CLOSED",
+  "name": "Crazyracing KartRider",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/crazyracing-kartrider"
+ },
+ "crimecraft": {
+  "top": "SERVERS CLOSED",
+  "name": "CrimeCraft",
+  "when": "Offline since 2017",
+  "foot": "scriptsold.com/aftergame/crimecraft"
+ },
+ "crossfirex": {
+  "top": "SERVERS CLOSED",
+  "name": "CrossfireX",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/crossfirex"
+ },
+ "danganronpa-unlimited-battle": {
+  "top": "SERVERS CLOSED",
+  "name": "Danganronpa: Unlimited Battle",
+  "when": "Offline since 2015",
+  "foot": "scriptsold.com/aftergame/danganronpa-unlimited-battle"
+ },
+ "darkfall": {
+  "top": "SERVERS CLOSED",
+  "name": "Darkfall",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/darkfall"
+ },
+ "darkspore": {
+  "top": "SERVERS CLOSED",
+  "name": "Darkspore",
+  "when": "Offline since 2016",
+  "foot": "scriptsold.com/aftergame/darkspore"
+ },
+ "dc-dual-force": {
+  "top": "SERVERS CLOSED",
+  "name": "DC Dual Force",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/dc-dual-force"
+ },
+ "dc-universe-online": {
+  "top": "SERVERS CLOSED",
+  "name": "DC Universe Online",
+  "when": "Offline since 31 January 2018",
+  "foot": "scriptsold.com/aftergame/dc-universe-online"
+ },
+ "dead-by-daylight": {
+  "top": "SERVERS CLOSED",
+  "name": "Dead by Daylight",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/dead-by-daylight"
+ },
+ "deformers": {
+  "top": "SERVERS CLOSED",
+  "name": "Deformers",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/deformers"
+ },
+ "demons-score": {
+  "top": "SERVERS CLOSED",
+  "name": "Demons' Score",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/demons-score"
+ },
+ "destiny-of-spirits": {
+  "top": "SERVERS CLOSED",
+  "name": "Destiny of Spirits",
+  "when": "Offline since 2015",
+  "foot": "scriptsold.com/aftergame/destiny-of-spirits"
+ },
+ "destruction-allstars": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Destruction AllStars",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/destruction-allstars"
+ },
+ "devil-s-third": {
+  "top": "SERVERS CLOSED",
+  "name": "Devil's Third",
+  "when": "Offline since 2017",
+  "foot": "scriptsold.com/aftergame/devil-s-third"
+ },
+ "devilian": {
+  "top": "SERVERS CLOSED",
+  "name": "Devilian",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/devilian"
+ },
+ "dig-dug-island": {
+  "top": "SERVERS CLOSED",
+  "name": "Dig Dug Island",
+  "when": "Offline since 2009",
+  "foot": "scriptsold.com/aftergame/dig-dug-island"
+ },
+ "disney-mirrorverse": {
+  "top": "SERVERS CLOSED",
+  "name": "Disney Mirrorverse",
+  "when": "Offline since 16 December 2024",
+  "foot": "scriptsold.com/aftergame/disney-mirrorverse"
+ },
+ "dissidia-final-fantasy-opera-omnia": {
+  "top": "SERVERS CLOSED",
+  "name": "Dissidia Final Fantasy Opera Omnia",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/dissidia-final-fantasy-opera-omnia"
+ },
+ "djmax-technika-q": {
+  "top": "SERVERS CLOSED",
+  "name": "DJMax Technika Q",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/djmax-technika-q"
+ },
+ "doctor-who-worlds-in-time": {
+  "top": "SERVERS CLOSED",
+  "name": "Doctor Who: Worlds in Time",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/doctor-who-worlds-in-time"
+ },
+ "dr-mario-world": {
+  "top": "SERVERS CLOSED",
+  "name": "Dr. Mario World",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/dr-mario-world"
+ },
+ "dragalia-lost": {
+  "top": "SERVERS CLOSED",
+  "name": "Dragalia Lost",
+  "when": "Offline since 30 November 2022",
+  "foot": "scriptsold.com/aftergame/dragalia-lost"
+ },
+ "dragon-saga": {
+  "top": "SERVERS CLOSED",
+  "name": "Dragon Saga",
+  "when": "Offline since 2011",
+  "foot": "scriptsold.com/aftergame/dragon-saga"
+ },
+ "drawn-to-death": {
+  "top": "SERVERS CLOSED",
+  "name": "Drawn to Death",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/drawn-to-death"
+ },
+ "driveclub": {
+  "top": "SERVERS CLOSED",
+  "name": "Driveclub",
+  "when": "Offline since 31 March 2020",
+  "foot": "scriptsold.com/aftergame/driveclub"
+ },
+ "duelyst": {
+  "top": "SERVERS CLOSED",
+  "name": "Duelyst",
+  "when": "Offline since 27 February 2020",
+  "foot": "scriptsold.com/aftergame/duelyst"
+ },
+ "dungeonborne": {
+  "top": "SERVERS CLOSED",
+  "name": "Dungeonborne",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/dungeonborne"
+ },
+ "dungeons-and-dragons-dark-alliance": {
+  "top": "SERVERS CLOSED",
+  "name": "Dungeons & Dragons: Dark Alliance",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/dungeons-and-dragons-dark-alliance"
+ },
+ "dust-514": {
+  "top": "SERVERS CLOSED",
+  "name": "Dust 514",
+  "when": "Offline since 30 May 2016",
+  "foot": "scriptsold.com/aftergame/dust-514"
+ },
+ "dwarfheim": {
+  "top": "SERVERS CLOSED",
+  "name": "DwarfHeim",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/dwarfheim"
+ },
+ "dynasty-warriors-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Dynasty Warriors Online",
+  "when": "Offline since 2022",
+  "foot": "scriptsold.com/aftergame/dynasty-warriors-online"
+ },
+ "ea-sports-active-2": {
+  "top": "SERVERS CLOSED",
+  "name": "EA Sports Active 2",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/ea-sports-active-2"
+ },
+ "ea-sports-mma": {
+  "top": "SERVERS CLOSED",
+  "name": "EA Sports MMA",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/ea-sports-mma"
+ },
+ "ea-sports-ufc-2": {
+  "top": "SERVERS CLOSED",
+  "name": "EA Sports UFC 2",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/ea-sports-ufc-2"
+ },
+ "ea-sports-ufc-3": {
+  "top": "SERVERS CLOSED",
+  "name": "EA Sports UFC 3",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/ea-sports-ufc-3"
+ },
+ "earth-and-beyond": {
+  "top": "SERVERS CLOSED",
+  "name": "Earth & Beyond",
+  "when": "Offline since 2004",
+  "foot": "scriptsold.com/aftergame/earth-and-beyond"
+ },
+ "earthrise": {
+  "top": "SERVERS CLOSED",
+  "name": "Earthrise",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/earthrise"
+ },
+ "echo-of-soul": {
+  "top": "SERVERS CLOSED",
+  "name": "Echo of Soul",
+  "when": "Offline since 2015",
+  "foot": "scriptsold.com/aftergame/echo-of-soul"
+ },
+ "echoes-of-mana": {
+  "top": "SERVERS CLOSED",
+  "name": "Echoes of Mana",
+  "when": "Offline since 15 May 2023",
+  "foot": "scriptsold.com/aftergame/echoes-of-mana"
+ },
+ "elyon": {
+  "top": "SERVERS CLOSED",
+  "name": "Elyon",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/elyon"
+ },
+ "emil-chronicle-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Emil Chronicle Online",
+  "when": "Offline since 2017",
+  "foot": "scriptsold.com/aftergame/emil-chronicle-online"
+ },
+ "emperors-saga": {
+  "top": "SERVERS CLOSED",
+  "name": "Emperors SaGa",
+  "when": "Offline since 2017",
+  "foot": "scriptsold.com/aftergame/emperors-saga"
+ },
+ "empires-and-allies": {
+  "top": "SERVERS CLOSED",
+  "name": "Empires & Allies",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/empires-and-allies"
+ },
+ "endless-ages": {
+  "top": "SERVERS CLOSED",
+  "name": "Endless Ages",
+  "when": "Offline since 2007",
+  "foot": "scriptsold.com/aftergame/endless-ages"
+ },
+ "ether-saga-odyssey": {
+  "top": "SERVERS CLOSED",
+  "name": "Ether Saga Odyssey",
+  "when": "Offline since 2016",
+  "foot": "scriptsold.com/aftergame/ether-saga-odyssey"
+ },
+ "eve-valkyrie": {
+  "top": "SERVERS CLOSED",
+  "name": "Eve: Valkyrie",
+  "when": "Offline since 2022",
+  "foot": "scriptsold.com/aftergame/eve-valkyrie"
+ },
+ "everybody-s-golf": {
+  "top": "SERVERS CLOSED",
+  "name": "Everybody's Golf",
+  "when": "Offline since 30 September 2022",
+  "foot": "scriptsold.com/aftergame/everybody-s-golf"
+ },
+ "evolve": {
+  "top": "SERVERS CLOSED",
+  "name": "Evolve",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/evolve"
+ },
+ "exoprimal": {
+  "top": "SERVERS CLOSING",
+  "name": "Exoprimal",
+  "when": "Until 2027",
+  "foot": "scriptsold.com/aftergame/exoprimal"
+ },
+ "f1-2011": {
+  "top": "SERVERS CLOSED",
+  "name": "F1 2011",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/f1-2011"
+ },
+ "f1-2012": {
+  "top": "SERVERS CLOSED",
+  "name": "F1 2012",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/f1-2012"
+ },
+ "f1-2013": {
+  "top": "SERVERS CLOSED",
+  "name": "F1 2013",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/f1-2013"
+ },
+ "f1-2014": {
+  "top": "SERVERS CLOSED",
+  "name": "F1 2014",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/f1-2014"
+ },
+ "f1-race-stars": {
+  "top": "SERVERS CLOSED",
+  "name": "F1 Race Stars",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/f1-race-stars"
+ },
+ "family-guy-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Family Guy Online",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/family-guy-online"
+ },
+ "fantasy-earth-zero": {
+  "top": "SERVERS CLOSED",
+  "name": "Fantasy Earth Zero",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/fantasy-earth-zero"
+ },
+ "farmville": {
+  "top": "SERVERS CLOSED",
+  "name": "FarmVille",
+  "when": "Offline since 2020",
+  "foot": "scriptsold.com/aftergame/farmville"
+ },
+ "fifa-16": {
+  "top": "SERVERS CLOSED",
+  "name": "FIFA 16",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/fifa-16"
+ },
+ "fifa-17": {
+  "top": "SERVERS CLOSED",
+  "name": "FIFA 17",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/fifa-17"
+ },
+ "fifa-18": {
+  "top": "SERVERS CLOSED",
+  "name": "FIFA 18",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/fifa-18"
+ },
+ "fifa-19": {
+  "top": "SERVERS CLOSED",
+  "name": "FIFA 19",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/fifa-19"
+ },
+ "fifa-20": {
+  "top": "SERVERS CLOSED",
+  "name": "FIFA 20",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/fifa-20"
+ },
+ "fifa-21": {
+  "top": "SERVERS CLOSED",
+  "name": "FIFA 21",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/fifa-21"
+ },
+ "fifa-22": {
+  "top": "SERVERS CLOSED",
+  "name": "FIFA 22",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/fifa-22"
+ },
+ "fifa-23": {
+  "top": "SERVERS CLOSED",
+  "name": "FIFA 23",
+  "when": "Offline since 30 October 2025",
+  "foot": "scriptsold.com/aftergame/fifa-23"
+ },
+ "fifa-world": {
+  "top": "SERVERS CLOSED",
+  "name": "FIFA World",
+  "when": "Offline since 2015",
+  "foot": "scriptsold.com/aftergame/fifa-world"
+ },
+ "final-fantasy-brave-exvius": {
+  "top": "SERVERS CLOSED",
+  "name": "Final Fantasy Brave Exvius",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/final-fantasy-brave-exvius"
+ },
+ "final-fantasy-grandmasters": {
+  "top": "SERVERS CLOSED",
+  "name": "Final Fantasy Grandmasters",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/final-fantasy-grandmasters"
+ },
+ "final-fantasy-vii-ever-crisis": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Final Fantasy VII: Ever Crisis",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/final-fantasy-vii-ever-crisis"
+ },
+ "final-fantasy-vii-the-first-soldier": {
+  "top": "SERVERS CLOSED",
+  "name": "Final Fantasy VII: The First Soldier",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/final-fantasy-vii-the-first-soldier"
+ },
+ "firefall": {
+  "top": "SERVERS CLOSED",
+  "name": "Firefall",
+  "when": "Offline since 2017",
+  "foot": "scriptsold.com/aftergame/firefall"
+ },
+ "firewall-ultra": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Firewall Ultra",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/firewall-ultra"
+ },
+ "fishville": {
+  "top": "SERVERS CLOSED",
+  "name": "FishVille",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/fishville"
+ },
+ "football-manager-live": {
+  "top": "SERVERS CLOSED",
+  "name": "Football Manager Live",
+  "when": "Offline since 2011",
+  "foot": "scriptsold.com/aftergame/football-manager-live"
+ },
+ "friday-the-13th-the-game": {
+  "top": "SERVERS CLOSED",
+  "name": "Friday the 13th: The Game",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/friday-the-13th-the-game"
+ },
+ "fury": {
+  "top": "SERVERS CLOSED",
+  "name": "Fury",
+  "when": "Offline since 2008",
+  "foot": "scriptsold.com/aftergame/fury"
+ },
+ "fusionfall": {
+  "top": "SERVERS CLOSED",
+  "name": "FusionFall",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/fusionfall"
+ },
+ "futurama-worlds-of-tomorrow": {
+  "top": "SERVERS CLOSED",
+  "name": "Futurama: Worlds of Tomorrow",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/futurama-worlds-of-tomorrow"
+ },
+ "gears-pop": {
+  "top": "SERVERS CLOSED",
+  "name": "Gears Pop!",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/gears-pop"
+ },
+ "ghost-in-the-shell-stand-alone-complex-first-assault-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Ghost in the Shell: Stand Alone Complex – First Assault Online",
+  "when": "Offline since 2017",
+  "foot": "scriptsold.com/aftergame/ghost-in-the-shell-stand-alone-complex-first-assault-online"
+ },
+ "gkart": {
+  "top": "SERVERS CLOSED",
+  "name": "GKART",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/gkart"
+ },
+ "gran-turismo-6": {
+  "top": "SERVERS CLOSED",
+  "name": "Gran Turismo 6",
+  "when": "Offline since 28 March 2018",
+  "foot": "scriptsold.com/aftergame/gran-turismo-6"
+ },
+ "gran-turismo-sport": {
+  "top": "SERVERS CLOSED",
+  "name": "Gran Turismo Sport",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/gran-turismo-sport"
+ },
+ "grandia-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Grandia Online",
+  "when": "Offline since 28 September 2012",
+  "foot": "scriptsold.com/aftergame/grandia-online"
+ },
+ "grid": {
+  "top": "SERVERS CLOSED",
+  "name": "Grid",
+  "when": "Offline since 19 December 2025",
+  "foot": "scriptsold.com/aftergame/grid"
+ },
+ "grid-legends": {
+  "top": "SERVERS CLOSED",
+  "name": "Grid Legends",
+  "when": "Offline since 11 September 2026",
+  "foot": "scriptsold.com/aftergame/grid-legends"
+ },
+ "gundam-evolution": {
+  "top": "SERVERS CLOSED",
+  "name": "Gundam Evolution",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/gundam-evolution"
+ },
+ "guns-up": {
+  "top": "SERVERS CLOSED",
+  "name": "Guns Up!",
+  "when": "Offline since 14 April 2023",
+  "foot": "scriptsold.com/aftergame/guns-up"
+ },
+ "hardware-rivals": {
+  "top": "SERVERS CLOSED",
+  "name": "Hardware: Rivals",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/hardware-rivals"
+ },
+ "harry-potter-wizards-unite": {
+  "top": "SERVERS CLOSED",
+  "name": "Harry Potter: Wizards Unite",
+  "when": "Offline since 2022",
+  "foot": "scriptsold.com/aftergame/harry-potter-wizards-unite"
+ },
+ "heroes-of-might-and-magic-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Heroes of Might and Magic Online",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/heroes-of-might-and-magic-online"
+ },
+ "heroes-of-newerth": {
+  "top": "SERVERS CLOSED",
+  "name": "Heroes of Newerth",
+  "when": "Offline since 2022",
+  "foot": "scriptsold.com/aftergame/heroes-of-newerth"
+ },
+ "hood-outlaws-and-legends": {
+  "top": "SERVERS CLOSED",
+  "name": "Hood: Outlaws & Legends",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/hood-outlaws-and-legends"
+ },
+ "huxley": {
+  "top": "SERVERS CLOSED",
+  "name": "Huxley",
+  "when": "Offline since 2010",
+  "foot": "scriptsold.com/aftergame/huxley"
+ },
+ "hyper-scape": {
+  "top": "SERVERS CLOSED",
+  "name": "Hyper Scape",
+  "when": "Offline since 2022",
+  "foot": "scriptsold.com/aftergame/hyper-scape"
+ },
+ "indiana-jones-adventure-world": {
+  "top": "SERVERS CLOSED",
+  "name": "Indiana Jones Adventure World",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/indiana-jones-adventure-world"
+ },
+ "infantry": {
+  "top": "SERVERS CLOSED",
+  "name": "Infantry",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/infantry"
+ },
+ "infestation-survivor-stories": {
+  "top": "SERVERS CLOSED",
+  "name": "Infestation: Survivor Stories",
+  "when": "Offline since 2016",
+  "foot": "scriptsold.com/aftergame/infestation-survivor-stories"
+ },
+ "infinite-crisis": {
+  "top": "SERVERS CLOSED",
+  "name": "Infinite Crisis",
+  "when": "Offline since 2015",
+  "foot": "scriptsold.com/aftergame/infinite-crisis"
+ },
+ "iron-grip-marauders": {
+  "top": "SERVERS CLOSED",
+  "name": "Iron Grip: Marauders",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/iron-grip-marauders"
+ },
+ "jaws-io": {
+  "top": "SERVERS CLOSED",
+  "name": "Jaws.io",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/jaws-io"
+ },
+ "jump-force": {
+  "top": "SERVERS CLOSED",
+  "name": "Jump Force",
+  "when": "Offline since 2022",
+  "foot": "scriptsold.com/aftergame/jump-force"
+ },
+ "jumpgate-the-reconstruction-initiative": {
+  "top": "SERVERS CLOSED",
+  "name": "Jumpgate: The Reconstruction Initiative",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/jumpgate-the-reconstruction-initiative"
+ },
+ "just-survive": {
+  "top": "SERVERS CLOSED",
+  "name": "Just Survive",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/just-survive"
+ },
+ "kartrider-drift": {
+  "top": "SERVERS CLOSED",
+  "name": "KartRider: Drift",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/kartrider-drift"
+ },
+ "killzone-shadow-fall": {
+  "top": "SERVERS CLOSED",
+  "name": "Killzone Shadow Fall",
+  "when": "Offline since 2022",
+  "foot": "scriptsold.com/aftergame/killzone-shadow-fall"
+ },
+ "killzone-mercenary": {
+  "top": "SERVERS CLOSED",
+  "name": "Killzone: Mercenary",
+  "when": "Offline since 12 August 2022",
+  "foot": "scriptsold.com/aftergame/killzone-mercenary"
+ },
+ "king-arthur-legends-rise": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "King Arthur: Legends Rise",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/king-arthur-legends-rise"
+ },
+ "king-of-meat": {
+  "top": "SERVERS CLOSED",
+  "name": "King of Meat",
+  "when": "Offline since 9 April 2026",
+  "foot": "scriptsold.com/aftergame/king-of-meat"
+ },
+ "king-s-raid": {
+  "top": "SERVERS CLOSED",
+  "name": "King's Raid",
+  "when": "Offline since 15 March 2025",
+  "foot": "scriptsold.com/aftergame/king-s-raid"
+ },
+ "kingdom-hearts-mobile": {
+  "top": "SERVERS CLOSED",
+  "name": "Kingdom Hearts Mobile",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/kingdom-hearts-mobile"
+ },
+ "kingdom-under-fire-ii": {
+  "top": "SERVERS CLOSED",
+  "name": "Kingdom Under Fire II",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/kingdom-under-fire-ii"
+ },
+ "knockout-city": {
+  "top": "SERVERS CLOSED",
+  "name": "Knockout City",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/knockout-city"
+ },
+ "kung-fu-panda-world": {
+  "top": "SERVERS CLOSED",
+  "name": "Kung Fu Panda World",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/kung-fu-panda-world"
+ },
+ "lawbreakers": {
+  "top": "SERVERS CLOSED",
+  "name": "LawBreakers",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/lawbreakers"
+ },
+ "lego-2k-drive": {
+  "top": "SERVERS CLOSING",
+  "name": "Lego 2K Drive",
+  "when": "Until 31 May 2027",
+  "foot": "scriptsold.com/aftergame/lego-2k-drive"
+ },
+ "lego-legends-of-chima-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Lego Legends of Chima Online",
+  "when": "Offline since 2015",
+  "foot": "scriptsold.com/aftergame/lego-legends-of-chima-online"
+ },
+ "lego-universe": {
+  "top": "SERVERS CLOSED",
+  "name": "Lego Universe",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/lego-universe"
+ },
+ "little-tail-story": {
+  "top": "SERVERS CLOSED",
+  "name": "Little Tail Story",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/little-tail-story"
+ },
+ "littlebigplanet": {
+  "top": "SERVERS CLOSED",
+  "name": "LittleBigPlanet",
+  "when": "Offline since 2016",
+  "foot": "scriptsold.com/aftergame/littlebigplanet"
+ },
+ "littlebigplanet-2021": {
+  "top": "SERVERS CLOSED",
+  "name": "LittleBigPlanet",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/littlebigplanet-2021"
+ },
+ "littlebigplanet-2": {
+  "top": "SERVERS CLOSED",
+  "name": "LittleBigPlanet 2",
+  "when": "Offline since 13 September 2021",
+  "foot": "scriptsold.com/aftergame/littlebigplanet-2"
+ },
+ "littlebigplanet-3": {
+  "top": "SERVERS CLOSED",
+  "name": "LittleBigPlanet 3",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/littlebigplanet-3"
+ },
+ "littlebigplanet-karting": {
+  "top": "SERVERS CLOSED",
+  "name": "LittleBigPlanet Karting",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/littlebigplanet-karting"
+ },
+ "littlebigplanet-ps-vita": {
+  "top": "SERVERS CLOSED",
+  "name": "LittleBigPlanet PS Vita",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/littlebigplanet-ps-vita"
+ },
+ "looney-tunes-dash": {
+  "top": "SERVERS CLOSED",
+  "name": "Looney Tunes Dash",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/looney-tunes-dash"
+ },
+ "lost-reavers": {
+  "top": "SERVERS CLOSED",
+  "name": "Lost Reavers",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/lost-reavers"
+ },
+ "madden-nfl-20": {
+  "top": "SERVERS CLOSED",
+  "name": "Madden NFL 20",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/madden-nfl-20"
+ },
+ "madden-nfl-21": {
+  "top": "SERVERS CLOSED",
+  "name": "Madden NFL 21",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/madden-nfl-21"
+ },
+ "madden-nfl-22": {
+  "top": "SERVERS CLOSED",
+  "name": "Madden NFL 22",
+  "when": "Offline since 20 October 2025",
+  "foot": "scriptsold.com/aftergame/madden-nfl-22"
+ },
+ "madden-nfl-23": {
+  "top": "SERVERS CLOSED",
+  "name": "Madden NFL 23",
+  "when": "Offline since 13 July 2026",
+  "foot": "scriptsold.com/aftergame/madden-nfl-23"
+ },
+ "madden-nfl-24": {
+  "top": "SERVERS CLOSING",
+  "name": "Madden NFL 24",
+  "when": "Until 26 April 2027",
+  "foot": "scriptsold.com/aftergame/madden-nfl-24"
+ },
+ "mag": {
+  "top": "SERVERS CLOSED",
+  "name": "MAG",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/mag"
+ },
+ "magia-record": {
+  "top": "SERVERS CLOSED",
+  "name": "Magia Record",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/magia-record"
+ },
+ "manga-fighter": {
+  "top": "SERVERS CLOSED",
+  "name": "Manga Fighter",
+  "when": "Offline since 2010",
+  "foot": "scriptsold.com/aftergame/manga-fighter"
+ },
+ "maplestory-2": {
+  "top": "SERVERS CLOSED",
+  "name": "MapleStory 2",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/maplestory-2"
+ },
+ "maplestory-adventures": {
+  "top": "SERVERS CLOSED",
+  "name": "MapleStory Adventures",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/maplestory-adventures"
+ },
+ "mario-kart-tour": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Mario Kart Tour",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/mario-kart-tour"
+ },
+ "marvel-future-revolution": {
+  "top": "SERVERS CLOSED",
+  "name": "Marvel Future Revolution",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/marvel-future-revolution"
+ },
+ "marvel-s-avengers": {
+  "top": "SERVERS CLOSED",
+  "name": "Marvel's Avengers",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/marvel-s-avengers"
+ },
+ "master-x-master": {
+  "top": "SERVERS CLOSED",
+  "name": "Master X Master",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/master-x-master"
+ },
+ "metal-gear-solid-social-ops": {
+  "top": "SERVERS CLOSED",
+  "name": "Metal Gear Solid: Social Ops",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/metal-gear-solid-social-ops"
+ },
+ "microvolts": {
+  "top": "SERVERS CLOSED",
+  "name": "MicroVolts",
+  "when": "Offline since 2017",
+  "foot": "scriptsold.com/aftergame/microvolts"
+ },
+ "might-and-magic-heroes-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Might & Magic Heroes Online",
+  "when": "Offline since 2020",
+  "foot": "scriptsold.com/aftergame/might-and-magic-heroes-online"
+ },
+ "might-and-magic-x-legacy": {
+  "top": "SERVERS CLOSED",
+  "name": "Might & Magic X: Legacy",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/might-and-magic-x-legacy"
+ },
+ "might-and-magic-heroes-kingdoms": {
+  "top": "SERVERS CLOSED",
+  "name": "Might and Magic: Heroes Kingdoms",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/might-and-magic-heroes-kingdoms"
+ },
+ "mighty-doom": {
+  "top": "SERVERS CLOSED",
+  "name": "Mighty Doom",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/mighty-doom"
+ },
+ "minecraft-earth": {
+  "top": "SERVERS CLOSED",
+  "name": "Minecraft Earth",
+  "when": "Offline since 30 June 2021",
+  "foot": "scriptsold.com/aftergame/minecraft-earth"
+ },
+ "minimonos": {
+  "top": "SERVERS CLOSED",
+  "name": "MiniMonos",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/minimonos"
+ },
+ "minions-paradise": {
+  "top": "SERVERS CLOSED",
+  "name": "Minions Paradise",
+  "when": "Offline since 2017",
+  "foot": "scriptsold.com/aftergame/minions-paradise"
+ },
+ "mlb-dugout-heroes": {
+  "top": "SERVERS CLOSED",
+  "name": "MLB Dugout Heroes",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/mlb-dugout-heroes"
+ },
+ "mobius-final-fantasy": {
+  "top": "SERVERS CLOSED",
+  "name": "Mobius Final Fantasy",
+  "when": "Offline since 2020",
+  "foot": "scriptsold.com/aftergame/mobius-final-fantasy"
+ },
+ "modnation-racers": {
+  "top": "SERVERS CLOSED",
+  "name": "ModNation Racers",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/modnation-racers"
+ },
+ "modnation-racers-road-trip": {
+  "top": "SERVERS CLOSED",
+  "name": "ModNation Racers: Road Trip",
+  "when": "Offline since 2017",
+  "foot": "scriptsold.com/aftergame/modnation-racers-road-trip"
+ },
+ "motor-city-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Motor City Online",
+  "when": "Offline since 2003",
+  "foot": "scriptsold.com/aftergame/motor-city-online"
+ },
+ "motorstorm": {
+  "top": "SERVERS CLOSED",
+  "name": "MotorStorm",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/motorstorm"
+ },
+ "multiversus": {
+  "top": "SERVERS CLOSED",
+  "name": "MultiVersus",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/multiversus"
+ },
+ "naruto-shippuden-ultimate-ninja-blazing": {
+  "top": "SERVERS CLOSED",
+  "name": "Naruto Shippuden: Ultimate Ninja Blazing",
+  "when": "Offline since 9 February 2021",
+  "foot": "scriptsold.com/aftergame/naruto-shippuden-ultimate-ninja-blazing"
+ },
+ "nascar-heat-2": {
+  "top": "SERVERS CLOSED",
+  "name": "NASCAR Heat 2",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/nascar-heat-2"
+ },
+ "nascar-heat-3": {
+  "top": "SERVERS CLOSED",
+  "name": "NASCAR Heat 3",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/nascar-heat-3"
+ },
+ "nascar-heat-4": {
+  "top": "SERVERS CLOSED",
+  "name": "NASCAR Heat 4",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/nascar-heat-4"
+ },
+ "nascar-heat-5": {
+  "top": "SERVERS CLOSED",
+  "name": "NASCAR Heat 5",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/nascar-heat-5"
+ },
+ "nba-2k-playgrounds-2": {
+  "top": "SERVERS CLOSED",
+  "name": "NBA 2K Playgrounds 2",
+  "when": "Offline since 9 July 2026",
+  "foot": "scriptsold.com/aftergame/nba-2k-playgrounds-2"
+ },
+ "nba-2k22": {
+  "top": "SERVERS CLOSED",
+  "name": "NBA 2K22",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/nba-2k22"
+ },
+ "nba-2k23": {
+  "top": "SERVERS CLOSED",
+  "name": "NBA 2K23",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/nba-2k23"
+ },
+ "nba-2k24": {
+  "top": "SERVERS CLOSED",
+  "name": "NBA 2K24",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/nba-2k24"
+ },
+ "nba-2k25": {
+  "top": "SERVERS CLOSING",
+  "name": "NBA 2K25",
+  "when": "Until 31 December 2026",
+  "foot": "scriptsold.com/aftergame/nba-2k25"
+ },
+ "nba-live-19": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "NBA Live 19",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/nba-live-19"
+ },
+ "ncaa-football-14": {
+  "top": "SERVERS CLOSED",
+  "name": "NCAA Football 14",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/ncaa-football-14"
+ },
+ "need-for-speed-rivals": {
+  "top": "SERVERS CLOSED",
+  "name": "Need for Speed Rivals",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/need-for-speed-rivals"
+ },
+ "need-for-speed-shift": {
+  "top": "SERVERS CLOSED",
+  "name": "Need for Speed: Shift",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/need-for-speed-shift"
+ },
+ "need-for-speed-the-run": {
+  "top": "SERVERS CLOSED",
+  "name": "Need for Speed: The Run",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/need-for-speed-the-run"
+ },
+ "need-for-speed-undercover": {
+  "top": "SERVERS CLOSED",
+  "name": "Need for Speed: Undercover",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/need-for-speed-undercover"
+ },
+ "need-for-speed-world": {
+  "top": "SERVERS CLOSED",
+  "name": "Need for Speed: World",
+  "when": "Offline since 2015",
+  "foot": "scriptsold.com/aftergame/need-for-speed-world"
+ },
+ "neverwinter-nights": {
+  "top": "SERVERS CLOSED",
+  "name": "Neverwinter Nights",
+  "when": "Offline since 1997",
+  "foot": "scriptsold.com/aftergame/neverwinter-nights"
+ },
+ "new-world": {
+  "top": "SERVERS CLOSING",
+  "name": "New World",
+  "when": "Until 31 January 2027",
+  "foot": "scriptsold.com/aftergame/new-world"
+ },
+ "nhl-14": {
+  "top": "SERVERS CLOSED",
+  "name": "NHL 14",
+  "when": "Offline since 6 June 2022",
+  "foot": "scriptsold.com/aftergame/nhl-14"
+ },
+ "nhl-15": {
+  "top": "SERVERS CLOSED",
+  "name": "NHL 15",
+  "when": "Offline since 6 June 2022",
+  "foot": "scriptsold.com/aftergame/nhl-15"
+ },
+ "nhl-16": {
+  "top": "SERVERS CLOSED",
+  "name": "NHL 16",
+  "when": "Offline since 6 June 2022",
+  "foot": "scriptsold.com/aftergame/nhl-16"
+ },
+ "nhl-17": {
+  "top": "SERVERS CLOSED",
+  "name": "NHL 17",
+  "when": "Offline since 2022",
+  "foot": "scriptsold.com/aftergame/nhl-17"
+ },
+ "nhl-18": {
+  "top": "SERVERS CLOSED",
+  "name": "NHL 18",
+  "when": "Offline since 6 June 2022",
+  "foot": "scriptsold.com/aftergame/nhl-18"
+ },
+ "nhl-19": {
+  "top": "SERVERS CLOSED",
+  "name": "NHL 19",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/nhl-19"
+ },
+ "nhl-20": {
+  "top": "SERVERS CLOSED",
+  "name": "NHL 20",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/nhl-20"
+ },
+ "nhl-21": {
+  "top": "SERVERS CLOSED",
+  "name": "NHL 21",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/nhl-21"
+ },
+ "nhl-22": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "NHL 22",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/nhl-22"
+ },
+ "nhl-23": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "NHL 23",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/nhl-23"
+ },
+ "nier-reincarnation": {
+  "top": "SERVERS CLOSED",
+  "name": "Nier Reincarnation",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/nier-reincarnation"
+ },
+ "nosgoth": {
+  "top": "SERVERS CLOSED",
+  "name": "Nosgoth",
+  "when": "Offline since 2016",
+  "foot": "scriptsold.com/aftergame/nosgoth"
+ },
+ "pac-man-99": {
+  "top": "SERVERS CLOSED",
+  "name": "Pac-Man 99",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/pac-man-99"
+ },
+ "paragon": {
+  "top": "SERVERS CLOSED",
+  "name": "Paragon",
+  "when": "Offline since 2022",
+  "foot": "scriptsold.com/aftergame/paragon"
+ },
+ "perpetuum": {
+  "top": "SERVERS CLOSED",
+  "name": "Perpetuum",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/perpetuum"
+ },
+ "pet-society": {
+  "top": "SERVERS CLOSED",
+  "name": "Pet Society",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/pet-society"
+ },
+ "pga-tour-2k21": {
+  "top": "SERVERS CLOSED",
+  "name": "PGA Tour 2K21",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/pga-tour-2k21"
+ },
+ "pga-tour-2k23": {
+  "top": "SERVERS CLOSING",
+  "name": "PGA Tour 2K23",
+  "when": "Until 2027",
+  "foot": "scriptsold.com/aftergame/pga-tour-2k23"
+ },
+ "phantasy-star-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Phantasy Star Online",
+  "when": "Offline since 2010",
+  "foot": "scriptsold.com/aftergame/phantasy-star-online"
+ },
+ "phantasy-star-universe": {
+  "top": "SERVERS CLOSED",
+  "name": "Phantasy Star Universe",
+  "when": "Offline since 2010",
+  "foot": "scriptsold.com/aftergame/phantasy-star-universe"
+ },
+ "pikmin-finder": {
+  "top": "SERVERS CLOSED",
+  "name": "Pikmin Finder",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/pikmin-finder"
+ },
+ "pirates-of-the-caribbean-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Pirates of the Caribbean Online",
+  "when": "Offline since 19 September 2013",
+  "foot": "scriptsold.com/aftergame/pirates-of-the-caribbean-online"
+ },
+ "pixie-hollow": {
+  "top": "SERVERS CLOSED",
+  "name": "Pixie Hollow",
+  "when": "Offline since 19 September 2013",
+  "foot": "scriptsold.com/aftergame/pixie-hollow"
+ },
+ "plants-vs-zombies-garden-warfare": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Plants vs. Zombies: Garden Warfare",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/plants-vs-zombies-garden-warfare"
+ },
+ "playstation-home": {
+  "top": "SERVERS CLOSED",
+  "name": "PlayStation Home",
+  "when": "Offline since 2015",
+  "foot": "scriptsold.com/aftergame/playstation-home"
+ },
+ "pocket-mortys": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Pocket Mortys",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/pocket-mortys"
+ },
+ "pokemon-duel": {
+  "top": "SERVERS CLOSED",
+  "name": "Pokémon Duel",
+  "when": "Offline since 31 October 2019",
+  "foot": "scriptsold.com/aftergame/pokemon-duel"
+ },
+ "pokemon-rumble-rush": {
+  "top": "SERVERS CLOSED",
+  "name": "Pokémon Rumble Rush",
+  "when": "Offline since 2020",
+  "foot": "scriptsold.com/aftergame/pokemon-rumble-rush"
+ },
+ "pokemon-tcg-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Pokémon TCG Online",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/pokemon-tcg-online"
+ },
+ "pokemon-unite": {
+  "top": "SERVERS CLOSING",
+  "name": "Pokémon Unite",
+  "when": "Until 2027",
+  "foot": "scriptsold.com/aftergame/pokemon-unite"
+ },
+ "power-rangers-battle-for-the-grid": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Power Rangers: Battle for the Grid",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/power-rangers-battle-for-the-grid"
+ },
+ "power-rangers-legacy-wars": {
+  "top": "SERVERS CLOSING",
+  "name": "Power Rangers: Legacy Wars",
+  "when": "Until 31 December 2026",
+  "foot": "scriptsold.com/aftergame/power-rangers-legacy-wars"
+ },
+ "princess-connect-re-dive": {
+  "top": "SERVERS CLOSED",
+  "name": "Princess Connect! Re:Dive",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/princess-connect-re-dive"
+ },
+ "prius-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Prius Online",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/prius-online"
+ },
+ "project-cars-3": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Project CARS 3",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/project-cars-3"
+ },
+ "project-torque": {
+  "top": "SERVERS CLOSED",
+  "name": "Project Torque",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/project-torque"
+ },
+ "propnight": {
+  "top": "SERVERS CLOSED",
+  "name": "Propnight",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/propnight"
+ },
+ "puzzle-fighter": {
+  "top": "SERVERS CLOSED",
+  "name": "Puzzle Fighter",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/puzzle-fighter"
+ },
+ "quizup": {
+  "top": "SERVERS CLOSED",
+  "name": "QuizUp",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/quizup"
+ },
+ "ran-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Ran Online",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/ran-online"
+ },
+ "ravenwood-fair": {
+  "top": "SERVERS CLOSED",
+  "name": "Ravenwood Fair",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/ravenwood-fair"
+ },
+ "real-racing-3": {
+  "top": "SERVERS CLOSED",
+  "name": "Real Racing 3",
+  "when": "Offline since 20 March 2026",
+  "foot": "scriptsold.com/aftergame/real-racing-3"
+ },
+ "realm-royale": {
+  "top": "SERVERS CLOSED",
+  "name": "Realm Royale",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/realm-royale"
+ },
+ "rigs-mechanized-combat-league": {
+  "top": "SERVERS CLOSED",
+  "name": "RIGS: Mechanized Combat League",
+  "when": "Offline since 12 August 2022",
+  "foot": "scriptsold.com/aftergame/rigs-mechanized-combat-league"
+ },
+ "rise-of-mana": {
+  "top": "SERVERS CLOSED",
+  "name": "Rise of Mana",
+  "when": "Offline since 2016",
+  "foot": "scriptsold.com/aftergame/rise-of-mana"
+ },
+ "rocket-arena": {
+  "top": "SERVERS CLOSED",
+  "name": "Rocket Arena",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/rocket-arena"
+ },
+ "rocket-racing": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Rocket Racing",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/rocket-racing"
+ },
+ "roma-victor": {
+  "top": "SERVERS CLOSED",
+  "name": "Roma Victor",
+  "when": "Offline since 2011",
+  "foot": "scriptsold.com/aftergame/roma-victor"
+ },
+ "rory-mcilroy-pga-tour": {
+  "top": "SERVERS CLOSED",
+  "name": "Rory McIlroy PGA Tour",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/rory-mcilroy-pga-tour"
+ },
+ "rumbleverse": {
+  "top": "SERVERS CLOSED",
+  "name": "Rumbleverse",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/rumbleverse"
+ },
+ "rust": {
+  "top": "SERVERS CLOSED",
+  "name": "Rust",
+  "when": "Offline since October 2025",
+  "foot": "scriptsold.com/aftergame/rust"
+ },
+ "sailor-moon-drops": {
+  "top": "SERVERS CLOSED",
+  "name": "Sailor Moon Drops",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/sailor-moon-drops"
+ },
+ "sd-gundam-capsule-fighter-online": {
+  "top": "SERVERS CLOSED",
+  "name": "SD Gundam Capsule Fighter Online",
+  "when": "Offline since 2015",
+  "foot": "scriptsold.com/aftergame/sd-gundam-capsule-fighter-online"
+ },
+ "sega-heroes": {
+  "top": "SERVERS CLOSED",
+  "name": "Sega Heroes",
+  "when": "Offline since 2020",
+  "foot": "scriptsold.com/aftergame/sega-heroes"
+ },
+ "sengoku-night-blood": {
+  "top": "SERVERS CLOSED",
+  "name": "Sengoku Night Blood",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/sengoku-night-blood"
+ },
+ "senran-kagura": {
+  "top": "SERVERS CLOSED",
+  "name": "Senran Kagura",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/senran-kagura"
+ },
+ "shadowbane": {
+  "top": "SERVERS CLOSED",
+  "name": "Shadowbane",
+  "when": "Offline since 2009",
+  "foot": "scriptsold.com/aftergame/shadowbane"
+ },
+ "shift-2-unleashed": {
+  "top": "SERVERS CLOSED",
+  "name": "Shift 2: Unleashed",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/shift-2-unleashed"
+ },
+ "shin-megami-tensei-imagine": {
+  "top": "SERVERS CLOSED",
+  "name": "Shin Megami Tensei: Imagine",
+  "when": "Offline since 2016",
+  "foot": "scriptsold.com/aftergame/shin-megami-tensei-imagine"
+ },
+ "simcity-social": {
+  "top": "SERVERS CLOSED",
+  "name": "SimCity Social",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/simcity-social"
+ },
+ "sinoalice": {
+  "top": "SERVERS CLOSED",
+  "name": "SINoALICE",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/sinoalice"
+ },
+ "skyforge": {
+  "top": "SERVERS CLOSED",
+  "name": "Skyforge",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/skyforge"
+ },
+ "snoopy-s-street-fair": {
+  "top": "SERVERS CLOSED",
+  "name": "Snoopy's Street Fair",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/snoopy-s-street-fair"
+ },
+ "socom-u-s-navy-seals-confrontation": {
+  "top": "SERVERS CLOSED",
+  "name": "SOCOM U.S. Navy SEALs: Confrontation",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/socom-u-s-navy-seals-confrontation"
+ },
+ "sodium": {
+  "top": "SERVERS CLOSED",
+  "name": "Sodium",
+  "when": "Offline since 2015",
+  "foot": "scriptsold.com/aftergame/sodium"
+ },
+ "sonic-runners": {
+  "top": "SERVERS CLOSED",
+  "name": "Sonic Runners",
+  "when": "Offline since 27 July 2016",
+  "foot": "scriptsold.com/aftergame/sonic-runners"
+ },
+ "soul-of-the-ultimate-nation": {
+  "top": "SERVERS CLOSED",
+  "name": "Soul of the Ultimate Nation",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/soul-of-the-ultimate-nation"
+ },
+ "soulcalibur-lost-swords": {
+  "top": "SERVERS CLOSED",
+  "name": "Soulcalibur: Lost Swords",
+  "when": "Offline since 2015",
+  "foot": "scriptsold.com/aftergame/soulcalibur-lost-swords"
+ },
+ "spellbreak": {
+  "top": "SERVERS CLOSED",
+  "name": "Spellbreak",
+  "when": "Offline since 10 January 2023",
+  "foot": "scriptsold.com/aftergame/spellbreak"
+ },
+ "spongebob-moves-in": {
+  "top": "SERVERS CLOSED",
+  "name": "SpongeBob Moves In!",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/spongebob-moves-in"
+ },
+ "squad-busters": {
+  "top": "SERVERS CLOSED",
+  "name": "Squad Busters",
+  "when": "Offline since 14 December 2026",
+  "foot": "scriptsold.com/aftergame/squad-busters"
+ },
+ "star-chamber-the-harbinger-saga": {
+  "top": "SERVERS CLOSED",
+  "name": "Star Chamber: The Harbinger Saga",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/star-chamber-the-harbinger-saga"
+ },
+ "star-conflict": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Star Conflict",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/star-conflict"
+ },
+ "star-ocean-anamnesis": {
+  "top": "SERVERS CLOSED",
+  "name": "Star Ocean: Anamnesis",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/star-ocean-anamnesis"
+ },
+ "star-wars-commander": {
+  "top": "SERVERS CLOSED",
+  "name": "Star Wars Commander",
+  "when": "Offline since 2020",
+  "foot": "scriptsold.com/aftergame/star-wars-commander"
+ },
+ "star-wars-galaxies": {
+  "top": "SERVERS CLOSED",
+  "name": "Star Wars Galaxies",
+  "when": "Offline since 2011",
+  "foot": "scriptsold.com/aftergame/star-wars-galaxies"
+ },
+ "star-wars-hunters": {
+  "top": "SERVERS CLOSED",
+  "name": "Star Wars: Hunters",
+  "when": "Offline since 1 October 2025",
+  "foot": "scriptsold.com/aftergame/star-wars-hunters"
+ },
+ "sudden-attack": {
+  "top": "SERVERS CLOSED",
+  "name": "Sudden Attack",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/sudden-attack"
+ },
+ "sudden-attack-2": {
+  "top": "SERVERS CLOSED",
+  "name": "Sudden Attack 2",
+  "when": "Offline since 2016",
+  "foot": "scriptsold.com/aftergame/sudden-attack-2"
+ },
+ "super-bomberman-r-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Super Bomberman R Online",
+  "when": "Offline since 1 December 2022",
+  "foot": "scriptsold.com/aftergame/super-bomberman-r-online"
+ },
+ "super-mario-bros-35": {
+  "top": "SERVERS CLOSED",
+  "name": "Super Mario Bros. 35",
+  "when": "Offline since 1 April 2021",
+  "foot": "scriptsold.com/aftergame/super-mario-bros-35"
+ },
+ "super-mario-maker": {
+  "top": "SERVERS CLOSED",
+  "name": "Super Mario Maker",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/super-mario-maker"
+ },
+ "superfuse": {
+  "top": "SERVERS CLOSED",
+  "name": "Superfuse",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/superfuse"
+ },
+ "supervive": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Supervive",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/supervive"
+ },
+ "survarium": {
+  "top": "SERVERS CLOSED",
+  "name": "Survarium",
+  "when": "Offline since 2022",
+  "foot": "scriptsold.com/aftergame/survarium"
+ },
+ "survival-project": {
+  "top": "SERVERS CLOSED",
+  "name": "Survival Project",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/survival-project"
+ },
+ "synduality-echo-of-ada": {
+  "top": "SERVERS CLOSING",
+  "name": "Synduality: Echo of Ada",
+  "when": "Until May 2027",
+  "foot": "scriptsold.com/aftergame/synduality-echo-of-ada"
+ },
+ "tabula-rasa": {
+  "top": "SERVERS CLOSED",
+  "name": "Tabula Rasa",
+  "when": "Offline since 2009",
+  "foot": "scriptsold.com/aftergame/tabula-rasa"
+ },
+ "tales-of-pirates": {
+  "top": "SERVERS CLOSED",
+  "name": "Tales of Pirates",
+  "when": "Offline since 2016",
+  "foot": "scriptsold.com/aftergame/tales-of-pirates"
+ },
+ "teppen": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Teppen",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/teppen"
+ },
+ "tera": {
+  "top": "SERVERS CLOSED",
+  "name": "TERA",
+  "when": "Offline since 30 June 2022",
+  "foot": "scriptsold.com/aftergame/tera"
+ },
+ "the-chronicles-of-spellborn": {
+  "top": "SERVERS CLOSED",
+  "name": "The Chronicles of Spellborn",
+  "when": "Offline since 2010",
+  "foot": "scriptsold.com/aftergame/the-chronicles-of-spellborn"
+ },
+ "the-crew": {
+  "top": "SERVERS CLOSED",
+  "name": "The Crew",
+  "when": "Offline since 31 March 2024",
+  "foot": "scriptsold.com/aftergame/the-crew"
+ },
+ "the-cycle-frontier": {
+  "top": "SERVERS CLOSED",
+  "name": "The Cycle: Frontier",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/the-cycle-frontier"
+ },
+ "the-day-before": {
+  "top": "SERVERS CLOSED",
+  "name": "The Day Before",
+  "when": "Offline since 2024",
+  "foot": "scriptsold.com/aftergame/the-day-before"
+ },
+ "the-elder-scrolls-blades": {
+  "top": "SERVERS CLOSED",
+  "name": "The Elder Scrolls: Blades",
+  "when": "Offline since 30 June 2026",
+  "foot": "scriptsold.com/aftergame/the-elder-scrolls-blades"
+ },
+ "the-elder-scrolls-legends": {
+  "top": "SERVERS CLOSED",
+  "name": "The Elder Scrolls: Legends",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/the-elder-scrolls-legends"
+ },
+ "the-golf-club": {
+  "top": "SERVERS CLOSED",
+  "name": "The Golf Club",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/the-golf-club"
+ },
+ "the-golf-club-2": {
+  "top": "SERVERS CLOSED",
+  "name": "The Golf Club 2",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/the-golf-club-2"
+ },
+ "the-golf-club-2019-featuring-pga-tour": {
+  "top": "SERVERS CLOSED",
+  "name": "The Golf Club 2019 featuring PGA Tour",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/the-golf-club-2019-featuring-pga-tour"
+ },
+ "the-king-of-fighters-all-star": {
+  "top": "SERVERS CLOSED",
+  "name": "The King of Fighters All Star",
+  "when": "Offline since 30 October 2024",
+  "foot": "scriptsold.com/aftergame/the-king-of-fighters-all-star"
+ },
+ "the-legend-of-ares": {
+  "top": "SERVERS CLOSED",
+  "name": "The Legend of Ares",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/the-legend-of-ares"
+ },
+ "the-lord-of-the-rings-the-battle-for-middle-earth": {
+  "top": "SERVERS CLOSED",
+  "name": "The Lord of the Rings: The Battle for Middle-earth",
+  "when": "Offline since 2010",
+  "foot": "scriptsold.com/aftergame/the-lord-of-the-rings-the-battle-for-middle-earth"
+ },
+ "the-lord-of-the-rings-the-battle-for-middle-earth-ii": {
+  "top": "SERVERS CLOSED",
+  "name": "The Lord of the Rings: The Battle for Middle-earth II",
+  "when": "Offline since 2010",
+  "foot": "scriptsold.com/aftergame/the-lord-of-the-rings-the-battle-for-middle-earth-ii"
+ },
+ "the-matrix-online": {
+  "top": "SERVERS CLOSED",
+  "name": "The Matrix Online",
+  "when": "Offline since 2009",
+  "foot": "scriptsold.com/aftergame/the-matrix-online"
+ },
+ "the-mighty-quest-for-epic-loot": {
+  "top": "SERVERS CLOSED",
+  "name": "The Mighty Quest for Epic Loot",
+  "when": "Offline since 2016",
+  "foot": "scriptsold.com/aftergame/the-mighty-quest-for-epic-loot"
+ },
+ "the-pioneer-trail": {
+  "top": "SERVERS CLOSED",
+  "name": "The Pioneer Trail",
+  "when": "Offline since 30 April 2015",
+  "foot": "scriptsold.com/aftergame/the-pioneer-trail"
+ },
+ "the-sims-mobile": {
+  "top": "SERVERS CLOSED",
+  "name": "The Sims Mobile",
+  "when": "Offline since 20 January 2026",
+  "foot": "scriptsold.com/aftergame/the-sims-mobile"
+ },
+ "the-sims-online": {
+  "top": "SERVERS CLOSED",
+  "name": "The Sims Online",
+  "when": "Offline since 2008",
+  "foot": "scriptsold.com/aftergame/the-sims-online"
+ },
+ "the-sims-social": {
+  "top": "SERVERS CLOSED",
+  "name": "The Sims Social",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/the-sims-social"
+ },
+ "the-witcher-battle-arena": {
+  "top": "SERVERS CLOSED",
+  "name": "The Witcher Battle Arena",
+  "when": "Offline since 2015",
+  "foot": "scriptsold.com/aftergame/the-witcher-battle-arena"
+ },
+ "the-witcher-monster-slayer": {
+  "top": "SERVERS CLOSED",
+  "name": "The Witcher: Monster Slayer",
+  "when": "Offline since 2023",
+  "foot": "scriptsold.com/aftergame/the-witcher-monster-slayer"
+ },
+ "tokyo-7th-sisters": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Tokyo 7th Sisters",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/tokyo-7th-sisters"
+ },
+ "tom-clancy-s-endwar": {
+  "top": "SERVERS CLOSED",
+  "name": "Tom Clancy's EndWar",
+  "when": "Offline since 2016",
+  "foot": "scriptsold.com/aftergame/tom-clancy-s-endwar"
+ },
+ "tom-clancy-s-endwar-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Tom Clancy's EndWar Online",
+  "when": "Offline since 2016",
+  "foot": "scriptsold.com/aftergame/tom-clancy-s-endwar-online"
+ },
+ "tom-clancy-s-ghost-recon-phantoms": {
+  "top": "SERVERS CLOSED",
+  "name": "Tom Clancy's Ghost Recon Phantoms",
+  "when": "Offline since 1 December 2016",
+  "foot": "scriptsold.com/aftergame/tom-clancy-s-ghost-recon-phantoms"
+ },
+ "tom-clancy-s-rainbow-six-mobile": {
+  "top": "SERVERS CLOSING",
+  "name": "Tom Clancy's Rainbow Six Mobile",
+  "when": "Until 2027",
+  "foot": "scriptsold.com/aftergame/tom-clancy-s-rainbow-six-mobile"
+ },
+ "trickster-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Trickster Online",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/trickster-online"
+ },
+ "twitch-sings": {
+  "top": "SERVERS CLOSED",
+  "name": "Twitch Sings",
+  "when": "Offline since 2021",
+  "foot": "scriptsold.com/aftergame/twitch-sings"
+ },
+ "ultima-forever-quest-for-the-avatar": {
+  "top": "SERVERS CLOSED",
+  "name": "Ultima Forever: Quest for the Avatar",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/ultima-forever-quest-for-the-avatar"
+ },
+ "upshift-strikeracer": {
+  "top": "SERVERS CLOSED",
+  "name": "Upshift Strikeracer",
+  "when": "Offline since 2010",
+  "foot": "scriptsold.com/aftergame/upshift-strikeracer"
+ },
+ "vampire-the-masquerade-bloodhunt": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Vampire: The Masquerade – Bloodhunt",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/vampire-the-masquerade-bloodhunt"
+ },
+ "vanguard-saga-of-heroes": {
+  "top": "SERVERS CLOSED",
+  "name": "Vanguard: Saga of Heroes",
+  "when": "Offline since 31 July 2014",
+  "foot": "scriptsold.com/aftergame/vanguard-saga-of-heroes"
+ },
+ "virtual-magic-kingdom": {
+  "top": "SERVERS CLOSED",
+  "name": "Virtual Magic Kingdom",
+  "when": "Offline since 2008",
+  "foot": "scriptsold.com/aftergame/virtual-magic-kingdom"
+ },
+ "vside": {
+  "top": "SERVERS CLOSED",
+  "name": "VSide",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/vside"
+ },
+ "war-of-legends": {
+  "top": "SERVERS CLOSED",
+  "name": "War of Legends",
+  "when": "Offline since 2014",
+  "foot": "scriptsold.com/aftergame/war-of-legends"
+ },
+ "war-of-the-visions-final-fantasy-brave-exvius": {
+  "top": "SERVERS CLOSED",
+  "name": "War of the Visions: Final Fantasy Brave Exvius",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/war-of-the-visions-final-fantasy-brave-exvius"
+ },
+ "warface": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "Warface",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/warface"
+ },
+ "warhammer-online-age-of-reckoning": {
+  "top": "SERVERS CLOSED",
+  "name": "Warhammer Online: Age of Reckoning",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/warhammer-online-age-of-reckoning"
+ },
+ "warhammer-online-wrath-of-heroes": {
+  "top": "SERVERS CLOSED",
+  "name": "Warhammer Online: Wrath of Heroes",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/warhammer-online-wrath-of-heroes"
+ },
+ "warhawk": {
+  "top": "SERVERS CLOSED",
+  "name": "Warhawk",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/warhawk"
+ },
+ "where-in-the-world-is-carmen-sandiego": {
+  "top": "SERVERS CLOSED",
+  "name": "Where in the World Is Carmen Sandiego?",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/where-in-the-world-is-carmen-sandiego"
+ },
+ "winning-putt": {
+  "top": "SERVERS CLOSED",
+  "name": "Winning Putt",
+  "when": "Offline since 2018",
+  "foot": "scriptsold.com/aftergame/winning-putt"
+ },
+ "with-authority": {
+  "top": "SERVERS CLOSED",
+  "name": "With Authority!",
+  "when": "Offline since 2003",
+  "foot": "scriptsold.com/aftergame/with-authority"
+ },
+ "wizardry-online": {
+  "top": "SERVERS CLOSED",
+  "name": "Wizardry Online",
+  "when": "Offline since 31 July 2014",
+  "foot": "scriptsold.com/aftergame/wizardry-online"
+ },
+ "world-of-the-living-dead": {
+  "top": "SERVERS CLOSED",
+  "name": "World of the Living Dead",
+  "when": "Offline since 23 June 2014",
+  "foot": "scriptsold.com/aftergame/world-of-the-living-dead"
+ },
+ "world-war-3": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "World War 3",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/world-war-3"
+ },
+ "worlds-adrift": {
+  "top": "SERVERS CLOSED",
+  "name": "Worlds Adrift",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/worlds-adrift"
+ },
+ "wwe-2k-battlegrounds": {
+  "top": "SERVERS CLOSED",
+  "name": "WWE 2K Battlegrounds",
+  "when": "Offline since 9 July 2026",
+  "foot": "scriptsold.com/aftergame/wwe-2k-battlegrounds"
+ },
+ "wwe-2k23": {
+  "top": "SERVERS CLOSED",
+  "name": "WWE 2K23",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/wwe-2k23"
+ },
+ "wwe-2k24": {
+  "top": "FINAL YEAR ONLINE",
+  "name": "WWE 2K24",
+  "when": "2026",
+  "foot": "scriptsold.com/aftergame/wwe-2k24"
+ },
+ "wwe-all-stars": {
+  "top": "SERVERS CLOSED",
+  "name": "WWE All Stars",
+  "when": "Offline since 2013",
+  "foot": "scriptsold.com/aftergame/wwe-all-stars"
+ },
+ "wwe-immortals": {
+  "top": "SERVERS CLOSED",
+  "name": "WWE Immortals",
+  "when": "Offline since 2019",
+  "foot": "scriptsold.com/aftergame/wwe-immortals"
+ },
+ "x-wars": {
+  "top": "SERVERS CLOSED",
+  "name": "X-Wars",
+  "when": "Offline since 2012",
+  "foot": "scriptsold.com/aftergame/x-wars"
+ },
+ "xdefiant": {
+  "top": "SERVERS CLOSED",
+  "name": "XDefiant",
+  "when": "Offline since 2025",
+  "foot": "scriptsold.com/aftergame/xdefiant"
+ }
+}

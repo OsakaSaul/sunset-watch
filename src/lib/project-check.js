@@ -18,6 +18,7 @@ import { archiveIsZip, archiveUrl, ignoreFileUrl, isGitHubTarget, repoHostName }
 import { tarFromFiles, unzip } from '../../cli/archive.js';
 import { COLLECT, MAX_BADGE_FILE } from '../../guard/lib/tar-scan.js';
 import { shouldSkip } from '../../guard/lib/scan-core.js';
+import { gameItem } from './aftergame.js';   // row 6095
 
 export const ATTENTION = new Set(['ended', 'scheduled', 'moved', 'deprecated', 'vulnerable']);
 export const STATUS_ORDER = ['ended', 'scheduled', 'vulnerable', 'deprecated', 'moved', 'behind', 'unknown', 'ok'];
@@ -234,6 +235,9 @@ export async function checkProject(ctx, project, prev) {
     // Row 6064: a company watched on its own. Nothing to fetch: its health is the weekly vendor lookup (vendor-risk job).
     const domain = String(project.target || '');
     items.push({ key: `vendor:${domain}`, kind: 'vendor', name: `Company ${domain}`, domain, company: domain, version: '', status: 'ok', date: '', note: 'Watched for warning signs in public filings and company signals, checked weekly.', url: `https://scriptsold.com/doomsday/${domain}` });
+  } else if (project.kind === 'game') {
+    // Row 6095: a game watched from Aftergame. Nothing to fetch: our record and the weekly publisher page watch.
+    items.push(await gameItem(ctx, project));
   } else return { error: 'Unknown project type.' };
   const pk = items.filter((i) => i.kind === 'package');
   const waiting = pk.filter((i) => i.status === 'unknown' && !i.url).length;

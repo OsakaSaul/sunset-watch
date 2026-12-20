@@ -13,6 +13,7 @@ import { replacementTable } from '../src/lib/replacements.js';
 import { buildPages, sitemapXml, INDEXNOW_KEY, graveyardOf, apiOnly } from './site-pages.mjs';
 import { homeAssets } from './home-page.mjs';
 import { prescienceAssets } from './prescience-page.mjs';   // row 6067
+import { aftergameAssets } from './aftergame-page.mjs';     // row 6095
 import { calendarAssets } from './calendar.mjs';
 import { packageAssets } from './package-pages.mjs';
 import { ciAssets } from './ci-pages.mjs';
@@ -85,6 +86,8 @@ export function build() {
   for (const [file, text] of Object.entries(ciAssets())) write(`public/${file}`, text);
   // Row 6067: scriptsold.com/prescience (its back-test numbers come from data/forecast-backtest.json).
   for (const [file, html] of Object.entries(prescienceAssets())) write(`public/${file}`, html);
+  // Row 6095: scriptsold.com/aftergame and one page per game with enough sourced facts (data/aftergame.json).
+  for (const [file, text] of Object.entries(aftergameAssets())) write(`public/${file}`, text);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

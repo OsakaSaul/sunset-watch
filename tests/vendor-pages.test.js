@@ -97,7 +97,7 @@ test('vendor pages (job): sync, find the pages, baseline, then a change that men
   };
   const calls = stubWeb(t, web);
   assert.deepEqual(await nextStep(t.ctx, {}), { kind: 'sync' });
-  assert.deepEqual(await syncSites(t.ctx), { vendors: 1, graveyard: 0 });
+  assert.deepEqual(await syncSites(t.ctx), { vendors: 1, graveyard: 0, games: 0 });
   const step = await nextStep(t.ctx, { synced_at: t.clock.iso() });
   assert.equal(step.kind, 'discover');
   const d = await discoverSite(t.ctx, step.site);

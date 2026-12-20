@@ -9,7 +9,7 @@ import { renderFutures } from '/scan/futures-ui.js';   // row 6067: Prescience
 const $ = (id) => document.getElementById(id);
 const API = '/projects/api';
 const WORDS = { ended: 'Ended', scheduled: 'Ending', moved: 'Moved', deprecated: 'Deprecated', vulnerable: 'Vulnerable', behind: 'Behind', ok: 'OK', unknown: 'Not checked' };
-const KIND = { repo: 'GitHub repository', site: 'Website', manifest: 'Dependency files', vendor: 'Company' };   // row 6064: vendor = a company watched from the Doomsday Check
+const KIND = { repo: 'GitHub repository', site: 'Website', manifest: 'Dependency files', vendor: 'Company', game: 'Online game' };   // row 6095: game = a game watched from Aftergame   // row 6064: vendor = a company watched from the Doomsday Check
 const LINK_RE = /^#(signin|confirm)=(\d+\.[A-Za-z0-9_-]{43})$/;
 
 function el(tag, attrs = {}, text) {
@@ -153,9 +153,10 @@ function card(p) {
   }
   else if (p.kind === 'site') h.append(el('a', { href: p.target, target: '_blank', rel: 'noopener', title: 'Open the website in a new tab' }, p.name));
   else if (p.kind === 'vendor') h.append(el('a', { href: `/doomsday/${encodeURIComponent(p.target)}`, title: 'Open this company\'s Doomsday Check' }, p.name));
+  else if (p.kind === 'game' && !String(p.target).includes('~')) h.append(el('a', { href: `/aftergame/${encodeURIComponent(p.target)}`, title: 'Open this game on Aftergame' }, p.name));
   else h.textContent = p.name;
   box.append(h);
-  box.append(el('p', { class: 'meta muted small' }, `${KIND[p.kind]}. Checked ${when(p.checked_at)}.${p.watched ? ` Watched: checked every ${p.kind === 'site' || p.kind === 'vendor' ? 'week' : 'day'}, and you get an email only when ${p.kind === 'vendor' ? 'the company moves into at risk' : 'something new appears (at most one a week)'}.` : ''}`));
+  box.append(el('p', { class: 'meta muted small' }, `${KIND[p.kind]}. Checked ${when(p.checked_at)}.${p.watched ? ` Watched: checked every ${p.kind === 'site' || p.kind === 'vendor' ? 'week' : 'day'}, and you get an email only when ${p.kind === 'vendor' ? 'the company moves into at risk' : p.kind === 'game' ? 'a shutdown is announced or its date changes' : 'something new appears (at most one a week)'}.` : ''}`));
   if (p.checked_at) { const rs = el('p', { class: 'risk-line small' }); rs.append(el('span', { title: riskTip }, riskText(p)), document.createTextNode(' · '), el('span', { title: openTip }, openText(p))); box.append(rs); }
   if (p.check_error) box.append(el('p', { class: 'error small' }, `The last check did not finish: ${p.check_error}`));
   const c = el('p', { class: 'counts' });
@@ -183,8 +184,8 @@ function card(p) {
     box.replaceWith(card(r.data.project));
     if (r.data.error) document.querySelector(`.project[data-id="${p.id}"] .error`)?.focus();
   };
-  if (p.kind === 'vendor') {
-    // a company has nothing to scan: its warning signs are looked up weekly
+  if (p.kind === 'vendor' || p.kind === 'game') {
+    // a company has nothing to scan: its warning signs are looked up weekly (row 6095: a game too, from its publisher's page)
   } else if (p.kind !== 'manifest') {
     const re = el('button', { type: 'button', class: 'btn', title: 'Check this project again now', 'aria-label': `Scan ${p.name} again now` }, 'Scan again');
     re.addEventListener('click', () => act('rescan', {}, 'Checking... this can take up to a minute.'));
@@ -302,6 +303,58 @@ function forgetCompany() {
   q.delete('watch_company');
   history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash);
 }
+// Row 6095: "Warn me before the servers close" on Aftergame links here with ?watch_game=<slug> (a game we list) or
+// ?watch_game_name=<name>&watch_game_site=<publisher page> (one we do not). Like the company wish, the sign-in email keeps it.
+const GAME_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+function gameWish() {
+  const q = new URLSearchParams(location.search);
+  const slug = (q.get('watch_game') || '').toLowerCase();
+  if (GAME_SLUG_RE.test(slug) && slug.length <= 120) return { slug, label: slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') };
+  const name = (q.get('watch_game_name') || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const site = (q.get('watch_game_site') || '').trim().replace(/^https?:\/\//i, '').slice(0, 200);
+  if (name && /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/[A-Za-z0-9._~\/-]*)?$/i.test(site)) return { name, site, label: name };
+  return null;
+}
+function gameNext(w) {
+  if (w.slug) return `game:${w.slug}`;
+  const ns = w.name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+  return ns ? `game:${ns}@${w.site.toLowerCase().replace(/\/+$/, '')}` : undefined;
+}
+function forgetGame() {
+  const q = new URLSearchParams(location.search);
+  for (const k of ['watch_game', 'watch_game_name', 'watch_game_site']) q.delete(k);
+  history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash);
+}
+function gameOffer(signedIn) {
+  const w = gameWish();
+  $('game-offer')?.remove();
+  if (!w) return;
+  const box = el('section', { class: 'panel', id: 'game-offer', 'aria-labelledby': 'game-h' });
+  box.append(el('h2', { id: 'game-h' }, `Warn me before ${w.label}'s servers close`));
+  if (!signedIn) {
+    box.append(el('p', {}, `Sign in below with your email, and we will save this watch on your account: one email when a shutdown of ${w.label} is announced or its date changes.`));
+    $('signin-box').before(box);
+    return;
+  }
+  box.append(el('p', {}, w.slug ? `One email when the closing date of ${w.label} is near or changes.` : `We read ${w.site} once a week and email you if it announces the end of ${w.label}'s online service.`));
+  const yes = el('button', { type: 'button', class: 'btn', title: `Save a watch on ${w.label}`, 'aria-label': `Watch ${w.label}` }, 'Save this watch');
+  const no = el('button', { type: 'button', class: 'btn-quiet', title: 'Do not save this watch', 'aria-label': 'No thanks' }, 'No thanks');
+  const st = el('p', { role: 'status', class: 'small' });
+  yes.addEventListener('click', async () => {
+    yes.disabled = true;
+    st.textContent = 'Saving...';
+    const body = w.slug ? { kind: 'game', target: w.slug, watch: true } : { kind: 'game', name: w.name, site: w.site, watch: true };
+    const r = await callApi(window, 'POST', `${API}/projects`, body);
+    if (!r.ok && r.status !== 409) { st.textContent = r.error; yes.disabled = false; return; }
+    forgetGame();
+    st.textContent = r.status === 409 ? `You already watch ${w.label}.` : `Saved.${r.data.watch_note ? ` ${r.data.watch_note}` : ` Watching ${w.label}.`}`;
+    load();
+  });
+  no.addEventListener('click', () => { forgetGame(); box.remove(); });
+  box.append(el('p', { class: 'actions' }), st);
+  box.querySelector('.actions').append(yes, document.createTextNode(' '), no);
+  $('account').prepend(box);
+}
 function companyOffer(signedIn) {
   const d = companyWish();
   $('company-offer')?.remove();
@@ -334,10 +387,11 @@ function companyOffer(signedIn) {
 
 async function load() {
   const r = await callApi(window, 'GET', `${API}/me`);
-  if (r.status === 401) { $('account').hidden = true; $('signin-box').hidden = false; companyOffer(false); return; }
+  if (r.status === 401) { $('account').hidden = true; $('signin-box').hidden = false; companyOffer(false); gameOffer(false); return; }
   if (!r.ok) { $('list').textContent = r.error; $('account').hidden = false; return; }
   render(r.data);
   companyOffer(true);
+  gameOffer(true);
   focusFromHash();
 }
 
@@ -372,7 +426,7 @@ $('signin-form').addEventListener('submit', async (ev) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('signin-result').textContent = 'Enter a valid email address, for example name@example.com.'; return; }
   $('signin-result').textContent = 'Sending...';
   // Row 6043: "Start free" on /for-agencies: the link in the email opens the Fleet report after sign-up.
-  const next = new URLSearchParams(location.search).get('open') === 'fleet' ? 'fleet' : companyWish() ? `company:${companyWish()}` : undefined;
+  const next = new URLSearchParams(location.search).get('open') === 'fleet' ? 'fleet' : companyWish() ? `company:${companyWish()}` : gameWish() ? gameNext(gameWish()) : undefined;
   const r = await callApi(window, 'POST', `${API}/signin`, next ? { email, next } : { email });
   $('signin-result').textContent = r.ok ? r.data.message : r.error;
 });

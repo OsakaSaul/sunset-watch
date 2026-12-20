@@ -87,6 +87,7 @@ async function signinLink(ctx, sub, origin = null, next = null) {
 
 // "Sign in" with an address that has no account sends a sign-up link instead, and a pending address gets its
 // confirmation again. The answer on screen is the same in every case, so the form tells nobody who has an account.
+export const GAME_NEXT = /^game:[a-z0-9]+(?:-[a-z0-9]+)*(?:@[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[A-Za-z0-9._~\/-]*)?)?$/;
 export async function signin(ctx, request) {
   const pre = await formPrelude(ctx, request);
   if (pre.response) return pre.response;
@@ -97,6 +98,7 @@ export async function signin(ctx, request) {
   // Row 6064: next 'company:<domain>' (the Doomsday Check's "Watch this company") rides in the emailed link, so the offer
   // survives opening the email in another browser.
   const n = String(pre.body.next || '');
-  const next = n === 'fleet' ? 'fleet' : /^company:[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(n) && n.length <= 120 ? n : null;
+  // Row 6095: next 'game:<slug>' or 'game:<name slug>@<publisher page>' (Aftergame's "Warn me before the servers close").
+  const next = n === 'fleet' ? 'fleet' : /^company:[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(n) && n.length <= 120 ? n : GAME_NEXT.test(n) && n.length <= 260 ? n : null;
   return startOrSignIn(ctx, email, null, origin, origin ? next : null);
 }

@@ -1,0 +1,35 @@
+/* Row 6095: /aftergame. Night sky, stone and candle. Shares /scan/styles.css for the bar and the base. */
+body.aftergame{background:#0d0f17;color:#e5e7eb}
+.aftergame .bar{background:#0d0f17;border-bottom:1px solid #1f2433}
+.aftergame .bar a{color:#e5e7eb}
+.aftergame main{max-width:980px;margin:0 auto;padding:24px 18px 40px}
+.aftergame a{color:#a5b4fc}
+.aftergame .eyebrow{letter-spacing:.35em;text-transform:uppercase;color:#fcd34d;font-weight:800;margin:8px 0}
+.aftergame h1{font-size:clamp(2.2rem,6.5vw,4rem);line-height:1.04;margin:.1em 0;font-weight:900;color:#f8fafc}
+.aftergame h2{color:#f1f5f9;margin-top:1.8em}
+.aftergame .lead{font-size:1.15rem;color:#cbd5e1;max-width:62ch}
+.aftergame .muted{color:#94a3b8}
+.aftergame .small{font-size:.9rem}
+.aftergame .search,.aftergame .watch{background:#151a27;border:1px solid #232a3b;border-radius:18px;padding:18px;margin:18px 0;max-width:640px}
+.aftergame .field-label{display:block;font-weight:700;margin:6px 0}
+.aftergame input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid #334155;background:#0d0f17;color:#f8fafc;font-size:1.05rem;margin-bottom:10px}
+.aftergame .btn{display:inline-block;background:#fcd34d;color:#111827;border:0;border-radius:999px;padding:11px 22px;font-weight:800;text-decoration:none;cursor:pointer}
+.aftergame .btn:hover{background:#fde68a}
+.aftergame .list{list-style:none;padding:0;margin:.4em 0}
+.aftergame .list li{padding:6px 0;border-bottom:1px solid #1c2232}
+.aftergame details{margin:.3em 0;background:#121624;border-radius:12px;padding:8px 14px}
+.aftergame summary{cursor:pointer;font-weight:700}
+.aftergame #ag-results .hit{background:#151a27;border:1px solid #232a3b;border-left:6px solid #64748b;border-radius:14px;padding:12px 14px;margin:10px 0}
+.aftergame #ag-results .hit.down{border-left-color:#64748b}.aftergame #ag-results .hit.announced{border-left-color:#f59e0b}
+.aftergame #ag-results .hit b{font-size:1.1rem;color:#f8fafc}
+.aftergame .stone{position:relative;margin:18px 0 10px;padding:34px 28px 28px;border-radius:120px 120px 18px 18px;background:linear-gradient(180deg,#2a3042,#1a1f2c);border:1px solid #39415a;text-align:center;max-width:620px}
+.aftergame .stone.announced{border-color:#b45309}
+.aftergame .stone .when{font-size:1.2rem;color:#e2e8f0;margin:.3em 0 0}
+.aftergame .crumbs{color:#94a3b8;font-size:.9rem}
+.aftergame .facts{border-collapse:collapse;width:100%;margin:10px 0}
+.aftergame .facts th,.aftergame .facts td{text-align:left;padding:9px 10px;border-bottom:1px solid #232a3b;vertical-align:top}
+.aftergame .facts thead th{color:#94a3b8;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em}
+.aftergame .actions{margin:14px 0 4px}
+.aftergame .method li{margin:.35em 0}
+.aftergame .ag-foot{max-width:980px;margin:0 auto;padding:10px 18px 40px;color:#94a3b8;font-size:.9rem}
+.aftergame .facts{display:table}.aftergame .facts thead{display:table-header-group}.aftergame .facts tbody{display:table-row-group}.aftergame .facts tr{display:table-row}.aftergame .facts th,.aftergame .facts td{display:table-cell}

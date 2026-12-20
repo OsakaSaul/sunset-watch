@@ -8,6 +8,7 @@ import { diffLines, discoverPages, graveyardVendors, gunzipText, gzipText, KINDS
 import { tierOf, vendorRiskLimits, vendorsOfResult } from '../lib/vendor-risk.js';
 import { minusHours, nowIso, plusMinutes } from '../lib/time.js';
 import { movedToAtRisk, queueAtRisk, watchedProjects } from './vendor-risk.js';
+import { gameSitesOf } from '../lib/aftergame.js';
 
 export const EVERY_MINUTES = 15;
 const SYNC_HOURS = 24;
@@ -73,6 +74,16 @@ export async function syncSites(ctx) {
   }
   const grave = graveyardVendors(ctx.registry);
   for (const g of grave) if (!list.has(g.domain)) list.set(g.domain, { domain: g.domain, name: g.name, source: 'graveyard' });
+  // Row 6095: Aftergame watches. The publisher site of each watched game (a listed game still running, or one a visitor named
+  // with its publisher's site), and the news page the visitor gave, read like the other pages, once a week.
+  const gameProjects = (await ctx.db.prepare("SELECT p.kind, p.name, p.target, p.inputs_json FROM projects p JOIN subscribers s ON s.id = p.subscriber_id AND s.status = 'confirmed' WHERE p.watched = 1 AND p.kind = 'game' LIMIT 500").all()).results;
+  const gameSites = gameSitesOf(gameProjects);
+  const listed = gameProjects.filter((p) => !String(p.target).includes('~')).map((p) => p.target);
+  for (let i = 0; i < listed.length; i += 90) {
+    const part = listed.slice(i, i + 90);
+    for (const g of (await ctx.db.prepare(`SELECT name, publisher_domain FROM aftergame_games WHERE status <> 'shut_down' AND publisher_domain IS NOT NULL AND slug IN (${part.map(() => '?').join(',')})`).bind(...part).all()).results) gameSites.push({ domain: g.publisher_domain, name: g.name, page: null });
+  }
+  for (const g of gameSites) if (!list.has(g.domain)) list.set(g.domain, { domain: g.domain, name: g.name, source: 'aftergame' });
   const rows = [...list.values()];
   // one statement per 25 vendors (100 bound values), so the run stays well inside the query limit
   for (let i = 0; i < rows.length; i += 25) {
@@ -84,7 +95,13 @@ export async function syncSites(ctx) {
     const part = grave.slice(i, i + 20);
     await ctx.db.prepare(`INSERT OR IGNORE INTO vendor_pages (domain, kind, url, found_via, added_at) VALUES ${part.map(() => "(?, ?, ?, 'graveyard source', ?)").join(', ')}`).bind(...part.flatMap((g) => [g.domain, g.kind, g.url, iso])).run();
   }
-  return { vendors: rows.length, graveyard: grave.length };
+  // a game's news page the visitor gave is one of its site's pages from the start (kind changelog: news and updates)
+  const pages = gameSites.filter((g) => g.page);
+  for (let i = 0; i < pages.length; i += 20) {
+    const part = pages.slice(i, i + 20);
+    await ctx.db.prepare(`INSERT OR IGNORE INTO vendor_pages (domain, kind, url, found_via, added_at) VALUES ${part.map(() => "(?, 'changelog', ?, 'game watch', ?)").join(', ')}`).bind(...part.flatMap((g) => [g.domain, g.page, iso])).run();
+  }
+  return { vendors: rows.length, graveyard: grave.length, games: gameSites.length };
 }
 
 // ── (2) Finding a vendor's pages ──────────────────────────────────────────────────────────────────────────────────────
