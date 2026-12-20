@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assemble, manifest, pack } from '../scripts/pack-guard.mjs';
 
@@ -74,6 +74,7 @@ test('packed with npm and run through npx: check answers, and the tarball holds 
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^DEAD: Proxycurl is dead: it ended on 2025-07-04\./);
   assert.match(r.stdout, /https:\/\/foxapis\.com\/api\/research\/enrich_person\//);
-  const listing = spawnSync('tar', ['-tzf', tarball], { encoding: 'utf8' }).stdout.split(/\r?\n/).filter(Boolean).map((l) => l.replace(/^package\//, '')).sort();
+  // tar runs beside the tarball with its bare name: GNU tar (Git for Windows) reads "C:\..." as a remote host and lists nothing.
+  const listing = spawnSync('tar', ['-tzf', basename(tarball)], { encoding: 'utf8', cwd: dirname(tarball) }).stdout.split(/\r?\n/).filter(Boolean).map((l) => l.replace(/^package\//, '')).sort();
   assert.deepEqual(listing, [...manifest().files.flatMap((f) => (f === 'guard' ? files(join(root, 'guard')).filter((x) => !/README\.md$/.test(x)).map((x) => `guard/${x}`) : [f])), 'package.json'].sort());
 });

@@ -18,6 +18,7 @@ import { sitePage } from './api/site-page.js';
 import { scanVulns } from './api/scan-vulns.js';
 import { handleUnsubscribe } from './api/unsubscribe.js';
 import { mcp } from './api/mcp.js';
+import { HOST as ISITDEAD_HOST, isItDead } from './api/isitdead.js';
 import { routeProjects } from './api/projects.js';
 import { connectPage, githubWebhook } from './api/github.js';
 import { fixitWebhook } from './api/fixit.js';
@@ -98,6 +99,8 @@ export async function handle(ctx, request) {
   const url = new URL(request.url);
   const path = url.pathname;
   try {
+    // Row 6011: isitdead.scriptsold.com is its own one-box site and MCP server on this Worker (same data, no copy).
+    if (url.hostname === ISITDEAD_HOST) return await isItDead(ctx, request);
     if (path === '/api/health' && request.method === 'GET') return json({ ok: true });
     // Row 5905: the MCP server for coding agents (scriptsold.com/mcp and watch.scriptsold.com/mcp).
     if (path === '/mcp' || path === '/mcp/') return await mcp(ctx, request);

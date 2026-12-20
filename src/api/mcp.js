@@ -103,7 +103,7 @@ const tools = [
 
 // ── data, read once per Worker instance from the site's own published files ────────────────────────────────────────
 let cache = null;
-async function data(ctx) {
+export async function data(ctx) {
   if (cache) return cache;
   const read = async (path) => {
     const r = await ctx.env.ASSETS.fetch(new Request(`https://assets.local${path}`));
@@ -125,7 +125,7 @@ const norm = (s) => String(s || '').trim().toLowerCase();
 const statusLine = (api) => STATUS_WORDS[api.status] || api.status;
 
 let pageIds = new Set();
-function apiCard(api) {
+export function apiCard(api) {
   return {
     id: api.id,
     name: api.name,
@@ -139,7 +139,7 @@ function apiCard(api) {
 }
 
 /** Listed APIs a free-text query names: detector hits (URLs, paths, SDK imports), then id, name, host and package matches. */
-function findApis(query, reg) {
+export function findApis(query, reg) {
   const q = norm(query);
   const out = new Map();
   let hits = [];
@@ -161,10 +161,10 @@ function findApis(query, reg) {
   return [...out.values()];
 }
 
-function text(obj) {
+export function text(obj) {
   return { content: [{ type: 'text', text: JSON.stringify(obj, null, 2) }], structuredContent: obj };
 }
-function toolError(message) {
+export function toolError(message) {
   return { content: [{ type: 'text', text: message }], isError: true };
 }
 
@@ -322,10 +322,10 @@ async function watch(ctx, args, request) {
 const HANDLERS = { api_status: apiStatus, get_replacement: getReplacement, rewrite_call: rewriteCall, scan_dependencies: scanDependencies, watch };
 
 // ── JSON-RPC ────────────────────────────────────────────────────────────────────────────────────────────────────────
-const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
+export const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 const rpcResult = (id, result) => ({ jsonrpc: '2.0', id, result });
 
-async function handleMessage(ctx, msg, request) {
+async function handleMessage(ctx, msg, request, spec) {
   if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return rpcError(msg?.id, -32600, 'Invalid request');
   const isNote = msg.id === undefined || msg.id === null;
   if (isNote) return null;   // notifications (initialized, cancelled) need no answer
@@ -335,18 +335,18 @@ async function handleMessage(ctx, msg, request) {
       return rpcResult(msg.id, {
         protocolVersion: PROTOCOLS.includes(p.protocolVersion) ? p.protocolVersion : PROTOCOLS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'scriptsold', title: 'Scriptsold: dead API checks', version: MCP_VERSION },
-        instructions: 'Check whether a third-party API, endpoint or SDK has been shut down or is retiring (api_status), get what replaces it (get_replacement), rewrite the old call (rewrite_call), and check a dependency file for end-of-life runtimes and deprecated packages (scan_dependencies). Free, no key.',
+        serverInfo: spec.serverInfo,
+        instructions: spec.instructions,
       });
     case 'ping':
       return rpcResult(msg.id, {});
     case 'tools/list':
-      return rpcResult(msg.id, { tools });
+      return rpcResult(msg.id, { tools: spec.tools });
     case 'tools/call': {
-      const h = HANDLERS[p.name];
+      const h = spec.handlers[p.name];
       if (!h) return rpcError(msg.id, -32602, `Unknown tool: ${String(p.name).slice(0, 60)}`);
       const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-      if (!(ctx.mcpLimiter || mcpLimiter).hit(ip, ctx.now())) return rpcResult(msg.id, toolError('Too many calls from this network. Try again in an hour.'));
+      if (!(ctx.mcpLimiter || spec.limiter).hit(ip, ctx.now())) return rpcResult(msg.id, toolError('Too many calls from this network. Try again in an hour.'));
       try {
         return rpcResult(msg.id, await h(ctx, p.arguments || {}, request));
       } catch {
@@ -372,21 +372,33 @@ const reply = (body, status = 200) => new Response(body === null ? null : JSON.s
   headers: { ...CORS, ...(body === null ? {} : { 'content-type': 'application/json' }), 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
 });
 
-export async function mcp(ctx, request) {
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-  if (request.method === 'GET') {
-    // No server-to-client stream: a GET is answered with 405 (Streamable HTTP lets a server decline it).
-    return new Response(JSON.stringify({ name: 'scriptsold', mcp: 'POST JSON-RPC to this address', docs: 'https://scriptsold.com/scan/' }), { status: 405, headers: { ...CORS, allow: 'POST', 'content-type': 'application/json' } });
-  }
-  if (request.method !== 'POST') return reply(rpcError(null, -32600, 'Use POST'), 405);
-  const raw = await request.text();
-  if (raw.length > MAX_BODY) return reply(rpcError(null, -32600, 'Request too large'), 413);
-  let msg;
-  try { msg = JSON.parse(raw); } catch { return reply(rpcError(null, -32700, 'Parse error'), 400); }
-  if (Array.isArray(msg)) {
-    const out = (await Promise.all(msg.slice(0, 20).map((m) => handleMessage(ctx, m, request)))).filter(Boolean);
-    return out.length ? reply(out) : reply(null, 202);
-  }
-  const out = await handleMessage(ctx, msg, request);
-  return out ? reply(out) : reply(null, 202);
+/** A stateless Streamable HTTP MCP server for one tool set (row 6011: isitdead.scriptsold.com/mcp uses the same code). */
+export function makeMcpServer(spec) {
+  return async function serve(ctx, request) {
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    if (request.method === 'GET') {
+      // No server-to-client stream: a GET is answered with 405 (Streamable HTTP lets a server decline it).
+      return new Response(JSON.stringify({ name: spec.serverInfo.name, mcp: 'POST JSON-RPC to this address', docs: spec.docs }), { status: 405, headers: { ...CORS, allow: 'POST', 'content-type': 'application/json' } });
+    }
+    if (request.method !== 'POST') return reply(rpcError(null, -32600, 'Use POST'), 405);
+    const raw = await request.text();
+    if (raw.length > MAX_BODY) return reply(rpcError(null, -32600, 'Request too large'), 413);
+    let msg;
+    try { msg = JSON.parse(raw); } catch { return reply(rpcError(null, -32700, 'Parse error'), 400); }
+    if (Array.isArray(msg)) {
+      const out = (await Promise.all(msg.slice(0, 20).map((m) => handleMessage(ctx, m, request, spec)))).filter(Boolean);
+      return out.length ? reply(out) : reply(null, 202);
+    }
+    const out = await handleMessage(ctx, msg, request, spec);
+    return out ? reply(out) : reply(null, 202);
+  };
 }
+
+export const mcp = makeMcpServer({
+  tools,
+  handlers: HANDLERS,
+  limiter: mcpLimiter,
+  docs: 'https://scriptsold.com/scan/',
+  serverInfo: { name: 'scriptsold', title: 'Scriptsold: dead API checks', version: MCP_VERSION },
+  instructions: 'Check whether a third-party API, endpoint or SDK has been shut down or is retiring (api_status), get what replaces it (get_replacement), rewrite the old call (rewrite_call), and check a dependency file for end-of-life runtimes and deprecated packages (scan_dependencies). Free, no key.',
+});
