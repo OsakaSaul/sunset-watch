@@ -21,7 +21,9 @@ const CHANCE_TIP = 'Chance it stops working or stops being supported within 6, 1
 
 function bar(x) {
   const b = el('span', { class: 'fbar', title: `${pct(x.m24)} within 24 months`, 'aria-hidden': 'true' });
-  b.append(el('span', { class: 'fbar-fill', style: `width:${Math.round(x.m24 * 100)}%` }));
+  const fill = el('span', { class: 'fbar-fill' });
+  fill.style.width = `${Math.round(x.m24 * 100)}%`;   // CSSOM, which the style-src 'self' policy allows (a style attribute it blocks)
+  b.append(fill);
   return b;
 }
 
