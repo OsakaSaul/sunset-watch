@@ -70,7 +70,7 @@ export function init(doc, win) {
     $('big').replaceChildren();
     $('cars').replaceChildren();
     $('lanes').replaceChildren();
-    callApi(win, 'POST', '/scan/api/start', { from: '/how-to-escape-a-dead-api' }).catch(() => {});
+    callApi(win, 'POST', '/scan/api/start', { from: '/how-to-escape-a-dead-api/' }).catch(() => {});
     try { await load(); } catch { status('The list of APIs did not load. Reload the page and try again.'); return; }
     const addr = $('repo').value.trim();
     let files = [];

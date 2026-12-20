@@ -41,3 +41,9 @@ test('the shared footer carries one link to the escape page', () => {
   const about = readFileSync('public/about.html', 'utf8');
   assert.equal((about.match(/href="https:\/\/scriptsold\.com\/how-to-escape-a-dead-api"/g) || []).length, 1);
 });
+
+test('escape page: its scans are counted like the Scan and Prescience pages', async () => {
+  const { startSource } = await import('../src/api/scan-start.js');
+  assert.equal(startSource('/how-to-escape-a-dead-api/'), '/how-to-escape-a-dead-api/');
+  assert.match(readFileSync(`public/${DIR}/escape.js`, 'utf8'), /from: '\/how-to-escape-a-dead-api\/'/);
+});

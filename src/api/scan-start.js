@@ -4,8 +4,8 @@
 import { apiError, readJson, sameOrigin } from '../lib/http.js';
 import { createLimiter } from '../lib/limits.js';
 
-// Row 6067: /prescience/ counts its starts too.
-const SOURCE_RE = /^\/(?:scan\/|home\/|prescience\/|package\/(?:npm|pypi)\/(?:(?:@|%40)[a-z0-9._-]+\/)?[A-Za-z0-9._-]{1,120}\/)$/;
+// Row 6067: /prescience/ counts its starts too. Row 6103: so does /how-to-escape-a-dead-api/.
+const SOURCE_RE = /^\/(?:scan\/|home\/|prescience\/|how-to-escape-a-dead-api\/|package\/(?:npm|pypi)\/(?:(?:@|%40)[a-z0-9._-]+\/)?[A-Za-z0-9._-]{1,120}\/)$/;
 export const startLimiter = createLimiter({ max: 120, windowMs: 3600 * 1000 });
 
 export function startSource(from) {
