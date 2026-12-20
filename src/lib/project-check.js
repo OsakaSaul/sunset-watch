@@ -4,7 +4,7 @@
 //   runtime   a runtime or framework version pinned in a dependency file     ended | scheduled | ok | unknown
 //   package   a package and version from a dependency file                   deprecated | behind | ok | unknown
 //   library   a library, server or CMS version a website shows               ended | scheduled | deprecated | vulnerable | behind | ok | unknown
-// Nothing here stores code: a repository is read from GitHub's archive in memory, the same way as the badge, and only
+// Nothing here stores code: a repository is read from GitHub's or GitLab's archive in memory, the same way as the badge, and only
 // dependency names and versions and the API ids found are kept in the result.
 import { behindMajor, get, lookupPackage, runtimeStatus } from '../api/scan-check.js';
 import { checkAddress, scanSite } from '../api/site-scan.js';
@@ -13,6 +13,7 @@ import { scanTarball } from '../../guard/lib/tar-scan.js';
 import { makeData } from '../../guard/lib/core.js';
 import { FOXAPIS_LINKS } from '../generated/foxapis-links.js';
 import { kindOf, parseManifest } from '../../public/scan/manifests.js';
+import { archiveUrl, ignoreFileUrl, isGitLabTarget, repoHostName } from './repo-host.js';   // row 6032: GitHub or GitLab
 
 export const ATTENTION = new Set(['ended', 'scheduled', 'moved', 'deprecated', 'vulnerable']);
 export const STATUS_ORDER = ['ended', 'scheduled', 'vulnerable', 'deprecated', 'moved', 'behind', 'unknown', 'ok'];
@@ -112,16 +113,17 @@ async function dependencyItems(ctx, { packages, runtimes }, prevItems, cursor, l
   return { items, nextCursor: sorted.length ? (start + n) % sorted.length : 0 };
 }
 
-async function readRepository(ctx, owner, repo) {
+async function readRepository(ctx, target) {
+  const host = repoHostName(target);
   let ignoreText = null;
   try {
-    const ig = await ctx.fetch(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/.deadapiguardignore`, { headers: UA, signal: AbortSignal.timeout(5000) });
+    const ig = await ctx.fetch(ignoreFileUrl(target), { headers: UA, signal: AbortSignal.timeout(5000) });
     if (ig.ok) ignoreText = (await ig.text()).slice(0, 20000); else await ig.body?.cancel().catch(() => {});
   } catch { /* none */ }
   let res;
-  try { res = await ctx.fetch(`https://codeload.github.com/${owner}/${repo}/tar.gz/HEAD`, { headers: UA, signal: AbortSignal.timeout(15000) }); } catch { return { error: 'GitHub did not answer. The next check tries again.' }; }
-  if ([403, 404, 451].includes(res.status)) { await res.body?.cancel().catch(() => {}); return { error: 'The repository is not found or not public.' }; }
-  if (!res.ok || !res.body) { await res.body?.cancel().catch(() => {}); return { error: 'GitHub did not answer. The next check tries again.' }; }
+  try { res = await ctx.fetch(archiveUrl(target), { headers: UA, signal: AbortSignal.timeout(15000) }); } catch { return { error: `${host} did not answer. The next check tries again.` }; }
+  if ([401, 403, 404, 451].includes(res.status)) { await res.body?.cancel().catch(() => {}); return { error: 'The repository is not found or not public.' }; }
+  if (!res.ok || !res.body) { await res.body?.cancel().catch(() => {}); return { error: `${host} did not answer. The next check tries again.` }; }
   if (Number(res.headers.get('content-length') || 0) > MAX_DOWNLOAD) { await res.body.cancel().catch(() => {}); return { error: 'The repository is too large to check here.' }; }
   const out = await scanTarball(res.body, guardData(ctx.registry), { today: new Date(ctx.now()).toISOString().slice(0, 10), ignoreText, collect: isManifestPath });
   return { out };
@@ -148,8 +150,8 @@ export async function checkProject(ctx, project, prev) {
     notes.push(`Read ${r.url}: ${r.assets_read} of ${r.assets_seen} scripts and stylesheets.`);
   } else if (project.kind === 'repo') {
     const [owner, repo] = String(project.target).split('/');
-    if (!validName(owner || '', repo || '')) return { error: 'That is not a GitHub repository name.' };
-    const got = await readRepository(ctx, owner, repo);
+    if (!isGitLabTarget(project.target) && !validName(owner || '', repo || '')) return { error: 'That is not a GitHub repository name.' };
+    const got = await readRepository(ctx, project.target);
     if (got.error) return { error: got.error };
     const { out } = got;
     if (out.partial) { partial = true; notes.push('The repository is large: only part of its code was read, so an API call may be missing.'); }

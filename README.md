@@ -31,6 +31,7 @@ Status: live at https://watch.scriptsold.com since 2026-11-30 with email sending
 | rewrite_call | A code snippet in; the replacement call in JavaScript, Python or curl out. Reads only the snippet sent; nothing is run or stored. |
 | scan_dependencies | One dependency file's text in; end-of-life runtimes, deprecated packages and packages a major version behind out (40 lookups a call). |
 | watch | An email address and API ids in; the same double opt-in as the Watch this button. |
+| scan_repository | A public GitHub repository or GitLab project address in (row 6032); the saved-project check on its default branch: dead APIs with file and line, runtimes, deprecated packages (15 lookups a call), one risk score. 30 an hour per network address. |
 
 Add it to Claude Code: `claude mcp add --transport http scriptsold https://scriptsold.com/mcp`
 

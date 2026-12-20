@@ -12,7 +12,7 @@ Copy-paste versions of everything below: https://scriptsold.com/ci/
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/OsakaSaul/scriptsold-action
-    rev: v0.1.4
+    rev: v0.1.5
     hooks:
       - id: scriptsold
         # args: [--offline]          # nothing leaves the machine
@@ -46,20 +46,20 @@ Every staged file can go to it: it reads only code files and package manifests a
 
 ### GitHub Actions
 
-See the [README](../README.md): `uses: OsakaSaul/scriptsold-action@v0.1.4` adds a pull request comment, a job summary and code scanning alerts.
+See the [README](../README.md): `uses: OsakaSaul/scriptsold-action@v0.1.5` adds a pull request comment, a job summary and code scanning alerts.
 
 ### GitLab CI/CD
 
 ```yaml
 # .gitlab-ci.yml
 include:
-  - remote: 'https://raw.githubusercontent.com/OsakaSaul/scriptsold-action/v0.1.4/templates/scriptsold.yml'
+  - remote: 'https://raw.githubusercontent.com/OsakaSaul/scriptsold-action/v0.1.5/templates/scriptsold.yml'
     inputs:
       fail-on: scheduled   # kev | ended | scheduled | deprecated
       days: '90'
 ```
 
-Inputs: `stage` (test), `path` (.), `fail-on`, `days`, `version` (latest), `image` (node:22-alpine). The job runs on merge requests and on the default branch, and keeps `scriptsold-report.md` as an artifact.
+Inputs: `stage` (test), `path` (.), `fail-on`, `days`, `version` (latest), `image` (node:22-alpine). The job runs on merge requests and on the default branch, and keeps `scriptsold-report.md` as an artifact. On GitLab CI the report links each finding to its line in your project (from 0.1.5).
 
 ### Bitbucket Pipelines
 

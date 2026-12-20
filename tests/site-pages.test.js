@@ -199,8 +199,9 @@ test('public scripts: no inline handlers; fetch is called in one file; only past
     assert.ok(!/\b(XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|document\.cookie|eval\(|new Function|innerHTML|insertAdjacentHTML)\b/.test(text), `${name}: forbidden API`);
     // Row 5894: the repository scan reads public code from GitHub in the browser (repo.js, those hosts only), and its results
     // link to the line on GitHub, the advisory (osv.dev, cisa.gov) and the share address. Row 5896: card-extra.js runs the
-    // replacement once on api.foxapis.com. No other file names another site.
-    const allowed = { 'scan/repo.js': /^https:\/\/(api\.github\.com|raw\.githubusercontent\.com|github\.com)\b/, 'scan/vulns-ui.js': /^https:\/\/(www\.cisa\.gov)\b/, 'scan/scan.js': /^https:\/\/(github\.com|scriptsold\.com)\b/, 'scan/card-extra.js': /^https:\/\/api\.foxapis\.com\b/, 'projects/projects.js': /^https:\/\/github\.com\// }[name];
+    // replacement once on api.foxapis.com. Row 6032: repo.js also reads public GitLab projects (gitlab.com, its API) and the
+    // Projects page links to them. No other file names another site.
+    const allowed = { 'scan/repo.js': /^https:\/\/(api\.github\.com|raw\.githubusercontent\.com|github\.com|gitlab\.com)\b/, 'scan/vulns-ui.js': /^https:\/\/(www\.cisa\.gov)\b/, 'scan/scan.js': /^https:\/\/(github\.com|gitlab\.com|scriptsold\.com)\b/, 'scan/card-extra.js': /^https:\/\/api\.foxapis\.com\b/, 'projects/projects.js': /^https:\/\/(github|gitlab)\.com\// }[name];
     const urls = text.replace(/\/\/ .*/g, '').match(/https?:\/\/[^\s'"`)]*/g) || [];
     assert.ok(urls.every((u) => allowed && allowed.test(u)), `${name}: names another site`);
   }

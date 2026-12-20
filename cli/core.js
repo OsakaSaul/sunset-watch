@@ -5,7 +5,7 @@ import { detect } from '../public/scan/engine/detect.js';
 import { kindOf, parseManifest, transitiveNote } from '../public/scan/manifests.js';
 import { riskScore, itemsFromAnswers, viaMap, scoreText, lineText, FORMULA } from '../public/scan/score.js';
 
-export const VERSION = '0.1.4';
+export const VERSION = '0.1.5';
 export const SITE = 'https://scriptsold.com';
 export const CODE_EXT = /\.(m?[jt]sx?|cjs|cts|mts|py|ipynb|sh|bash|zsh|rb|php|go|java|kt|kts|cs|swift|rs|scala|ex|exs|pl|r|lua|dart|vue|svelte|astro|html?|ya?ml|tf|ini|cfg|conf)$/i;
 export const SKIP_DIR = /(^|\/)(node_modules|vendor|bower_components|third_party|site-packages|__pycache__|\.git|\.next|\.nuxt|dist|build|out|coverage|target|Pods|DerivedData|\.wrangler|\.venv|venv)(\/|$)/i;
@@ -46,6 +46,8 @@ const daysUntil = (iso, todayIso) => Math.round((Date.parse(iso) - Date.parse(to
 // Where a finding sends the reader on scriptsold.com: the repository's own scan page when it is public on GitHub,
 // else the Scan page.
 export function moreLink(repo) {
+  // Row 6032: a GitLab project (gitlab.com/<group>/<project>) opens the Scan page with that address filled in.
+  if (repo && /^gitlab\.com\/[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+$/.test(repo)) return `${SITE}/scan/?repo=${encodeURIComponent(repo)}`;
   return repo && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo) ? `${SITE}/repo/${repo}` : `${SITE}/scan/`;
 }
 

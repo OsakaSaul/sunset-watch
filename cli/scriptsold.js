@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // scriptsold: fail the build on dead APIs, ended runtimes, deprecated packages and exploited vulnerabilities (rows 5906, 6001).
-//   npx scriptsold scan [path] [--fail-on kev|ended|scheduled|deprecated] [--days 90] [--json] [--sarif FILE]
+//   npx scriptsold scan [path | https://github.com/o/r | https://gitlab.com/group/project] [--fail-on kev|ended|scheduled|deprecated] [--days 90] [--json] [--sarif FILE]
 //                       [--markdown FILE] [--repo owner/name] [--offline]
 //   npx scriptsold scan --files a.js b.py ...   only these files (pre-commit passes the staged file names)
 //   npx scriptsold scan --staged                 only the staged copy of staged files, read through git (husky, lint-staged)
@@ -19,13 +19,16 @@ import {
 } from './core.js';
 import { rewriteFile } from '../src/lib/fixit-engine/preview.js';
 import { simpleDiff } from '../src/lib/fixit-engine/diff.js';
+import { remoteTarget, fetchArchive, blobLink, repoKey } from './remote.js';   // row 6032: scan a GitHub or GitLab address
 
 const here = dirname(fileURLToPath(import.meta.url));
 const UA = `scriptsold-cli/${VERSION} (+${SITE}/scan/)`;
 const MAX_FILES = 20000;
 
 export function parseArgs(argv) {
-  const o = { cmd: null, path: '.', failOn: 'scheduled', days: 90, json: false, sarif: null, markdown: null, repo: process.env.GITHUB_REPOSITORY || null, offline: false, help: false, version: false, files: null, staged: false, fix: false };
+  // Row 6032: on GitLab CI the project is gitlab.com/<CI_PROJECT_PATH> (links to its scan page and its files on GitLab)
+  const ciRepo = process.env.GITHUB_REPOSITORY || (process.env.GITLAB_CI && process.env.CI_SERVER_HOST === 'gitlab.com' && process.env.CI_PROJECT_PATH ? `gitlab.com/${process.env.CI_PROJECT_PATH}` : null);
+  const o = { cmd: null, path: '.', failOn: 'scheduled', days: 90, json: false, sarif: null, markdown: null, repo: ciRepo, offline: false, help: false, version: false, files: null, staged: false, fix: false };
   const a = [...argv];
   while (a.length) {
     const t = a.shift();
@@ -48,6 +51,8 @@ export function parseArgs(argv) {
   if (!FAIL_ON.includes(o.failOn)) throw new Error('--fail-on takes kev, ended, scheduled or deprecated');
   if (!Number.isFinite(o.days) || o.days < 0) throw new Error('--days takes a number of days, 0 or more');
   if (o.staged && o.files) throw new Error('use --staged or --files, not both');
+  // --repo also takes a full GitHub or GitLab address
+  if (o.repo && remoteTarget(o.repo)) o.repo = repoKey(remoteTarget(o.repo));
   return o;
 }
 
@@ -152,6 +157,8 @@ async function check(jobs) {
 const HELP = `scriptsold ${VERSION}: find dead and dying APIs, ended runtimes and deprecated packages.
 
   scriptsold scan [path]   scan a folder (default: here)
+  scriptsold scan https://github.com/owner/repo      scan a public GitHub repository without cloning it
+  scriptsold scan https://gitlab.com/group/project   scan a public GitLab project (subgroups too)
   scriptsold scan --files a.js b.py   scan only these files (pre-commit)
   scriptsold scan --staged            scan what is staged for the next commit
 
@@ -162,11 +169,12 @@ const HELP = `scriptsold ${VERSION}: find dead and dying APIs, ended runtimes an
   --json          print findings as JSON
   --sarif FILE    write SARIF 2.1.0 (GitHub code scanning)
   --markdown FILE write a Markdown report (job summary, PR comment)
-  --repo o/name   link findings to scriptsold.com/repo/o/name (default: $GITHUB_REPOSITORY)
+  --repo o/name   link findings to scriptsold.com/repo/o/name (default: $GITHUB_REPOSITORY, or the GitLab
+                  project on GitLab CI; a GitHub or GitLab address works too)
   --offline       skip the end-of-life and vulnerability checks (nothing is sent anywhere)
   --fix           also show the rewrite for each dead API call that can be replaced in full (a preview: nothing is written)
 
-Code never leaves this machine. Only package names and versions are sent to scriptsold.com for the end-of-life and vulnerability checks.
+Code never leaves this machine (an address is downloaded from GitHub or GitLab and read in memory). Only package names and versions are sent to scriptsold.com for the end-of-life and vulnerability checks.
 Exit code 1 when a finding fails the build. Ignore paths in .scriptsoldignore.`;
 
 export async function main(argv, log = console.log) {
@@ -175,8 +183,10 @@ export async function main(argv, log = console.log) {
   if (o.version) { log(VERSION); return 0; }
   if (o.help || o.cmd !== 'scan') { log(HELP); return o.help ? 0 : 2; }
   const picked = o.staged || o.files;
+  const remote = picked ? null : remoteTarget(o.path);
+  if (remote) return scanRemote(o, remote, log);
   const root = resolve(picked ? '.' : o.path);
-  if (!existsSync(root) || !statSync(root).isDirectory()) { log(`scriptsold: ${o.path} is not a folder`); return 2; }
+  if (!existsSync(root) || !statSync(root).isDirectory()) { log(`scriptsold: ${o.path} is not a folder${/^(https?:\/\/|git@)/i.test(o.path) ? ' (only github.com and gitlab.com addresses are read)' : ''}`); return 2; }
   const ignoreText = IGNORE_FILES.map((f) => { try { return readFileSync(join(root, f), 'utf8'); } catch { return ''; } }).join('\n');
   const ignore = makeIgnore(ignoreText);
   let names = null;
@@ -190,6 +200,32 @@ export async function main(argv, log = console.log) {
   const read = (f) => { try { const t = o.staged ? readStaged(f.path) : readFileSync(join(root, f.path), 'utf8'); return t.length > MAX_FILE_BYTES || t.slice(0, 8000).includes('\u0000') ? null : { path: f.path, text: t }; } catch { return null; } };
   const code = list.filter((f) => f.role === 'code').map(read).filter(Boolean);
   const mf = list.filter((f) => f.role === 'manifest').map(read).filter(Boolean);
+  return report(o, code, mf, log, null);
+}
+
+// Row 6032: a public GitHub repository or GitLab project by address, read from its archive in memory.
+async function scanRemote(o, t, log) {
+  let got;
+  try { got = await fetchArchive(t, { ua: UA }); } catch (e) { log(`scriptsold: ${e.message}`); return 2; }
+  const byPath = new Map(got.files.map((f) => [f.path, f]));
+  const ignore = makeIgnore(IGNORE_FILES.map((f) => (byPath.has(f) ? byPath.get(f).data.toString('utf8') : '')).join('\n'));
+  const code = [];
+  const mf = [];
+  for (const f of got.files) {
+    if (code.length + mf.length >= MAX_FILES) break;
+    if (ignore(f.path) || f.data.length > MAX_FILE_BYTES) continue;
+    const role = fileRole(f.path);
+    if (!role) continue;
+    const text = f.data.toString('utf8');
+    if (text.slice(0, 8000).includes('\u0000')) continue;
+    (role === 'code' ? code : mf).push({ path: f.path, text });
+  }
+  if (!o.repo) o.repo = repoKey(t);
+  return report(o, code, mf, log, blobLink(t, got.sha));
+}
+
+// Everything after the files are read: the same for a folder, --files, --staged and an address.
+async function report(o, code, mf, log, remoteLink) {
   const { registry } = await loadRegistry(o.offline);
   const todayIso = new Date().toISOString().slice(0, 10);
   const manifests = readManifests(mf);
@@ -201,7 +237,12 @@ export async function main(argv, log = console.log) {
   const server = process.env.GITHUB_SERVER_URL || 'https://github.com';
   // On a pull request GITHUB_SHA is a temporary merge commit; the Action passes the head commit so links keep working.
   const sha = process.env.SCRIPTSOLD_SHA || process.env.GITHUB_SHA;
-  const fileLink = o.repo && sha ? (file, line) => `${server}/${o.repo}/blob/${sha}/${file.split('/').map(encodeURIComponent).join('/')}#L${line}` : () => null;
+  // Row 6032: an address scan links to the scanned commit; GitLab CI to <server>/<project>/-/blob/<sha>/...
+  const enc = (file) => file.split('/').map(encodeURIComponent).join('/');
+  const gitlabCi = Boolean(!process.env.GITHUB_ACTIONS && process.env.GITLAB_CI && process.env.CI_PROJECT_PATH && process.env.CI_COMMIT_SHA);
+  const fileLink = remoteLink
+    || (gitlabCi ? (file, line) => `${process.env.CI_SERVER_URL || 'https://gitlab.com'}/${process.env.CI_PROJECT_PATH}/-/blob/${process.env.CI_COMMIT_SHA}/${enc(file)}#L${line}`
+      : o.repo && sha && !o.repo.startsWith('gitlab.com/') ? (file, line) => `${server}/${o.repo}/blob/${sha}/${enc(file)}#L${line}` : () => null);
   if (o.sarif) writeFileSync(o.sarif, JSON.stringify(sarif(findings, { failing, todayIso, risk }), null, 1));
   if (o.markdown) writeFileSync(o.markdown, `${markdownReport(findings, { failing, todayIso, scanned, fileLink, failOn: o.failOn, days: o.days, risk })}\n`);
   const fix = o.fix ? fixPreview(findings, code, registry, loadFixRegistry()) : null;

@@ -1,18 +1,19 @@
 // Row 5894: the repository scan. The address parser, which files are read, and /scan/api/vulns (OSV + CISA KEV).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRepoUrl, pickFiles, blobUrl, LIMITS } from '../public/scan/repo.js';
+import { parseRepoUrl, pickFiles, blobUrl, treeUrl, shareUrl, projectTarget, readRepo, LIMITS, GITLAB_CODE_FILES } from '../public/scan/repo.js';
 import { scanVulns, severityOf, fixedFor } from '../src/api/scan-vulns.js';
 import { createLimiter } from '../src/lib/limits.js';
 import { handle } from '../src/worker.js';
 
 test('repo address: github forms read, other hosts and bad names refused', () => {
-  assert.deepEqual(parseRepoUrl('https://github.com/twitterdev/search-tweets-python'), { owner: 'twitterdev', repo: 'search-tweets-python', ref: null });
-  assert.deepEqual(parseRepoUrl('github.com/a/b.git'), { owner: 'a', repo: 'b', ref: null });
-  assert.deepEqual(parseRepoUrl('git@github.com:a/b.git'), { owner: 'a', repo: 'b', ref: null });
-  assert.deepEqual(parseRepoUrl('https://github.com/a/b/tree/release/2.x'), { owner: 'a', repo: 'b', ref: 'release/2.x' });
-  assert.deepEqual(parseRepoUrl('a/b'), { owner: 'a', repo: 'b', ref: null });
-  for (const bad of ['', 'https://gitlab.com/a/b', 'a', 'https://github.com/a', 'a/..', 'a/b c']) assert.equal(parseRepoUrl(bad), null, bad);
+  const gh = (owner, repo, ref = null) => ({ host: 'github', owner, repo, ref });
+  assert.deepEqual(parseRepoUrl('https://github.com/twitterdev/search-tweets-python'), gh('twitterdev', 'search-tweets-python'));
+  assert.deepEqual(parseRepoUrl('github.com/a/b.git'), gh('a', 'b'));
+  assert.deepEqual(parseRepoUrl('git@github.com:a/b.git'), gh('a', 'b'));
+  assert.deepEqual(parseRepoUrl('https://github.com/a/b/tree/release/2.x'), gh('a', 'b', 'release/2.x'));
+  assert.deepEqual(parseRepoUrl('a/b'), gh('a', 'b'));
+  for (const bad of ['', 'https://bitbucket.org/a/b', 'https://gitlab.example.com/a/b', 'https://gitlab.com/a', 'gitlab.com/a/..', 'a', 'https://github.com/a', 'a/..', 'a/b c']) assert.equal(parseRepoUrl(bad), null, bad);
   assert.equal(blobUrl({ owner: 'o', repo: 'r', sha: 'abc' }, 'src/my file.js', 12), 'https://github.com/o/r/blob/abc/src/my%20file.js#L12');
 });
 
@@ -109,4 +110,73 @@ test('share page /repo/<owner>/<repo>: the Scan page, not indexed, GitHub allowe
   assert.match(ok.headers.get('content-security-policy'), /connect-src 'self' https:\/\/api\.github\.com https:\/\/raw\.githubusercontent\.com https:\/\/api\.foxapis\.com;/);
   assert.equal((await handle(ctx, new Request('https://scriptsold.com/repo/a'))).status, 404);
   assert.equal((await handle(ctx, new Request('https://scriptsold.com/repo/a/b/c'))).status, 404);
+});
+
+// ---- Row 6032: GitLab ----
+test('gitlab address: projects, subgroups, branches and ssh form read; links point at gitlab.com', () => {
+  const gl = (path, ref = null) => ({ host: 'gitlab', path, owner: path.split('/')[0], repo: path.split('/').pop(), ref });
+  assert.deepEqual(parseRepoUrl('https://gitlab.com/gitlab-org/cli'), gl('gitlab-org/cli'));
+  assert.deepEqual(parseRepoUrl('gitlab.com/gitlab-org/ci-cd/runner-tools/base.git'), gl('gitlab-org/ci-cd/runner-tools/base'));
+  assert.deepEqual(parseRepoUrl('git@gitlab.com:group/sub/proj.git'), gl('group/sub/proj'));
+  assert.deepEqual(parseRepoUrl('https://gitlab.com/group/proj/-/tree/release/2.x'), gl('group/proj', 'release/2.x'));
+  assert.deepEqual(parseRepoUrl('https://gitlab.com/group/proj/-/blob/main/x.js?ref_type=heads'), gl('group/proj'));
+  const r = { ...gl('g/sub/p'), sha: 'abc' };
+  assert.equal(blobUrl(r, 'src/my file.js', 12), 'https://gitlab.com/g/sub/p/-/blob/abc/src/my%20file.js#L12');
+  assert.equal(treeUrl(r), 'https://gitlab.com/g/sub/p/-/tree/abc');
+  assert.equal(shareUrl(r), '/scan/?repo=gitlab.com%2Fg%2Fsub%2Fp');
+  assert.equal(projectTarget(r), 'gitlab.com/g/sub/p');
+  assert.equal(projectTarget({ host: 'github', owner: 'o', repo: 'r' }), 'o/r');
+  assert.equal(shareUrl({ host: 'github', owner: 'o', repo: 'r' }), '/repo/o/r');
+});
+
+// A fake gitlab.com API: project, commit, two keyset pages of the file list, raw files.
+function fakeGitLab({ visibility = 'public', files = {}, status429 = 0 } = {}) {
+  const calls = [];
+  let limited = status429;
+  const json = (body, headers = {}) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json', ...headers } });
+  const paths = Object.keys(files);
+  const fetch = async (url) => {
+    calls.push(url);
+    const u = new URL(url);
+    assert.equal(u.origin, 'https://gitlab.com');
+    if (limited > 0) { limited -= 1; return new Response('', { status: 429, headers: { 'retry-after': '1' } }); }
+    const p = decodeURIComponent(u.pathname);
+    if (p === '/api/v4/projects/g/sub/p') return json({ visibility, default_branch: 'main', archived: false, path_with_namespace: 'g/sub/p', last_activity_at: '2026-12-01T00:00:00Z' });
+    if (p === '/api/v4/projects/g/sub/p/repository/commits/main') return json({ id: 'f'.repeat(40), committed_date: '2026-12-02T00:00:00Z' });
+    if (p === '/api/v4/projects/g/sub/p/repository/tree') {
+      const page = u.searchParams.get('page_token') ? 2 : 1;
+      const half = Math.ceil(paths.length / 2);
+      const list = (page === 1 ? paths.slice(0, half) : paths.slice(half)).map((path) => ({ type: 'blob', path }));
+      return json(page === 1 ? [{ type: 'tree', path: 'src' }, ...list] : list, page === 1 ? { link: `<https://gitlab.com/api/v4/projects/g%2Fsub%2Fp/repository/tree?page_token=x&per_page=100&pagination=keyset&recursive=true>; rel="next"` } : {});
+    }
+    const m = /^\/api\/v4\/projects\/g\/sub\/p\/repository\/files\/(.+)\/raw$/.exec(p);
+    if (m && files[m[1]] !== undefined) { assert.equal(u.searchParams.get('ref'), 'f'.repeat(40)); return new Response(files[m[1]], { status: 200 }); }
+    return new Response('', { status: 404 });
+  };
+  return { win: { fetch, setTimeout: (f) => setTimeout(f, 0) }, calls };
+}
+
+test('gitlab read: public project read through the API, file list pages followed, big files dropped after reading', async () => {
+  const { win, calls } = fakeGitLab({ files: { 'package.json': '{"dependencies":{"request":"2.88.2"}}', 'src/app.js': 'fetch("https://api.example.com")', 'src/big.js': 'x'.repeat(LIMITS.codeBytes + 1), 'README.md': '# no' } });
+  const out = await readRepo(win, parseRepoUrl('https://gitlab.com/g/sub/p'));
+  assert.equal(out.host, 'gitlab');
+  assert.equal(out.path, 'g/sub/p');
+  assert.equal(out.sha, 'f'.repeat(40));
+  assert.equal(out.pushedAt, '2026-12-02');
+  assert.deepEqual(out.manifests.map((f) => f.path), ['package.json']);
+  assert.deepEqual(out.code.map((f) => f.path), ['src/app.js']);
+  assert.equal(out.skipped.big, 1);
+  assert.equal(out.failed, 0);
+  assert.ok(calls.some((c) => c.includes('page_token=x')), 'the second page of the file list is read');
+  assert.ok(!calls.some((c) => c.includes('README')), 'docs are not read');
+});
+
+test('gitlab read: a private project is refused; one rate limit answer is waited out', async () => {
+  await assert.rejects(readRepo(fakeGitLab({ visibility: 'private' }).win, parseRepoUrl('gitlab.com/g/sub/p')), /not public/);
+  const missing = fakeGitLab();
+  await assert.rejects(readRepo(missing.win, parseRepoUrl('gitlab.com/g/none')), /No public project/);
+  const slow = fakeGitLab({ status429: 1, files: { 'go.mod': 'module x\n\ngo 1.19\n' } });
+  const out = await readRepo(slow.win, parseRepoUrl('gitlab.com/g/sub/p'));
+  assert.deepEqual(out.manifests.map((f) => f.path), ['go.mod']);
+  assert.ok(GITLAB_CODE_FILES < LIMITS.codeFiles);
 });

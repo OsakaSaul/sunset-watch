@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: OsakaSaul/scriptsold-action@v0.1.4
+      - uses: OsakaSaul/scriptsold-action@v0.1.5
         with:
           fail-on: scheduled   # kev | ended | scheduled | deprecated
           days: 90             # a scheduled end fails only within this many days
@@ -55,9 +55,11 @@ The CLI is the npm package [scriptsold](https://www.npmjs.com/package/scriptsold
 npx scriptsold scan .
 npx scriptsold scan . --json
 npx scriptsold scan . --sarif scriptsold.sarif --fail-on ended
+npx scriptsold scan https://gitlab.com/group/project
+npx scriptsold scan https://github.com/owner/repository
 ```
 
-Exit code 1 when a finding fails the build, 0 when none does, 2 when the scan could not run. `--offline` skips the end-of-life check, so nothing is sent anywhere.
+A public GitLab project (groups and subgroups too) or GitHub repository can be scanned by its address, without a clone: its archive is downloaded to your machine and read in memory. Exit code 1 when a finding fails the build, 0 when none does, 2 when the scan could not run. `--offline` skips the end-of-life check, so nothing is sent anywhere.
 
 ## Other CI and before every commit
 
@@ -67,7 +69,7 @@ The same check runs in pre-commit, husky, lint-staged, GitLab CI/CD, Bitbucket P
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/OsakaSaul/scriptsold-action
-    rev: v0.1.4
+    rev: v0.1.5
     hooks:
       - id: scriptsold
 ```

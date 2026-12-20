@@ -1,11 +1,13 @@
 // POST /mcp (row 5905): the Scriptsold MCP server for coding agents. Streamable HTTP, stateless: each POST carries one
 // JSON-RPC message (or a batch) and gets JSON back; there is no session and no stream. No key: free, limited per network
-// address. Five tools on the same engines and data as scriptsold.com/scan:
+// address. Six tools on the same engines and data as scriptsold.com/scan:
 //   api_status         is this API, endpoint, host or SDK shut down, scheduled to end, moved or deprecated?
 //   get_replacement    what replaces it: options with the fields each covers and misses, and the effort to switch
 //   rewrite_call       old call in, replacement code out (JavaScript, Python or curl); reads only the snippet sent
 //   scan_dependencies  a dependency file's text in, end-of-life runtimes and old or deprecated packages out
 //   watch              an email address and API ids in; a confirmation email starts Sunset Watch alerts for them
+//   scan_repository    a public GitHub repository or GitLab project address in; its dead APIs, end-of-life runtimes and old or
+//                      deprecated packages out, with the risk score (row 6032; the same check as a saved project)
 // Nothing here logs a request, a body, an address or code. Code sent to rewrite_call is read, never run or stored.
 import { detect } from '../../public/scan/engine/detect.js';
 import { emitJs, emitPy, emitCurl } from '../../public/scan/engine/emit.js';
@@ -15,14 +17,18 @@ import { lookupPackage, runtimeStatus, behindMajor, get } from './scan-check.js'
 import { vulnsFor, isExactVersion } from './scan-vulns.js';
 import { subscribe } from './links.js';
 import { createLimiter } from '../lib/limits.js';
+import { checkProject } from '../lib/project-check.js';
+import { parseRepoTarget, repoWebUrl, scanPageUrl } from '../lib/repo-host.js';
 
-export const MCP_VERSION = '0.1.0';
+export const MCP_VERSION = '0.2.0';   // row 6032: scan_repository
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const MAX_BODY = 200_000;
 const MAX_CODE = 100_000;
 const MAX_LOOKUPS = 40;
 // 300 tool calls an hour per network address, per Worker instance.
 export const mcpLimiter = createLimiter({ max: 300, windowMs: 3600 * 1000 });
+// Row 6032: a repository scan downloads a whole archive: 30 an hour per network address, inside the 300.
+export const repoScanLimiter = createLimiter({ max: 30, windowMs: 3600 * 1000 });
 
 const STATUS_WORDS = {
   ended: 'Ended: the vendor shut it down',
@@ -100,6 +106,18 @@ const tools = [
       required: ['email', 'apis'],
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  {
+    name: 'scan_repository',
+    title: 'Scan a public repository',
+    description:
+      'Reads a public GitHub repository or GitLab project (gitlab.com, groups and subgroups too) from its default branch, in memory, and lists the listed dead, retiring and moved APIs its code calls (with file and line), runtimes and frameworks past or near end of life, and deprecated packages or packages a major version behind from its dependency files, with one risk score, 0 to 100 (100 = nothing to fix), in fix-first order. Send the address, for example https://github.com/owner/repository or https://gitlab.com/group/project. The code is not stored; only the findings come back. Up to 15 packages are looked up per call (the rest are named as not looked up); known vulnerabilities are not checked here: send a lock file to scan_dependencies, or open scan_page, which checks every package and its vulnerabilities in the browser. A very large repository is read in part, and the answer says so. 30 repository scans an hour per network.',
+    inputSchema: {
+      type: 'object',
+      properties: { url: { type: 'string', description: 'A public GitHub repository or GitLab project address', maxLength: 500 } },
+      required: ['url'],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
   },
 ];
 
@@ -372,7 +390,42 @@ async function watch(ctx, args, request) {
   return text({ started: false, confirmation_sent_to: email, apis, message: `If ${email} can receive alerts, a link is on its way. Nothing starts until that link is opened; an address already watching gets a sign-in link to change its list.` });
 }
 
-const HANDLERS = { api_status: apiStatus, get_replacement: getReplacement, rewrite_call: rewriteCall, scan_dependencies: scanDependencies, watch };
+// Row 6032: the saved-project check (src/lib/project-check.js) on a repository address, with the risk score of score.js.
+const RT = new Set(['ended', 'scheduled']);
+export function repoRisk(items) {
+  return riskScore((items || []).map((i) => {
+    if (i.kind === 'api') return { type: 'api', id: i.key.slice(4), name: i.name.replace(/ API$/, ''), status: i.status };
+    if (i.kind === 'runtime' && RT.has(i.status)) return { type: 'runtime', product: i.name, version: i.version, name: `${i.name} ${i.version}`, status: i.status };
+    if (i.kind === 'package' && (i.status === 'deprecated' || i.status === 'behind')) return { type: 'package', eco: i.eco, name: i.name, version: i.version, deprecated: i.status === 'deprecated', behind: i.status === 'behind' };
+    return null;
+  }));
+}
+async function scanRepository(ctx, args, request) {
+  const target = parseRepoTarget(args.url);
+  if (!target) return toolError('That is not a public GitHub repository or GitLab project address. Send https://github.com/owner/repository or https://gitlab.com/group/project.');
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  if (!(ctx.repoScanLimiter || repoScanLimiter).hit(ip, ctx.now())) return toolError('30 repository scans an hour from one network. Try again in an hour.');
+  const r = await checkProject(ctx, { kind: 'repo', target, inputs_json: '{}' }, null);
+  if (r.error) return toolError(r.error);
+  const items = r.result.items;
+  const pick = (kind, st) => items.filter((i) => i.kind === kind && (!st || st.includes(i.status)));
+  const risk = repoRisk(items);
+  return text({
+    repository: repoWebUrl(target),
+    checked_on: r.result.checked_at.slice(0, 10),
+    risk_score: { score: risk.score, points: risk.points, fix_first: risk.lines.slice(0, 10), ...(risk.lines.length > 10 ? { more_lines: risk.lines.length - 10 } : {}), formula: FORMULA, covers: 'APIs, runtimes and the packages looked up in this call; vulnerabilities are not counted here' },
+    apis: pick('api').map((i) => ({ id: i.key.slice(4), name: i.name, status: i.status, date: i.date || null, found_in: i.where, notice: i.url || null, fix: i.fix || null })),
+    runtimes: pick('runtime', ['ended', 'scheduled', 'unknown']).map((i) => ({ name: i.name, version: i.version, status: i.status, end_of_life: i.date || null, note: i.note || null, fix: i.fix || null })),
+    packages_flagged: pick('package', ['deprecated', 'behind']).map((i) => ({ eco: i.eco, name: i.name, version: i.version, status: i.status, latest: i.latest || null, note: i.note || null, fix: i.fix || null })),
+    packages_ok: pick('package', ['ok']).length,
+    packages_not_looked_up: pick('package', ['unknown']).length,
+    partial: Boolean(r.result.partial),
+    notes: r.result.notes,
+    scan_page: scanPageUrl(target),
+  });
+}
+
+const HANDLERS = { api_status: apiStatus, get_replacement: getReplacement, rewrite_call: rewriteCall, scan_dependencies: scanDependencies, watch, scan_repository: scanRepository };
 
 // ── JSON-RPC ────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
@@ -453,5 +506,5 @@ export const mcp = makeMcpServer({
   limiter: mcpLimiter,
   docs: 'https://scriptsold.com/scan/',
   serverInfo: { name: 'scriptsold', title: 'Scriptsold: dead API checks', version: MCP_VERSION },
-  instructions: 'Check whether a third-party API, endpoint or SDK has been shut down or is retiring (api_status), get what replaces it (get_replacement), rewrite the old call (rewrite_call), and check a dependency file for end-of-life runtimes and deprecated packages (scan_dependencies). Free, no key.',
+  instructions: 'Check whether a third-party API, endpoint or SDK has been shut down or is retiring (api_status), get what replaces it (get_replacement), rewrite the old call (rewrite_call), and check a dependency file for end-of-life runtimes and deprecated packages (scan_dependencies), and scan a whole public GitHub repository or GitLab project (scan_repository). Free, no key.',
 });

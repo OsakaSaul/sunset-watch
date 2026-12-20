@@ -9,7 +9,7 @@ import { callApi, loadJson } from '/scan/lib/api.js';
 import { parseManifest } from './manifests.js';
 import { dependencyResults } from './deps-ui.js';
 import { websiteResults } from './site-ui.js';
-import { parseRepoUrl, readRepo, blobUrl } from './repo.js';
+import { parseRepoUrl, readRepo, blobUrl, treeUrl, shareUrl, projectTarget, repoLabel, hostName } from './repo.js';   // row 6032: GitHub and GitLab
 import { vulnResults } from './vulns-ui.js';
 import { snippet, foundCall, whyDead, sideBySide, unfillable, optionsList, runTest } from './card-extra.js';
 import { saveBlock } from './save-project.js';
@@ -73,7 +73,7 @@ function whereRepo(node, g, repo, api) {
   const locs = g.locs.filter((l) => { const k = `${l.path}:${l.line}`; if (seen.has(k)) return false; seen.add(k); return true; });
   locs.slice(0, 8).forEach((l, i) => {
     if (i) p.append(document.createTextNode(', '));
-    p.append(el('a', { href: blobUrl(repo, l.path, l.line), target: '_blank', rel: 'noopener', class: 'mono', title: `Open ${l.path} at line ${l.line} on GitHub in a new tab` }, `${l.path} line ${l.line}`));
+    p.append(el('a', { href: blobUrl(repo, l.path, l.line), target: '_blank', rel: 'noopener', class: 'mono', title: `Open ${l.path} at line ${l.line} on ${hostName(repo)} in a new tab` }, `${l.path} line ${l.line}`));
   });
   if (locs.length > 8) p.append(document.createTextNode(` and ${locs.length - 8} more places`));
   p.append(document.createTextNode(`. ${api.summary || ''}`));
@@ -274,7 +274,7 @@ $('example-btn').addEventListener('click', async () => {
 });
 $('clear-btn').addEventListener('click', () => { $('code').value = ''; $('files').value = ''; $('site').value = ''; if ($('repo')) $('repo').value = ''; $('findings').replaceChildren(); $('results').hidden = true; $('code').focus(); });
 
-// ---- Row 5894: a public GitHub repository ----
+// ---- Row 5894: a public GitHub repository; row 6032: or a public GitLab project ----
 // Row 6005: one risk score per scan, from riskScore() in score.js (the same function as the CLI and the MCP tool).
 // apiGroups: the APIs found in code; dep / vul: the answers of dependencyResults and vulnResults.
 function pageRisk(apiGroups, dep, vul, manifests) {
@@ -307,10 +307,10 @@ function riskBlock(risk, top) {
 
 function shareBlock(repo, apiIds) {
   const box = el('div', { class: 'repo-share' });
-  const url = `https://scriptsold.com/repo/${repo.owner}/${repo.repo}`;
+  const url = `https://scriptsold.com${shareUrl(repo)}`;
   const p = el('p', {});
   p.append(document.createTextNode('Share these results: '));
-  p.append(el('a', { href: `/repo/${repo.owner}/${repo.repo}`, class: 'mono', title: 'A link that runs this scan again for whoever opens it' }, url));
+  p.append(el('a', { href: shareUrl(repo), class: 'mono', title: 'A link that runs this scan again for whoever opens it' }, url));
   box.append(p);
   if (!apiIds.length) return box;
   // Watch this repo: an email before any API this repository calls changes. Sends the API ids and the address only.
@@ -337,13 +337,13 @@ async function runRepo(input) {
   const out = $('findings');
   const summary = $('summary');
   const target = parseRepoUrl(input);
-  if (!target) { summary.textContent = 'That is not a GitHub repository address. Use the form https://github.com/owner/repository.'; return; }
+  if (!target) { summary.textContent = 'That is not a GitHub or GitLab repository address. Use the form https://github.com/owner/repository or https://gitlab.com/group/project.'; return; }
   try { await load(); } catch { summary.textContent = 'The list of APIs did not load. Reload the page and try again.'; return; }
   const started = Date.now();
   let repo;
   try { repo = await readRepo(window, target, (t) => { summary.textContent = t; }); } catch (e) { summary.textContent = e.message; return; }
   const head = el('p', { class: 'muted' });
-  head.append(el('a', { href: `https://github.com/${repo.owner}/${repo.repo}/tree/${repo.sha}`, target: '_blank', rel: 'noopener', class: 'mono', title: 'Open the scanned commit on GitHub in a new tab' }, `${repo.owner}/${repo.repo} @ ${repo.sha.slice(0, 7)}`));
+  head.append(el('a', { href: treeUrl(repo), target: '_blank', rel: 'noopener', class: 'mono', title: `Open the scanned commit on ${hostName(repo)} in a new tab` }, `${repoLabel(repo)} @ ${repo.sha.slice(0, 7)}`));
   head.append(document.createTextNode(` (${repo.ref}${repo.pushedAt ? `, last commit ${repo.pushedAt}` : ''}): ${repo.code.length} code files and ${repo.manifests.length} dependency files read.${repo.archived ? ' This repository is archived by its owner: abandoned.' : ''}${repo.truncated ? ' The repository is very large; only the first 5,000 entries were looked at.' : ''}${repo.skipped.over ? ` ${repo.skipped.over} files over the limit were left out.` : ''}${repo.skipped.big ? ` ${repo.skipped.big} large files were skipped.` : ''}${repo.failed ? ` ${repo.failed} files could not be read.` : ''}`));
   const topSlot = el('div');
   out.append(head, topSlot);
@@ -377,8 +377,8 @@ async function runRepo(input) {
     // One "Fix these first" for the whole repository (at the top), not a second one for the dependencies.
     const own = dep.section.querySelector('.fix-first');
     if (own) { if (own.previousElementSibling?.tagName === 'H3') own.previousElementSibling.remove(); own.remove(); }
-    // Each dependency file heading links to the file on GitHub.
-    for (const h of dep.section.querySelectorAll('.file-h')) { const path = h.textContent; h.textContent = ''; h.append(el('a', { href: blobUrl(repo, path), target: '_blank', rel: 'noopener', title: `Open ${path} on GitHub in a new tab` }, path)); }
+    // Each dependency file heading links to the file on GitHub or GitLab.
+    for (const h of dep.section.querySelectorAll('.file-h')) { const path = h.textContent; h.textContent = ''; h.append(el('a', { href: blobUrl(repo, path), target: '_blank', rel: 'noopener', title: `Open ${path} on ${hostName(repo)} in a new tab` }, path)); }
     out.append(dep.section);
     const vul = await vulnResults(manifests, (t) => { status.textContent = t; });
     vulnAnswers = vul.answers;
@@ -396,13 +396,16 @@ async function runRepo(input) {
   const behind = depFindings.filter((f) => f.rank === 5).length;
   summary.textContent = `Scanned in ${Math.max(1, Math.round((Date.now() - started) / 1000))} s: ${counts.dead} dead API${counts.dead === 1 ? '' : 's'}, ${counts.ending} shutting down, ${eol} end-of-life runtime${eol === 1 ? '' : 's'} or framework${eol === 1 ? '' : 's'}, ${depr} deprecated or abandoned package${depr === 1 ? '' : 's'}, ${vulnCount} known vulnerabilit${vulnCount === 1 ? 'y' : 'ies'}, ${behind} just behind the latest major.`;
   topSlot.append(shareBlock(repo, groups.map((g) => g.apiId).filter((id) => { const a = watchRegistry.apis.find((x) => x.id === id); return !(a && a.retirement && a.status !== 'scheduled'); })));
-  topSlot.append(saveBlock({ kind: 'repo', target: `${repo.owner}/${repo.repo}` }, 'this repository'));
+  topSlot.append(saveBlock({ kind: 'repo', target: projectTarget(repo) }, 'this repository'));
 }
 
 // A share link (scriptsold.com/repo/<owner>/<repo>) scans that repository when the page opens.
 {
   const m = /^\/repo\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
   if (m && $('repo')) { $('repo').value = `https://github.com/${m[1]}/${m[2]}`; run(); }
+  // Row 6032: /scan/?repo=gitlab.com/<group>/<project> (the GitLab share link; a GitHub address works too) scans it on load.
+  const rq = new URLSearchParams(location.search).get('repo');
+  if (!m && rq && $('repo') && parseRepoUrl(rq)) { $('repo').value = rq; run(); }
   // Row 5973: /scan/?site=<domain> (from a /site/<domain> page with no scan yet) scans that website on load.
   const site = new URLSearchParams(location.search).get('site');
   if (!m && site && /^[a-z0-9.-]{3,253}$/i.test(site) && $('site')) { $('site').value = site; run(); }

@@ -32,7 +32,7 @@
 <pre><code id="code-pre-commit"># .pre-commit-config.yaml
 repos:
   - repo: https://github.com/OsakaSaul/scriptsold-action
-    rev: v0.1.4
+    rev: v0.1.5
     hooks:
       - id: scriptsold
         # args: [--offline]          # nothing leaves the machine
@@ -61,11 +61,11 @@ npx --yes scriptsold scan --staged</code></pre></div>
 <div class="snip"><button type="button" class="copy" data-copy="code-gitlab" title="Copy this GitLab set-up to the clipboard" aria-label="Copy: copy this GitLab set-up to the clipboard">Copy</button>
 <pre><code id="code-gitlab"># .gitlab-ci.yml
 include:
-  - remote: 'https://raw.githubusercontent.com/OsakaSaul/scriptsold-action/v0.1.4/templates/scriptsold.yml'
+  - remote: 'https://raw.githubusercontent.com/OsakaSaul/scriptsold-action/v0.1.5/templates/scriptsold.yml'
     inputs:
       fail-on: scheduled   # kev | ended | scheduled | deprecated
       days: '90'</code></pre></div>
-<p>Inputs: <code>stage</code> (test), <code>path</code> (.), <code>fail-on</code>, <code>days</code>, <code>version</code> (latest), <code>image</code> (node:22-alpine). The job runs on merge requests and on the default branch, and keeps <code>scriptsold-report.md</code> as an artifact.</p>
+<p>Inputs: <code>stage</code> (test), <code>path</code> (.), <code>fail-on</code>, <code>days</code>, <code>version</code> (latest), <code>image</code> (node:22-alpine). The job runs on merge requests and on the default branch, and keeps <code>scriptsold-report.md</code> as an artifact. On GitLab CI the report links each finding to its line in your project (from 0.1.5).</p>
 </section>
 <section role="tabpanel" id="panel-bitbucket" aria-labelledby="tab-bitbucket" hidden>
 <p class="muted">Bitbucket Pipelines: a step on pull requests and main.</p>

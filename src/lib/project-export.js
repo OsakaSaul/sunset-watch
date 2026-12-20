@@ -2,6 +2,7 @@
 import { textPdf } from './pdf.js';
 import { withEstimates, estimateLine } from './project-estimate.js';
 import { counts } from './project-check.js';
+import { repoWebUrl } from './repo-host.js';   // row 6032
 
 export const EXPORT_VERSION = '0.1.0';
 const STATUS_WORDS = { ended: 'Ended', scheduled: 'Ending', moved: 'Moved', deprecated: 'Deprecated', vulnerable: 'Vulnerable', behind: 'Behind latest major', ok: 'OK', unknown: 'Not checked' };
@@ -76,7 +77,7 @@ export function projectPdf(p, result) {
   const c = counts(items);
   const blocks = [
     { text: `Scriptsold report: ${p.name}`, size: 16, bold: true, gap: 6 },
-    { text: `${KIND_WORDS[p.kind] || p.kind}${p.kind === 'site' ? `: ${p.target}` : p.kind === 'repo' ? `: https://github.com/${p.target}` : ''}`, size: 10 },
+    { text: `${KIND_WORDS[p.kind] || p.kind}${p.kind === 'site' ? `: ${p.target}` : p.kind === 'repo' ? `: ${repoWebUrl(p.target)}` : ''}`, size: 10 },
     { text: `Checked ${result?.checked_at ? `${result.checked_at.slice(0, 16).replace('T', ' ')} UTC` : 'not yet'}. ${Object.entries(c).map(([k, n]) => `${STATUS_WORDS[k] || k}: ${n}`).join(', ') || 'Nothing found.'}`, size: 10, gap: 10 },
     ...(est.total ? [{ text: est.total.text, size: 10, bold: true, gap: 6 }] : []),
     ...(result?.notes || []).map((n) => ({ text: n, size: 9 })),

@@ -17,13 +17,13 @@ import { createLimiter } from '../lib/limits.js';
 import { randomToken } from '../lib/crypto.js';
 import { nowIso } from '../lib/time.js';
 import { checkAddress } from './site-scan.js';
-import { validName } from './badge.js';
 import { counts, projectLimits, ATTENTION } from '../lib/project-check.js';
 import { recheckAndRecord } from '../jobs/projects.js';
 import { fileBase, projectCsv, projectCycloneDx, projectPdf } from '../lib/project-export.js';
 import { withEstimates, RULES } from '../lib/project-estimate.js';
 import { esc } from '../emails/common.js';
 import { setFixit } from './fixit.js';
+import { parseRepoTarget, isGitLabTarget, repoWebUrl } from '../lib/repo-host.js';
 import { fixitConfigured } from '../lib/fixit-github.js';
 import { setRuntimeKey, signalsByProject } from './runtime.js';
 
@@ -41,12 +41,8 @@ async function signedIn(ctx, request) {
   return sub ? { sub } : { response: apiError(401, 'Sign in to see your projects.') };
 }
 
-export function parseRepoTarget(input) {
-  const s = String(input || '').trim().replace(/\.git$/, '').replace(/\/+$/, '');
-  const m = /^(?:https?:\/\/(?:www\.)?github\.com\/)?([A-Za-z0-9-]+)\/([A-Za-z0-9_.-]+)(?:\/.*)?$/.exec(s);
-  if (!m || !validName(m[1], m[2])) return null;
-  return `${m[1]}/${m[2]}`;
-}
+// Row 6032: GitHub (owner/repo) or a public GitLab project (gitlab.com/<path>); src/lib/repo-host.js
+export { parseRepoTarget };
 
 export function summary(p, { full = false, fixit = false, signals } = {}) {
   const r = p.result_json ? JSON.parse(p.result_json) : null;
@@ -64,7 +60,7 @@ export function summary(p, { full = false, fixit = false, signals } = {}) {
     watched: Boolean(p.watched),
     share_url: p.share_token ? `${SHARE_ORIGIN}/projects/share/${p.share_token}` : null,
     // Row 5965: only while Fix-it is turned on for the site, and only for repositories.
-    fixit: fixit && p.kind === 'repo' ? { on: Boolean(p.fixit_enabled) } : undefined,
+    fixit: fixit && p.kind === 'repo' && !isGitLabTarget(p.target) ? { on: Boolean(p.fixit_enabled) } : undefined,   // row 6032: Fix-it opens GitHub pull requests only
     counts: counts(items),
     items_total: items.length,
     items: shown,
@@ -119,7 +115,7 @@ export async function createProject(ctx, request) {
   let inputs = {};
   if (kind === 'repo') {
     target = parseRepoTarget(v.target);
-    if (!target) return apiError(400, 'Enter a public GitHub repository, for example https://github.com/owner/repository.');
+    if (!target) return apiError(400, 'Enter a public GitHub repository or GitLab project, for example https://github.com/owner/repository or https://gitlab.com/group/project.');
     name = target;
   } else if (kind === 'site') {
     const addr = checkAddress(v.target);
@@ -132,7 +128,7 @@ export async function createProject(ctx, request) {
     target = '';
     const n = typeof v.name === 'string' && v.name.trim() ? v.name.trim().slice(0, 120) : inputs.files.join(', ');
     name = n.length > 120 ? `${n.slice(0, 117)}...` : n;
-  } else return apiError(400, 'Choose what to save: a GitHub repository, a website or dependency files.');
+  } else return apiError(400, 'Choose what to save: a GitHub or GitLab repository, a website or dependency files.');
   if (kind !== 'manifest') {
     const dup = await ctx.db.prepare('SELECT id FROM projects WHERE subscriber_id = ? AND kind = ? AND target = ?').bind(s.sub.id, kind, target).first();
     if (dup) return apiError(409, 'This is already one of your projects.');
@@ -196,6 +192,7 @@ export async function fixitProject(ctx, request, id) {
   const body = await readJson(request);
   if (body.response) return body.response;
   const on = body.value.on === true;
+  if (isGitLabTarget(o.p.target)) return apiError(400, 'Fix-it opens pull requests on GitHub only. A GitLab project is checked and watched, without Fix-it.');   // row 6032
   const r = await setFixit(ctx, o.p, on, nowIso(ctx));
   if (r.error) return apiError(r.error[0], r.error[1]);
   return json({ ok: true, install_url: r.install_url, project: summary({ ...o.p, fixit_enabled: on ? 1 : 0 }, { fixit: true }) });
@@ -244,7 +241,7 @@ export function renderSharePage(p, token) {
   const s = summary(p, { full: true });
   const rows = s.items.filter((i) => i.status !== 'ok' && i.status !== 'unknown');
   const fine = s.items.length - rows.length;
-  const where = p.kind === 'repo' ? `<a href="https://github.com/${esc(p.target)}" rel="noopener nofollow">github.com/${esc(p.target)}</a>` : p.kind === 'site' ? esc(p.target) : esc((s.files || []).join(', '));
+  const where = p.kind === 'repo' ? `<a href="${esc(repoWebUrl(p.target))}" rel="noopener nofollow">${esc(repoWebUrl(p.target).replace(/^https:\/\//, ''))}</a>` : p.kind === 'site' ? esc(p.target) : esc((s.files || []).join(', '));
   const exp = (f, label) => `<a class="btn-quiet" href="/projects/share/${token}/export.${f}" download title="Download this report as ${label}">${label}</a>`;
   const table = rows.length
     ? `<div class="table-wrap"><table class="deps-table"><thead><tr><th scope="col">Status</th><th scope="col">What</th><th scope="col">Date</th><th scope="col">Detail</th><th scope="col"><abbr title="${esc(RULES)}">Estimated work</abbr></th></tr></thead><tbody>${rows.map((i) => `<tr><td><span class="st st-${esc(i.status)}">${esc(STATUS_WORDS[i.status] || i.status)}</span></td><td>${esc(i.name)}${i.version ? ` ${esc(i.version)}` : ''}</td><td>${esc(i.date || '')}</td><td>${esc(i.note || '')}${i.where ? ` <span class="muted">(${esc(i.where)})</span>` : ''}${i.url ? ` <a href="${esc(i.url)}" rel="noopener nofollow">Source</a>` : ''}</td><td>${i.estimate ? `<span title="${esc(`${i.estimate.reasons.join('; ')}. Breaking changes: ${i.estimate.breaking === null ? 'unknown' : i.estimate.breaking.join('; ') || 'none on record'}.`)}">${esc(i.estimate.band)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`

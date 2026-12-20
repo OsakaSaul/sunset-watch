@@ -10,7 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dest = process.argv[2];
 if (!dest) { console.error('usage: node scripts/export-action.mjs <scriptsold-action folder>'); process.exit(2); }
 const copy = (from, to = from) => { mkdirSync(dirname(join(dest, to)), { recursive: true }); copyFileSync(join(root, from), join(dest, to)); };
-for (const f of ['cli/core.js', 'cli/scriptsold.js', 'cli/bin.js', 'cli/comment.mjs', 'public/scan/engine/detect.js', 'public/scan/manifests.js', 'public/scan/score.js']) copy(f);
+for (const f of ['cli/core.js', 'cli/scriptsold.js', 'cli/remote.js', 'cli/bin.js', 'cli/comment.mjs', 'public/scan/engine/detect.js', 'public/scan/manifests.js', 'public/scan/score.js', 'public/scan/repo.js']) copy(f);   // row 6032: remote.js + repo.js (scan by address)
 // Row 6033: scan --fix (a rewrite preview) runs the rewrite engine, so the engine and its rules ship with the CLI too.
 for (const f of [
   'public/scan/engine/emit.js', 'public/scan/engine/registry.js', 'public/scan/engine/util.js',

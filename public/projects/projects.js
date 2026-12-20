@@ -96,7 +96,8 @@ function runtimeSection(p) {
 function card(p) {
   const box = el('article', { class: 'project', 'data-id': String(p.id) });
   const h = el('h3');
-  if (p.kind === 'repo') h.append(el('a', { href: `https://github.com/${p.target}`, target: '_blank', rel: 'noopener', title: 'Open the repository on GitHub in a new tab' }, p.name));
+  // Row 6032: a GitLab project is stored as gitlab.com/<path>
+  if (p.kind === 'repo') { const gl = /^gitlab\.com\//.test(p.target); h.append(el('a', { href: gl ? `https://gitlab.com/${p.target.slice('gitlab.com/'.length)}` : `https://github.com/${p.target}`, target: '_blank', rel: 'noopener', title: `Open the repository on ${gl ? 'GitLab' : 'GitHub'} in a new tab` }, p.name)); }
   else if (p.kind === 'site') h.append(el('a', { href: p.target, target: '_blank', rel: 'noopener', title: 'Open the website in a new tab' }, p.name));
   else h.textContent = p.name;
   box.append(h);
@@ -209,8 +210,8 @@ function kindChanged() {
   const k = document.querySelector('input[name="kind"]:checked').value;
   $('files-row').hidden = k !== 'manifest';
   $('target-row').hidden = k === 'manifest';
-  $('target-label').textContent = k === 'site' ? 'Website address' : 'GitHub repository address';
-  $('target').placeholder = k === 'site' ? 'example.com' : 'https://github.com/owner/repository';
+  $('target-label').textContent = k === 'site' ? 'Website address' : 'GitHub or GitLab repository address';
+  $('target').placeholder = k === 'site' ? 'example.com' : 'https://github.com/owner/repository or https://gitlab.com/group/project';
 }
 
 async function manifestBody() {
