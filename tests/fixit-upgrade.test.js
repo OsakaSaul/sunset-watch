@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
 import { REGISTRY } from '../src/generated/registry.js';
 import { BRANCH_PREFIX as FIXIT_PREFIX } from '../src/lib/fixit.js';
-import { BRANCH_PREFIX, pinsIn, findPins, planRuntimeUpgrade, planRunnerUpgrade, planPackageUpgrade, pickPackageTarget, candidates, upgradePrText, planEstimate } from '../src/lib/fixit-upgrade.js';
+import { BRANCH_PREFIX, pinsIn, findPins, planRuntimeUpgrade, planRunnerUpgrade, planPackageUpgrade, pickPackageTarget, candidates, upgradePrText, planEstimate, withoutWorkflowFiles } from '../src/lib/fixit-upgrade.js';
 import { diagnose, repairStep, repoPath, failureLines, errorSignature, MAX_REPAIRS } from '../src/lib/fixit-repair.js';
 import { guardWrite } from '../src/lib/fixit-github.js';
 import { fixitJobFor, runFixit } from '../src/api/fixit.js';
@@ -364,10 +364,12 @@ test('a push in a repository pinned to an ended runtime opens ONE upgrade pull r
   const r = await runFixit(t.ctx, { kind: 'push', full: FULL, installation: 7, sha: SHA, files: ['README.md'] });
   assert.equal(r.opened, true, JSON.stringify(r));
   assert.equal(r.upgrade, 'runtime-python');
-  assert.deepEqual(writes.map((w) => `${w.method} ${w.path}`), [`POST /repos/${FULL}/git/refs`, `PUT /repos/${FULL}/contents/.github/workflows/ci.yml`, `PUT /repos/${FULL}/contents/app.py`, `POST /repos/${FULL}/pulls`]);
+  // Row 6056: no write under .github/workflows/ (no Workflows permission); the PR lists that line for the owner.
+  assert.deepEqual(writes.map((w) => `${w.method} ${w.path}`), [`POST /repos/${FULL}/git/refs`, `PUT /repos/${FULL}/contents/app.py`, `POST /repos/${FULL}/pulls`]);
   assert.equal(writes[0].body.ref, 'refs/heads/scriptsold/fix-runtime-python');
-  assert.match(writes[3].body.title, /^Upgrade Python 3\.8 to 3\.11/);
-  assert.match(writes[3].body.body, /## Upgrade estimate/);
+  assert.match(writes[2].body.title, /^Upgrade Python 3\.8 to 3\.11/);
+  assert.match(writes[2].body.body, /## Upgrade estimate/);
+  assert.match(writes[2].body.body, /## Before you merge: 1 line in your workflow files[\s\S]*`\.github\/workflows\/ci\.yml` line \d+: 3\.8 to 3\.11/);
   const row = await t.db.prepare('SELECT kind, base_sha, head_sha, repairs FROM fixit_prs').first();
   assert.deepEqual({ ...row }, { kind: 'runtime', base_sha: BASE_SHA, head_sha: '9'.repeat(40), repairs: 0 });
 });
@@ -380,4 +382,27 @@ test('CLI --fix: the same upgrade edits as a preview, with the estimate', () => 
   assert.ok(ups[0].diffs.some((d) => d.file === 'app.py' && /\+from collections\.abc import Mapping/.test(d.diff)));
   assert.equal(ups[0].todo, 0);   // distutils is not crossed going to 3.11
   assert.equal(ups[1].title, 'retired GitHub runner images');
+});
+
+// Row 6056: an App without the Workflows permission cannot write .github/workflows/; those edits go to the owner.
+test('withoutWorkflowFiles: workflow edits leave the commits and are listed for the owner', () => {
+  const pinFiles = [
+    { path: '.python-version', text: '3.8\n' },
+    { path: '.github/workflows/ci.yml', text: "jobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.8'\n" },
+  ];
+  const plan = planRuntimeUpgrade(pinFiles, [], { product: 'python', version: '3.8', status: 'ended', eol: '2024-10-07', source: 'https://endoflife.date/python', target: '3.11', targetEol: '2027-10-31' });
+  assert.ok(plan.changes.some((c) => c.path === '.github/workflows/ci.yml'));
+  const p = withoutWorkflowFiles(plan);
+  assert.deepEqual(p.changes.map((c) => c.path), ['.python-version']);
+  assert.ok(p.pins.every((x) => !x.path.startsWith('.github/workflows/')));
+  assert.deepEqual(p.ownerEdits, [{ path: '.github/workflows/ci.yml', line: 7, from: '3.8', to: '3.11' }]);
+  const { body } = upgradePrText(p, { todayIso: '2026-12-20' });
+  assert.match(body, /## Before you merge: 1 line in your workflow files/);
+  assert.match(body, /`\.github\/workflows\/ci\.yml` line 7: 3\.8 to 3\.11/);
+  assert.match(body, /`\.python-version` line 1: 3\.8 to 3\.11/);
+  // Nothing else to change: no pull request. A plan without workflow files is returned as it is.
+  assert.equal(withoutWorkflowFiles({ ...plan, changes: plan.changes.filter((c) => c.path.startsWith('.github/')) }), null);
+  assert.equal(withoutWorkflowFiles({ kind: 'runner', changes: [{ path: '.github/workflows/a.yml', lines: [3] }] }), null);
+  const plain = { kind: 'package', changes: [{ path: 'package.json', lines: [4] }] };
+  assert.equal(withoutWorkflowFiles(plain), plain);
 });

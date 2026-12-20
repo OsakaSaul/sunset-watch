@@ -15,7 +15,7 @@ import { apiError, json } from '../lib/http.js';
 import { planFix, prText } from '../lib/fixit.js';
 import { fixitConfigured, fixitToken, guardWrite, onPrClosed, openFixPr } from '../lib/fixit-github.js';
 import { BRANCH_PREFIX } from '../lib/fixit.js';
-import { findPins, lineOf, planPackageUpgrade, planRunnerUpgrade, planRuntimeUpgrade, upgradePrText, candidates, pickPackageTarget, LOCK_FILES } from '../lib/fixit-upgrade.js';
+import { findPins, lineOf, planPackageUpgrade, planRunnerUpgrade, planRuntimeUpgrade, upgradePrText, candidates, pickPackageTarget, LOCK_FILES, withoutWorkflowFiles } from '../lib/fixit-upgrade.js';
 import { repairStep } from '../lib/fixit-repair.js';
 import { cycleFor, notesLink, runtimeStatus } from './scan-check.js';
 import { upgradeLine } from '../lib/successor.js';
@@ -197,12 +197,18 @@ export async function packagePlan(ctx, gh, pinFiles, paths, todayIso) {
 async function runUpgrades(ctx, gh, token, job, todayIso) {
   const { plans, paths, pinFiles } = await upgradePlans(ctx, gh, token, job.full, job.sha, todayIso);
   const pkg = plans.length ? null : await packagePlan(ctx, gh, pinFiles, paths, todayIso);
-  for (const plan of [...plans, ...(pkg ? [pkg] : [])]) {
+  // Row 6056: workflow files are left to the owner (no Workflows permission), and when no pull request opens the last
+  // reason is returned instead of "nothing to upgrade".
+  let last = null;
+  for (const raw of [...plans, ...(pkg ? [pkg] : [])]) {
+    const plan = withoutWorkflowFiles(raw);
+    if (!plan) { last = { ok: false, upgrade: raw.apiId, why: 'only workflow files would change, and Scriptsold does not ask for the Workflows permission' }; continue; }
     const { title, body } = upgradePrText(plan, { todayIso });
     const r = await openFixPr(ctx, gh, token, { full: job.full, plan, title, body });
     if (r.opened || r.why === 'a Scriptsold pull request is already open') return { ok: r.opened, upgrade: plan.apiId, ...r };
+    last = { ok: false, upgrade: plan.apiId, ...r };
   }
-  return null;
+  return last;
 }
 
 async function runRepair(ctx, gh, token, job) {

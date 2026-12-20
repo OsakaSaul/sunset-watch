@@ -334,6 +334,29 @@ export function planEstimate(plan, todayIso) {
   return { ...estimateRuntime({ product: 'runner', version: '1', latestCycle: '1', status: 'ended', eol: null, files }, todayIso), breaking: [], links: [RUNNERS_SOURCE], reasons: ['the image name changes; the new image has newer tools preinstalled'] };
 }
 
+// Row 6056: GitHub lets an App write under .github/workflows/ only with the Workflows permission, which Fix-it does not ask
+// for (a write there answers 404/403 and no pull request opens). Those edits leave the commits and go into the pull
+// request as lines for the owner to change. A plan with nothing else left (a runner-image plan) is not opened at all.
+export const WORKFLOW_FILE = (p) => /^\.github\/workflows\//.test(String(p || ''));
+export function withoutWorkflowFiles(plan) {
+  if (!plan || !Array.isArray(plan.changes)) return plan || null;
+  if (!plan.changes.some((c) => WORKFLOW_FILE(c.path))) return plan;
+  const changes = plan.changes.filter((c) => !WORKFLOW_FILE(c.path));
+  if (!changes.length || plan.kind === 'runner') return null;
+  const target = plan.target || plan.pkg?.target;
+  const ownerEdits = (plan.pins || []).filter((p) => WORKFLOW_FILE(p.path)).map((p) => ({ path: p.path, line: p.line, from: p.from, to: target }));
+  for (const c of plan.changes) if (WORKFLOW_FILE(c.path) && !ownerEdits.some((o) => o.path === c.path)) for (const line of c.lines || []) ownerEdits.push({ path: c.path, line, from: null, to: target });
+  return { ...plan, changes, pins: (plan.pins || []).filter((p) => !WORKFLOW_FILE(p.path)), code: (plan.code || []).filter((c) => !WORKFLOW_FILE(c.path)), ownerEdits };
+}
+
+function ownerEditLines(plan) {
+  const eds = plan.ownerEdits || [];
+  if (!eds.length) return [];
+  const out = ['', `## Before you merge: ${plural(eds.length, 'line')} in your workflow files`, 'GitHub lets an App change files under `.github/workflows/` only with the Workflows permission, which Scriptsold does not ask for. Change these on this branch yourself:'];
+  for (const e of eds) out.push(`- \`${e.path}\` line ${e.line}: ${e.from ? `${e.from} to ${e.to}` : `set the version to ${e.to}`}`);
+  return out;
+}
+
 export function upgradePrText(plan, { todayIso, site = 'https://scriptsold.com' } = {}) {
   const est = planEstimate(plan, todayIso);
   const out = [];
@@ -352,6 +375,7 @@ export function upgradePrText(plan, { todayIso, site = 'https://scriptsold.com' 
     if (rw.length) { out.push('', `Code that stops working on ${N} ${plan.target}, rewritten to the form that does the same:`); for (const c of rw) out.push(`- \`${c.path}\` line ${c.line}: ${c.what}`); }
     if (todo.length) { out.push('', `## Before you merge: ${plural(todo.length, 'line')} only you can change`); for (const c of todo) out.push(`- \`${c.path}\` line ${c.line}: ${c.what}. A \`TODO(scriptsold)\` comment above it says what to do.`); }
     for (const n of plan.notes) out.push(`- ${n}`);
+    out.push(...ownerEditLines(plan));
     out.push('', '## Breaking changes between the two release lines');
     if (plan.breaking.length) for (const b of plan.breaking) out.push(`- ${b.what} (${N} ${b.since}${b.notes ? `: ${b.notes}` : ''})`);
     else out.push('- None on our list.');
@@ -372,6 +396,7 @@ export function upgradePrText(plan, { todayIso, site = 'https://scriptsold.com' 
     out.push(`${p.target} is the lowest release of its newest major line that is not deprecated and has no known vulnerability on OSV.dev (checked ${todayIso}).`);
     out.push('', '## What this pull request changes');
     for (const c of plan.changes) out.push(`- \`${c.path}\` line ${c.lines.join(', ')}: ${p.version} to ${p.target}`);
+    out.push(...ownerEditLines(plan));
     out.push('', '## Breaking changes');
     out.push(p.notes ? `The package's own release notes list them, one major version at a time: ${p.notes}` : 'The package names no release notes page: read its repository before merging.');
   }

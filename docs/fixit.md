@@ -36,6 +36,11 @@ Then, on a push to the default branch:
 - One open Scriptsold pull request per repository at a time. When the owner closes it without merging, the branch is
   deleted and that API is never proposed again in that repository (also when only GitHub remembers the closed PR).
 
+Workflow files (row 6056): GitHub lets an App write under `.github/workflows/` only with the Workflows permission, which
+Scriptsold does not ask for. Fix-it leaves those lines out of its commits and lists them in the pull request under
+"Before you merge" for the owner to change on the branch; a plan that only touches workflow files (retired runner images)
+opens no pull request.
+
 The pull request says: what died and when (status, date, vendor notice link and when it was read), what changed (file,
 line, parameters), values only the owner can fill (TODOs), fields the replacement cannot fill, how to test it, and the
 effort estimate (row 5950 rules).
