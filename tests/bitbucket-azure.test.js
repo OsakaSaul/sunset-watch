@@ -125,7 +125,8 @@ function azureWin(calls, { visibility = 'public', redirect = false, slowOnce = f
       if (u.startsWith(`${AZ}/commits?`)) return Response.json({ value: [{ commitId: SHA, committer: { date: '2026-12-01T00:00:00Z' } }] });
       if (u.startsWith(`${AZ}/items?scopePath=`)) return Response.json({ value: [{ gitObjectType: 'tree', path: '/' }, ...Object.keys(FILES).map((p) => ({ gitObjectType: 'blob', path: `/${p}` }))] });
       const m = /\/items\?path=([^&]+)&versionDescriptor\.version=c+&/.exec(u);
-      if (m) return new Response(FILES[decodeURIComponent(m[1]).slice(1)]);
+      // Azure DevOps answers a file's metadata as JSON unless the content is asked for
+      if (m) return new Response(init.headers.accept === 'application/octet-stream' && u.includes('%24format=octetStream') ? FILES[decodeURIComponent(m[1]).slice(1)] : '{"objectId":"x"}');
       return new Response('', { status: 404 });
     },
   };

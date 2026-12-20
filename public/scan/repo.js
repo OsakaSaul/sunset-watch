@@ -265,17 +265,18 @@ async function readGitLab(win, target, onStatus) {
 export const AZURE_CODE_FILES = 350;
 const AZ_API = '7.1';
 const azBase = (t) => `https://dev.azure.com/${E(t.org)}/${E(t.project)}/_apis/git/repositories/${E(t.repo)}`;
-async function azFetch(win, url, retried = false) {
+// accept: a file's content needs "application/octet-stream"; with "application/json" Azure DevOps answers its metadata
+async function azFetch(win, url, retried = false, accept = 'application/json') {
   let res;
   try {
-    res = await win.fetch(url, { headers: { accept: 'application/json' }, credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'manual' });
+    res = await win.fetch(url, { headers: { accept }, credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'manual' });
   } catch {
     throw new Error('Azure DevOps could not be reached. Check your connection and try again.');
   }
   if (res.status === 429 && !retried) {
     const wait = Math.min(20, Math.max(1, Number(res.headers.get('retry-after')) || 10));
     await sleep(win, wait * 1000);
-    return azFetch(win, url, true);
+    return azFetch(win, url, true, accept);
   }
   return res;
 }
@@ -288,7 +289,7 @@ async function az(win, url) {
 }
 async function azRaw(win, t, sha, path) {
   try {
-    const res = await azFetch(win, `${azBase(t)}/items?path=${E(`/${path}`)}&versionDescriptor.version=${sha}&versionDescriptor.versionType=commit&api-version=${AZ_API}`);
+    const res = await azFetch(win, `${azBase(t)}/items?path=${E(`/${path}`)}&versionDescriptor.version=${sha}&versionDescriptor.versionType=commit&%24format=octetStream&api-version=${AZ_API}`, false, 'application/octet-stream');
     return res.ok ? await res.text() : null;
   } catch {
     return null;
