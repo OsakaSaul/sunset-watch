@@ -101,3 +101,132 @@ export function riseOf(prev, next) {
   const fresh = next.signals.filter((s) => !seen.has(sigKey(s)));
   return { from: prev.warning_signs, to: next.warning_signs, signals: (fresh.length ? fresh : next.signals).slice(0, 4) };
 }
+
+// ── Row 6047: Vendor health. One line per vendor on the project page, the shared page, the PDF and the Fleet report, and
+// the MCP tool vendor_health. Read from the stored lookup (nothing is looked up to show it), with three plain tiers:
+// healthy = no sign; watch = one sign (healthy companies show these too); at risk = two or more at once. The signs are the
+// counted checks of the lookup plus one of our own: the vendor's domain registration ending within DOMAIN_EXPIRY_DAYS.
+// The FoxAPIs check found that these signs did not tell closed companies from live ones in its November 2026 test, so
+// "at risk" is never written as a prediction: every line and email says these are signals, not an announcement.
+export const DOMAIN_EXPIRY_DAYS = 30;
+export const TIERS = {
+  healthy: { label: 'Healthy', tip: 'No warning sign in public filings and company signals at the last check.' },
+  watch: { label: 'Watch', tip: 'One warning sign. Worth knowing, and often nothing: healthy companies show these too.' },
+  at_risk: { label: 'At risk', tip: 'Two or more warning signs at once. These are signals, not an announcement: nothing here says the vendor is closing.' },
+  unknown: { label: 'Not checked', tip: 'Not checked yet, or the company could not be identified from its domain. Vendors are checked once a week.' },
+};
+// Plain words for each kind of sign; the records themselves are linked. No source names (row 6047 copy rule).
+const SIGN_WORDS = {
+  layoff_notice: 'Layoff notice', layoff_8k: 'Layoffs reported in a company filing', layoff_notice_same_name: 'Layoff notice under a similar name',
+  funding_gap: 'No new funding filing since', executive_departure: 'Executive departure', acquisition: 'Acquisition',
+  changelog_silence: 'Changelog quiet since', domain_expiry: 'Domain registration ends',
+};
+export const signWords = (kind) => SIGN_WORDS[kind] || 'Public record';
+
+const DAY = 86400000;
+// The vendor's domain registration end, from the public registration record (free, no key). -> 'YYYY-MM-DD' or null.
+export async function domainExpiry(ctx, domain) {
+  try {
+    const r = await ctx.fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`, { headers: { accept: 'application/rdap+json', 'user-agent': 'scriptsold-projects/0.1 (+https://scriptsold.com/projects/)' }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return null;
+    const body = await r.json().catch(() => null);
+    const ev = (body?.events || []).find((e) => e.eventAction === 'expiration');
+    const d = ev && String(ev.eventDate || '').slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : null;
+  } catch { return null; }
+}
+
+const expiringSoon = (expires, today) => Boolean(expires && today && Date.parse(`${expires}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`) <= DOMAIN_EXPIRY_DAYS * DAY && expires >= today);
+
+// The tier of a stored vendor_risk row (or null). today: 'YYYY-MM-DD'.
+export function tierOf(row, today) {
+  if (!row || row.warning_signs == null) return 'unknown';
+  const n = row.warning_signs + (expiringSoon(row.domain_expires, today) ? 1 : 0);
+  return n === 0 ? 'healthy' : n === 1 ? 'watch' : 'at_risk';
+}
+
+// The graveyard's named replacement for a vendor: an API of this vendor on our list (ended first, then ending) that has a
+// replacement on record. registry: the dead-API list; options: { apis: { <id>: [{ name, url }] } }. -> { name, url, for } or null
+export function replacementFor(domain, registry, options) {
+  const order = { ended: 0, scheduled: 1, moved: 2 };
+  const apis = (registry?.apis || []).filter((a) => (a.hosts || []).some((h) => baseDomain(h) === domain)).sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3) || String(a.id).localeCompare(String(b.id)));
+  for (const a of apis) {
+    const o = options?.apis?.[a.id]?.[0];
+    if (o && o.name && /^https:\/\//.test(o.url || '')) return { name: String(o.name), url: String(o.url), for: String(a.name) };
+  }
+  return null;
+}
+
+// One vendor's health, as every surface shows it. vendor: { domain, name, via }; row: its vendor_risk row or null.
+export function healthOf(vendor, row, { today, replacement = null } = {}) {
+  const tier = tierOf(row, today);
+  const signals = row && row.warning_signs != null ? JSON.parse(row.signals_json || '[]').map((s) => ({ kind: s.kind, label: signWords(s.kind), date: s.date || '', url: /^https?:\/\//.test(s.url || '') ? s.url : '' })) : [];
+  if (row && tier !== 'unknown' && expiringSoon(row.domain_expires, today)) signals.push({ kind: 'domain_expiry', label: signWords('domain_expiry'), date: row.domain_expires, url: `https://rdap.org/domain/${vendor.domain}` });
+  signals.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const n = tier === 'unknown' ? 0 : (row.warning_signs || 0) + (signals.some((s) => s.kind === 'domain_expiry') ? 1 : 0);
+  const head = `${vendor.name} (${vendor.domain})`;
+  const signText = signals.slice(0, 4).map((s) => `${s.label}${s.date ? ` ${s.date}` : ''}`).join('; ');
+  const line = tier === 'unknown' ? `${head}: not checked yet.`
+    : tier === 'healthy' ? `${head}: healthy, no warning sign at the last check.`
+      : `${head}: ${TIERS[tier].label.toLowerCase()}, ${n} warning sign${n === 1 ? '' : 's'}${signText ? ` (${signText})` : ''}. Signals, not an announcement.`;
+  return {
+    domain: vendor.domain, name: vendor.name, via: vendor.via || null, tier, label: TIERS[tier].label, tip: TIERS[tier].tip,
+    signs: tier === 'unknown' ? null : n, checks_run: row?.checks_run ?? null, checked_on: row?.checked_at ? String(row.checked_at).slice(0, 10) : null,
+    signals: signals.slice(0, 8), replacement: tier === 'healthy' || tier === 'unknown' ? null : replacement, line: replacement && tier !== 'healthy' && tier !== 'unknown' ? `${line} Named replacement: ${replacement.name}.` : line,
+  };
+}
+
+// The stored rows for a set of domains. -> Map domain -> row
+export async function vendorRows(ctx, domains) {
+  const list = [...new Set(domains)].filter(Boolean);
+  if (!list.length) return new Map();
+  const out = new Map();
+  for (let i = 0; i < list.length; i += 90) {
+    const part = list.slice(i, i + 90);
+    for (const r of (await ctx.db.prepare(`SELECT * FROM vendor_risk WHERE domain IN (${part.map(() => '?').join(',')})`).bind(...part).all()).results) out.set(r.domain, r);
+  }
+  return out;
+}
+
+// The replacement options the graveyard publishes (public/scan/replacements.json), read once per Worker instance; none in tests.
+let optionsCache = null;
+export async function replacementOptions(ctx) {
+  if (optionsCache) return optionsCache;
+  try {
+    const r = await ctx.env?.ASSETS?.fetch(new Request('https://assets.local/scan/replacements.json'));
+    if (r && r.ok) optionsCache = await r.json();
+  } catch { /* none */ }
+  return optionsCache || { apis: {} };
+}
+
+// Vendor health for many projects at once. projects: rows with result_json. -> { [projectId]: [health, ...] }
+export async function vendorHealthFor(ctx, projects, today) {
+  const lim = vendorRiskLimits(ctx.env);
+  const per = new Map();
+  for (const p of projects) {
+    let r = null;
+    try { r = p.result_json ? JSON.parse(p.result_json) : null; } catch { r = null; }
+    per.set(p.id, r ? vendorsOfResult(r, lim.perProject, ctx.registry) : []);
+  }
+  const rows = await vendorRows(ctx, [...per.values()].flat().map((v) => v.domain));
+  const options = await replacementOptions(ctx);
+  const out = {};
+  for (const [id, vs] of per) out[id] = vs.map((v) => healthOf(v, rows.get(v.domain) || null, { today, replacement: replacementFor(v.domain, ctx.registry, options) }));
+  return out;
+}
+
+// Row 6047: the Fleet report's Vendor health: each vendor once, with the projects that use it, the most at risk first.
+// vh: vendorHealthFor's answer; projects: rows with id and name. -> [{ ...health, projects: [name] }]
+const TIER_ORDER = { at_risk: 0, watch: 1, unknown: 2, healthy: 3 };
+export function fleetVendors(vh, projects) {
+  const names = new Map(projects.map((p) => [p.id, p.name]));
+  const by = new Map();
+  for (const [id, list] of Object.entries(vh || {})) {
+    for (const h of list) {
+      const e = by.get(h.domain) || { ...h, via: null, projects: [] };
+      if (names.has(Number(id)) || names.has(id)) e.projects.push(names.get(Number(id)) ?? names.get(id));
+      by.set(h.domain, e);
+    }
+  }
+  return [...by.values()].sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier] || b.projects.length - a.projects.length || a.domain.localeCompare(b.domain));
+}

@@ -71,7 +71,7 @@ export function projectCycloneDx(p, result, { uuid = crypto.randomUUID() } = {})
   };
 }
 
-export function projectPdf(p, result, brand = null) {
+export function projectPdf(p, result, brand = null, vendors = null) {
   const est = withEstimates(result?.items || [], result?.checked_at);
   const items = est.items;
   const c = counts(items);
@@ -94,6 +94,16 @@ export function projectPdf(p, result, brand = null) {
   if (fine.length) {
     blocks.push({ text: `Also checked (${fine.length})`, size: 13, bold: true, gap: 4 });
     blocks.push({ text: fine.map((i) => `${i.name}${i.version ? ` ${i.version}` : ''}${i.status === 'unknown' ? ' (not checked)' : ''}`).join(', '), size: 9 });
+  }
+  // Row 6047: Vendor health, one block per vendor.
+  if (vendors && vendors.length) {
+    blocks.push({ text: 'Vendor health', size: 13, bold: true, gap: 4 });
+    for (const v of vendors) {
+      blocks.push({ text: `${v.label}: ${v.name} (${v.domain})${v.via ? `, ${String(v.via).replace(/^package /, 'package ')}` : ''}`, size: 10, bold: true, gap: 1 });
+      const detail = [v.signals.map((s) => `${s.label}${s.date ? ` ${s.date}` : ''}${s.url ? ` (${s.url})` : ''}`).join('; '), v.replacement ? `Named replacement: ${v.replacement.name}${v.replacement.url ? ` (${v.replacement.url})` : ''}.` : '', v.tier === 'healthy' ? 'No warning sign at the last check.' : v.tier === 'unknown' ? 'Not checked yet.' : ''].filter(Boolean).join(' ');
+      if (detail) blocks.push({ text: detail, size: 9, gap: 5 });
+    }
+    blocks.push({ text: 'From public filings and company signals, checked once a week. Signals, not an announcement: nothing here says a vendor is closing.', size: 8, gap: 6 });
   }
   if (est.total) blocks.push({ text: 'Estimates are rules and counts, never guessed: the band comes from the replacement on record (or the version distance), one or two bands more for many call lines or files, one more for fields with no equivalent. Breaking changes say unknown where we hold no changelog.', size: 8, gap: 4 });
   blocks.push({ text: 'Statuses come from vendor notices, package registries, endoflife.date and OSV.dev, as linked. Scriptsold, hello@scriptsold.com.', size: 8, gap: 0 });

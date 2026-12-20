@@ -21,10 +21,13 @@ import { lookupPackage, runtimeStatus, behindMajor, get } from './scan-check.js'
 import { vulnsFor, isExactVersion } from './scan-vulns.js';
 import { subscribe } from './links.js';
 import { createLimiter } from '../lib/limits.js';
+import { healthOf, replacementFor, vendorRiskLimits, VENDOR_PACKAGES } from '../lib/vendor-risk.js';
+import { lookupAndStore } from '../jobs/vendor-risk.js';
+import { isoDate, minusHours } from '../lib/time.js';
 import { checkProject } from '../lib/project-check.js';
 import { parseRepoTarget, repoWebUrl, scanPageUrl } from '../lib/repo-host.js';
 
-export const MCP_VERSION = '0.3.0';   // row 6032: scan_repository; row 6041: upgrade estimates in its answer; row 6042: scan_sbom
+export const MCP_VERSION = '0.4.0';   // row 6032: scan_repository; row 6041: upgrade estimates in its answer; row 6042: scan_sbom; row 6047: vendor_health
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const MAX_BODY = 200_000;
 const MAX_CODE = 100_000;
@@ -135,6 +138,18 @@ const tools = [
         file_name: { type: 'string', description: 'Optional: its file name, for example bom.cdx.json', maxLength: 200 },
       },
       required: ['text'],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  },
+  {
+    name: 'vendor_health',
+    title: 'Is this API vendor healthy?',
+    description:
+      'Early warning on the company behind an API or SDK, before any official notice. Send the vendor\'s domain (stripe.com, or any address on it). Answers healthy (no warning sign), watch (one sign; healthy companies show these too) or at risk (two or more at once), with each sign dated and linked to its public record: layoff notices, funding gone quiet, executive departures, an acquisition, a changelog gone silent, the domain registration about to end. Adds the named replacement when the Scriptsold graveyard has one. From public filings and company signals; each vendor is looked up at most once a week and answered from that result in between. These are signals, not an announcement: the answer never says a vendor is closing.',
+    inputSchema: {
+      type: 'object',
+      properties: { domain: { type: 'string', description: 'The vendor\'s domain, for example stripe.com (a URL or a subdomain is cut to the domain)', maxLength: 300 } },
+      required: ['domain'],
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
   },
@@ -457,7 +472,57 @@ async function scanSbom(ctx, args) {
   return text({ sbom: { format, components }, ...r.structuredContent });
 }
 
-const HANDLERS = { api_status: apiStatus, get_replacement: getReplacement, rewrite_call: rewriteCall, scan_dependencies: scanDependencies, watch, scan_repository: scanRepository, scan_sbom: scanSbom };
+// Row 6047: vendor_health. Answered from the stored weekly lookup when it is fresh; otherwise one new lookup on our own
+// internal FoxAPIs account, inside its own daily cap (VENDOR_HEALTH_MCP_DAILY_MAX, default 20) and 5 an hour per network.
+export const vendorLookupLimiter = createLimiter({ max: 5, windowMs: 3600 * 1000 });
+export function cleanVendorDomain(input) {
+  let d = String(input || '').trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, '').split(/[/?#:\s]/)[0].replace(/^www\./, '').replace(/\.$/, '');
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) return null;
+  const parts = d.split('.');
+  // cut a subdomain off (api.stripe.com -> stripe.com), keeping two labels, or three under a short country suffix (co.uk)
+  const keep = parts.length > 2 && parts[parts.length - 2].length <= 3 && parts[parts.length - 1].length === 2 ? 3 : 2;
+  d = parts.slice(-keep).join('.');
+  return d;
+}
+async function vendorHealth(ctx, args, request) {
+  const domain = cleanVendorDomain(args.domain);
+  if (!domain) return toolError('Send the vendor\'s domain in domain, for example stripe.com.');
+  const lim = vendorRiskLimits(ctx.env);
+  const { watchReg, options } = await data(ctx);
+  const known = [...Object.values(VENDOR_PACKAGES.npm), ...Object.values(VENDOR_PACKAGES.pypi)].find((v) => v.domain === domain);
+  const api = (watchReg.apis || []).find((a) => (a.hosts || []).some((h) => cleanVendorDomain(h) === domain));
+  const vendor = { domain, name: known?.name || api?.name || domain };
+  let row = await ctx.db.prepare('SELECT * FROM vendor_risk WHERE domain = ?').bind(domain).first();
+  const fresh = row && row.checked_at >= minusHours(ctx, lim.days * 24);
+  let note = null;
+  if (!fresh) {
+    const ip = request?.headers?.get('cf-connecting-ip') || 'unknown';
+    const cap = Math.max(0, Math.floor(Number(ctx.env.VENDOR_HEALTH_MCP_DAILY_MAX)) || 20);
+    const used = Number(await ctx.db.prepare("SELECT count(*) AS n FROM vendor_risk_calls WHERE source = 'mcp' AND created_at > ?").bind(minusHours(ctx, 24)).first('n')) || 0;
+    if (!ctx.env.FOXAPIS_INTERNAL_KEY) note = 'This vendor has not been looked up yet, and new lookups are not available right now.';
+    else if (used >= cap) note = 'This vendor has not been looked up this week, and today\'s budget of new lookups is spent. Try again tomorrow.';
+    else if (!(ctx.vendorLookupLimiter || vendorLookupLimiter).hit(ip, ctx.now())) note = 'Five new vendor lookups an hour from one network. Vendors already looked up this week still answer.';
+    else row = (await lookupAndStore(ctx, vendor, 'mcp')).row;
+  }
+  if (row && row.error && row.warning_signs == null) note = note || (row.error === 'company not identified' ? 'The company could not be identified from this domain alone.' : 'The lookup could not be finished just now.');
+  const h = healthOf(vendor, row && row.warning_signs != null ? row : null, { today: isoDate(ctx), replacement: replacementFor(domain, watchReg, options) });
+  return text({
+    domain,
+    vendor: vendor.name,
+    tier: h.tier,
+    label: h.label,
+    meaning: h.tip,
+    warning_signs: h.signs,
+    checks_run: h.checks_run,
+    checked_on: h.checked_on,
+    signals: h.signals.map((s) => ({ sign: s.label, date: s.date || null, record: s.url || null })),
+    named_replacement: h.replacement ? { name: h.replacement.name, url: h.replacement.url, for_api: h.replacement.for } : null,
+    line: h.line,
+    note: note || 'Signals, not an announcement: nothing here says the vendor is closing. From public filings and company signals; each vendor is looked up at most once a week.',
+  });
+}
+
+const HANDLERS = { api_status: apiStatus, get_replacement: getReplacement, rewrite_call: rewriteCall, scan_dependencies: scanDependencies, watch, scan_repository: scanRepository, scan_sbom: scanSbom, vendor_health: vendorHealth };
 
 // ── JSON-RPC ────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
@@ -538,5 +603,5 @@ export const mcp = makeMcpServer({
   limiter: mcpLimiter,
   docs: 'https://scriptsold.com/scan/',
   serverInfo: { name: 'scriptsold', title: 'Scriptsold: dead API checks', version: MCP_VERSION },
-  instructions: 'Check whether a third-party API, endpoint or SDK has been shut down or is retiring (api_status), get what replaces it (get_replacement), rewrite the old call (rewrite_call), check a dependency file for end-of-life runtimes and deprecated packages (scan_dependencies), scan a whole public GitHub repository or GitLab project (scan_repository), and check a CycloneDX or SPDX SBOM (scan_sbom). Free, no key.',
+  instructions: 'Check whether a third-party API, endpoint or SDK has been shut down or is retiring (api_status), get what replaces it (get_replacement), rewrite the old call (rewrite_call), check a dependency file for end-of-life runtimes and deprecated packages (scan_dependencies), scan a whole public GitHub repository or GitLab project (scan_repository), check a CycloneDX or SPDX SBOM (scan_sbom), and get an early warning on the company behind an API (vendor_health). Free, no key.',
 });

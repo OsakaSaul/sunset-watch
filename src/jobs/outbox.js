@@ -7,7 +7,8 @@ import { nowIso } from '../lib/time.js';
 
 // Row 5919: 'project' (the weekly-at-most project digest) goes with the alerts, after them.
 // Row 6006: 'webhook_paused' (a webhook stopped after 5 failures in a row) goes with the alerts.
-const GROUPS = [['confirm', 'signin'], ['maintainer'], ['alert', 'webhook_paused'], ['project']];
+// Row 6047: 'vendor_at_risk' (a vendor a watched project uses moved into at risk) goes with the alerts.
+const GROUPS = [['confirm', 'signin'], ['maintainer'], ['alert', 'webhook_paused', 'vendor_at_risk'], ['project']];
 
 export async function drainOutbox(ctx) {
   const limit = Math.min(10, Math.max(1, Math.floor(Number(ctx.env.DRAIN_BATCH)) || 4));

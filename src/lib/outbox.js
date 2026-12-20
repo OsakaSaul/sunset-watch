@@ -6,7 +6,7 @@ import { alertEmail, stopUrlFor, unsubUrlFor } from '../emails/alert.js';
 import { confirmEmail } from '../emails/confirm.js';
 import { maintainerEmail } from '../emails/maintainer.js';
 import { signinEmail, signinLink } from '../emails/signin.js';
-import { projectDigestEmail, projectsConfirmEmail, projectsSigninEmail } from '../emails/project.js';
+import { projectDigestEmail, projectsConfirmEmail, projectsSigninEmail, vendorAtRiskEmail } from '../emails/project.js';
 import { webhookPausedEmail } from '../emails/webhook.js';
 import { alertWebhook } from './webhook.js';
 import { BLOCKS_EVERYTHING, suppressionKey } from './email-address.js';
@@ -17,7 +17,7 @@ import { isoDate, minusHours, nowIso, plusMinutes } from './time.js';
 export const ALERT_RESERVE = 30; // the last 30 sends of a day are kept for confirmation, sign-in and maintainer mail
 export const MAX_ATTEMPTS = 5;
 export const BACKOFF_MINUTES = [5, 30, 180, 1440];
-export const KINDS = ['confirm', 'signin', 'alert', 'maintainer', 'project', 'webhook_paused'];
+export const KINDS = ['confirm', 'signin', 'alert', 'maintainer', 'project', 'webhook_paused', 'vendor_at_risk'];
 // Row 5919: links in an email may point back to these origins (the Projects page); anything else gets PUBLIC_ORIGIN.
 export const LINK_ORIGINS = ['https://scriptsold.com'];
 
@@ -34,7 +34,7 @@ export async function acceptedInLast24h(ctx) {
 export async function remainingBudget(ctx, kind) {
   // the cron drain counts once at the start of a tick and keeps ctx.sentToday up to date, to save a query per email
   const used = ctx.sentToday !== undefined ? ctx.sentToday : await acceptedInLast24h(ctx);
-  const limit = kind === 'alert' || kind === 'project' ? dailyCap(ctx.env) - ALERT_RESERVE : dailyCap(ctx.env);
+  const limit = kind === 'alert' || kind === 'project' || kind === 'vendor_at_risk' ? dailyCap(ctx.env) - ALERT_RESERVE : dailyCap(ctx.env);
   return Math.max(0, limit - used);
 }
 
@@ -89,6 +89,10 @@ export async function renderRow(ctx, row) {
     return { ...projectsSigninEmail({ origin: linkOrigin, footerOrigin: origin, signinUrl: `${linkOrigin}/projects/${p.next === 'fleet' ? '?open=fleet' : ''}#signin=${token}`, discardUrl: `${origin}/u/${unsubToken}/discard` }), headers: {} };
   }
   if (row.kind === 'webhook_paused') return { ...webhookPausedEmail({ origin, host: p.host, failures: p.failures, error: p.error, unsubUrl }), headers: {} };
+  if (row.kind === 'vendor_at_risk') {
+    const mail = vendorAtRiskEmail({ origin: 'https://scriptsold.com', footerOrigin: origin, vendor: { name: p.name, domain: p.domain }, projects: p.projects || [], signals: p.signals || [], replacement: p.replacement || null, unsubUrl });
+    return { ...mail, headers: { 'List-Unsubscribe': `<${unsubUrl}>, <mailto:hello@scriptsold.com?subject=unsubscribe>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
+  }
   if (row.kind === 'project') {
     const ids = p.changeIds || [];
     const rows = ids.length ? (await ctx.db.prepare(`SELECT * FROM project_changes WHERE id IN (${placeholders(ids.length)}) ORDER BY id`).bind(...ids).all()).results : [];

@@ -87,6 +87,23 @@ function render(report) {
     }
     body.append(ul);
   }
+  // Row 6047: Vendor health across the fleet, the most at risk first.
+  if (report.vendors && report.vendors.length) {
+    body.append(el('h3', { title: 'The companies behind the APIs and SDKs your projects call, checked once a week in public filings and company signals' }, 'Vendor health'));
+    const ul = el('ul', { class: 'vendor-list' });
+    const cls = { healthy: 'ok', watch: 'behind', at_risk: 'scheduled', unknown: 'unknown' };
+    for (const v of report.vendors) {
+      const li = el('li');
+      li.append(el('span', { class: `st st-${cls[v.tier] || 'unknown'}`, title: v.tip }, v.label), document.createTextNode(' '), el('strong', {}, v.name), document.createTextNode(` (${v.domain}), used by ${v.projects.join(', ')}`));
+      (v.signals || []).slice(0, 4).forEach((s, k) => {
+        li.append(document.createTextNode(`${k ? '; ' : ': '}${s.label}${s.date ? ` ${s.date}` : ''} `));
+        if (s.url) li.append(el('a', { href: s.url, target: '_blank', rel: 'noopener nofollow', title: 'The public record behind this sign, in a new tab' }, 'Record'));
+      });
+      if (v.replacement) { li.append(document.createTextNode('. Named replacement: ')); li.append(el('a', { href: v.replacement.url, target: '_blank', rel: 'noopener nofollow', title: `A replacement on record${v.replacement.for ? ` for ${v.replacement.for}` : ''}` }, v.replacement.name)); }
+      ul.append(li);
+    }
+    body.append(ul, el('p', { class: 'muted small' }, 'Signals, not an announcement: nothing here says a vendor is closing.'));
+  }
 }
 
 function showBrand(b) {

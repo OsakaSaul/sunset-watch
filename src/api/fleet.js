@@ -15,6 +15,7 @@ import { esc } from '../emails/common.js';
 import { textPdf, jpegInfo } from '../lib/pdf.js';
 import { fleetReport, CATEGORIES, hoursRange } from '../lib/fleet.js';
 import { FORMULA } from '../../public/scan/score.js';
+import { fleetVendors, vendorHealthFor } from '../lib/vendor-risk.js';
 
 export const LOGO_MAX = 200 * 1024;
 export const DEFAULT_ACCENT = '#0969da';
@@ -60,8 +61,16 @@ async function owner(ctx, request, { write = false } = {}) {
 const projectsOf = async (ctx, subId) => (await ctx.db.prepare('SELECT * FROM projects WHERE subscriber_id = ? ORDER BY id').bind(subId).all()).results;
 
 export async function fleetFor(ctx, subId) {
-  return fleetReport(await projectsOf(ctx, subId), today(ctx));
+  const projects = await projectsOf(ctx, subId);
+  const report = fleetReport(projects, today(ctx));
+  // Row 6047: Vendor health across the fleet (from the stored weekly lookups; nothing is looked up here).
+  report.vendors = fleetVendors(await vendorHealthFor(ctx, projects, today(ctx)), projects);
+  return report;
 }
+
+const VH_CLASS = { healthy: 'ok', watch: 'behind', at_risk: 'scheduled', unknown: 'unknown' };
+const VH_NOTE = 'From public filings and company signals, checked once a week. Signals, not an announcement: nothing here says a vendor is closing.';
+const vendorDetail = (v) => [v.signals.map((s) => `${s.label}${s.date ? ` ${s.date}` : ''}`).join('; '), v.replacement ? `Named replacement: ${v.replacement.name}.` : ''].filter(Boolean).join('. ');
 
 // ── the PDF ────────────────────────────────────────────────────────────────────────────────────────────────────────
 export function fleetPdf(report, brand, { sample = false } = {}) {
@@ -97,6 +106,15 @@ export function fleetPdf(report, brand, { sample = false } = {}) {
   h('Dates in the next 12 months');
   if (!report.timeline.length) blocks.push({ text: 'No shutdown or end-of-life date falls in the next 12 months.', size: 10 });
   for (const t of report.timeline) blocks.push({ text: `${t.date}  ${t.what} (${t.project}): ${STATUS_WORDS[t.status] || t.status}.${t.fix ? ` Fix: ${t.fix}.` : ''}${t.url ? ` Source: ${t.url}` : ''}`, size: 9, gap: 3 });
+  if (report.vendors && report.vendors.length) {
+    h('Vendor health');
+    for (const v of report.vendors) {
+      blocks.push({ text: `${v.label}: ${v.name} (${v.domain}), used by ${v.projects.join(', ')}`, size: 10, bold: true, gap: 1 });
+      const d = [vendorDetail(v), ...v.signals.filter((s) => s.url).slice(0, 4).map((s) => `Record: ${s.url}`)].filter(Boolean).join(' ');
+      if (d) blocks.push({ text: d, size: 9, gap: 4 });
+    }
+    blocks.push({ text: VH_NOTE, size: 8, gap: 8 });
+  }
   blocks.push({ text: FORMULA, size: 7, gap: 4 });
   blocks.push({ text: 'Every finding links to its dated source. Vulnerabilities from OSV.dev; exploited ones from the CISA list.', size: 7, gap: 0 });
   return textPdf({ title, blocks, brand: brand || { company: '', accent: DEFAULT_ACCENT, logo: null }, cover });
@@ -127,6 +145,7 @@ ${base ? `<p class="actions"><a class="btn-quiet" href="${base}/export.pdf" down
 ${top}
 <h2>Dates in the next 12 months</h2>
 ${tl}
+${report.vendors && report.vendors.length ? `<h2 title="The companies behind the APIs and SDKs your projects call, checked once a week">Vendor health</h2><ul class="vendor-list">${report.vendors.map((v) => `<li><span class="st st-${VH_CLASS[v.tier] || 'unknown'}" title="${esc(v.tip)}">${esc(v.label)}</span> <strong>${esc(v.name)}</strong> (${esc(v.domain)}), used by ${esc(v.projects.join(', '))}${v.signals.length ? `: ${v.signals.slice(0, 4).map((s) => `${esc(s.label)}${s.date ? ` ${esc(s.date)}` : ''}${s.url ? ` <a href="${esc(s.url)}" rel="noopener nofollow" target="_blank" title="The public record behind this sign, in a new tab">Record</a>` : ''}`).join('; ')}` : ''}${v.replacement ? `. Named replacement: <a href="${esc(v.replacement.url)}" rel="noopener nofollow" target="_blank">${esc(v.replacement.name)}</a>` : ''}</li>`).join('')}</ul><p class="muted small">${esc(VH_NOTE)}</p>` : ''}
 <footer class="fleet-foot"><p class="muted small">${company ? `${esc(company)}. ` : ''}<a href="https://scriptsold.com" title="Scriptsold, in a new tab" target="_blank" rel="noopener">Made with Scriptsold</a>. Vulnerabilities from OSV.dev; exploited ones from the CISA list. Every finding links to its dated source.</p></footer>
 </main></body></html>`;
   return htmlResponse(body, 200, { 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' });

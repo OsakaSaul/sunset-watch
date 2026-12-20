@@ -102,6 +102,37 @@ function runtimeSection(p) {
 }
 
 // Row 6042: the risk score (100 = nothing to fix) and the findings still open, the same numbers as the Scan page.
+// Row 6047: Vendor health: one line per vendor behind the APIs and SDKs the project calls (healthy / watch / at risk),
+// the dated signs with a link to each record, and the graveyard's named replacement when it has one.
+const VH_CLASS = { healthy: 'ok', watch: 'behind', at_risk: 'scheduled', unknown: 'unknown' };
+function vendorSection(p) {
+  const sec = el('section', { class: 'vendor-health', 'aria-label': `Vendor health for ${p.name}` });
+  sec.append(el('h4', { title: 'The companies behind the APIs and SDKs this project calls, checked once a week in public filings and company signals' }, 'Vendor health'));
+  const ul = el('ul', { class: 'vendor-list' });
+  for (const v of p.vendors) {
+    const li = el('li');
+    li.append(el('span', { class: `st st-${VH_CLASS[v.tier] || 'unknown'}`, title: v.tip }, v.label), document.createTextNode(' '), el('strong', {}, v.name), document.createTextNode(` (${v.domain}${v.via ? `, ${String(v.via).replace(/^package /, 'package ')}` : ''})`));
+    const sig = v.signals || [];
+    if (sig.length) {
+      li.append(document.createTextNode(': '));
+      sig.slice(0, 4).forEach((s, k) => {
+        if (k) li.append(document.createTextNode('; '));
+        li.append(document.createTextNode(`${s.label}${s.date ? ` ${s.date}` : ''}`));
+        if (s.url) { li.append(document.createTextNode(' ')); li.append(el('a', { href: s.url, rel: 'noopener nofollow', target: '_blank', title: 'Open the public record behind this sign' }, 'Record')); }
+      });
+    } else if (v.tier === 'healthy') li.append(document.createTextNode(': no warning sign at the last check'));
+    else if (v.tier === 'unknown') li.append(document.createTextNode(': not checked yet (vendors are checked once a week)'));
+    if (v.replacement) {
+      li.append(document.createTextNode('. Named replacement: '));
+      li.append(v.replacement.url ? el('a', { href: v.replacement.url, rel: 'noopener nofollow', target: '_blank', title: `A replacement on record${v.replacement.for ? ` for ${v.replacement.for}` : ''}` }, v.replacement.name) : document.createTextNode(v.replacement.name));
+    }
+    if (v.checked_on) li.append(el('span', { class: 'muted small', title: 'When this vendor was last checked' }, ` (checked ${v.checked_on})`));
+    ul.append(li);
+  }
+  sec.append(ul, el('p', { class: 'muted small' }, 'Signals, not an announcement: nothing here says a vendor is closing. You get one email if a vendor of a watched project moves into "at risk".'));
+  return sec;
+}
+
 const riskTip = 'Risk score: 100 minus points for what this check found (an API that shut down, a runtime or library past its end of life, a vulnerable or deprecated version...). 100 means nothing to fix. The same score as the Scan page.';
 const openTip = 'Findings still open: anything ended, ending, moved, deprecated or known vulnerable. Behind its latest major alone is not counted.';
 const riskText = (p) => (p.risk_score == null ? 'Not scored yet' : `Risk score ${p.risk_score}/100`);
@@ -130,6 +161,7 @@ function card(p) {
     if (p.items.length > 12) box.append(el('p', { class: 'muted small' }, `And ${p.items.length - 12} more in the PDF and CSV.`));
   } else if (p.checked_at && !p.check_error) box.append(el('p', { class: 'small' }, 'Nothing ended, ending, moved, deprecated, vulnerable or behind its latest major.'));
   for (const n of p.notes || []) box.append(el('p', { class: 'muted small' }, n));
+  if (p.vendors && p.vendors.length) box.append(vendorSection(p));
   if (p.runtime) box.append(runtimeSection(p));
 
   const tools = el('div', { class: 'tools' });

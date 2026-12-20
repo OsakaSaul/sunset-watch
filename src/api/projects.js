@@ -15,7 +15,8 @@ import { apiError, htmlResponse, json, readJson, sameOrigin } from '../lib/http.
 import { sessionSubscriber } from '../lib/session.js';
 import { createLimiter } from '../lib/limits.js';
 import { randomToken } from '../lib/crypto.js';
-import { nowIso } from '../lib/time.js';
+import { isoDate, nowIso } from '../lib/time.js';
+import { vendorHealthFor } from '../lib/vendor-risk.js';
 import { checkAddress } from './site-scan.js';
 import { counts, projectLimits, ATTENTION } from '../lib/project-check.js';
 import { recheckAndRecord } from '../jobs/projects.js';
@@ -46,7 +47,7 @@ async function signedIn(ctx, request) {
 // Row 6032: GitHub (owner/repo) or a public GitLab project (gitlab.com/<path>); src/lib/repo-host.js
 export { parseRepoTarget };
 
-export function summary(p, { full = false, fixit = false, signals } = {}) {
+export function summary(p, { full = false, fixit = false, signals, vendors } = {}) {
   const r = p.result_json ? JSON.parse(p.result_json) : null;
   const est = withEstimates(r ? r.items : [], r?.checked_at);
   const items = est.items;
@@ -75,7 +76,18 @@ export function summary(p, { full = false, fixit = false, signals } = {}) {
     estimate_rules: est.total ? RULES : undefined,
     // Row 6010: Runtime Watch, only on the owner's own page (never on a shared page).
     runtime: signals ? { has_key: Boolean(p.runtime_key_hash), signals } : undefined,
+    // Row 6047: the health of the vendors behind the APIs and SDKs it calls.
+    vendors: vendors || undefined,
   };
+}
+
+// Row 6047: Vendor health, one line per vendor (healthy / watch / at risk), the dated signs with their records, the named
+// replacement. Shared page and PDF only; the owner's page draws it from summary().vendors.
+const TIER_CLASS = { healthy: 'ok', watch: 'behind', at_risk: 'scheduled', unknown: 'unknown' };
+export function vendorHealthHtml(vendors) {
+  if (!vendors || !vendors.length) return '';
+  const li = vendors.map((v) => `<li><span class="st st-${TIER_CLASS[v.tier] || 'unknown'}" title="${esc(v.tip)}">${esc(v.label)}</span> <strong>${esc(v.name)}</strong> <span class="muted">(${esc(v.domain)}${v.via ? `, ${esc(String(v.via).replace(/^package /, 'package '))}` : ''})</span>${v.signals.length ? `: ${v.signals.slice(0, 4).map((s) => `${esc(s.label)}${s.date ? ` ${esc(s.date)}` : ''}${s.url ? ` <a href="${esc(s.url)}" rel="noopener nofollow" title="The public record behind this sign">Record</a>` : ''}`).join('; ')}` : ''}${v.replacement ? `. Named replacement: ${v.replacement.url ? `<a href="${esc(v.replacement.url)}" rel="noopener nofollow">${esc(v.replacement.name)}</a>` : esc(v.replacement.name)}` : ''}</li>`).join('');
+  return `<h2 id="vendor-health" title="The companies behind the APIs and SDKs this project calls, checked once a week">Vendor health</h2><ul class="vendor-health">${li}</ul><p class="muted small">From public filings and company signals, checked once a week. Signals, not an announcement: nothing here says a vendor is closing.</p>`;
 }
 
 const listProjects = async (ctx, subId) => (await ctx.db.prepare('SELECT * FROM projects WHERE subscriber_id = ? ORDER BY id DESC').bind(subId).all()).results;
@@ -85,7 +97,9 @@ export async function projectsMe(ctx, request) {
   if (s.response) return s.response;
   const limits = projectLimits(ctx.env);
   const sig = await signalsByProject(ctx, s.sub.id);
-  return json({ email: s.sub.email, limits: { projects: limits.maxProjects, watched: limits.freeWatched }, projects: (await listProjects(ctx, s.sub.id)).map((p) => summary(p, { fixit: fixitConfigured(ctx.env), signals: sig[p.id] || [] })) });
+  const list = await listProjects(ctx, s.sub.id);
+  const vh = await vendorHealthFor(ctx, list, isoDate(ctx));
+  return json({ email: s.sub.email, limits: { projects: limits.maxProjects, watched: limits.freeWatched }, projects: list.map((p) => summary(p, { fixit: fixitConfigured(ctx.env), signals: sig[p.id] || [], vendors: vh[p.id] || [] })) });
 }
 
 function readManifestInputs(v) {
@@ -230,13 +244,13 @@ export async function deleteProject(ctx, request, id) {
   return json({ ok: true });
 }
 
-export function exportResponse(p, format, brand = null) {
+export function exportResponse(p, format, brand = null, vendors = null) {
   const r = p.result_json ? JSON.parse(p.result_json) : { items: [], notes: [], checked_at: null };
   const base = fileBase(p);
   const common = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' };
   if (format === 'csv') return new Response(projectCsv(p, r), { headers: { ...common, 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="${base}.csv"` } });
   if (format === 'cdx.json') return new Response(JSON.stringify(projectCycloneDx(p, r), null, 2), { headers: { ...common, 'content-type': 'application/vnd.cyclonedx+json; charset=utf-8', 'content-disposition': `attachment; filename="${base}.cdx.json"` } });
-  if (format === 'pdf') return new Response(projectPdf(p, r, brand), { headers: { ...common, 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${base}.pdf"` } });
+  if (format === 'pdf') return new Response(projectPdf(p, r, brand, vendors), { headers: { ...common, 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${base}.pdf"` } });
   return apiError(404, 'There is no such export.');
 }
 
@@ -244,13 +258,13 @@ export async function exportProject(ctx, request, id, format) {
   const o = await ownProject(ctx, request, id, { write: false });
   if (o.response) return o.response;
   // Row 6043: the PDF carries the account's white-label settings when it has any.
-  return exportResponse(o.p, format, format === 'pdf' ? await brandForPdf(ctx, o.sub.id) : null);
+  return exportResponse(o.p, format, format === 'pdf' ? await brandForPdf(ctx, o.sub.id) : null, format === 'pdf' ? (await vendorHealthFor(ctx, [o.p], isoDate(ctx)))[o.p.id] : null);
 }
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const STATUS_WORDS = { ended: 'Ended', scheduled: 'Ending', moved: 'Moved', deprecated: 'Deprecated', vulnerable: 'Vulnerable', behind: 'Behind', ok: 'OK', unknown: 'Not checked' };
 
-export function renderSharePage(p, token) {
+export function renderSharePage(p, token, vendors = null) {
   const s = summary(p, { full: true });
   const rows = s.items.filter((i) => i.status !== 'ok' && i.status !== 'unknown');
   const fine = s.items.length - rows.length;
@@ -270,6 +284,7 @@ export function renderSharePage(p, token) {
 ${s.estimate_total ? `<p class="estimate-total" title="${esc(RULES)}">${esc(s.estimate_total.text)}</p>` : ''}
 <p class="actions">${exp('pdf', 'PDF')} ${exp('csv', 'CSV')} ${exp('cdx.json', 'CycloneDX SBOM')}</p>
 ${table}
+${vendorHealthHtml(vendors)}
 ${(s.notes || []).map((n) => `<p class="muted small">${esc(n)}</p>`).join('')}
 <p class="muted small">A read-only page its owner shared. Statuses come from vendor notices, package registries, endoflife.date and OSV.dev, as linked. <a href="/scan/">Scan your own code</a>.</p>
 </main></body></html>`;
@@ -280,7 +295,8 @@ export async function sharedProject(ctx, request, token, format) {
   if (!TOKEN_RE.test(token)) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
   const p = await ctx.db.prepare('SELECT * FROM projects WHERE share_token = ?').bind(token).first();
   if (!p) return htmlResponse('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not shared</title></head><body><p>This link is not shared any more, or never was.</p></body></html>', 404, { 'x-robots-tag': 'noindex' });
-  return format ? exportResponse(p, format, format === 'pdf' ? await brandForPdf(ctx, p.subscriber_id) : null) : renderSharePage(p, token);
+  const vendors = !format || format === 'pdf' ? (await vendorHealthFor(ctx, [p], isoDate(ctx)))[p.id] : null;
+  return format ? exportResponse(p, format, format === 'pdf' ? await brandForPdf(ctx, p.subscriber_id) : null, vendors) : renderSharePage(p, token, vendors);
 }
 
 // Path dispatch for /projects/api/* and /projects/share/*. -> a Response, or null when the path is not one of these.

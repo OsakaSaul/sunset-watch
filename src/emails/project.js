@@ -74,3 +74,24 @@ export function projectDigestEmail({ origin, footerOrigin, groups, unsubUrl }) {
   const { text, html } = render({ title: subject, blocks });
   return { subject, text, html };
 }
+
+// Row 6047: one email when a vendor that a watched project uses MOVES into "at risk": the dated records with their links,
+// the graveyard's named replacement when it has one, and one link to the project (each project, when several use it).
+// Never says the vendor is closing: these are signals, not an announcement.
+export function vendorAtRiskEmail({ origin, footerOrigin, vendor, projects, signals, replacement, unsubUrl }) {
+  const subject = oneLine(`Scriptsold: ${vendor.name} now shows several warning signs`).slice(0, 150);
+  const names = projects.map((p) => p.name);
+  const blocks = [
+    { h: `Vendor health: ${vendor.name} is now at risk` },
+    { p: `${vendor.name} (${vendor.domain}), which ${names.length === 1 ? `your project ${names[0]} uses` : `${names.length} of your projects use`}, now shows two or more warning signs at once in public filings and company signals.` },
+    { p: 'These are signals, not an announcement: nothing here says the vendor is closing, and healthy companies sometimes show them too. They are a reason to know where your exit is.' },
+  ];
+  const ev = (signals || []).filter((s) => s.label);
+  if (ev.length) blocks.push({ ul: ev.slice(0, 6).map((s) => (s.url ? [`${s.label}${s.date ? ` ${s.date}` : ''}`, ' ', { href: s.url, label: 'Record' }] : [`${s.label}${s.date ? ` ${s.date}` : ''}`])) });
+  if (replacement && replacement.name) blocks.push({ p: ['Named replacement on record: ', replacement.url ? { href: replacement.url, label: replacement.name } : replacement.name, replacement.for ? ` (for ${replacement.for}).` : '.'] });
+  if (projects.length === 1) blocks.push({ p: [{ href: url(origin, `/projects/#p-${projects[0].id}`), label: `Open ${projects[0].name}` }, ' to see its vendor health and where the vendor is used.'] });
+  else blocks.push({ ul: projects.slice(0, 20).map((p) => [{ href: url(origin, `/projects/#p-${p.id}`), label: `Open ${p.name}` }, p.via ? ` (uses it through ${String(p.via).replace(/^package /, 'the package ')})` : '']) });
+  blocks.push(...footerBlocks({ origin: footerOrigin, why: 'You are getting this because you turned on Watch for a project at scriptsold.com. This email is sent only when a vendor moves into "at risk", not again while it stays there.', unsubUrl }));
+  const { text, html } = render({ title: subject, blocks });
+  return { subject, text, html };
+}

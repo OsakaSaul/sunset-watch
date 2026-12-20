@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mcp } from '../src/api/mcp.js';
+import { mcp, cleanVendorDomain, vendorLookupLimiter } from '../src/api/mcp.js';
+import { VENDOR_API } from '../src/lib/vendor-risk.js';
 import { makeTestCtx } from './helpers/ctx.js';
 import { REGISTRY } from '../src/generated/registry.js';
 
@@ -49,7 +50,7 @@ test('initialize, tools/list, notifications and GET', async () => {
   const note = await mcp(ctx, post({ jsonrpc: '2.0', method: 'notifications/initialized' }));
   assert.equal(note.status, 202);
   const list = await (await mcp(ctx, post(rpc('tools/list', {})))).json();
-  assert.deepEqual(list.result.tools.map((t) => t.name), ['api_status', 'get_replacement', 'rewrite_call', 'scan_dependencies', 'watch', 'scan_repository', 'scan_sbom']);
+  assert.deepEqual(list.result.tools.map((t) => t.name), ['api_status', 'get_replacement', 'rewrite_call', 'scan_dependencies', 'watch', 'scan_repository', 'scan_sbom', 'vendor_health']);
   // descriptions name no model and no data source. Row 6032: scan_repository names GitHub and GitLab, because those are
   // the addresses it takes; every other source word is still refused there.
   const all = JSON.stringify(list.result.tools.map((t) => (t.name === 'scan_repository' ? { ...t, description: t.description.replace(/github|gitlab/gi, 'HOST'), inputSchema: JSON.parse(JSON.stringify(t.inputSchema).replace(/github|gitlab/gi, 'HOST')) } : t)));
@@ -157,3 +158,48 @@ test('scan_sbom: SPDX JSON is read; anything else is refused with a pointer to s
   assert.match(bad.content[0].text, /scan_dependencies/);
   assert.equal((await call(ctx, 'scan_sbom', { text: '' })).isError, true);
 });
+
+// Row 6047: vendor_health. A fresh stored lookup answers with no call; a miss makes one lookup (source mcp) inside its own
+// daily cap; a domain is cut to the registered domain; no data-source names in the answer.
+test('vendor_health: answers from the weekly cache, looks up a miss once, keeps its own daily cap', async () => {
+  vendorLookupLimiter.reset?.();
+  const t = await setup();
+  const { ctx } = t;
+  ctx.env.FOXAPIS_INTERNAL_KEY = 'internal-test-key';
+  const calls = [];
+  const inner = ctx.fetch;
+  ctx.fetch = async (url, init) => {
+    if (String(url) === VENDOR_API) {
+      const d = JSON.parse(init.body).domain;
+      calls.push(d);
+      const n = d === 'shaky.example' ? 2 : 0;
+      return new Response(JSON.stringify({ summary: 's', warning_signs: n, checks_run: 4, credits_charged: 10, signals: Array.from({ length: n }, (_, i) => ({ type: i ? 'executive_departure' : 'layoff_notice', date: `2026-11-0${i + 1}`, source_url: `https://records.example/${i}`, sentence: 'A WARN notice' })) }), { status: 200, headers: { 'x-credits-charged': '10' } });
+    }
+    if (String(url).startsWith('https://rdap.org/')) return new Response(JSON.stringify({ events: [{ eventAction: 'expiration', eventDate: '2031-01-01T00:00:00Z' }] }));
+    return inner(url, init);
+  };
+  assert.equal(cleanVendorDomain('https://API.Stripe.com/v1/charges'), 'stripe.com');
+  assert.equal(cleanVendorDomain('www.example.co.uk'), 'example.co.uk');
+  assert.equal(cleanVendorDomain('not a domain'), null);
+  assert.equal((await call(ctx, 'vendor_health', { domain: '' })).isError, true);
+
+  const fine = (await call(ctx, 'vendor_health', { domain: 'https://api.stripe.com/v1' })).structuredContent;
+  assert.deepEqual([fine.domain, fine.vendor, fine.tier, fine.label, fine.warning_signs], ['stripe.com', 'Stripe', 'healthy', 'Healthy', 0]);
+  const shaky = (await call(ctx, 'vendor_health', { domain: 'shaky.example' })).structuredContent;
+  assert.deepEqual([shaky.tier, shaky.warning_signs, shaky.signals.length], ['at_risk', 2, 2]);
+  assert.equal(shaky.signals[1].record, 'https://records.example/0');
+  assert.match(shaky.note, /Signals, not an announcement/);
+  assert.doesNotMatch(JSON.stringify(shaky), /WARN|SEC|Form D|8-K/);
+  assert.deepEqual(calls, ['stripe.com', 'shaky.example']);
+  // asked again inside the week: no new lookup
+  await call(ctx, 'vendor_health', { domain: 'stripe.com' });
+  assert.deepEqual(calls, ['stripe.com', 'shaky.example'], 'the 7-day cache answers');
+  assert.deepEqual(t.db.rows("SELECT source, count(*) AS n FROM vendor_risk_calls GROUP BY source"), [{ source: 'mcp', n: 2 }]);
+  // the daily cap for new lookups: an unknown vendor then answers "not checked" with a note, and nothing is called
+  ctx.env.VENDOR_HEALTH_MCP_DAILY_MAX = '2';
+  const capped = (await call(ctx, 'vendor_health', { domain: 'new.example' })).structuredContent;
+  assert.equal(capped.tier, 'unknown');
+  assert.match(capped.note, /budget of new lookups is spent/);
+  assert.equal(calls.length, 2);
+});
+
