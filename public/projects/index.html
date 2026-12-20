@@ -57,13 +57,15 @@
 <p id="target-row"><label for="target" class="field-label" id="target-label">GitHub or GitLab repository address</label>
 <input type="text" id="target" spellcheck="false" autocomplete="off" placeholder="https://github.com/owner/repository or https://gitlab.com/group/project" title="The address to save: a public GitHub repository or GitLab project, or a website"></p>
 <p id="files-row" hidden><label for="files" class="field-label">Dependency files</label>
-<input type="file" id="files" multiple title="package.json, package-lock.json, requirements.txt, pyproject.toml, Gemfile.lock, composer.json, go.mod, Cargo.toml, pom.xml, Dockerfile and the others the Scan page reads"></p>
-<p class="muted small" id="add-note">A repository or website is checked now and then once a day while you watch it. Dependency files never leave this page: only their names and the package names and versions in them are saved.</p>
+<input type="file" id="files" multiple title="package.json, package-lock.json, requirements.txt, pyproject.toml, Gemfile.lock, composer.json, go.mod, Cargo.toml, pom.xml, Dockerfile, a CycloneDX or SPDX JSON SBOM and the others the Scan page reads"></p>
+<p id="watch-row"><label id="watch-new-label" title="Check it again every week (a website) or every day (a repository) and email you only when something new appears: a library newly end-of-life or vulnerable, or a new version found. The free plan watches a limited number of projects at a time."><input type="checkbox" id="watch-new"> <span id="watch-new-text">Watch this repository</span></label></p>
+<p class="muted small" id="add-note">A website is checked now and then once a week while you watch it, a repository once a day. You get an email only when something new appears, at most one a week. Dependency files never leave this page: only their names and the package names and versions in them are saved.</p>
 <button type="submit" class="btn" id="add-btn" title="Save and check this project now" aria-label="Save this project and check it now">Save project</button>
 <p id="add-result" role="status"></p>
 </form>
 </section>
 <p id="limits" class="muted small"></p>
+<div id="overview"></div>
 <div id="list" aria-live="polite"></div>
 <p class="actions"><button type="button" class="btn-quiet" id="signout-btn" title="Sign out on this device" aria-label="Sign out on this device">Sign out</button></p>
 </section>

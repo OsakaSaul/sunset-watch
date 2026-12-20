@@ -72,8 +72,8 @@ console.log(body.name);</code></pre></div>
 <h2 id="scan-h">Is it in your project?</h2>
 <p class="sub">Paste your package.json or lock file (the box holds an example naming request) and press Scan. It also finds dead APIs, end-of-life runtimes and other deprecated packages.</p>
 <form id="scan-form" class="scan" novalidate>
-<label for="code" class="field-label">Your code or dependency file</label>
-<textarea id="code" rows="10" spellcheck="false" autocomplete="off" data-jump-step="1" placeholder="Paste JavaScript, TypeScript, Python or curl, or a package.json, requirements.txt, go.mod, Dockerfile..." title="Paste code or a dependency file here. Code never leaves this page." aria-describedby="code-note">{
+<label for="code" class="field-label">Your code, dependency file or SBOM</label>
+<textarea id="code" rows="10" spellcheck="false" autocomplete="off" data-jump-step="1" placeholder="Paste JavaScript, TypeScript, Python or curl, or a package.json, requirements.txt, go.mod, Dockerfile, or a CycloneDX or SPDX JSON SBOM..." title="Paste code, a dependency file or an SBOM (CycloneDX or SPDX JSON) here. It is read in this page: code never leaves it, and from a dependency file or an SBOM only package names and versions are looked up." aria-describedby="code-note">{
   &quot;name&quot;: &quot;my-app&quot;,
   &quot;dependencies&quot;: {
     &quot;request&quot;: &quot;^2.88.2&quot;

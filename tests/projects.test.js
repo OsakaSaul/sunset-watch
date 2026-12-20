@@ -6,6 +6,8 @@ import { handle } from '../src/worker.js';
 import { runTick } from '../src/jobs/tick.js';
 import { projectDigestJob } from '../src/jobs/projects.js';
 import { diffItems } from '../src/lib/project-check.js';
+import { projectRisk, openFindings } from '../src/lib/project-risk.js';
+import { changeLine, projectDigestEmail } from '../src/emails/project.js';
 import { projectCsv, projectCycloneDx, purlOf } from '../src/lib/project-export.js';
 import { textPdf } from '../src/lib/pdf.js';
 import { makeTestCtx, tokenFromText } from './helpers/ctx.js';
@@ -131,7 +133,7 @@ test('projects: a watched project that changes gets one digest email, then at mo
   assert.equal(mail.length, 1, JSON.stringify(t.db.rows("SELECT kind, status, error_class, error_text, attempts FROM outbox WHERE kind = 'project'")));
   assert.equal(mail[0].Content.Simple.Subject.Data, 'Scriptsold: 1 change in package.json, .nvmrc');
   assert.match(mail[0].Content.Simple.Body.Text.Data, /left-pad 1\.3\.0: was fine, now deprecated \(2026-12-02\)/);
-  assert.match(mail[0].Content.Simple.Body.Text.Data, /https:\/\/scriptsold\.com\/projects\//);
+  assert.match(mail[0].Content.Simple.Body.Text.Data, new RegExp(`https://scriptsold\\.com/projects/#p-${p.id}\\b`), 'row 6042: the one link goes to this project');
   // A second change two days later waits: the last project email is younger than 7 days.
   state.deprecate = false;
   t.clock.days(2);
@@ -195,4 +197,65 @@ test('exports: CSV cells that start like a formula are made safe; purls follow t
   assert.ok(pdf.includes('line 7 \\(with\\) \\\\ chars ?'));
   const xref = Number(/startxref\n(\d+)/.exec(pdf)[1]);
   assert.equal(pdf.slice(xref, xref + 4), 'xref');
+});
+
+// Row 6042: "Watch this website" when saving, the same free-plan limit as the Watch button; risk score and open findings.
+test('projects: watch when saving uses the free-plan watch limit; the summary has a risk score and open findings', async () => {
+  const t = await makeTestCtx();
+  stubRegistries(t, { deprecate: true });
+  const cookie = await signUp(t);
+  const r1 = await (await handle(t.ctx, siteReq('/projects/api/projects', { body: { ...manifestBody, watch: true }, cookie }))).json();
+  assert.equal(r1.project.watched, true);
+  assert.equal(r1.watch_note, undefined);
+  assert.equal(typeof r1.project.risk_score, 'number');
+  assert.ok(r1.project.risk_score < 100, 'node 16 ended and left-pad deprecated cost points');
+  assert.ok(r1.project.open_findings >= 2);
+  const r2 = await (await handle(t.ctx, siteReq('/projects/api/projects', { body: { ...manifestBody, files: ['requirements.txt'], watch: true }, cookie }))).json();
+  assert.equal(r2.ok, true, 'still saved');
+  assert.equal(r2.project.watched, false);
+  assert.match(r2.watch_note, /free plan watches 1 project at a time/);
+  const me = await (await handle(t.ctx, siteReq('/projects/api/me', { method: 'GET', cookie }))).json();
+  assert.equal(me.projects.filter((x) => x.watched).length, 1);
+  assert.ok(me.projects.every((x) => 'risk_score' in x && 'open_findings' in x));
+});
+
+test('site watch: a new version of a library is one "version" change; a library that went away is not mailed', () => {
+  const prev = [
+    { key: 'lib:jquery@1.12.4', kind: 'library', name: 'jQuery', version: '1.12.4', status: 'vulnerable' },
+    { key: 'lib:bootstrap@3.3.7', kind: 'library', name: 'Bootstrap', version: '3.3.7', status: 'ended' },
+    { key: 'api:x', kind: 'api', name: 'X API', status: 'ended' },
+  ];
+  const next = [
+    { key: 'lib:jquery@3.4.1', kind: 'library', name: 'jQuery', version: '3.4.1', status: 'vulnerable', note: '2 known vulnerabilities', url: 'https://osv.dev/vulnerability/GHSA-x', fix: 'update to 3.5.0' },
+    { key: 'lib:angularjs@1.8.2', kind: 'library', name: 'AngularJS', version: '1.8.2', status: 'ended', date: '2021-12-31', url: 'https://example.org/eol', fix: 'move to Angular 19' },
+  ];
+  const d = diffItems(prev, next);
+  assert.deepEqual(d.map((c) => c.type).sort(), ['gone', 'new', 'version']);
+  assert.ok(!d.some((c) => c.type === 'gone' && /Bootstrap|jQuery/.test(c.what)), 'a website library that disappeared is not news');
+  const v = d.find((c) => c.type === 'version');
+  assert.equal(changeLine(v), 'jQuery: new version found, 3.4.1 (was 1.12.4), 2 known vulnerabilities. Replacement: update to 3.5.0.');
+  assert.equal(changeLine(d.find((c) => c.type === 'new')), 'AngularJS 1.8.2: now ended (2021-12-31). Replacement: move to Angular 19.');
+  // a new version that is fine is still news (the version found), with no replacement
+  const ok = diffItems(prev.slice(0, 1), [{ key: 'lib:jquery@3.7.1', kind: 'library', name: 'jQuery', version: '3.7.1', status: 'ok' }]);
+  assert.equal(changeLine(ok[0]), 'jQuery: new version found, 3.7.1 (was 1.12.4).');
+  // an unknown status is never a change
+  assert.deepEqual(diffItems(prev.slice(0, 1), [{ key: 'lib:jquery@9', kind: 'library', name: 'jQuery', version: '9', status: 'unknown' }]).filter((c) => c.type === 'version'), []);
+  const mail = projectDigestEmail({ origin: 'https://scriptsold.com', footerOrigin: 'https://watch.scriptsold.com', groups: [{ project: { id: 7, name: 'scriptsold.com' }, changes: d }], unsubUrl: 'https://watch.scriptsold.com/u' });
+  assert.match(mail.text, /Source \(https:\/\/osv\.dev\/vulnerability\/GHSA-x\)/);
+  assert.equal((mail.text.match(/https:\/\/scriptsold\.com\/projects\//g) || []).length, 1, 'one link to the project page');
+  assert.match(mail.text, /https:\/\/scriptsold\.com\/projects\/#p-7/);
+});
+
+test('projectRisk: websites and repositories scored the same way as the Scan page', () => {
+  assert.deepEqual(projectRisk([]), { score: 100, points: 0, lines: [] });
+  const r = projectRisk([
+    { kind: 'library', name: 'AngularJS', version: '1.8.2', status: 'ended' },
+    { kind: 'library', name: 'jQuery', version: '3.4.1', status: 'vulnerable' },
+    { kind: 'library', name: 'Moment.js', version: '2.29.1', status: 'deprecated' },
+    { kind: 'library', name: 'React', version: '17.0.2', status: 'behind' },
+    { kind: 'library', name: 'Vue', version: '3.5.0', status: 'ok' },
+  ]);
+  assert.equal(r.points, 20 + 5 + 5 + 1);
+  assert.equal(r.score, 69);
+  assert.equal(openFindings([{ status: 'ended' }, { status: 'behind' }, { status: 'vulnerable' }, { status: 'ok' }]), 2);
 });

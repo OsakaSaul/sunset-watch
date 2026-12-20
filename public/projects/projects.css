@@ -28,3 +28,9 @@
 .runtime h4 { margin: 0 0 6px; font-size: 0.95rem; }
 .runtime-table td { vertical-align: top; font-size: 0.85rem; }
 .key-once code { background: var(--bg-soft, #f6f8fa); padding: 2px 4px; }
+/* Row 6042: every project in one table, the risk line on each card, Watch when saving. */
+.overview { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 0.9rem; }
+.overview th, .overview td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.overview th { font-weight: 600; }
+.risk-line { margin: 2px 0 6px; }
+#watch-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }

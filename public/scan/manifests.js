@@ -431,6 +431,7 @@ function sbom(obj) {
 }
 
 // Which kind a file is: by its name first, then by its content.
+export const SBOM_NAME = /^(s?bom|.+\.(cdx|spdx|s?bom))\.json$/;
 export function kindOf(fileName, text) {
   const n = lower(String(fileName || '').split(/[\\/]/).pop());
   if (n === 'package.json') return 'package.json';
@@ -451,6 +452,9 @@ export function kindOf(fileName, text) {
   if (n === '.nvmrc' || n === '.node-version') return '.nvmrc';
   if (n === '.python-version') return '.python-version';
   const t = String(text || '');
+  // Row 6042: an SBOM file by its usual names (bom.json, sbom.json, *.cdx.json, *.spdx.json, *.bom.json). With its text,
+  // the content decides: a file so named that is not CycloneDX or SPDX JSON is not read as one.
+  if (SBOM_NAME.test(n)) { if (!t) return 'sbom'; const o = /^\s*\{/.test(t) ? jsonOf(t) : null; return o && (o.bomFormat === 'CycloneDX' || o.spdxVersion) ? 'sbom' : null; }
   const obj = /^\s*\{/.test(t) ? jsonOf(t) : null;
   if (obj) {
     if (obj.bomFormat === 'CycloneDX' || obj.spdxVersion) return 'sbom';

@@ -4,6 +4,7 @@
 import { footerBlocks, oneLine, render, url } from './common.js';
 
 const WORDS = { ended: 'ended', scheduled: 'scheduled to end', moved: 'moved', deprecated: 'deprecated', vulnerable: 'has known vulnerabilities', behind: 'behind its latest major', ok: 'fine', unknown: 'not checked' };
+const ATTN = new Set(['ended', 'scheduled', 'moved', 'deprecated', 'vulnerable']);   // row 6042: as ATTENTION in src/lib/project-check.js
 
 export function projectsSigninEmail({ origin, footerOrigin, signinUrl, discardUrl }) {
   const blocks = [
@@ -29,10 +30,14 @@ export function projectsConfirmEmail({ origin, footerOrigin, confirmUrl, notMeUr
 
 // Row 5930: each change carries its replacement (fix) when the check knows one.
 const fixOf = (c) => (c.fix ? ` Replacement: ${c.fix}.` : '');
+// Row 6042: why it matters: the status and its date; for known vulnerabilities, the count the check found ("2 known vulnerabilities").
+const why = (c, date) => (c.to === 'vulnerable' && /vulnerabilit/.test(c.note || '') ? `${(c.note.match(/\d+ known vulnerabilit(y|ies)/) || [WORDS.vulnerable])[0]}${date}` : `${WORDS[c.to] || c.to}${date}${c.note ? `; ${c.note}` : ''}`);
 export function changeLine(c) {
   const date = c.date ? ` (${c.date})` : '';
   if (c.type === 'early_warning') return `Early warning, ${c.what} (${c.domain}, used through ${String(c.via || '').replace(/^package /, 'the package ')}): public records now show ${c.to} of 5 warning signs, up from ${c.from}. These are signals, not an announcement: nothing says ${c.what} is closing.`;
-  if (c.type === 'new') return `${c.what}: now ${WORDS[c.to] || c.to}${date}.${fixOf(c)}`;
+  // Row 6042: a website's library: the version found, why it matters (status, date, the advisory count), the replacement.
+  if (c.type === 'version') return `${c.what}: new version found, ${c.version || 'unknown'} (was ${c.from_version || 'unknown'})${ATTN.has(c.to) ? `, ${why(c, date)}` : ''}.${fixOf(c)}`;
+  if (c.type === 'new') return `${c.what}: now ${why(c, date)}.${fixOf(c)}`;
   if (c.type === 'status') return `${c.what}: was ${WORDS[c.from] || c.from}, now ${WORDS[c.to] || c.to}${date}.${fixOf(c)}`;
   if (c.type === 'date') return `${c.what}: the date changed from ${c.from_date || 'none'} to ${c.date || 'none'}.${fixOf(c)}`;
   // Row 6010: a deprecation signal first seen in the project's live traffic.
@@ -59,8 +64,12 @@ export function projectDigestEmail({ origin, footerOrigin, groups, unsubUrl }) {
       if (ev.length) blocks.push({ ul: ev.map((s) => (s.url ? [s.text, ' ', { href: s.url, label: 'Record' }] : [s.text])) });
     }
     if (g.changes.length > 30) blocks.push({ small: `And ${g.changes.length - 30} more on the Projects page.` });
+    // Row 6042: with several projects, each gets a link to its own place on the Projects page.
+    if (groups.length > 1 && g.project.id) blocks.push({ p: [{ href: url(origin, `/projects/#p-${g.project.id}`), label: `Open ${g.project.name}` }, ' on Scriptsold.'] });
   }
-  blocks.push({ p: [{ href: url(origin, '/projects/'), label: 'Open your projects' }, ' to see everything, scan again or turn Watch off.'] });
+  // Row 6042: one project, one link, straight to that project on the Projects page.
+  const only = groups.length === 1 && groups[0].project.id ? groups[0].project.id : null;
+  blocks.push({ p: only ? [{ href: url(origin, `/projects/#p-${only}`), label: 'Open this project' }, ' to see everything, scan again or turn Watch off.'] : [{ href: url(origin, '/projects/'), label: 'Open your projects' }, ' to see everything, scan again or turn Watch off.'] });
   blocks.push(...footerBlocks({ origin: footerOrigin, why: 'You are getting this because you turned on Watch for a project at scriptsold.com. At most one of these emails is sent a week.', unsubUrl }));
   const { text, html } = render({ title: subject, blocks });
   return { subject, text, html };

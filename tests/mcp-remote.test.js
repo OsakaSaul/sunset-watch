@@ -49,7 +49,7 @@ test('initialize, tools/list, notifications and GET', async () => {
   const note = await mcp(ctx, post({ jsonrpc: '2.0', method: 'notifications/initialized' }));
   assert.equal(note.status, 202);
   const list = await (await mcp(ctx, post(rpc('tools/list', {})))).json();
-  assert.deepEqual(list.result.tools.map((t) => t.name), ['api_status', 'get_replacement', 'rewrite_call', 'scan_dependencies', 'watch', 'scan_repository']);
+  assert.deepEqual(list.result.tools.map((t) => t.name), ['api_status', 'get_replacement', 'rewrite_call', 'scan_dependencies', 'watch', 'scan_repository', 'scan_sbom']);
   // descriptions name no model and no data source. Row 6032: scan_repository names GitHub and GitLab, because those are
   // the addresses it takes; every other source word is still refused there.
   const all = JSON.stringify(list.result.tools.map((t) => (t.name === 'scan_repository' ? { ...t, description: t.description.replace(/github|gitlab/gi, 'HOST'), inputSchema: JSON.parse(JSON.stringify(t.inputSchema).replace(/github|gitlab/gi, 'HOST')) } : t)));
@@ -127,4 +127,33 @@ test('a batch is answered in one array; an unknown tool is a JSON-RPC error', as
   assert.equal(out.length, 2);
   assert.deepEqual(out[0].result, {});
   assert.equal(out[1].error.code, -32602);
+});
+
+// Row 6042: scan_sbom, the SBOM sibling of scan_dependencies. CycloneDX and SPDX JSON, every component through the same checks.
+test('scan_sbom: a CycloneDX SBOM gives the end-of-life runtime and the deprecated package, with the risk score', async () => {
+  const { ctx } = await setup();
+  const bom = { bomFormat: 'CycloneDX', specVersion: '1.5', version: 1, components: [
+    { type: 'library', name: 'request', version: '2.88.2', purl: 'pkg:npm/request@2.88.2' },
+    { type: 'library', name: 'express', version: '4.17.1', purl: 'pkg:npm/express@4.17.1' },
+    { type: 'platform', name: 'node', version: '14.21.3', purl: 'pkg:generic/node@14.21.3' },
+  ] };
+  const r = await call(ctx, 'scan_sbom', { text: JSON.stringify(bom) });
+  assert.equal(r.isError, undefined);
+  const s = r.structuredContent;
+  assert.deepEqual(s.sbom, { format: 'CycloneDX 1.5', components: 3 });
+  assert.equal(s.kind, 'sbom');
+  assert.ok(s.runtimes.some((x) => x.product === 'nodejs'));
+  assert.ok(s.packages_flagged.some((p) => p.name === 'request' && p.deprecated));
+  assert.ok(s.risk_score.score < 100);
+});
+test('scan_sbom: SPDX JSON is read; anything else is refused with a pointer to scan_dependencies', async () => {
+  const { ctx } = await setup();
+  const spdx = { spdxVersion: 'SPDX-2.3', packages: [{ name: 'request', versionInfo: '2.88.2', externalRefs: [{ referenceType: 'purl', referenceLocator: 'pkg:npm/request@2.88.2' }] }] };
+  const r = await call(ctx, 'scan_sbom', { text: JSON.stringify(spdx), file_name: 'app.spdx.json' });
+  assert.deepEqual(r.structuredContent.sbom, { format: 'SPDX-2.3', components: 1 });
+  assert.ok(r.structuredContent.packages_flagged.some((p) => p.name === 'request' && p.deprecated));
+  const bad = await call(ctx, 'scan_sbom', { text: JSON.stringify({ dependencies: { express: '4' } }) });
+  assert.equal(bad.isError, true);
+  assert.match(bad.content[0].text, /scan_dependencies/);
+  assert.equal((await call(ctx, 'scan_sbom', { text: '' })).isError, true);
 });

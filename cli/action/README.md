@@ -56,6 +56,7 @@ npx scriptsold scan .
 npx scriptsold scan . --json
 npx scriptsold scan . --sarif scriptsold.sarif --fail-on ended
 npx scriptsold scan https://gitlab.com/group/project
+npx scriptsold scan sbom.json      # a CycloneDX or SPDX JSON SBOM, a lockfile or any one dependency file
 npx scriptsold scan https://github.com/owner/repository
 npx scriptsold scan . --fix
 ```

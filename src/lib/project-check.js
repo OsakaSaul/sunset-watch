@@ -191,19 +191,32 @@ export async function checkProject(ctx, project, prev) {
 // What changed between two checks, for the watch email. Only changes that matter are kept: an item reaching or leaving
 // one of the ATTENTION states, a new end date, or a problem that went away. "unknown" on either side is not a change
 // (a registry that did not answer once must not send an email).
+// Row 6042: a website's library (kind 'library') is keyed by name and version, so a new version on the site is a new key.
+// It is reported once, as 'version' (old version -> new version, with the new one's status), instead of a 'new' line plus
+// a 'gone' line; and a website's library that disappeared is not mailed: the site email is only for something new.
+const libBase = (i) => (i.kind === 'library' ? String(i.key).replace(/@[^@]*$/, '') : null);
 export function diffItems(prevItems, nextItems) {
   const prev = new Map((prevItems || []).map((i) => [i.key, i]));
   const next = new Map((nextItems || []).map((i) => [i.key, i]));
   const out = [];
   const label = (i) => `${i.name}${i.version ? ` ${i.version}` : ''}`;
+  const prevLib = new Map();
+  for (const p of prev.values()) if (libBase(p) && !next.has(p.key)) prevLib.set(libBase(p), p);
+  const moved = new Set();
   for (const [k, n] of next) {
     const p = prev.get(k);
-    if (!p) { if (ATTENTION.has(n.status)) out.push({ type: 'new', key: k, what: label(n), to: n.status, date: n.date || '', url: n.url || '', fix: n.fix || '' }); continue; }
+    const was = !p && libBase(n) ? prevLib.get(libBase(n)) : null;
+    if (was && was.version !== n.version && n.status !== 'unknown') {
+      moved.add(was.key);
+      out.push({ type: 'version', key: k, what: n.name, from_version: was.version || '', version: n.version || '', from: was.status, to: n.status, date: n.date || '', url: n.url || '', fix: ATTENTION.has(n.status) ? n.fix || '' : '', note: n.note || '' });
+      continue;
+    }
+    if (!p) { if (ATTENTION.has(n.status)) out.push({ type: 'new', key: k, what: label(n), to: n.status, date: n.date || '', url: n.url || '', fix: n.fix || '', ...(n.note ? { note: n.note } : {}) }); continue; }
     if (p.status === 'unknown' || n.status === 'unknown') continue;
     if (p.status !== n.status && (ATTENTION.has(p.status) || ATTENTION.has(n.status))) out.push({ type: 'status', key: k, what: label(n), from: p.status, to: n.status, date: n.date || '', url: n.url || '', fix: ATTENTION.has(n.status) ? n.fix || '' : '' });
     else if (ATTENTION.has(n.status) && (p.date || '') !== (n.date || '')) out.push({ type: 'date', key: k, what: label(n), to: n.status, from_date: p.date || '', date: n.date || '', url: n.url || '', fix: n.fix || '' });
   }
-  for (const [k, p] of prev) if (!next.has(k) && ATTENTION.has(p.status)) out.push({ type: 'gone', key: k, what: label(p), from: p.status });
+  for (const [k, p] of prev) if (!next.has(k) && !moved.has(k) && p.kind !== 'library' && ATTENTION.has(p.status)) out.push({ type: 'gone', key: k, what: label(p), from: p.status });
   return out;
 }
 

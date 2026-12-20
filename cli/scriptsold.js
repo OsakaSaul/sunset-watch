@@ -18,6 +18,7 @@ import {
   VERSION, SITE, MAX_FILE_BYTES, IGNORE_FILES, makeIgnore, fileRole, apiFindings, readManifests, checkJobs,
   dependencyFindings, sortFindings, failsBuild, textReport, markdownReport, sarif, FAIL_ON, cliRisk, riskJson,
 } from './core.js';
+import { kindOf } from '../public/scan/manifests.js';
 import { rewriteFile } from '../src/lib/fixit-engine/preview.js';
 import { simpleDiff } from '../src/lib/fixit-engine/diff.js';
 import { planRuntimeUpgrade, planRunnerUpgrade, planEstimate, NAMES as RUNTIME_NAMES } from '../src/lib/fixit-upgrade.js';   // row 6041
@@ -198,6 +199,7 @@ async function check(jobs) {
 const HELP = `scriptsold ${VERSION}: find dead and dying APIs, ended runtimes and deprecated packages.
 
   scriptsold scan [path]   scan a folder (default: here)
+  scriptsold scan sbom.json           scan one file: a CycloneDX or SPDX JSON SBOM, a lockfile or any dependency file
   scriptsold scan https://github.com/owner/repo      scan a public GitHub repository without cloning it
   scriptsold scan https://gitlab.com/group/project   scan a public GitLab project (subgroups too)
   scriptsold scan --files a.js b.py   scan only these files (pre-commit)
@@ -227,7 +229,17 @@ export async function main(argv, log = console.log) {
   const picked = o.staged || o.files;
   const remote = picked ? null : remoteTarget(o.path);
   if (remote) return scanRemote(o, remote, log);
-  const root = resolve(picked ? '.' : o.path);
+  // Row 6042: one file (an SBOM, a lockfile, any dependency or code file) is scanned on its own.
+  let one = null;
+  if (!picked && existsSync(resolve(o.path)) && statSync(resolve(o.path)).isFile()) {
+    one = resolve(o.path);
+    const base = one.split(/[\\/]/).pop();
+    let head = '';
+    try { head = readFileSync(one, 'utf8').slice(0, 200000); } catch { head = ''; }
+    // by its name, or by its content only when that content is an SBOM (a stray text file is not read as requirements)
+    if (!fileRole(base) && kindOf(base, head) !== 'sbom') { log(`scriptsold: ${o.path} is not a dependency file, an SBOM or a code file this tool reads`); return 2; }
+  }
+  const root = resolve(picked ? '.' : one ? dirname(one) : o.path);
   if (!existsSync(root) || !statSync(root).isDirectory()) { log(`scriptsold: ${o.path} is not a folder${/^(https?:\/\/|git@)/i.test(o.path) ? ' (only github.com and gitlab.com addresses are read)' : ''}`); return 2; }
   const ignoreText = IGNORE_FILES.map((f) => { try { return readFileSync(join(root, f), 'utf8'); } catch { return ''; } }).join('\n');
   const ignore = makeIgnore(ignoreText);
@@ -235,8 +247,10 @@ export async function main(argv, log = console.log) {
   if (o.staged) {
     try { names = execFileSync('git', ['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 }).split('\u0000').filter(Boolean); }
     catch { log('scriptsold: --staged needs a git repository'); return 2; }
-  } else if (o.files) names = o.files.map((f) => relative(root, resolve(f)).split('\\').join('/')).filter((f) => f && !f.startsWith('..'));
-  const list = names ? pickFiles(names, ignore, root, o.staged) : walk(root, ignore);
+  } else if (one) names = [one.split(/[\\/]/).pop()];
+  else if (o.files) names = o.files.map((f) => relative(root, resolve(f)).split('\\').join('/')).filter((f) => f && !f.startsWith('..'));
+  // A single file named on the command line is read even when its name says nothing (an SBOM saved as export.json).
+  const list = one ? [{ path: names[0], role: fileRole(names[0]) || 'manifest' }] : names ? pickFiles(names, ignore, root, o.staged) : walk(root, ignore);
   // --staged reads the staged copy (git show :path), so edits not yet added can neither hide nor add a finding.
   const readStaged = (p) => execFileSync('git', ['show', `:${p}`], { cwd: root, encoding: 'utf8', maxBuffer: MAX_FILE_BYTES * 2 });
   const read = (f) => { try { const t = o.staged ? readStaged(f.path) : readFileSync(join(root, f.path), 'utf8'); return t.length > MAX_FILE_BYTES || t.slice(0, 8000).includes('\u0000') ? null : { path: f.path, text: t }; } catch { return null; } };

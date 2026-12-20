@@ -26,6 +26,7 @@ import { setFixit } from './fixit.js';
 import { parseRepoTarget, isGitLabTarget, repoWebUrl } from '../lib/repo-host.js';
 import { fixitConfigured } from '../lib/fixit-github.js';
 import { setRuntimeKey, signalsByProject } from './runtime.js';
+import { projectRisk, openFindings } from '../lib/project-risk.js';
 
 export const SHARE_ORIGIN = 'https://scriptsold.com';
 // Checks that reach other sites (GitHub, registries, a website) per person per hour, per Worker instance.
@@ -62,6 +63,9 @@ export function summary(p, { full = false, fixit = false, signals } = {}) {
     // Row 5965: only while Fix-it is turned on for the site, and only for repositories.
     fixit: fixit && p.kind === 'repo' && !isGitLabTarget(p.target) ? { on: Boolean(p.fixit_enabled) } : undefined,   // row 6032: Fix-it opens GitHub pull requests only
     counts: counts(items),
+    // Row 6042: the same risk score as the Scan page, and the findings still open, for repositories and websites alike.
+    risk_score: r ? projectRisk(items).score : null,
+    open_findings: r ? openFindings(items) : null,
     items_total: items.length,
     items: shown,
     notes: r ? r.notes : [],
@@ -137,9 +141,16 @@ export async function createProject(ctx, request) {
   const iso = nowIso(ctx);
   const r = await ctx.db.prepare('INSERT INTO projects (subscriber_id, kind, name, target, inputs_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING *').bind(s.sub.id, kind, name, target, JSON.stringify(inputs), iso, iso).all();
   const project = r.results[0];
+  // Row 6042: "Watch this website" (or repository) when saving: the same free-plan limit as the Watch button.
+  let watchNote;
+  if (v.watch === true) {
+    const others = Number(await ctx.db.prepare('SELECT count(*) AS n FROM projects WHERE subscriber_id = ? AND watched = 1').bind(s.sub.id).first('n'));
+    if (others >= limits.freeWatched) watchNote = `Saved, but not watched: the free plan watches ${limits.freeWatched} project${limits.freeWatched === 1 ? '' : 's'} at a time. Turn Watch off on another project first.`;
+    else { await ctx.db.prepare('UPDATE projects SET watched = 1 WHERE id = ?').bind(project.id).run(); project.watched = 1; }
+  }
   await recheckAndRecord(ctx, project);
   const fresh = await ctx.db.prepare('SELECT * FROM projects WHERE id = ?').bind(project.id).first();
-  return json({ ok: true, project: summary(fresh) }, 201);
+  return json({ ok: true, project: summary(fresh), ...(watchNote ? { watch_note: watchNote } : {}) }, 201);
 }
 
 async function ownProject(ctx, request, id, { write = true } = {}) {

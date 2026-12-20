@@ -32,6 +32,7 @@ Status: live at https://watch.scriptsold.com since 2026-11-30 with email sending
 | scan_dependencies | One dependency file's text in; end-of-life runtimes, deprecated packages and packages a major version behind out (40 lookups a call). |
 | watch | An email address and API ids in; the same double opt-in as the Watch this button. |
 | scan_repository | A public GitHub repository or GitLab project address in (row 6032); the saved-project check on its default branch: dead APIs with file and line, runtimes, deprecated packages (15 lookups a call), one risk score. 30 an hour per network address. |
+| scan_sbom | A CycloneDX or SPDX JSON SBOM as text (row 6042); every component through the scan_dependencies checks (end of life, deprecated with the named replacement, a major behind, known vulnerabilities with KEV first), one risk score, the format and component count. |
 
 Add it to Claude Code: `claude mcp add --transport http scriptsold https://scriptsold.com/mcp`
 

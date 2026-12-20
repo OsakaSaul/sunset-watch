@@ -192,3 +192,28 @@ test('the exported Action repository runs scan --fix on its own', () => {
   assert.equal(run.status, 1, run.stdout + run.stderr);
   assert.match(run.stdout, /\+    return requests\.get\("https:\/\/people\.googleapis\.com\/v1\/people\/me\?personFields=names,emailAddresses,photos"/);
 });
+
+// Row 6042: "npx scriptsold scan sbom.json": one file, read whole, its components through the same checks.
+test('scan one file: a CycloneDX or SPDX SBOM by any name; SBOM names found in a folder walk; other files refused', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'scriptsold-sbom-'));
+  const bom = { bomFormat: 'CycloneDX', specVersion: '1.5', version: 1, components: [
+    { type: 'library', name: 'request', version: '2.88.2', purl: 'pkg:npm/request@2.88.2' },
+    { type: 'platform', name: 'node', version: '14.21.3', purl: 'pkg:generic/node@14.21.3' },
+  ] };
+  writeFileSync(join(dir, 'sbom.json'), JSON.stringify(bom));
+  writeFileSync(join(dir, 'export.json'), JSON.stringify({ spdxVersion: 'SPDX-2.3', packages: [{ name: 'request', versionInfo: '2.88.2', externalRefs: [{ referenceType: 'purl', referenceLocator: 'pkg:npm/request@2.88.2' }] }] }));
+  writeFileSync(join(dir, 'notes.txt'), 'hello');
+  for (const f of ['sbom.json', 'export.json']) {
+    const out = [];
+    const code = await main(['scan', join(dir, f), '--offline', '--json'], (s) => out.push(s));
+    assert.equal(code, 0, out.join('\n'));
+    const d = JSON.parse(out.join('\n'));
+    assert.deepEqual(d.scanned, { code: 0, manifests: 1 }, `${f} is read as one dependency file`);
+  }
+  assert.equal(await main(['scan', join(dir, 'notes.txt'), '--offline'], () => {}), 2);
+  // a folder walk picks up an SBOM by its usual names, and a file so named that is not an SBOM is not read as one
+  assert.equal(fileRole('bom.cdx.json'), 'manifest');
+  assert.equal(fileRole('app.spdx.json'), 'manifest');
+  assert.equal(readManifests([{ path: 'sbom.json', text: '{"name":"x"}' }]).length, 0);
+  assert.equal(readManifests([{ path: 'sbom.json', text: JSON.stringify(bom) }])[0].kind, 'sbom');
+});

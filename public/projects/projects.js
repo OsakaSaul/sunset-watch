@@ -101,15 +101,22 @@ function runtimeSection(p) {
   return sec;
 }
 
+// Row 6042: the risk score (100 = nothing to fix) and the findings still open, the same numbers as the Scan page.
+const riskTip = 'Risk score: 100 minus points for what this check found (an API that shut down, a runtime or library past its end of life, a vulnerable or deprecated version...). 100 means nothing to fix. The same score as the Scan page.';
+const openTip = 'Findings still open: anything ended, ending, moved, deprecated or known vulnerable. Behind its latest major alone is not counted.';
+const riskText = (p) => (p.risk_score == null ? 'Not scored yet' : `Risk score ${p.risk_score}/100`);
+const openText = (p) => (p.open_findings == null ? '' : `${p.open_findings} open finding${p.open_findings === 1 ? '' : 's'}`);
+
 function card(p) {
-  const box = el('article', { class: 'project', 'data-id': String(p.id) });
+  const box = el('article', { class: 'project', 'data-id': String(p.id), id: `p-${p.id}`, tabindex: '-1' });
   const h = el('h3');
   // Row 6032: a GitLab project is stored as gitlab.com/<path>
   if (p.kind === 'repo') { const gl = /^gitlab\.com\//.test(p.target); h.append(el('a', { href: gl ? `https://gitlab.com/${p.target.slice('gitlab.com/'.length)}` : `https://github.com/${p.target}`, target: '_blank', rel: 'noopener', title: `Open the repository on ${gl ? 'GitLab' : 'GitHub'} in a new tab` }, p.name)); }
   else if (p.kind === 'site') h.append(el('a', { href: p.target, target: '_blank', rel: 'noopener', title: 'Open the website in a new tab' }, p.name));
   else h.textContent = p.name;
   box.append(h);
-  box.append(el('p', { class: 'meta muted small' }, `${KIND[p.kind]}. Checked ${when(p.checked_at)}.${p.watched ? ' Watched: you get an email when something changes (at most one a week).' : ''}`));
+  box.append(el('p', { class: 'meta muted small' }, `${KIND[p.kind]}. Checked ${when(p.checked_at)}.${p.watched ? ` Watched: checked every ${p.kind === 'site' ? 'week' : 'day'}, and you get an email only when something new appears (at most one a week).` : ''}`));
+  if (p.checked_at) { const rs = el('p', { class: 'risk-line small' }); rs.append(el('span', { title: riskTip }, riskText(p)), document.createTextNode(' · '), el('span', { title: openTip }, openText(p))); box.append(rs); }
   if (p.check_error) box.append(el('p', { class: 'error small' }, `The last check did not finish: ${p.check_error}`));
   const c = el('p', { class: 'counts' });
   for (const k of ['ended', 'scheduled', 'vulnerable', 'deprecated', 'moved', 'behind', 'ok', 'unknown']) if (p.counts[k]) c.append(el('span', { class: `st-${k}` }, `${WORDS[k]}: ${p.counts[k]}`));
@@ -201,10 +208,42 @@ function render(data) {
   $('whoami').textContent = `Signed in as ${data.email}.`;
   const watched = data.projects.filter((p) => p.watched).length;
   $('limits').textContent = `${data.projects.length} of ${limits.projects} projects. Watching ${watched} of ${limits.watched} on the free plan.`;
+  overview(data.projects);
   const list = $('list');
   list.replaceChildren();
   if (!data.projects.length) list.append(el('p', { class: 'muted' }, 'No projects yet. Add one above, or press "Save as project" after a scan on the Scan page.'));
   for (const p of data.projects) list.append(card(p));
+}
+
+// Row 6042: repositories, websites and dependency files together, one row each: last check, risk score, open findings.
+// A name jumps to its card on this page; nothing navigates away.
+function overview(projects) {
+  const box = $('overview');
+  box.replaceChildren();
+  if (!projects.length) return;
+  const t = el('table', { class: 'overview' });
+  const head = el('tr');
+  for (const [h, tip] of [['Project', 'Jump to the project below'], ['Type', 'Repository, website or dependency files'], ['Last check', 'When it was last checked'], ['Risk score', riskTip], ['Open findings', openTip], ['Watched', 'Checked again on a schedule, with an email only when something new appears']]) head.append(el('th', { scope: 'col', title: tip }, h));
+  const th = el('thead'); th.append(head);
+  t.append(el('caption', { class: 'vh' }, 'Your projects'), th);
+  const body = el('tbody');
+  for (const p of projects) {
+    const tr = el('tr');
+    const a = el('a', { href: `#p-${p.id}`, title: `Jump to ${p.name} on this page` }, p.name);
+    a.addEventListener('click', (ev) => { ev.preventDefault(); const c = document.getElementById(`p-${p.id}`); if (c) { c.scrollIntoView({ block: 'start' }); c.focus({ preventScroll: true }); } });
+    const td = el('td'); td.append(a);
+    tr.append(td, el('td', {}, KIND[p.kind]), el('td', {}, p.checked_at ? when(p.checked_at) : 'Not yet'), el('td', { title: riskTip }, p.risk_score == null ? '-' : `${p.risk_score}/100`), el('td', { title: openTip }, p.open_findings == null ? '-' : String(p.open_findings)), el('td', {}, p.watched ? `Yes, every ${p.kind === 'site' ? 'week' : 'day'}` : 'No'));
+    body.append(tr);
+  }
+  t.append(body);
+  box.append(t);
+}
+
+// Row 6042: a link from the watch email (#p-<id>) opens the page at that project.
+function focusFromHash() {
+  const m2 = /^#p-(\d+)$/.exec(location.hash || '');
+  const c = m2 && document.getElementById(`p-${m2[1]}`);
+  if (c) { c.scrollIntoView({ block: 'start' }); c.focus({ preventScroll: true }); }
 }
 
 async function load() {
@@ -212,6 +251,7 @@ async function load() {
   if (r.status === 401) { $('account').hidden = true; $('signin-box').hidden = false; return; }
   if (!r.ok) { $('list').textContent = r.error; $('account').hidden = false; return; }
   render(r.data);
+  focusFromHash();
 }
 
 function kindChanged() {
@@ -220,6 +260,7 @@ function kindChanged() {
   $('target-row').hidden = k === 'manifest';
   $('target-label').textContent = k === 'site' ? 'Website address' : 'GitHub or GitLab repository address';
   $('target').placeholder = k === 'site' ? 'example.com' : 'https://github.com/owner/repository or https://gitlab.com/group/project';
+  $('watch-new-text').textContent = k === 'site' ? 'Watch this website' : k === 'repo' ? 'Watch this repository' : 'Watch these files';
 }
 
 async function manifestBody() {
@@ -251,12 +292,13 @@ $('add-form').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const k = document.querySelector('input[name="kind"]:checked').value;
   const body = k === 'manifest' ? await manifestBody() : { kind: k, target: $('target').value.trim() };
+  body.watch = $('watch-new').checked;
   if (k === 'manifest' && !body.files.length) { $('add-result').textContent = 'Choose at least one dependency file the Scan page reads (package.json, requirements.txt, go.mod and the others).'; return; }
   $('add-btn').disabled = true;
   $('add-result').textContent = 'Saving and checking... this can take up to a minute.';
   const r = await callApi(window, 'POST', `${API}/projects`, body);
   $('add-btn').disabled = false;
-  $('add-result').textContent = r.ok ? `Saved ${r.data.project.name}.` : r.error;
+  $('add-result').textContent = r.ok ? `Saved ${r.data.project.name}.${r.data.watch_note ? ` ${r.data.watch_note}` : r.data.project.watched ? ' Watching it: an email only when something new appears.' : ''}` : r.error;
   if (r.ok) { $('target').value = ''; $('files').value = ''; load(); }
 });
 $('signout-btn').addEventListener('click', async () => { await callApi(window, 'POST', `${API}/logout`, {}); location.reload(); });
