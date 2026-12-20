@@ -3,6 +3,8 @@
 //   { kind, packages: [{ eco, name, version, exact }], runtimes: [{ product, version, from }] }
 // eco: npm | pypi | gem | composer | cargo | maven | go. version: the exact or lowest version named ('' if none).
 // runtimes: endoflife.date product slugs (nodejs, python, ...) with the version the file pins.
+// Lockfiles (row 6002): every resolved package, deduped by name@version, with direct (true, false, or null when the file
+// cannot tell), parent (the package that requires it) and via (the direct dependency that brings it in).
 
 const MAX_PACKAGES = 400;
 
@@ -56,19 +58,89 @@ function packageJson(obj) {
   if (obj.engines && typeof obj.engines.node === 'string' && lowVersion(obj.engines.node)) runtimes.push({ product: 'nodejs', version: lowVersion(obj.engines.node), from: 'engines.node in package.json' });
   return { packages, runtimes };
 }
-function packageLock(obj) {
-  const packages = [];
-  const root = obj.packages?.[''];
-  if (root) {
-    const direct = { ...root.dependencies, ...root.devDependencies, ...root.optionalDependencies };
-    for (const name of Object.keys(direct)) {
-      const v = obj.packages[`node_modules/${name}`]?.version;
-      if (v) packages.push({ eco: 'npm', name: lower(name), version: v, exact: true });
+// Resolved packages plus who requires whom -> the same list with direct / parent / via set.
+// nodes: [{ key, eco, name, version, deps: [key] }]; roots: keys of the direct dependencies, or null when the file does not say
+// (then the packages no other package requires count as direct). Breadth first, so via is the nearest direct dependency.
+function withGraph(nodes, roots) {
+  const byKey = new Map(nodes.map((n) => [n.key, n]));
+  const required = new Set(nodes.flatMap((n) => n.deps));
+  const rootKeys = (roots || nodes.filter((n) => !required.has(n.key)).map((n) => n.key)).filter((k) => byKey.has(k));
+  const info = new Map(rootKeys.map((k) => [k, { direct: true, parent: null, via: null }]));
+  let level = rootKeys.map((k) => ({ key: k, via: byKey.get(k).name }));
+  while (level.length) {
+    const next = [];
+    for (const { key, via } of level) {
+      for (const d of byKey.get(key).deps) {
+        if (info.has(d) || !byKey.has(d)) continue;
+        info.set(d, { direct: false, parent: byKey.get(key).name, via });
+        next.push({ key: d, via });
+      }
     }
-  } else if (obj.dependencies) {
-    for (const [name, d] of Object.entries(obj.dependencies)) if (d && d.version && !d.dev) packages.push({ eco: 'npm', name: lower(name), version: d.version, exact: true });
+    level = next;
   }
-  return { packages, runtimes: [] };
+  const out = [];
+  const seen = new Set();
+  for (const n of nodes) {
+    const id = `${n.eco}:${n.name}@${n.version}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const i = info.get(n.key) || { direct: roots ? false : null, parent: null, via: null };
+    out.push({ eco: n.eco, name: n.name, version: n.version, exact: true, direct: i.direct, parent: i.parent, via: i.via, ...(n.extra || {}) });
+  }
+  return out;
+}
+// npm's lookup: node_modules/<name> under the requiring package first, then each folder up to the top.
+function npmResolve(packages, from, name) {
+  let base = from;
+  for (;;) {
+    const k = `${base ? `${base}/` : ''}node_modules/${name}`;
+    if (packages[k]) return k;
+    if (!base) return null;
+    const i = base.lastIndexOf('/node_modules/');
+    base = i >= 0 ? base.slice(0, i) : '';
+  }
+}
+function packageLock(obj) {
+  const root = obj.packages?.[''];
+  if (obj.packages && typeof obj.packages === 'object') {   // lockfileVersion 2 and 3
+    const all = obj.packages;
+    const nodes = [];
+    for (const [path, d] of Object.entries(all)) {
+      if (!path || !d || d.link || !d.version || !path.includes('node_modules/')) continue;
+      const name = lower(d.name || path.slice(path.lastIndexOf('node_modules/') + 'node_modules/'.length));
+      const req = { ...d.dependencies, ...d.optionalDependencies, ...d.peerDependencies };
+      const deps = Object.keys(req).map((n) => npmResolve(all, path, n)).filter(Boolean);
+      nodes.push({ key: path, eco: 'npm', name, version: d.version, deps, extra: d.deprecated ? { lockDeprecated: String(d.deprecated) } : null });
+    }
+    const direct = root ? Object.keys({ ...root.dependencies, ...root.devDependencies, ...root.optionalDependencies, ...root.peerDependencies }) : null;
+    const rootKeys = direct ? direct.map((n) => npmResolve(all, '', n)).filter(Boolean) : null;
+    return { packages: withGraph(nodes, rootKeys), runtimes: [] };
+  }
+  // lockfileVersion 1: nested "dependencies" with "requires"; the file has no list of direct ones.
+  const nodes = [];
+  const walk = (deps, path) => {
+    for (const [name, d] of Object.entries(deps || {})) {
+      if (!d || !d.version || /^(file:|link:|git)/.test(d.version)) continue;
+      const key = `${path}node_modules/${name}`;
+      nodes.push({ key, eco: 'npm', name: lower(name), version: d.version, deps: [], requires: Object.keys(d.requires || {}), path, extra: d.deprecated ? { lockDeprecated: String(d.deprecated) } : null });
+      walk(d.dependencies, `${key}/`);
+    }
+  };
+  walk(obj.dependencies, '');
+  const byKey = new Map(nodes.map((n) => [n.key, n]));
+  for (const n of nodes) {
+    n.deps = n.requires.map((r) => {
+      let base = `${n.key}/`;
+      for (;;) {
+        const k = `${base}node_modules/${r}`;
+        if (byKey.has(k)) return k;
+        if (base === '') return null;
+        const i = base.slice(0, -1).lastIndexOf('node_modules/');
+        base = i > 0 ? base.slice(0, i) : '';
+      }
+    }).filter(Boolean);
+  }
+  return { packages: withGraph(nodes, null), runtimes: [] };
 }
 function requirementsTxt(text) {
   const packages = [];
@@ -130,32 +202,87 @@ function pyprojectToml(text) {
 function pipfileLock(obj) {
   const packages = [];
   for (const sec of ['default', 'develop']) {
-    for (const [name, d] of Object.entries(obj[sec] || {})) if (d && typeof d.version === 'string') packages.push({ eco: 'pypi', name: pypiName(name), version: lowVersion(d.version), exact: true });
+    for (const [name, d] of Object.entries(obj[sec] || {})) if (d && typeof d.version === 'string') packages.push({ eco: 'pypi', name: pypiName(name), version: lowVersion(d.version), exact: true, direct: null, parent: null, via: null });
   }
   const runtimes = [];
   const pv = obj._meta?.requires?.python_full_version || obj._meta?.requires?.python_version;
   if (pv) runtimes.push({ product: 'python', version: pv, from: '_meta.requires in Pipfile.lock' });
   return { packages, runtimes };
 }
+// poetry.lock: [[package]] blocks with name, version and a [package.dependencies] table. The direct ones live in
+// pyproject.toml, so here the packages nothing else requires count as direct.
+function poetryLock(text) {
+  const nodes = [];
+  let cur = null;
+  let inDeps = false;
+  for (const raw of String(text).split(/\r?\n/)) {
+    const l = raw.trim();
+    if (l === '[[package]]') { cur = { eco: 'pypi', name: '', version: '', depNames: [] }; nodes.push(cur); inDeps = false; continue; }
+    if (/^\[/.test(l)) { inDeps = l === '[package.dependencies]'; if (!l.startsWith('[package.')) cur = null; continue; }   // [package.extras] etc. stay with the package
+    if (!cur) continue;
+    const kv = /^("?[A-Za-z0-9_.-]+"?)\s*=\s*(.*)$/.exec(l);
+    if (!kv) continue;
+    const key = kv[1].replace(/"/g, '');
+    if (inDeps) cur.depNames.push(pypiName(key));
+    else if (key === 'name') cur.name = pypiName(kv[2].replace(/^["']|["']$/g, ''));
+    else if (key === 'version') cur.version = kv[2].replace(/^["']|["']$/g, '');
+  }
+  const ok = nodes.filter((n) => n.name && n.version);
+  const byName = new Map(ok.map((n) => [n.name, `${n.name}@${n.version}`]));
+  return { packages: withGraph(ok.map((n) => ({ key: `${n.name}@${n.version}`, eco: 'pypi', name: n.name, version: n.version, deps: n.depNames.map((d) => byName.get(d)).filter(Boolean) })), null), runtimes: [] };
+}
+// Cargo.lock: [[package]] blocks; the workspace's own crates have no source, and their dependencies are the direct ones.
+function cargoLock(text) {
+  const blocks = [];
+  let cur = null;
+  let inDeps = false;
+  for (const raw of String(text).split(/\r?\n/)) {
+    const l = raw.trim();
+    if (l === '[[package]]') { cur = { name: '', version: '', source: '', deps: [] }; blocks.push(cur); inDeps = false; continue; }
+    if (/^\[/.test(l)) { cur = null; continue; }
+    if (!cur) continue;
+    if (inDeps) { for (const s of l.matchAll(/"([^"]+)"/g)) cur.deps.push(s[1]); if (l.includes(']')) inDeps = false; continue; }
+    const kv = /^([a-z_-]+)\s*=\s*(.*)$/.exec(l);
+    if (!kv) continue;
+    if (kv[1] === 'dependencies') { for (const s of kv[2].matchAll(/"([^"]+)"/g)) cur.deps.push(s[1]); inDeps = !kv[2].includes(']'); continue; }
+    if (['name', 'version', 'source'].includes(kv[1])) cur[kv[1]] = kv[2].replace(/^"|"$/g, '');
+  }
+  const ok = blocks.filter((b) => b.name && b.version);
+  const keyOf = (spec) => {   // "name" or "name 1.2.3" or "name 1.2.3 (registry+...)"
+    const [n, v] = spec.split(' ');
+    const m = ok.filter((b) => b.name === n && (!v || b.version === v));
+    return m.length ? `${m[0].name}@${m[0].version}` : null;
+  };
+  const local = ok.filter((b) => !b.source);
+  const nodes = ok.filter((b) => b.source).map((b) => ({ key: `${b.name}@${b.version}`, eco: 'cargo', name: lower(b.name), version: b.version, deps: b.deps.map(keyOf).filter(Boolean) }));
+  const roots = local.length ? [...new Set(local.flatMap((b) => b.deps.map(keyOf).filter(Boolean)))] : null;
+  return { packages: withGraph(nodes, roots), runtimes: [] };
+}
 function gemfileLock(text) {
-  const packages = [];
   const runtimes = [];
   const lines = String(text).split(/\r?\n/);
+  const nodes = [];
+  const directNames = [];
+  let section = '';
   let inSpecs = false;
+  let cur = null;
   for (let i = 0; i < lines.length; i += 1) {
     const l = lines[i];
+    if (/^\S/.test(l)) { section = l.trim(); inSpecs = false; cur = null; }
     if (/^\s{2}specs:\s*$/.test(l)) { inSpecs = true; continue; }
-    if (/^\S/.test(l)) inSpecs = false;
     if (inSpecs) {
       const m = /^ {4}([A-Za-z0-9._-]+) \(([^)]+)\)\s*$/.exec(l);
-      if (m) packages.push({ eco: 'gem', name: lower(m[1]), version: m[2].split('-')[0], exact: true });
+      if (m) { cur = { key: lower(m[1]), eco: 'gem', name: lower(m[1]), version: m[2].split('-')[0], deps: [] }; nodes.push(cur); continue; }
+      const d = /^ {6}([A-Za-z0-9._-]+)/.exec(l);
+      if (d && cur) cur.deps.push(lower(d[1]));
     }
+    if (section === 'DEPENDENCIES') { const d = /^ {2}([A-Za-z0-9._-]+)/.exec(l); if (d) directNames.push(lower(d[1])); }
     if (/^RUBY VERSION/.test(l)) {
       const rv = /ruby\s+(\d+(\.\d+)+)/.exec(lines[i + 1] || '');
       if (rv) runtimes.push({ product: 'ruby', version: rv[1], from: 'RUBY VERSION in Gemfile.lock' });
     }
   }
-  return { packages, runtimes };
+  return { packages: withGraph(nodes, directNames.length ? directNames : null), runtimes };
 }
 function composerJson(obj) {
   const packages = [];
@@ -170,19 +297,18 @@ function composerJson(obj) {
   return { packages, runtimes };
 }
 function composerLock(obj) {
-  const packages = [];
+  const nodes = [];
   for (const sec of ['packages', 'packages-dev']) {
     for (const p of obj[sec] || []) {
       if (!p || !p.name) continue;
-      const entry = { eco: 'composer', name: lower(p.name), version: lowVersion(p.version), exact: true };
-      if (p.abandoned) entry.abandoned = p.abandoned === true ? true : String(p.abandoned);
-      packages.push(entry);
+      const deps = Object.keys({ ...p.require }).filter((n) => n.includes('/')).map(lower);
+      nodes.push({ key: lower(p.name), eco: 'composer', name: lower(p.name), version: lowVersion(p.version), deps, extra: p.abandoned ? { abandoned: p.abandoned === true ? true : String(p.abandoned) } : null });
     }
   }
   const runtimes = [];
   const php = obj.platform?.php;
   if (php && lowVersion(php)) runtimes.push({ product: 'php', version: lowVersion(php), from: 'platform.php in composer.lock' });
-  return { packages, runtimes };
+  return { packages: withGraph(nodes, null), runtimes };   // composer.json holds the direct list; here: required by nothing else
 }
 function goMod(text) {
   const packages = [];
@@ -284,11 +410,24 @@ export function fromPurl(purl) {
   else if (eco !== 'go') name = lower(name);
   return { eco, name, version: decodeURIComponent(m[3]), exact: true };
 }
+// pkg:generic/<runtime>@<version> (and CycloneDX components of type platform or framework with a runtime name) are runtimes.
+const GENERIC_RUNTIMES = { node: 'nodejs', nodejs: 'nodejs', python: 'python', cpython: 'python', ruby: 'ruby', php: 'php', go: 'go', golang: 'go', dotnet: 'dotnet', 'dotnet-runtime': 'dotnet', java: 'eclipse-temurin', openjdk: 'eclipse-temurin', rust: 'rust', perl: 'perl' };
 function sbom(obj) {
   const purls = [];
-  for (const c of obj.components || []) if (c.purl) purls.push(c.purl);
-  for (const p of obj.packages || []) for (const r of p.externalRefs || []) if (r.referenceType === 'purl') purls.push(r.referenceLocator);
-  return { packages: purls.map(fromPurl).filter(Boolean), runtimes: [] };
+  const runtimes = [];
+  const runtimeOf = (purl, from) => {
+    const m = /^pkg:generic\/([^@?#/]+)@([^?#]+)/.exec(String(purl || ''));
+    const product = m && GENERIC_RUNTIMES[lower(decodeURIComponent(m[1]))];
+    if (product && lowVersion(m[2])) { runtimes.push({ product, version: lowVersion(decodeURIComponent(m[2])), from }); return true; }
+    return false;
+  };
+  for (const c of obj.components || []) {
+    if (c.purl && runtimeOf(c.purl, `${c.purl} in the SBOM`)) continue;
+    if (!c.purl && ['platform', 'framework'].includes(c.type) && GENERIC_RUNTIMES[lower(c.name)] && lowVersion(c.version)) { runtimes.push({ product: GENERIC_RUNTIMES[lower(c.name)], version: lowVersion(c.version), from: `${c.name} ${c.version} in the SBOM` }); continue; }
+    if (c.purl) purls.push(c.purl);
+  }
+  for (const p of obj.packages || []) for (const r of p.externalRefs || []) if (r.referenceType === 'purl' && !runtimeOf(r.referenceLocator, `${r.referenceLocator} in the SBOM`)) purls.push(r.referenceLocator);
+  return { packages: purls.map(fromPurl).filter(Boolean), runtimes };
 }
 
 // Which kind a file is: by its name first, then by its content.
@@ -300,6 +439,8 @@ export function kindOf(fileName, text) {
   if (n === 'pyproject.toml') return 'pyproject.toml';
   if (n === 'pipfile.lock') return 'Pipfile.lock';
   if (n === 'gemfile.lock') return 'Gemfile.lock';
+  if (n === 'poetry.lock') return 'poetry.lock';
+  if (n === 'cargo.lock') return 'Cargo.lock';
   if (n === 'composer.json') return 'composer.json';
   if (n === 'composer.lock') return 'composer.lock';
   if (n === 'go.mod') return 'go.mod';
@@ -323,6 +464,8 @@ export function kindOf(fileName, text) {
   if (/^\s*<project[\s>]/m.test(t) && /<dependenc/.test(t)) return 'pom.xml';
   if (/^module\s+\S+\s*$/m.test(t) && /^go\s+\d/m.test(t)) return 'go.mod';
   if (/^GEM\s*$/m.test(t) && /^\s{2}specs:/m.test(t)) return 'Gemfile.lock';
+  if (/^\[\[package\]\]/m.test(t) && /^checksum\s*=/m.test(t)) return 'Cargo.lock';
+  if (/^\[\[package\]\]/m.test(t) && /^\[metadata\]/m.test(t)) return 'poetry.lock';
   if (/^\[(project|tool\.poetry)/m.test(t)) return 'pyproject.toml';
   if (/^\[package\]/m.test(t) && /^\[dependencies\]/m.test(t)) return 'Cargo.toml';
   if (/^FROM\s+\S+/im.test(t) && /^(RUN|CMD|COPY|WORKDIR|ENTRYPOINT)\s/im.test(t)) return 'Dockerfile';
@@ -330,6 +473,24 @@ export function kindOf(fileName, text) {
   const lines = t.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
   if (lines.length && lines.every((l) => /^[A-Za-z0-9][A-Za-z0-9._-]*(\[[^\]]*\])?\s*((===|==|>=|<=|~=|!=|<|>)\s*[A-Za-z0-9.*+!_-]+\s*,?\s*)*(;.*)?$/.test(l) || /^-r\s/.test(l))) return 'requirements.txt';
   return null;
+}
+
+// The order lookups are spent in (row 6002): direct dependencies first, then transitive ones the lockfile itself marks
+// deprecated, then the other transitive ones. Stable within each group.
+export function lookupOrder(packages) {
+  const rank = (p) => (p.direct === false ? (p.lockDeprecated ? 1 : 2) : 0);
+  return packages.map((p, i) => [p, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([p]) => p);
+}
+// One sentence for a transitive package: which direct dependency brings it in, and through which package.
+export function transitiveNote(p) {
+  if (!p || p.direct !== false) return '';
+  if (!p.via) return 'Transitive: no direct dependency in this file requires it.';
+  return p.parent && p.parent !== p.via ? `Transitive: pulled in by ${p.via} (through ${p.parent}).` : `Transitive: pulled in by ${p.via}.`;
+}
+// Counts for "how many were checked": by direct / transitive.
+export function lookupCounts(packages, checked) {
+  const c = (list, d) => list.filter((p) => (d ? p.direct !== false : p.direct === false)).length;
+  return { direct: c(packages, true), transitive: c(packages, false), checked_direct: c(checked, true), checked_transitive: c(checked, false) };
 }
 
 export function parseManifest(fileName, text) {
@@ -343,6 +504,8 @@ export function parseManifest(fileName, text) {
     'pyproject.toml': () => pyprojectToml(text),
     'Pipfile.lock': () => pipfileLock(obj || {}),
     'Gemfile.lock': () => gemfileLock(text),
+    'poetry.lock': () => poetryLock(text),
+    'Cargo.lock': () => cargoLock(text),
     'composer.json': () => composerJson(obj || {}),
     'composer.lock': () => composerLock(obj || {}),
     'go.mod': () => goMod(text),
@@ -356,7 +519,8 @@ export function parseManifest(fileName, text) {
   };
   const r = parsers[kind]();
   const seen = new Set();
-  const packages = r.packages.filter((p) => { const k = `${p.eco}:${p.name}`; if (!p.name || seen.has(k)) return false; seen.add(k); return true; }).slice(0, MAX_PACKAGES);
-  const runtimes = [...r.runtimes, ...frameworkRuntimes(packages, kind)].filter((x) => x.product && x.version);
-  return { kind, packages, runtimes };
+  const all = lookupOrder(r.packages.filter((p) => { const k = `${p.eco}:${p.name}@${p.version}`; if (!p.name || seen.has(k)) return false; seen.add(k); return true; }));
+  const packages = all.slice(0, MAX_PACKAGES);
+  const runtimes = [...r.runtimes, ...frameworkRuntimes(packages.filter((p) => p.direct !== false), kind)].filter((x) => x.product && x.version);
+  return { kind, packages, runtimes, packagesInFile: all.length };
 }

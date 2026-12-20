@@ -15,10 +15,12 @@ test('package.json: ranges keep their lowest version, engines.node and react bec
   assert.deepEqual(names(m), ['npm:request@2.88.0~', 'npm:react@17.0.2', 'npm:@types/node@18.0.0~']);
   assert.deepEqual(rts(m), ['nodejs@16', 'react@17.0.2']);
 });
-test('package-lock v3: only direct dependencies, exact versions', () => {
+test('package-lock v3: every resolved package, exact versions, direct ones first (row 6002)', () => {
   const m = parseManifest('', JSON.stringify({ lockfileVersion: 3, packages: { '': { dependencies: { a: '^1' } }, 'node_modules/a': { version: '1.2.3' }, 'node_modules/b': { version: '9.9.9' } } }));
   assert.equal(m.kind, 'package-lock.json');
-  assert.deepEqual(names(m), ['npm:a@1.2.3']);
+  assert.deepEqual(names(m), ['npm:a@1.2.3', 'npm:b@9.9.9']);
+  assert.deepEqual(m.packages.map((p) => p.direct), [true, false]);
+  assert.equal(m.packages[1].via, null, 'b is required by nothing: transitive with no direct dependency behind it');
 });
 test('requirements.txt, pyproject.toml, Pipfile.lock', () => {
   assert.deepEqual(names(parseManifest('requirements.txt', 'Django==2.2.28\nnose>=1.3 ; python_version<"3"\n-r other.txt\n# c\nrequests[socks]~=2.0')), ['pypi:django@2.2.28', 'pypi:nose@1.3~', 'pypi:requests@2.0~']);

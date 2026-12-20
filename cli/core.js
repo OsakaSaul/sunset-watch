@@ -2,7 +2,7 @@
 // Findings from: dead and dying API calls in code (the Scan page's detector, run here on the files), and dependency
 // files (the Scan page's parser) whose package names and versions the CLI sends to scriptsold.com/scan/api/check.
 import { detect } from '../public/scan/engine/detect.js';
-import { kindOf, parseManifest } from '../public/scan/manifests.js';
+import { kindOf, parseManifest, transitiveNote } from '../public/scan/manifests.js';
 
 export const VERSION = '0.1.3';
 export const SITE = 'https://scriptsold.com';
@@ -38,6 +38,8 @@ const lineOf = (text, ...needles) => {
   for (const n of needles) { const i = lines.findIndex((l) => l.includes(n)); if (i >= 0) return i + 1; }
   return 1;
 };
+// Where a resolved package sits in a lockfile (row 6002): its own entry, before any line that merely names it.
+const lockNeedles = (p) => (p.direct === undefined ? [] : [`node_modules/${p.name}": {`, `    ${p.name} (${p.version}`, `"name": "${p.name}",`, `name = "${p.name}"`]);
 const daysUntil = (iso, todayIso) => Math.round((Date.parse(iso) - Date.parse(todayIso)) / 86400000);
 
 // Where a finding sends the reader on scriptsold.com: the repository's own scan page when it is public on GitHub,
@@ -112,7 +114,8 @@ export function dependencyFindings(manifests, answers, { repo } = {}) {
     for (const p of m.packages || []) {
       const a = pk.get(`${p.eco}:${p.name}@${String(p.version || '')}`);
       if (!a || !a.deprecated) continue;
-      out.push({ kind: 'package', id: `${p.eco}:${p.name}`, name: p.name, status: 'deprecated', date: null, file: m.file, line: lineOf(m.text, `"${p.name}"`, p.name), what: `${p.name} ${p.version || ''}`.trim(), notice: a.deprecated.source || a.url || null, noticeRead: answers.checked_on || null, summary: `Deprecated: ${String(a.deprecated.message || '').slice(0, 200)}`, more: moreLink(repo) });
+      const via = transitiveNote(p);
+      out.push({ kind: 'package', id: `${p.eco}:${p.name}`, name: p.name, status: 'deprecated', date: null, file: m.file, line: lineOf(m.text, ...lockNeedles(p), `"${p.name}"`, p.name), what: `${p.name} ${p.version || ''}`.trim(), notice: a.deprecated.source || a.url || null, noticeRead: answers.checked_on || null, summary: `Deprecated: ${String(a.deprecated.message || '').slice(0, 200)}${via ? ` ${via}` : ''}`, ...(p.direct === false ? { transitive: true, via: p.via || null } : {}), more: moreLink(repo) });
     }
     // Row 6001: known vulnerabilities (OSV.dev) of this exact version; the ones CISA lists as exploited (KEV) first.
     for (const p of m.packages || []) {
@@ -122,7 +125,7 @@ export function dependencyFindings(manifests, answers, { repo } = {}) {
       const ids = [...new Set([...kev.map((k) => k.cve), ...a.vulns.filter((v) => !v.kev).map((v) => v.cve || v.id)])];
       const fixes = a.vulns.map((v) => v.fixed).filter(Boolean).sort((x, y) => y.localeCompare(x, undefined, { numeric: true }));
       const first = a.vulns.find((v) => v.kev) || a.vulns[0];
-      out.push({ kind: 'vuln', id: `${p.eco}:${p.name}@${p.version}`, name: p.name, status: 'vulnerable', date: null, file: m.file, line: lineOf(m.text, `"${p.name}"`, p.name), what: `${p.name} ${p.version}`, notice: first.url || null, noticeRead: answers.checked_on || null, count: a.vulns.length, kev, ids, fixed: fixes[0] || null, summary: `${a.vulns.length} known vulnerabilit${a.vulns.length === 1 ? 'y' : 'ies'} in ${p.name} ${p.version}${kev.length ? `, ${kev.map((k) => `${k.cve} on CISA's Known Exploited Vulnerabilities list since ${k.added}`).join('; ')}` : ''}${fixes[0] ? `. Fixed in ${fixes[0]}` : ''}: ${ids.slice(0, 6).join(', ')}.`, more: moreLink(repo) });
+      out.push({ kind: 'vuln', id: `${p.eco}:${p.name}@${p.version}`, name: p.name, status: 'vulnerable', date: null, file: m.file, line: lineOf(m.text, ...lockNeedles(p), `"${p.name}"`, p.name), what: `${p.name} ${p.version}`, notice: first.url || null, noticeRead: answers.checked_on || null, count: a.vulns.length, kev, ids, fixed: fixes[0] || null, summary: `${a.vulns.length} known vulnerabilit${a.vulns.length === 1 ? 'y' : 'ies'} in ${p.name} ${p.version}${kev.length ? `, ${kev.map((k) => `${k.cve} on CISA's Known Exploited Vulnerabilities list since ${k.added}`).join('; ')}` : ''}${fixes[0] ? `. Fixed in ${fixes[0]}` : ''}: ${ids.slice(0, 6).join(', ')}.${transitiveNote(p) ? ` ${transitiveNote(p)}` : ''}`, ...(p.direct === false ? { transitive: true, via: p.via || null } : {}), more: moreLink(repo) });
     }
   }
   return out;

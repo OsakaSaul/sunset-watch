@@ -2,6 +2,7 @@
 // package names and versions (8 at a time) to /scan/api/check and draws the answers. Every finding carries its source.
 import { callApi } from '/scan/lib/api.js';
 import { estimateApi, estimatePackage, estimateRuntime, estimateBlock } from './estimate.js';
+import { lookupOrder, transitiveNote } from './manifests.js';
 
 const MAX_CHECK = 160;
 const CHUNK = 8;
@@ -82,7 +83,8 @@ export async function dependencyResults(manifests, watchRegistry, setStatus, { r
   }
   const total = Math.ceil(Math.max(Math.min(allPk.length, MAX_CHECK), allRt.length) / CHUNK);
   setStatus(`Checking ${Math.min(allPk.length, MAX_CHECK)} packages and ${allRt.length} runtimes...`);
-  const res = await checkAll(allPk, allRt, (n) => setStatus(`Checking... ${n} of ${total}`));
+  const ordered = lookupOrder(allPk);   // row 6002: direct dependencies of every file before any transitive one
+  const res = await checkAll(ordered, allRt, (n) => setStatus(`Checking... ${n} of ${total}`));
   const pkInfo = new Map(res.packages.map((p) => [`${p.eco}:${p.name}:${p.version}`, p]));
   const rtInfo = new Map(res.runtimes.map((r) => [`${r.product}:${r.version}`, r]));
 
@@ -100,7 +102,7 @@ export async function dependencyResults(manifests, watchRegistry, setStatus, { r
     for (const p of m.packages) {
       const i = pkInfo.get(`${p.eco}:${p.name}:${p.version}`);
       if (!i || i.error) continue;
-      if (i.deprecated) findings.push({ file: m.file, estimateKey: `pkg:${p.eco}:${p.name}@${p.version}`, estimate: estimatePackage({ status: 'deprecated', version: p.version, latest: i.latest, replacement: i.deprecated.replacement || null }), rank: RANK.deprecated, label: 'deprecated', what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `${i.deprecated.message}${i.deprecated.replacement ? ` Suggested replacement: ${i.deprecated.replacement}.` : ''}`, sources: [[i.deprecated.source || i.url, ECO_NAMES[p.eco]]] });
+      if (i.deprecated) findings.push({ file: m.file, estimateKey: `pkg:${p.eco}:${p.name}@${p.version}`, estimate: estimatePackage({ status: 'deprecated', version: p.version, latest: i.latest, replacement: i.deprecated.replacement || null }), rank: RANK.deprecated, label: 'deprecated', what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `${i.deprecated.message}${i.deprecated.replacement ? ` Suggested replacement: ${i.deprecated.replacement}.` : ''}${transitiveNote(p) ? ` ${transitiveNote(p)}` : ''}`, sources: [[i.deprecated.source || i.url, ECO_NAMES[p.eco]]] });
       else if (i.behindMajor) findings.push({ file: m.file, estimateKey: `pkg:${p.eco}:${p.name}@${p.version}`, estimate: estimatePackage({ status: 'behind', version: p.version, latest: i.latest }), rank: RANK.behind, label: 'behind', what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `Latest is ${i.latest}. Not a problem by itself.`, sources: [[i.url, ECO_NAMES[p.eco]]] });
     }
   }
@@ -108,7 +110,7 @@ export async function dependencyResults(manifests, watchRegistry, setStatus, { r
 
   const counts = `${manifests.length} file${manifests.length === 1 ? '' : 's'}: ${allPk.length} packages and ${allRt.length} runtimes or frameworks read.`;
   section.append(el('p', { class: 'status-line' }, `${counts} ${findings.filter((f) => f.rank < 5).length} need attention, ${findings.filter((f) => f.rank === 5).length} are behind the latest major.`));
-  if (res.skipped) section.append(el('p', { class: 'muted' }, `Only the first ${MAX_CHECK} packages were checked; ${res.skipped} were left out.`));
+  if (res.skipped) { const left = ordered.slice(MAX_CHECK); const tr = left.filter((p) => p.direct === false).length; section.append(el('p', { class: 'muted' }, `Only the first ${MAX_CHECK} packages were checked, direct dependencies first; ${res.skipped} were left out${tr ? ` (${res.skipped - tr} direct, ${tr} transitive)` : ''}.`)); }
   if (res.failed) section.append(el('p', { class: 'muted' }, `${res.failed} could not be checked just now (a registry did not answer). Scan again in a minute.`));
 
   // One line per problem: the same runtime named in two files (composer.json and its lock) counts once.
