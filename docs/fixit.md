@@ -67,7 +67,8 @@ for any other error, one comment says what still fails (log lines, secrets remov
 Failing on the default branch too: one comment, nothing pushed. Migration `0010_fixit-upgrades.sql`.
 
 The App needs, for this: **Checks read**, **Actions read** (job logs) and the **Check suite** event, on top of the
-permissions above. `docs/github-fixit-app-manifest.json` has them.
+permissions above. Row 6045: the one Scriptsold App gets them (see "Turning it on"); the second-App manifest
+`docs/github-fixit-app-manifest.json` was removed.
 
 Code: `src/lib/fixit.js` (plan, PR text), `src/lib/fixit-github.js` (GitHub writes), `src/api/fixit.js` (webhook, run,
 switch), `migrations/0007_fixit.sql`. Tests: `tests/fixit.test.js` (fake GitHub; every request checked).
