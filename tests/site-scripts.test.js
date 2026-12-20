@@ -393,6 +393,30 @@ test('manage: signed out says so; deleting needs the box ticked; a stranger\u201
   assert.match(doc.getElementById('manage-result').textContent, /deleted/);
 });
 
+test('manage: the webhook section saves an address, shows its state and secret as text, shows a refusal, and sends a test', async () => {
+  const doc = page('manage.html');
+  const W = { url: 'https://hooks.slack.com/services/T/B/x', slack: true, paused: false, paused_at: null, failures: 0, last_at: null, last_status: null, last_error: null, signing_secret: 'whsec_<b>abc</b>' };
+  const win = makeWin({ 'GET /api/me': { body: ME }, 'POST /api/webhook': (init) => (JSON.parse(init.body).url === 'https://10.0.0.1/x' ? { status: 400, body: { error: 'That address points to a private or local network.' } } : { body: { ok: true, webhook: JSON.parse(init.body).url ? W : null } }), 'POST /api/webhook/test': { body: { ok: true, status: 200, error: null } } });
+  initManage(doc, win);
+  await flush(); await flush();
+  assert.match(doc.getElementById('wh-state').textContent, /email only/);
+  assert.equal(doc.getElementById('wh-secret-row').hidden, true);
+  doc.getElementById('wh-url').value = 'https://10.0.0.1/x';
+  await click(doc.getElementById('wh-save'));
+  assert.match(doc.getElementById('wh-error').textContent, /private or local/);
+  doc.getElementById('wh-url').value = W.url;
+  await click(doc.getElementById('wh-save'));
+  assert.deepEqual(JSON.parse(win.calls.filter((c) => c.url === '/api/webhook').at(-1).body), { url: W.url });
+  assert.equal(doc.getElementById('wh-error').hidden, true);
+  assert.equal(doc.getElementById('wh-secret').textContent, 'whsec_<b>abc</b>');
+  assert.match(doc.getElementById('wh-state').textContent, /Slack on\. Nothing delivered yet/);
+  await click(doc.getElementById('wh-test'));
+  assert.match(doc.getElementById('manage-result').textContent, /Test sent: the address answered HTTP 200/);
+  await click(doc.getElementById('wh-remove'));
+  assert.deepEqual(JSON.parse(win.calls.filter((c) => c.url === '/api/webhook').at(-1).body), { url: null });
+  assert.match(doc.getElementById('wh-state').textContent, /email only/);
+});
+
 // ---------- service page and the rechecks route ----------
 test('service page: fills in the last re-check, and stays as it is when there is none', async () => {
   const doc = page('service/proxycurl/index.html');

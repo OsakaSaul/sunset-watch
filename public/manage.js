@@ -38,6 +38,42 @@ export function init(doc, win) {
     }
     $('sent-empty').hidden = ul.childNodes.length > 0;
   }
+  // Row 6006: one webhook (or Slack incoming webhook) per account
+  const whErr = $('wh-error');
+  const whShow = (text) => { whErr.textContent = text; whErr.hidden = !text; };
+  function renderWebhook(w) {
+    $('wh-url').value = w ? w.url : '';
+    $('wh-test').hidden = !w;
+    $('wh-remove').hidden = !w;
+    $('wh-secret-row').hidden = !w;
+    $('wh-secret').textContent = w ? w.signing_secret : '';
+    let state = 'No webhook: alerts come by email only.';
+    if (w && w.paused) state = `Paused on ${String(w.paused_at).slice(0, 10)} after ${w.failures} failed deliveries in a row (${w.last_error}). Save the address again to turn it back on.`;
+    else if (w && w.last_at) state = `${w.slack ? 'Slack' : 'Webhook'} on. Last delivery ${String(w.last_at).slice(0, 10)}: ${w.last_error ? w.last_error : `HTTP ${w.last_status}`}.`;
+    else if (w) state = `${w.slack ? 'Slack' : 'Webhook'} on. Nothing delivered yet.`;
+    $('wh-state').textContent = state;
+  }
+  $('wh-save').addEventListener('click', async () => {
+    whShow('');
+    const res = await callApi(win, 'POST', '/api/webhook', { url: $('wh-url').value.trim() || null });
+    if (!res.ok) { whShow(res.error); return; }
+    renderWebhook(res.data.webhook);
+    say(res.data.webhook ? 'Saved: the webhook is on.' : 'Saved: no webhook.');
+  });
+  $('wh-remove').addEventListener('click', async () => {
+    whShow('');
+    const res = await callApi(win, 'POST', '/api/webhook', { url: null });
+    if (!res.ok) { whShow(res.error); return; }
+    renderWebhook(null);
+    say('Removed: alerts come by email only.');
+  });
+  $('wh-test').addEventListener('click', async () => {
+    whShow('');
+    const res = await callApi(win, 'POST', '/api/webhook/test', {});
+    if (!res.ok) { whShow(res.error); return; }
+    if (res.data.ok) say(`Test sent: the address answered HTTP ${res.data.status}.`);
+    else whShow(`The test did not go through: ${res.data.error}.`);
+  });
   async function load() {
     const res = await callApi(win, 'GET', '/api/me');
     loading.hidden = true;
@@ -74,6 +110,7 @@ export function init(doc, win) {
       (count.parentNode || inn).append(ul);
     }
     renderSent(res.data.sent);
+    renderWebhook(res.data.webhook || null);
     inn.hidden = false;
     if (hash === '#welcome') { $('manage-welcome').hidden = false; clearHash(); }
   }

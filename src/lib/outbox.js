@@ -7,6 +7,8 @@ import { confirmEmail } from '../emails/confirm.js';
 import { maintainerEmail } from '../emails/maintainer.js';
 import { signinEmail, signinLink } from '../emails/signin.js';
 import { projectDigestEmail, projectsConfirmEmail, projectsSigninEmail } from '../emails/project.js';
+import { webhookPausedEmail } from '../emails/webhook.js';
+import { alertWebhook } from './webhook.js';
 import { BLOCKS_EVERYTHING, suppressionKey } from './email-address.js';
 import { sendEmail } from './ses.js';
 import { mintToken } from './tokens.js';
@@ -15,7 +17,7 @@ import { isoDate, minusHours, nowIso, plusMinutes } from './time.js';
 export const ALERT_RESERVE = 30; // the last 30 sends of a day are kept for confirmation, sign-in and maintainer mail
 export const MAX_ATTEMPTS = 5;
 export const BACKOFF_MINUTES = [5, 30, 180, 1440];
-export const KINDS = ['confirm', 'signin', 'alert', 'maintainer', 'project'];
+export const KINDS = ['confirm', 'signin', 'alert', 'maintainer', 'project', 'webhook_paused'];
 // Row 5919: links in an email may point back to these origins (the Projects page); anything else gets PUBLIC_ORIGIN.
 export const LINK_ORIGINS = ['https://scriptsold.com'];
 
@@ -86,6 +88,7 @@ export async function renderRow(ctx, row) {
     const token = await mintToken(secret, 'signin', p.tokenId, row.subscriber_id);
     return { ...projectsSigninEmail({ origin: linkOrigin, footerOrigin: origin, signinUrl: `${linkOrigin}/projects/#signin=${token}`, discardUrl: `${origin}/u/${unsubToken}/discard` }), headers: {} };
   }
+  if (row.kind === 'webhook_paused') return { ...webhookPausedEmail({ origin, host: p.host, failures: p.failures, error: p.error, unsubUrl }), headers: {} };
   if (row.kind === 'project') {
     const ids = p.changeIds || [];
     const rows = ids.length ? (await ctx.db.prepare(`SELECT * FROM project_changes WHERE id IN (${placeholders(ids.length)}) ORDER BY id`).bind(...ids).all()).results : [];
@@ -116,7 +119,8 @@ export async function renderRow(ctx, row) {
     const byId = new Map(services.map((s) => [s.id, s]));
     const items = ev.results.map((e) => ({ service: byId.get(e.service_id), event: { id: e.id, kind: e.kind, old: e.old_json ? JSON.parse(e.old_json) : null, new: JSON.parse(e.new_json) } }));
     const mail = alertEmail({ origin, today, items, unsubUrl, stopUrl: stopUrlFor(origin, unsubToken) });
-    return { ...mail, headers: { 'List-Unsubscribe': `<${unsubUrl}>, <mailto:hello@scriptsold.com?subject=unsubscribe>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
+    // Row 6006: the items go with the mail so that, once SES accepted it, the same changes are POSTed to the webhook
+    return { ...mail, webhookItems: items, headers: { 'List-Unsubscribe': `<${unsubUrl}>, <mailto:hello@scriptsold.com?subject=unsubscribe>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
   }
   throw Object.assign(new Error('unknown kind'), { render: true });
 }
@@ -150,6 +154,9 @@ export async function sendRow(ctx, row) {
     if (r.ok) {
       await finish(ctx, row, { status: 'accepted', attempts: row.attempts + 1, ses_message_id: r.messageId, sent_at: nowIso(ctx), error_class: null, error_text: null });
       if (ctx.sentToday !== undefined) ctx.sentToday += 1;
+      // Row 6006: each change already emailed is also POSTed to the owner's webhook. A failed POST is counted on the
+      // webhook (and pauses it after 5 in a row); it never changes the email's own record.
+      if (row.kind === 'alert' && mail.webhookItems) await alertWebhook(ctx, row, mail.webhookItems).catch(() => {});
       return { status: 'accepted' };
     }
     if (r.class === 'not_configured') {

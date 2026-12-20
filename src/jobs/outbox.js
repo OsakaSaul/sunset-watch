@@ -6,7 +6,8 @@ import { acceptedInLast24h, claimRow, sendRow } from '../lib/outbox.js';
 import { nowIso } from '../lib/time.js';
 
 // Row 5919: 'project' (the weekly-at-most project digest) goes with the alerts, after them.
-const GROUPS = [['confirm', 'signin'], ['maintainer'], ['alert'], ['project']];
+// Row 6006: 'webhook_paused' (a webhook stopped after 5 failures in a row) goes with the alerts.
+const GROUPS = [['confirm', 'signin'], ['maintainer'], ['alert', 'webhook_paused'], ['project']];
 
 export async function drainOutbox(ctx) {
   const limit = Math.min(10, Math.max(1, Math.floor(Number(ctx.env.DRAIN_BATCH)) || 4));

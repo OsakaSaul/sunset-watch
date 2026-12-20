@@ -208,6 +208,15 @@ ${serviceTable(reg, { idPrefix: 'm', caption: 'Every watched API. Ticked ones ar
 <ul id="sent-list" class="compact"></ul>
 <p id="sent-empty" class="muted" hidden>No alert has been sent to you yet.</p>
 </section>
+<section aria-labelledby="mw-h"><h2 id="mw-h">Webhook or Slack</h2>
+<p class="muted">Optional. Every alert we email you is also POSTed as JSON to one https address you give here. A Slack incoming webhook address (https://hooks.slack.com/...) gets a Slack message instead. The email still comes; after 5 failed deliveries in a row the webhook is paused and we email you.</p>
+<div class="field"><label for="wh-url">Webhook address</label>
+<input type="url" id="wh-url" autocomplete="off" inputmode="url" placeholder="https://hooks.slack.com/services/..." title="An https address that accepts a POST" aria-label="Webhook address: An https address that accepts a POST" aria-describedby="wh-error"></div>
+<p class="error" id="wh-error" role="alert" hidden></p>
+<p class="inline-field">${button('Save', 'Save the webhook address', 'id="wh-save" class="btn"')} ${button('Send a test', 'POST one signed test message to the saved address now', 'id="wh-test" class="btn-quiet"')} ${button('Remove', 'Remove the webhook; the emails stay', 'id="wh-remove" class="btn-quiet"')}</p>
+<p id="wh-state" class="muted" aria-live="polite"></p>
+<p id="wh-secret-row" class="muted" hidden>Signing secret: <code id="wh-secret"></code>. Each POST has <code>X-Scriptsold-Timestamp</code> and <code>X-Scriptsold-Signature: sha256=</code>HMAC-SHA256 of the timestamp, a dot and the body, with this secret. Saving the address again makes a new secret.</p>
+</section>
 <section aria-labelledby="mo-h"><h2 id="mo-h">Delete your account</h2>
 <p class="muted">Deleting removes your address, your list, your sign-in links and the record of what we sent you. It cannot be undone.</p>
 <p class="inline-field"><input type="checkbox" id="delete-ok" title="Tick to confirm that you want to delete your account" aria-label="I want to delete my account and everything stored with it: tick to confirm"> <label for="delete-ok">I want to delete my account and everything stored with it</label> ${button('Delete my account', 'Delete your account and everything stored with it', 'id="delete-btn" class="btn-quiet"')}</p>
@@ -241,6 +250,7 @@ export const STORED = [
   ['fixit_prs', 'For a repository with Fix-it turned on: which dead API a Fix-it pull request replaced, its branch and number, and whether it is open, closed or merged, so that a pull request you closed is never opened again. Never your code.'],
   ['runtime_signals', 'If you add a Runtime Watch key to a project: for each API answer your running code got that said the API is deprecated or going away, the API\'s host, the path with ids replaced by :id, the method and status, the text of that header (Sunset, Deprecation, a notice link, 410 Gone), and when it was first and last seen and how often. Never a body, a query string, a request header, a key or anything about your users. Only a one-way hash of the runtime key itself is stored, on the project. Deleted with the project or your account.'],
   ['runtime_candidates', 'Each API host and path first seen with such a signal in anyone\'s traffic, with the header text and dates, held for a person to check against the vendor\'s own notice before anything is added to the list. Not linked to any project or person.'],
+  ['webhooks', 'If you add a webhook on your list page: its address (which may hold a secret, as a Slack webhook address does), when you saved it, and how the last deliveries went (the HTTP status and a short fixed error text, never what the other side answered). Shown only to you. Deleted when you remove it or delete your account.'],
   ['jobs', 'When the scheduled work last ran. Nothing about you.'],
 ];
 function privacyPage() {

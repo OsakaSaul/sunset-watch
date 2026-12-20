@@ -6,6 +6,7 @@ import { createSession, destroySession, sessionSubscriber } from '../lib/session
 import { unsuppress } from '../lib/email-address.js';
 import { parseToken, verifyToken } from '../lib/tokens.js';
 import { minusHours, nowIso } from '../lib/time.js';
+import { checkWebhookUrl, postWebhook, signingSecret, TEST_GAP_SECONDS } from '../lib/webhook.js';
 
 const BAD_LINK = 'This link has expired or was already used. Ask for a new one.';
 
@@ -78,7 +79,7 @@ export async function whoami(ctx, request) {
 export async function me(ctx, request) {
   const s = await requireSession(ctx, request);
   if (s.response) return s.response;
-  return json({ email: s.sub.email, watches: await watchList(ctx, s.sub.id), sent: await sentList(ctx, s.sub.id) });
+  return json({ email: s.sub.email, watches: await watchList(ctx, s.sub.id), sent: await sentList(ctx, s.sub.id), webhook: await webhookView(ctx, s.sub.id) });
 }
 
 export async function changeWatches(ctx, request) {
@@ -116,9 +117,54 @@ export async function deleteAccount(ctx, request) {
     ctx.db.prepare('DELETE FROM outbox WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM projects WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM project_changes WHERE subscriber_id = ?').bind(id),
+    ctx.db.prepare('DELETE FROM webhooks WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM subscribers WHERE id = ?').bind(id),
   ]);
   return json({ ok: true }, 200, { 'set-cookie': clearSessionCookieFor(request) });
+}
+
+// ---- Row 6006: one webhook per account, on the manage page ----
+// What the owner sees: the address, its state and the signing secret. Shown only to the signed-in owner.
+async function webhookView(ctx, subscriberId) {
+  const h = await ctx.db.prepare('SELECT * FROM webhooks WHERE subscriber_id = ?').bind(subscriberId).first();
+  if (!h) return null;
+  return { url: h.url, slack: new URL(h.url).hostname === 'hooks.slack.com', paused: Boolean(h.paused_at), paused_at: h.paused_at, failures: h.failures, last_at: h.last_at, last_status: h.last_status, last_error: h.last_error, signing_secret: await signingSecret(ctx.env, h) };
+}
+
+// POST /api/webhook { url }: saves the address (a new one, or the same one again to resume after a pause, which also
+// makes a new signing secret). { url: '' } or null removes it.
+export async function saveWebhook(ctx, request) {
+  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Scriptsold site.');
+  const s = await requireSession(ctx, request);
+  if (s.response) return s.response;
+  const body = await readJson(request);
+  if (body.response) return body.response;
+  const raw = body.value.url;
+  if (raw === null || raw === '' || raw === undefined) {
+    await ctx.db.prepare('DELETE FROM webhooks WHERE subscriber_id = ?').bind(s.sub.id).run();
+    return json({ ok: true, webhook: null });
+  }
+  const c = checkWebhookUrl(raw);
+  if (c.error) return apiError(400, c.error);
+  await ctx.db.prepare('INSERT INTO webhooks (subscriber_id, url, created_at, failures) VALUES (?, ?, ?, 0) ON CONFLICT (subscriber_id) DO UPDATE SET url = excluded.url, created_at = excluded.created_at, failures = 0, paused_at = NULL, last_at = NULL, last_status = NULL, last_error = NULL')
+    .bind(s.sub.id, c.url, nowIso(ctx)).run();
+  return json({ ok: true, webhook: await webhookView(ctx, s.sub.id) });
+}
+
+// POST /api/webhook/test: one signed test message, at most one every 30 seconds. Its result is shown, and does not
+// count towards the pause.
+export async function testWebhook(ctx, request) {
+  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Scriptsold site.');
+  const s = await requireSession(ctx, request);
+  if (s.response) return s.response;
+  const hook = await ctx.db.prepare('SELECT * FROM webhooks WHERE subscriber_id = ?').bind(s.sub.id).first();
+  if (!hook) return apiError(400, 'Save a webhook address first.');
+  const iso = nowIso(ctx);
+  const since = new Date(ctx.now() - TEST_GAP_SECONDS * 1000).toISOString();
+  const claim = await ctx.db.prepare('UPDATE webhooks SET last_test_at = ? WHERE subscriber_id = ? AND (last_test_at IS NULL OR last_test_at < ?)').bind(iso, s.sub.id, since).run();
+  if (claim.meta.changes !== 1) return apiError(429, `Wait ${TEST_GAP_SECONDS} seconds between tests.`);
+  const r = await postWebhook(ctx, hook, { type: 'test', sent_at: iso, items: [] });
+  return json({ ok: r.ok, status: r.status, error: r.error });
 }
 
 export async function logout(ctx, request) {

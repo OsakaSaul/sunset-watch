@@ -639,6 +639,15 @@
 <ul id="sent-list" class="compact"></ul>
 <p id="sent-empty" class="muted" hidden>No alert has been sent to you yet.</p>
 </section>
+<section aria-labelledby="mw-h"><h2 id="mw-h">Webhook or Slack</h2>
+<p class="muted">Optional. Every alert we email you is also POSTed as JSON to one https address you give here. A Slack incoming webhook address (https://hooks.slack.com/...) gets a Slack message instead. The email still comes; after 5 failed deliveries in a row the webhook is paused and we email you.</p>
+<div class="field"><label for="wh-url">Webhook address</label>
+<input type="url" id="wh-url" autocomplete="off" inputmode="url" placeholder="https://hooks.slack.com/services/..." title="An https address that accepts a POST" aria-label="Webhook address: An https address that accepts a POST" aria-describedby="wh-error"></div>
+<p class="error" id="wh-error" role="alert" hidden></p>
+<p class="inline-field"><button type="button" id="wh-save" class="btn" title="Save the webhook address" aria-label="Save: Save the webhook address">Save</button> <button type="button" id="wh-test" class="btn-quiet" title="POST one signed test message to the saved address now" aria-label="Send a test: POST one signed test message to the saved address now">Send a test</button> <button type="button" id="wh-remove" class="btn-quiet" title="Remove the webhook; the emails stay" aria-label="Remove: Remove the webhook; the emails stay">Remove</button></p>
+<p id="wh-state" class="muted" aria-live="polite"></p>
+<p id="wh-secret-row" class="muted" hidden>Signing secret: <code id="wh-secret"></code>. Each POST has <code>X-Scriptsold-Timestamp</code> and <code>X-Scriptsold-Signature: sha256=</code>HMAC-SHA256 of the timestamp, a dot and the body, with this secret. Saving the address again makes a new secret.</p>
+</section>
 <section aria-labelledby="mo-h"><h2 id="mo-h">Delete your account</h2>
 <p class="muted">Deleting removes your address, your list, your sign-in links and the record of what we sent you. It cannot be undone.</p>
 <p class="inline-field"><input type="checkbox" id="delete-ok" title="Tick to confirm that you want to delete your account" aria-label="I want to delete my account and everything stored with it: tick to confirm"> <label for="delete-ok">I want to delete my account and everything stored with it</label> <button type="button" id="delete-btn" class="btn-quiet" title="Delete your account and everything stored with it" aria-label="Delete my account: Delete your account and everything stored with it">Delete my account</button></p>

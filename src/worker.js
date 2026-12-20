@@ -6,7 +6,7 @@ import { RETIREMENTS, RETIREMENTS_REV } from './generated/retirements.js';
 // scans and MCP. The revision changes when either does, so the sync job copies new entries to D1.
 const REGISTRY = { ...API_REGISTRY, apis: [...API_REGISTRY.apis, ...RETIREMENTS] };
 const REGISTRY_REV = `${API_REV}+${RETIREMENTS_REV.slice(0, 16)}`;
-import { confirm, changeWatches, createSessionFromLink, deleteAccount, logout, me, requestService, whoami } from './api/account.js';
+import { confirm, changeWatches, createSessionFromLink, deleteAccount, logout, me, requestService, saveWebhook, testWebhook, whoami } from './api/account.js';
 import { signin, subscribe } from './api/links.js';
 import { rechecks } from './api/rechecks.js';
 import { handleBadge } from './api/badge.js';
@@ -43,6 +43,8 @@ const routes = {
   'GET /api/rechecks': rechecks,
   'DELETE /api/me': deleteAccount,
   'POST /api/watch': changeWatches,
+  'POST /api/webhook': saveWebhook,
+  'POST /api/webhook/test': testWebhook,
   'POST /api/logout': logout,
   'POST /api/requests': requestService,
   // Row 5884: the Scan page on scriptsold.com/scan sends "Watch this" here (same origin there, same handler).
