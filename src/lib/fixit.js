@@ -1,6 +1,6 @@
 // Fix-it pull requests, the plan (cc_tasks row 5965, plan Phase 4A). Pure: no network, no storage.
 // DORMANT: nothing here runs unless the Worker var FIXIT_ENABLED is "1" AND the repository's owner pressed "Enable Fix-it"
-// on scriptsold.com/projects AND installed the separate Scriptsold Fix-it App on that repository (src/api/fixit.js).
+// on scriptsold.com/projects AND installed the Scriptsold App on that repository with its write permissions (row 6045: one App) (src/api/fixit.js).
 //
 // Hard rule: Scriptsold never changes code silently. Every change is a pull request that the owner reads and merges.
 // The plan changes only the files where the rewrite engine (src/lib/fixit-engine/resurrect.js, the same engine as the

@@ -1,6 +1,7 @@
 // Fix-it pull requests, the GitHub side (cc_tasks row 5965). DORMANT behind FIXIT_ENABLED (see src/api/fixit.js).
-// Uses the separate Scriptsold Fix-it App: contents write and pull requests write, granted by a repository's owner only
-// when they install it on that repository. The read-only Scriptsold App (src/lib/github-app.js) never gets write access.
+// Row 6045: runs on the one Scriptsold GitHub App (the App row 5958 created) unless separate FIXIT_APP_* secrets exist
+// (src/lib/github-setup.js fixitEnv). The check's tokens stay cut down to reading (github-app.js TOKEN_PERMISSIONS);
+// only Fix-it asks for contents write and pull requests write, and only for a repository whose owner turned Fix-it on.
 //
 // What this code may write on GitHub, and nothing else:
 //   - create ONE branch, scriptsold/fix-<api>, from the default branch's head;
@@ -17,6 +18,8 @@ import { appJwt } from './github-app.js';
 import { BRANCH_PREFIX } from './fixit.js';
 
 export const FIXIT_PERMISSIONS = { contents: 'write', pull_requests: 'write', metadata: 'read', checks: 'read', actions: 'read' };
+// Row 6045: the events Fix-it needs (push: plan a fix; pull_request closed: clean up; check_suite: the repair loop).
+export const FIXIT_EVENTS = ['push', 'pull_request', 'check_suite'];
 
 export const fixitConfigured = (env = {}) => env.FIXIT_ENABLED === '1' && Boolean(env.FIXIT_APP_ID && env.FIXIT_APP_PRIVATE_KEY && env.FIXIT_APP_WEBHOOK_SECRET && /^[a-z0-9-]{1,60}$/.test(String(env.FIXIT_APP_SLUG || '')));
 
@@ -43,7 +46,7 @@ export function guardWrite(method, path, body, { full, branch, base, pr = null }
   throw new Error(`fixit: refused write ${method}`);
 }
 
-/** An installation token of the Fix-it App, cut down to FIXIT_PERMISSIONS; null unless GitHub grants both writes. */
+/** An installation token of the Scriptsold App for Fix-it, cut down to FIXIT_PERMISSIONS; null unless GitHub grants both writes. */
 export async function fixitToken(ctx, gh, installationId) {
   const jwt = await appJwt(ctx.env.FIXIT_APP_ID, ctx.env.FIXIT_APP_PRIVATE_KEY, Math.floor(ctx.now() / 1000));
   const r = await gh.call('POST', `/app/installations/${Number(installationId)}/access_tokens`, { token: jwt, body: { permissions: FIXIT_PERMISSIONS } });

@@ -1,4 +1,4 @@
-// Row 5949: the Scriptsold GitHub App (read-only). scriptsold.com/github/webhook takes GitHub's push and pull_request
+// Row 5949: the Scriptsold GitHub App (the check reads only; row 6045: Fix-it runs on the same App, src/api/fixit.js). scriptsold.com/github/webhook takes GitHub's push and pull_request
 // events; scriptsold.com/github/ is the Connect page.
 // On a push or a pull request the App reads ONLY the changed files and the dependency files, in memory, runs the same
 // two engines as the Scriptsold command and Action (dead or dying API calls in code; ended runtimes and deprecated
@@ -8,6 +8,8 @@ import { browserRegistry } from '../lib/browser-registry.js';
 import { appConfigured, githubClient, installationToken, verifySignature } from '../lib/github-app.js';
 import { apiError, htmlResponse, json } from '../lib/http.js';
 import { checkItems } from './scan-check.js';
+import { fixitJobFor, runFixit } from './fixit.js';   // row 6045
+import { fixitConfigured } from '../lib/fixit-github.js';
 import { IGNORE_FILES, MAX_FILE_BYTES, SITE, VERSION, WORD, apiFindings, checkJobs, dependencyFindings, failsBuild, fileRole, makeIgnore, readManifests, sortFindings, when } from '../../cli/core.js';
 
 export const CHECK_NAME = 'Scriptsold';
@@ -48,9 +50,14 @@ export async function githubWebhook(ctx, request) {
   let body;
   try { body = JSON.parse(raw); } catch { return apiError(400, 'Not JSON.'); }
   const job = jobFor(event, body);
-  if (!job) return json({ ok: true, ignored: true });
+  // Row 6045: one App for the check and Fix-it. Fix-it's events (push to the default branch, a closed Fix-it pull request,
+  // a finished check suite on a Fix-it branch) also go to Fix-it, which does nothing unless the repository's owner
+  // turned it on in Projects.
+  const fix = ctx.env.FIXIT_SAME_APP === '1' && fixitConfigured(ctx.env) ? fixitJobFor(event, body) : null;
+  if (!job && !fix) return json({ ok: true, ignored: true });
   // GitHub waits 10 s for an answer; the scan runs after it.
-  ctx.waitUntil(runCheck(ctx, job).catch(() => {}));
+  if (job) ctx.waitUntil(runCheck(ctx, job).catch(() => {}));
+  if (fix) ctx.waitUntil(runFixit(ctx, fix).catch(() => {}));
   return json({ ok: true, queued: true }, 202);
 }
 
@@ -112,7 +119,7 @@ export function summaryFor(findings, failing, { todayIso, scanned, skipped }) {
     if (findings.length > 50) out.push('', `And ${findings.length - 50} more.`);
   }
   if (skipped.length) out.push('', `Not checked this run (limit per run): ${skipped.join('; ')}.`);
-  out.push('', `Scriptsold ${VERSION}, read-only GitHub App. Files are read in memory for this check and not stored.`);
+  out.push('', `Scriptsold ${VERSION}. This check only reads code. Files are read in memory for this check and not stored.`);
   return out.join('\n');
 }
 
@@ -191,8 +198,8 @@ ${installed ? '<p class="note">Connected. The next push or pull request in the r
 <p>${button}</p>
 <h2>What it can and cannot do</h2>
 <ul>
-<li>It reads code and repository details. It cannot change code, open issues or push anything.</li>
-<li>It writes one thing: the check result on your commit or pull request.</li>
+<li>The check reads code and repository details. On every run its access is cut down to reading, plus writing its check result on your commit or pull request. It never changes code, opens issues or pushes anything.</li>
+<li>Fix-it, only if you turn it on for a repository in Projects: Scriptsold opens one pull request with the fix, on its own scriptsold/fix-... branch. It never merges, never writes your default branch and never force-pushes. GitHub shows you this extra access when you install the App or accept its new permissions.</li>
 <li>On each push it reads only the files that changed and your dependency files.</li>
 <li>Files are read in memory for that one check and are not stored or logged. Only package names and versions are looked up, in the public package registries and endoflife.date.</li>
 <li>Remove it any time in GitHub: Settings, Applications, Scriptsold, Uninstall.</li>

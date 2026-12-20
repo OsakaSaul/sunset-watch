@@ -21,14 +21,15 @@ export function manifest(origin = SETUP_ORIGIN) {
   return {
     name: 'Scriptsold',
     url: origin,
-    description: 'Read-only check on every push and pull request: calls to APIs that shut down, runtimes past end of life and deprecated packages, on the line where they are. Files are read in memory and not stored.',
+    description: 'A check on every push and pull request: calls to APIs that shut down, runtimes past end of life and deprecated packages, on the line where they are. Files are read in memory and not stored. Fix-it, only where you turn it on: one pull request with the fix, never merged by Scriptsold.',
     hook_attributes: { url: `${origin}/github/webhook`, active: true },
     redirect_url: `${origin}/github/setup/done`,
     setup_url: `${origin}/github/`,
     setup_on_update: true,
     public: true,
-    default_permissions: { contents: 'read', metadata: 'read', pull_requests: 'read', checks: 'write' },
-    default_events: ['push', 'pull_request'],
+    // Row 6045: one App for the check and Fix-it (contents and pull requests write, actions read, check_suite).
+    default_permissions: { contents: 'write', metadata: 'read', pull_requests: 'write', checks: 'write', actions: 'read' },
+    default_events: ['push', 'pull_request', 'check_suite'],
   };
 }
 
@@ -75,6 +76,17 @@ export async function githubEnv(ctx) {
   }
   return { ...ctx.env, ...cached };
 }
+// Row 6045: Fix-it runs on this same App. While Fix-it is turned on (FIXIT_ENABLED=1) and no separate FIXIT_APP_* secrets
+// exist, its settings are the App's own: id, key, webhook secret and slug. FIXIT_SAME_APP=1 tells the main webhook to hand
+// Fix-it's events (push, pull_request closed, check_suite) to Fix-it as well. Off, nothing is read.
+export async function fixitEnv(ctx) {
+  const e = ctx.env;
+  if (e.FIXIT_ENABLED !== '1') return e;
+  if (e.FIXIT_APP_ID && e.FIXIT_APP_PRIVATE_KEY && e.FIXIT_APP_WEBHOOK_SECRET && e.FIXIT_APP_SLUG) return e;
+  const g = await githubEnv(ctx);
+  if (!appConfigured(g) || !g.GITHUB_APP_SLUG) return e;
+  return { ...g, FIXIT_APP_ID: g.GITHUB_APP_ID, FIXIT_APP_PRIVATE_KEY: g.GITHUB_APP_PRIVATE_KEY, FIXIT_APP_WEBHOOK_SECRET: g.GITHUB_APP_WEBHOOK_SECRET, FIXIT_APP_SLUG: g.GITHUB_APP_SLUG, FIXIT_SAME_APP: '1' };
+}
 async function alreadySetUp(ctx) { return appConfigured(ctx.env) || Boolean(await storedRow(ctx)); }
 
 // ---- pages ----
@@ -97,7 +109,7 @@ export async function setupPage(ctx, request) {
   }
   const owner = String(ctx.env.GITHUB_APP_OWNER || DEFAULT_OWNER);
   return page('Create the GitHub App', `<h1>Create the Scriptsold GitHub App</h1>
-<p>One step. The button sends the App's settings to GitHub: name Scriptsold, read-only access to code, repository details and pull requests, and permission to write check results; events Push and Pull request.</p>
+<p>One step. The button sends the App's settings to GitHub: name Scriptsold, access to code, repository details and pull requests (the check only reads; Fix-it writes its own branch and pull request where an owner turns it on), check results and Actions runs; events Push, Pull request and Check suite.</p>
 <p>On GitHub, signed in as ${esc(owner)}, press "Create GitHub App for ${esc(owner)}". GitHub then brings you back here and the App's keys are stored by the site itself. Nobody copies or sees a key.</p>
 <form method="post" action="https://github.com/settings/apps/new">
 <input type="hidden" name="manifest" value="${esc(JSON.stringify(manifest()))}">

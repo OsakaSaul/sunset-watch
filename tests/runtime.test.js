@@ -296,7 +296,7 @@ test('runtime server: Fix-it hand-off stays off unless the site switch, the repo
   const b = { id: 1, kind: 'repo', target: 'octo/app', fixit_enabled: 1 };
   t2.db.row("INSERT INTO projects (subscriber_id, kind, name, target, inputs_json, fixit_enabled, created_at, updated_at) VALUES (1, 'repo', 'octo/app', 'octo/app', '{}', 1, 'x', 'x') RETURNING id");
   const r = await runtimeFixit(t2.ctx, b, t2.ctx.registry.apis[0].id, [host]);
-  assert.deepEqual(r, { ok: false, why: 'the Fix-it App is not installed on this repository' });
+  assert.deepEqual(r, { ok: false, why: 'the Scriptsold App is not installed on this repository' });
   assert.deepEqual(gh, ['GET /repos/octo/app/installation']);
   // Repository switch off: nothing at all.
   t2.db.sqlite.exec('UPDATE projects SET fixit_enabled = 0');

@@ -3,7 +3,8 @@
 Hard rule: Scriptsold never changes code silently. Every change is a pull request that the repository's owner reads and
 merges. Scriptsold never merges, never pushes to the default branch, never reopens a pull request.
 
-Status: code and tests shipped, **off**. Nothing runs until the steps under "Turning it on" are done. While off:
+Status: code and tests shipped, **off**. Nothing runs until the steps under "Turning it on" are done (row 6045: on the
+one existing Scriptsold App; no second App). While off:
 `/github/fixit/webhook` answers 503, `POST /projects/api/projects/<id>/fixit` answers 404, and the projects page shows
 no Fix-it button.
 
@@ -12,10 +13,12 @@ no Fix-it button.
 Two keys, both from the owner, before anything is written:
 
 1. **Enable Fix-it** on scriptsold.com/projects for that repository (signed in; sets `projects.fixit_enabled`). The button
-   then opens GitHub in a new tab to install the Fix-it App.
-2. **Installing the Scriptsold Fix-it App** on that repository. This is the second, separate permission request: a
-   different GitHub App from the read-only Scriptsold App, asking for Contents write and Pull requests write (plus
-   Metadata read). GitHub's own install page lets the owner pick only that repository.
+   then opens GitHub in a new tab to install the Scriptsold App there, if it is not installed yet.
+2. **The Scriptsold GitHub App on that repository, with its write permissions accepted.** Row 6045: there is ONE App,
+   `scriptsold` (id 6306894, created 2026-12-20 12:06 JST through scriptsold.com/github/setup). The check uses it with
+   tokens cut down to reading (plus writing its check result); only Fix-it asks it for Contents write and Pull requests
+   write, and only for a repository whose owner did step 1. GitHub shows the owner those permissions when installing,
+   or asks them to accept the new permissions on an existing installation.
 
 Then, on a push to the default branch:
 
@@ -70,18 +73,27 @@ Code: `src/lib/fixit.js` (plan, PR text), `src/lib/fixit-github.js` (GitHub writ
 switch), `migrations/0007_fixit.sql`. Tests: `tests/fixit.test.js` (fake GitHub; every request checked).
 Dry run: `node C:\Users\ritekit\cc-proof\r5965\dryrun.mjs <repo> <clone> <out>` writes `pr-body.md` and `diff.patch`.
 
-## Turning it on (Saul; nothing here is done yet)
+## Turning it on (row 6045: one App, no second App, no new keys)
 
-1. Create the second App: GitHub, signed in as OsakaSaul, https://github.com/settings/apps/new, with the settings in
-   `docs/github-fixit-app-manifest.json` (name "Scriptsold Fix-it", webhook https://scriptsold.com/github/fixit/webhook,
-   Contents write, Metadata read, Pull requests write, Checks read, Actions read; events Push, Pull request and Check
-   suite). Claude Code does not create the
-   App or its keys: they are credentials on your account.
-2. Put its values in the Worker (`npx wrangler secret put ...` in this repo): `FIXIT_APP_ID`, `FIXIT_APP_PRIVATE_KEY`
-   (the .pem GitHub gives), `FIXIT_APP_WEBHOOK_SECRET` (the one you typed in step 1). Var `FIXIT_APP_SLUG` = the App's
-   address name (for example `scriptsold-fix-it`).
-3. Turn it on: var `FIXIT_ENABLED` = `1` in wrangler.toml, then `npm run deploy`.
-4. First test: on scriptsold.com/projects, save `OsakaSaul/scriptsold-action-test`, press Enable Fix-it, install the
+Fix-it runs on the Scriptsold App that already exists. Its id, key and webhook secret are the ones row 5958 stored
+(D1 `github_app`, sealed), so nothing is copied and no secret is added. The code: `fixitEnv()` in
+`src/lib/github-setup.js` gives Fix-it the App's settings while `FIXIT_ENABLED` = `1` and no `FIXIT_APP_*` secrets exist,
+and `/github/webhook` hands Fix-it its events (push, pull_request closed, check_suite) as well as running the check.
+`/github/fixit/webhook` and the `FIXIT_APP_*` secrets stay only for a separate App, which is not needed.
+
+1. Add the permissions on GitHub (signed in as OsakaSaul): https://github.com/settings/apps/scriptsold/permissions
+   - Repository permissions: **Contents** -> Read and write; **Pull requests** -> Read and write; **Actions** -> Read-only.
+     Leave Checks (Read and write) and Metadata (Read-only) as they are.
+   - Subscribe to events: tick **Check suite** (Push and Pull request stay ticked).
+   - Press "Save changes" at the bottom.
+2. Accept them on the installation: GitHub then asks the account that installed the App to accept the new permissions,
+   on https://github.com/settings/installations (Configure on "Scriptsold", then "Review request" and Accept). Until
+   then the installation keeps the old, read-only permissions and Fix-it gets no token.
+3. Check: the `github-app-status` job (every 6 hours) records the App's permissions, the owner's installation and
+   whether GitHub grants a Fix-it token: `npx wrangler d1 execute sunset-watch --remote --command "SELECT state_json
+   FROM jobs WHERE name = 'github-app-status'"`. `fixit.token_granted` = true means Fix-it can write.
+4. Turn it on: var `FIXIT_ENABLED` = `1` in wrangler.toml, then `npm run deploy`.
+5. First test: on scriptsold.com/projects, save `OsakaSaul/scriptsold-action-test`, press Enable Fix-it, install the
    App on that repository only, then push a commit that touches `src/enrich.py` to its default branch. Expect one pull
    request from `scriptsold/fix-proxycurl`.
 

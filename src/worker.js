@@ -23,7 +23,7 @@ import { routeProjects } from './api/projects.js';
 import { connectPage, githubWebhook } from './api/github.js';
 import { fixitWebhook } from './api/fixit.js';
 import { routeRuntime } from './api/runtime.js';
-import { githubEnv, setupDone, setupPage } from './lib/github-setup.js';
+import { githubEnv, fixitEnv, setupDone, setupPage } from './lib/github-setup.js';
 import { apiError, json } from './lib/http.js';
 import { formLimiter } from './lib/limits.js';
 import { runTick } from './jobs/tick.js';
@@ -98,6 +98,8 @@ async function mainSitePrivacy(ctx, request) {
 const SCAN_ALIASES = { '/scan/styles.css': '/styles.css', '/scan/registry.json': '/registry.json', '/scan/lib/api.js': '/lib/api.js', '/package/styles.css': '/styles.css', '/package/scan.css': '/scan/scan.css' };
 
 export async function handle(ctx, request) {
+  // Row 6045: while Fix-it is on, it runs on the one Scriptsold GitHub App unless separate FIXIT_APP_* secrets exist.
+  if (ctx.env.FIXIT_ENABLED === '1') ctx = { ...ctx, env: await fixitEnv(ctx).catch(() => ctx.env) };
   const url = new URL(request.url);
   const path = url.pathname;
   try {
@@ -106,7 +108,8 @@ export async function handle(ctx, request) {
     if (path === '/api/health' && request.method === 'GET') return json({ ok: true });
     // Row 5905: the MCP server for coding agents (scriptsold.com/mcp and watch.scriptsold.com/mcp).
     if (path === '/mcp' || path === '/mcp/') return await mcp(ctx, request);
-    // Row 5965: the Scriptsold Fix-it App's webhook (503 while FIXIT_ENABLED is off).
+    // Row 5965: a separate Fix-it App's webhook (503 while FIXIT_ENABLED is off). Row 6045: not needed; Fix-it's events
+    // come in on /github/webhook from the one Scriptsold App.
     if (path === '/github/fixit/webhook') return request.method === 'POST' ? await fixitWebhook(ctx, request) : new Response('Use POST.', { status: 405 });
     // Row 5949: the read-only GitHub App: its webhook (signature checked inside) and the Connect page.
     // Row 5958: the App's settings come from the Worker secrets or, when the App was made with the one-click setup, from D1.
@@ -163,6 +166,7 @@ export default {
     return handle(makeCtx(env, execCtx), request);
   },
   async scheduled(event, env, execCtx) {
-    await runTick(makeCtx(env, execCtx));
+    const ctx = makeCtx(env, execCtx);
+    await runTick(ctx.env.FIXIT_ENABLED === '1' ? { ...ctx, env: await fixitEnv(ctx).catch(() => ctx.env) } : ctx);
   },
 };

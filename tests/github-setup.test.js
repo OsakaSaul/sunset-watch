@@ -26,7 +26,7 @@ async function setup(t, { answer = conversion(), status = 201 } = {}) {
 const get = (ctx, path) => handle(ctx, new Request(`${ORIGIN}${path}`, { method: 'GET' }));
 const noSecrets = (text) => !text.includes(HOOK_SECRET) && !text.includes(CLIENT_SECRET) && !text.includes('PRIVATE KEY') && !text.includes(CODE);
 
-test('the setup page posts the manifest to GitHub, with only the four permissions', async (t) => {
+test('the setup page posts the manifest to GitHub, with the check and Fix-it permissions of the one App (row 6045)', async (t) => {
   const { ctx } = await setup(t);
   const res = await get(ctx, '/github/setup');
   assert.equal(res.status, 200);
@@ -38,8 +38,8 @@ test('the setup page posts the manifest to GitHub, with only the four permission
   const m = /name="manifest" value="([^"]+)"/.exec(html);
   const sent = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
   assert.deepEqual(sent, manifest());
-  assert.deepEqual(sent.default_permissions, { contents: 'read', metadata: 'read', pull_requests: 'read', checks: 'write' });
-  assert.deepEqual(sent.default_events, ['push', 'pull_request']);
+  assert.deepEqual(sent.default_permissions, { contents: 'write', metadata: 'read', pull_requests: 'write', checks: 'write', actions: 'read' });
+  assert.deepEqual(sent.default_events, ['push', 'pull_request', 'check_suite']);
   assert.equal(sent.hook_attributes.url, 'https://scriptsold.com/github/webhook');
   assert.equal(sent.redirect_url, 'https://scriptsold.com/github/setup/done');
   assert.equal(sent.url, 'https://scriptsold.com');

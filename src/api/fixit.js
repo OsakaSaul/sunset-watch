@@ -1,10 +1,12 @@
-// Fix-it pull requests (cc_tasks row 5965, plan Phase 4A). DORMANT: off until the Worker var FIXIT_ENABLED is "1" and the
-// separate Scriptsold Fix-it App exists (secrets FIXIT_APP_ID, FIXIT_APP_PRIVATE_KEY, FIXIT_APP_WEBHOOK_SECRET, var
-// FIXIT_APP_SLUG). Until then the webhook answers 503 and the projects page shows no Fix-it button. docs/fixit.md.
+// Fix-it pull requests (cc_tasks row 5965, plan Phase 4A). DORMANT: off until the Worker var FIXIT_ENABLED is "1".
+// Row 6045: it runs on the one Scriptsold GitHub App (src/lib/github-setup.js fixitEnv; its events come in on
+// /github/webhook). Separate FIXIT_APP_* secrets and /github/fixit/webhook are used only if a second App is ever made.
+// Until it is on, the webhook answers 503 and the projects page shows no Fix-it button. docs/fixit.md.
 //
 // Two keys, both from the repository's owner, before anything is written:
 //   1. "Enable Fix-it" on scriptsold.com/projects for that repository (projects.fixit_enabled, signed in);
-//   2. installing the Scriptsold Fix-it App (contents write, pull requests write) on that repository on GitHub.
+//   2. the Scriptsold App installed on that repository on GitHub with its write permissions accepted (contents write,
+//      pull requests write; Fix-it's tokens only, the check's tokens stay read-only).
 // Then, on a push to the default branch, the changed code files are read in memory; a call to a dead API that the rewrite
 // engine can replace in full becomes ONE pull request (src/lib/fixit.js, src/lib/fixit-github.js). One open Scriptsold
 // pull request per repository; a closed one is never reopened and its branch is deleted. Code is never stored.
@@ -226,7 +228,7 @@ export async function runtimeFixit(ctx, project, apiId, hosts) {
   const jwt = await appJwt(ctx.env.FIXIT_APP_ID, ctx.env.FIXIT_APP_PRIVATE_KEY, Math.floor(ctx.now() / 1000));
   const inst = await gh.call('GET', `/repos/${full}/installation`, { token: jwt });
   const installation = Number(inst.data?.id);
-  if (inst.status !== 200 || !Number.isFinite(installation)) return { ok: false, why: 'the Fix-it App is not installed on this repository' };
+  if (inst.status !== 200 || !Number.isFinite(installation)) return { ok: false, why: 'the Scriptsold App is not installed on this repository' };
   const token = await fixitToken(ctx, gh, installation);
   if (!token) return { ok: false, why: 'no write token' };
   const repo = await gh.call('GET', `/repos/${full}`, { token });
