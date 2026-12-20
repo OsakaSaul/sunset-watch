@@ -63,7 +63,7 @@ npx --yes scriptsold scan --staged</code></pre></div>
 include:
   - remote: 'https://raw.githubusercontent.com/OsakaSaul/scriptsold-action/v0.1.3/templates/scriptsold.yml'
     inputs:
-      fail-on: scheduled   # ended | scheduled | deprecated
+      fail-on: scheduled   # kev | ended | scheduled | deprecated
       days: '90'</code></pre></div>
 <p>Inputs: <code>stage</code> (test), <code>path</code> (.), <code>fail-on</code>, <code>days</code>, <code>version</code> (latest), <code>image</code> (node:22-alpine). The job runs on merge requests and on the default branch, and keeps <code>scriptsold-report.md</code> as an artifact.</p>
 </section>

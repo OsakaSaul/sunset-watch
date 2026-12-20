@@ -156,7 +156,7 @@ export function textReport(findings, { failing, todayIso, scanned }) {
   for (const f of findings) {
     lines.push(`${failing.has(f) ? 'FAIL' : 'warn'}  ${WORD[f.status] || f.status}  ${f.what} (${when(f, todayIso)})  ${f.file}:${f.line}`);
     if (f.status === 'vulnerable') {
-      lines.push(`      ${f.ids.join(', ')}${f.kev?.length ? `  (exploited: ${f.kev.map((k) => `${k.cve}, CISA KEV since ${k.added}`).join('; ')})` : ''}`);
+      lines.push(`      ${f.ids.slice(0, 8).join(', ')}${f.ids.length > 8 ? ` and ${f.ids.length - 8} more` : ''}${f.kev?.length ? `  (exploited: ${f.kev.map((k) => `${k.cve}, CISA KEV since ${k.added}`).join('; ')})` : ''}`);
       if (f.notice) lines.push(`      source: ${f.notice}`);
       lines.push(`      fix: ${f.fixed ? `upgrade to ${f.fixed} or later` : 'no fixed version published'}`);
       continue;
