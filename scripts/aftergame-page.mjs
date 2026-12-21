@@ -124,12 +124,13 @@ export function hubPage(doc) {
   const item = (g) => { const st = statusWords(g); return `<li>${hasPage(g) ? `<a href="${BASE}/${esc(g.slug)}" title="${esc(g.name)}: every fact we hold, with sources">${esc(g.name)}</a>` : `${esc(g.name)} <a class="small" href="${esc(g.shutdown.source)}" rel="noopener nofollow" title="The source for this shutdown">source</a>`} <span class="muted small">${esc(st.line)}</span></li>`; };
   const yearBlocks = years.map((y) => `<details><summary title="Show the ${byYear.get(y).length} games whose servers closed in ${y}${y === String(doc.built_on).slice(0, 4) ? ' or close before the year ends' : ''}">${y} <span class="muted small">(${byYear.get(y).length})</span></summary><ul class="list">${byYear.get(y).map(item).join('')}</ul></details>`).join('\n');
   const exact = games.filter((g) => g.shutdown.precision !== 'year').length;
-  return `${head({ title: 'Aftergame: where did this online game go? | Scriptsold', desc: `Search ${games.length} online games and worlds whose servers closed or are about to: the date, the notice, the last archived copy of the site and any fan-run servers, each with its source. Watch a game to get warned before its servers close.`, url: `${SITE}${BASE}`, image: `${SITE}${BASE}/og/aftergame.png` })}
+  // Row 6117: the hub alone loads /scan/ph.js (launch-week PostHog funnel); public/_headers /aftergame allows its hosts.
+  const html = `${head({ title: 'Aftergame: where did this online game go? | Scriptsold', desc: `Search ${games.length} online games and worlds whose servers closed or are about to: the date, the notice, the last archived copy of the site and any fan-run servers, each with its source. Watch a game to get warned before its servers close.`, url: `${SITE}${BASE}`, image: `${SITE}${BASE}/og/aftergame.png` })}
 <section class="hero">
 <p class="eyebrow">Aftergame</p>
 <h1>Where did this online game go?</h1>
 <p class="lead">Type an online game or virtual world. See whether its servers closed, when, who said so, the last archived copy of its site and whether fans keep it running. Every fact links to its source.</p>
-<form id="ag-form" class="search" role="search" action="${BASE}" method="get">
+<form id="ag-form" class="search" data-ph-box="aftergame" role="search" action="${BASE}" method="get">
 <label class="field-label" for="ag-q">Game or virtual world</label>
 <input id="ag-q" name="q" type="search" autocomplete="off" maxlength="120" placeholder="City of Heroes" title="Type the name of an online game or virtual world" aria-describedby="ag-hint">
 <button class="btn" type="submit" title="Search the games we hold a shutdown record for">Search</button>
@@ -159,6 +160,7 @@ ${yearBlocks}
 <li>${pages.length} games have their own page: those with at least ${MIN_FACTS} sourced facts.</li>
 </ul>
 ${foot('/aftergame/aftergame.js')}`;
+  return html.replace('</head>', '<script src="/scan/ph.js" defer></script>\n</head>');
 }
 
 export function searchIndex(doc) {

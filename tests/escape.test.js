@@ -27,8 +27,9 @@ test('escape page: the try box runs the in-page check, and the policy lets it re
   assert.match(html, /<script type="module" src="\/how-to-escape-a-dead-api\/escape\.js"><\/script>/);
   const headers = readFileSync('public/_headers', 'utf8');
   const block = headers.split('\n/how-to-escape-a-dead-api\n')[1].split('\n#')[0];
-  assert.match(block, /connect-src 'self' https:\/\/api\.github\.com https:\/\/raw\.githubusercontent\.com https:\/\/gitlab\.com https:\/\/dev\.azure\.com;/);
-  assert.match(block, /script-src 'self'; style-src 'self'/);
+  // Row 6117: plus the PostHog hosts /scan/ph.js loads from and sends to.
+  assert.match(block, /connect-src 'self' https:\/\/api\.github\.com https:\/\/raw\.githubusercontent\.com https:\/\/gitlab\.com https:\/\/dev\.azure\.com https:\/\/us\.i\.posthog\.com https:\/\/us-assets\.i\.posthog\.com;/);
+  assert.match(block, /script-src 'self' https:\/\/us-assets\.i\.posthog\.com; style-src 'self'/);
   assert.match(readFileSync('wrangler.toml', 'utf8'), /"scriptsold\.com\/how-to-escape-a-dead-api\*"/);
 });
 

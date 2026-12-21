@@ -32,6 +32,7 @@ export function init(doc, win) {
   function show(f, target) {
     const sure = f.lanes.sure.length;
     const likely = f.lanes.likely.length;
+    try { window.scriptsoldTrack && window.scriptsoldTrack('try_box_result', { outcome: sure ? 'dies' : likely ? 'likely' : 'safe', sure, likely }); } catch {}
     const big = $('big');
     big.replaceChildren();
     big.append(el(doc, 'p', { class: `big-n ${sure ? 'bad' : 'good'}`, title: 'Things with a published end date inside 24 months, or already ended' },

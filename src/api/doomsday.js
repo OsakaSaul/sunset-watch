@@ -138,7 +138,8 @@ ul.signs{list-style:none;padding:0;margin:0}ul.signs li{padding:12px 0;border-to
 footer{margin-top:50px;color:var(--mut);font-size:.9rem;border-top:1px solid var(--line);padding-top:18px}
 `;
 const SEC = {
-  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  // Row 6117: /scan/ph.js (launch-week PostHog funnel, cookieless) and the PostHog hosts it loads from and sends to.
+  'content-security-policy': "default-src 'none'; script-src 'self' https://us-assets.i.posthog.com; connect-src https://us.i.posthog.com https://us-assets.i.posthog.com; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY',
 };
 // Row 6100: a welcome line for visitors who come from the Product Hunt launch (?ref=producthunt or a
@@ -154,7 +155,7 @@ export function fromProductHunt(request) {
   } catch { return false; }
 }
 const PH_BANNER = `<p class="ph" role="note" title="You came from our Product Hunt launch">Hello, Product Hunt. Doomsday Check is free and needs no sign-up: type any company and every sign links to its public record. Tell us on the launch page which signs you would add.</p>`;
-function page({ title, desc, canonical, index, card, body, status = 200, cache = 'no-store', ph = false }) {
+function page({ title, desc, canonical, index, card, body, status = 200, cache = 'no-store', ph = false, phResult = '' }) {
   if (ph) cache = 'no-store';
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canonical)}">
@@ -162,7 +163,7 @@ function page({ title, desc, canonical, index, card, body, status = 200, cache =
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${SITE}${BASE}/og/${card}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}${BASE}/og/${card}.png">
-<style>${STYLE}</style></head><body><main>
+<style>${STYLE}</style><script src="/scan/ph.js" defer></script></head><body><main${phResult ? ` data-ph-result="${esc(phResult)}"` : ''}>
 <p class="top"><a href="${BASE}" title="Check another company">Doomsday Check</a><a href="${SITE}/" title="Scriptsold home page">by Scriptsold</a></p>
 ${ph ? PH_BANNER : ''}${body}
 <footer><p>The meter counts warning signs found in public filings and company signals: layoff notices, funding that went quiet, departures at the top, an acquisition, a changelog gone silent and a domain about to expire. These are signals, not an announcement: healthy companies show them too, and nothing here says a company is closing. Each company is looked up at most once a week.</p>
@@ -228,7 +229,7 @@ async function result(ctx, domain, { notice = null, status = 200, ph = false } =
   const word = d.h.tier === 'unknown' ? 'Not checked' : d.h.label;
   const title = d.h.tier === 'unknown' ? `Doomsday Check: ${d.domain}` : `Doomsday meter for ${d.domain}: ${word}, ${d.n} of ${SIX} signs`;
   const desc = d.h.tier === 'unknown' ? `Is ${d.domain} headed for doomsday? Check its warning signs from public filings and company signals. Free, no sign-up.` : `${d.name}: ${word.toLowerCase()} on the doom meter, ${d.n} of ${SIX} warning signs${d.h.signals[0] ? ` (${d.h.signals.slice(0, 2).map((s) => s.label).join('; ')})` : ''}. Signals, not an announcement.`;
-  return page({ title, desc, canonical: `${SITE}${BASE}/${d.domain}`, index: idx, card: cardOf(d), body: resultBody(d, notice), status, ph, cache: d.h.tier === 'unknown' || notice ? 'no-store' : 'public, max-age=300' });
+  return page({ title, desc, canonical: `${SITE}${BASE}/${d.domain}`, index: idx, card: cardOf(d), body: resultBody(d, notice), status, ph, phResult: notice ? 'notice' : d.h.tier, cache: d.h.tier === 'unknown' || notice ? 'no-store' : 'public, max-age=300' });
 }
 
 async function sitemap(ctx) {

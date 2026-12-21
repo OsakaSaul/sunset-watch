@@ -41,6 +41,7 @@ export function prescienceHtml(b) {
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scriptsold.com/prescience/og/plain.png">
 <link rel="stylesheet" href="/scan/styles.css">
 <link rel="stylesheet" href="/prescience/prescience.css">
+<script src="/scan/ph.js" defer></script>
 </head>
 <body class="prescience">
 <a class="skip" href="#main-content" title="Skip to the page content">Skip to the page content</a>
@@ -52,7 +53,7 @@ export function prescienceHtml(b) {
 <h1>What in your code dies first?</h1>
 <p class="tagline">The API must flow.</p>
 <p class="lead">Paste a dependency file, an SBOM or a public repository address. Every API, runtime and package gets its chance of breaking within 6, 12 and 24 months, sorted by what breaks first, with the dated source behind each one. Free, no sign-up.</p>
-<form id="pf" class="pf" novalidate>
+<form id="pf" class="pf" data-ph-box="prescience" novalidate>
 <label for="repo" class="field-label">Public repository address</label>
 <input id="repo" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/owner/repository" title="A public GitHub, GitLab, Bitbucket or Azure DevOps repository. It is read from this page; only package names and versions are looked up.">
 <p class="or">or</p>

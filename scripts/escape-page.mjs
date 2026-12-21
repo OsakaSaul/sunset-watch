@@ -50,6 +50,7 @@ export function escapeHtml() {
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://scriptsold.com/${DIR}/og.png">
 <link rel="stylesheet" href="/scan/styles.css">
 <link rel="stylesheet" href="/${DIR}/escape.css">
+<script src="/scan/ph.js" defer></script>
 </head>
 <body class="escape">
 <a class="skip" href="#main-content" title="Skip to the page content">Skip to the page content</a>
@@ -64,7 +65,7 @@ export function escapeHtml() {
 
 <section class="try" aria-labelledby="try-h">
 <h2 id="try-h">Who is locked in? Find out now.</h2>
-<form id="ef" class="pf" novalidate>
+<form id="ef" class="pf" data-ph-box="escape" novalidate>
 <label for="repo" class="field-label">Public repository address</label>
 <input id="repo" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/owner/repository" title="A public GitHub, GitLab, Bitbucket or Azure DevOps repository. It is read from this page; only package names and versions are looked up.">
 <p class="or">or</p>

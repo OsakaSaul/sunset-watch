@@ -34,6 +34,7 @@ export function init(doc, win) {
   function show(f, { target = null } = {}) {
     const sure = f.lanes.sure.length;
     const likely = f.lanes.likely.length;
+    try { window.scriptsoldTrack && window.scriptsoldTrack('try_box_result', { outcome: sure ? 'dies' : likely ? 'likely' : 'safe', sure, likely }); } catch {}
     const big = $('big');
     big.replaceChildren();
     const first = firstToBreak(f);
