@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildExitPack, registerRows, exitPlans, PACK_SCHEMA } from '../src/lib/exit-pack.js';
+import { companyReport, reportHtml, REPORT_CSS } from '../src/lib/company-report.js';
 import { PACKAGE_REPLACEMENTS } from '../src/generated/package-replacements.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,8 +31,14 @@ export function companySampleInput() {
 }
 export const companyZip = (c) => `${DIR}/sample-${c.domain.replace(/[^a-z0-9.-]/g, '-')}.zip`;
 export const companyDir = (c) => `${DIR}/${c.domain.replace(/[^a-z0-9.-]/g, '-')}`;
+// Row 6197: the sample is the same report a buyer gets, headed "The company sample: <domain>".
+export const companyHeading = (c) => `The company sample: ${c.domain}`;
+const companyOpts = (c) => ({ generatedAt: c.checked_at, apiOptions: c.api_options || {}, audit: c.audit, risks: c.risks, doom: c.doom, graveyard: c.graveyard || [], domain: c.domain, companyName: c.name || c.domain, heading: companyHeading(c) });
 export async function companyPack(c) {
-  return buildExitPack({ kind: 'vendor', name: `${c.domain} (sample)`, target: c.domain }, { checked_at: c.checked_at, items: c.items }, { generatedAt: c.checked_at, apiOptions: c.api_options || {}, audit: c.audit, risks: c.risks });
+  return buildExitPack({ kind: 'vendor', name: `${c.domain} (sample)`, target: c.domain }, { checked_at: c.checked_at, items: c.items }, companyOpts(c));
+}
+export function companyModel(c) {
+  return companyReport({ domain: c.domain, name: c.name || c.domain, heading: companyHeading(c), checked_at: c.checked_at, doom: c.doom, graveyard: c.graveyard || [], audit: c.audit });
 }
 const sampleName = (s) => s.project.target.split('/').pop();
 export const sampleZip = (s) => `${DIR}/sample-${sampleName(s)}.zip`;
@@ -63,15 +70,7 @@ export function exitPlanHtml() {
   const c = companySampleInput();
   const cz = companyZip(c);
   const cd = companyDir(c);
-  const csigns = (c.audit.neglect || []).filter((x) => x.sign).length;
-  const companySection = `<section id="company-sample">
-<h2>The company sample: ${esc(c.domain)}</h2>
-<p>A pack for one company, as you get it from its <a href="/doomsday/${esc(c.domain)}" title="${esc(c.domain)} on the Doomsday Check">Doomsday page</a>. Checked ${esc(c.checked_at.slice(0, 10))}: business warning signs (${esc(c.doom.label)}, ${c.doom.n}), ${csigns} neglect sign${csigns === 1 ? '' : 's'}, ${c.audit.tools.length} outside tool${c.audit.tools.length === 1 ? '' : 's'} with a switch plan. The report opens with the top risks:</p>
-<table class="sample"><caption>Top risks in the ${esc(c.domain)} sample</caption><thead><tr><th scope="col">#</th><th scope="col">Risk</th><th scope="col">Source</th></tr></thead><tbody>
-${c.risks.map((r, k) => `<tr><td>${k + 1}</td><td>${esc(r.text)}</td><td>${r.url ? `<a href="${esc(r.url)}" rel="noopener nofollow" title="Where this comes from">link</a>` : ''}</td></tr>`).join('\n')}
-</tbody></table>
-<p><a class="go" href="/${cz}" download title="Download the free company sample pack (zip): report PDF, neglect signs, tool stack, register, hashes">Download the ${esc(c.domain)} sample pack</a> <a href="/${cd}/exit-plan.pdf" title="Open the sample report (PDF)">exit-plan.pdf</a> · <a href="/${cd}/neglect-signs.csv" title="Open the sample neglect signs (CSV)">neglect-signs.csv</a> · <a href="/${cd}/tool-stack.csv" title="Open the sample tool stack and switch plan (CSV)">tool-stack.csv</a> · <a href="/${cd}/manifest.json" title="Open the sample manifest with the SHA-256 hashes">manifest.json</a></p>
-</section>`;
+  const companySection = reportHtml(companyModel(c), { zip: cz, dir: cd });
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -95,9 +94,10 @@ ${c.risks.map((r, k) => `<tr><td>${k + 1}</td><td>${esc(r.text)}</td><td>${r.url
 <section class="hero">
 <h1>Exit-plan evidence pack</h1>
 <p class="lede">Regulated teams have to keep a register of the outside technology they depend on and an exit plan for the critical parts. Scriptsold already reads your code and knows which APIs, SDKs, packages and runtimes are ending. The pack turns that into evidence you can hand to an auditor.</p>
-<p><a class="go" href="/${zip}" download title="Download the free sample pack (zip): register, exit plans, hashes">Download the free sample pack</a> <a class="go quiet" href="/projects/" title="Save your repository as a project, then download its pack from Projects (Pro and Team)">Make one for my code</a></p>
+<p><a class="go" href="#company-sample" title="See the free ${esc(c.domain)} sample report below: risk score, top risks, critical items, tools to upgrade">See the ${esc(c.domain)} sample report</a> <a class="go quiet" href="/${cz}" download title="Download the free ${esc(c.domain)} sample report (zip): the PDF, CSV and JSON files and the hashes">Download it (zip)</a></p>
 <p class="note">Evidence to support your own register and exit planning. It is not a statement that you comply with any rule.</p>
 </section>
+${companySection}
 <section>
 <h2>What is in the pack</h2>
 <ul class="parts">
@@ -115,14 +115,14 @@ ${c.risks.map((r, k) => `<tr><td>${k + 1}</td><td>${esc(r.text)}</td><td>${r.url
 </ul>
 <p class="note">Your code shows what you depend on. It cannot show your contracts, your business functions or your other suppliers; those stay yours to add.</p>
 </section>
-${companySection}
 <section>
-<h2>The sample for code: ${esc(s.project.target)}</h2>
+<h2>A separate example for a code repository: ${esc(s.project.target)}</h2>
+<p class="note">Not a company report. Teams with Pro or Team get this register for their own code; the company report above is what a $19 pack holds.</p>
 <p>Built from the public repository <a href="${repoUrl}" title="The public repository the sample pack was built from">${esc(s.project.target)}</a>, checked ${checked}: ${rows.length} items, suggested criticality ${n.high} high, ${n.medium} medium and ${n.low} low, and ${plans.length} exit plan${plans.length === 1 ? '' : 's'}.</p>
 <table class="sample"><caption>Critical items in the sample</caption><thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Replacements on record</th></tr></thead><tbody>
 ${top}
 </tbody></table>
-<p><a class="go" href="/${zip}" download title="Download the free sample pack (zip)">Download the sample pack (zip)</a> <a href="/${DIR}/sample/exit-plan.pdf" title="Open the sample exit plans (PDF)">exit-plan.pdf</a> · <a href="/${DIR}/sample/register.csv" title="Open the sample register (CSV)">register.csv</a> · <a href="/${DIR}/sample/manifest.json" title="Open the sample manifest with the SHA-256 hashes">manifest.json</a></p>
+<p><a class="go quiet" href="/${zip}" download title="Download the code repository example (zip): register, exit plans, hashes">Download the code repository example (zip)</a> <a href="/${DIR}/sample/exit-plan.pdf" title="Open the sample exit plans (PDF)">exit-plan.pdf</a> · <a href="/${DIR}/sample/register.csv" title="Open the sample register (CSV)">register.csv</a> · <a href="/${DIR}/sample/manifest.json" title="Open the sample manifest with the SHA-256 hashes">manifest.json</a></p>
 <p class="note">Pack format ${PACK_SCHEMA}. Each line links to the notice or registry entry it comes from.</p>
 </section>
 <section>
@@ -136,7 +136,7 @@ ${top}
 `;
 }
 
-export const EXIT_PLAN_CSS = `.exitplan main{max-width:860px;margin:0 auto;padding:1.5rem 1rem 3rem}
+export const EXIT_PLAN_CSS = REPORT_CSS + `.exitplan main{max-width:860px;margin:0 auto;padding:1.5rem 1rem 3rem}
 .exitplan .hero h1{font-size:2rem;margin:.5rem 0}
 .exitplan .lede{font-size:1.1rem;line-height:1.55}
 .exitplan .note{color:#555;font-size:.92rem}

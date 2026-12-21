@@ -2,12 +2,38 @@
  "about": "Row 6194: the stored check behind the free company sample pack on scriptsold.com/exit-plan, made by scripts/company-sample.mjs from ritekit.com's live dossier (Saul OK'd ritekit.com as the sample).",
  "domain": "ritekit.com",
  "name": "ritekit.com",
- "checked_at": "2026-12-21T08:22:22.416Z",
+ "checked_at": "2026-12-21T08:57:18.449Z",
  "doom": {
   "tier": "healthy",
   "label": "Healthy",
   "n": 0,
-  "findings": []
+  "findings": [],
+  "checked": [
+   {
+    "what": "Layoff notices, company filings, funding filings and top departures",
+    "result": "no company records found for this website",
+    "found": false,
+    "read": false
+   },
+   {
+    "what": "Its public status page",
+    "result": "no public status feed found",
+    "found": false,
+    "read": false
+   },
+   {
+    "what": "Our list of APIs being retired",
+    "result": "none from this company",
+    "found": false,
+    "read": true
+   },
+   {
+    "what": "Its own pricing, docs, changelog and status pages",
+    "result": "2 pages read, no worrying change",
+    "found": false,
+    "read": true
+   }
+  ]
  },
  "graveyard": [],
  "items": [
@@ -25,10 +51,10 @@
  ],
  "api_options": {},
  "audit": {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "domain": "ritekit.com",
   "url": "https://ritekit.com/",
-  "checked_at": "2026-12-21T08:22:22.416Z",
+  "checked_at": "2026-12-21T08:57:18.449Z",
   "read": true,
   "neglect": [
    {
@@ -323,7 +349,89 @@
    }
   ],
   "community": null,
-  "unread": []
+  "unread": [],
+  "checks": [
+   {
+    "what": "Code libraries and versions in its pages and scripts",
+    "found": true,
+    "result": "3 libraries named with a version, 3 past end of life or vulnerable"
+   },
+   {
+    "what": "Sitemap dates",
+    "found": true,
+    "result": "newest page change 2017-07-24"
+   },
+   {
+    "what": "Footer copyright year",
+    "found": false,
+    "result": "no year in the footer"
+   },
+   {
+    "what": "Blog or changelog",
+    "found": true,
+    "result": "newest dated post 2022-01-20"
+   },
+   {
+    "what": "Archived copies of its home page",
+    "found": false,
+    "result": "last change 2026-10-11"
+   },
+   {
+    "what": "Its packages on npm and PyPI",
+    "found": false,
+    "result": "none under its name"
+   },
+   {
+    "what": "Docs last updated",
+    "found": false,
+    "result": "no docs linked"
+   },
+   {
+    "what": "Public code",
+    "found": false,
+    "result": "no public code linked"
+   },
+   {
+    "what": "Security certificate",
+    "found": false,
+    "result": "valid until 2027-01-25"
+   },
+   {
+    "what": "API version",
+    "found": false,
+    "result": "no versioned API address in its pages or docs"
+   },
+   {
+    "what": "Mobile apps (App Store, Google Play)",
+    "found": true,
+    "result": "5 apps, 5 stale or gone"
+   },
+   {
+    "what": "Job board (Greenhouse, Lever, Ashby, Workable)",
+    "found": false,
+    "result": "no job board linked"
+   },
+   {
+    "what": "Browser extensions (Chrome, Firefox)",
+    "found": true,
+    "result": "2 extensions, 2 not updated in over a year"
+   },
+   {
+    "what": "Discord community",
+    "found": false,
+    "result": "no Discord invite on its site"
+   },
+   {
+    "what": "Outside tools in its page and scripts",
+    "found": false,
+    "result": "Google Tag Manager, Headway"
+   },
+   {
+    "what": "Email records (MX and SPF)",
+    "found": false,
+    "result": "Hetzner mail hosting, SparkPost, Brevo"
+   }
+  ]
  },
  "risks": [
   {

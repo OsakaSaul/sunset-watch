@@ -1,6 +1,6 @@
 {
   "schema": "scriptsold-exit-pack/1",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "project": "claudiajs/claudia (sample)",
   "generated_at": "2026-12-21T02:16:11.813Z",
   "previous_pack": null,
@@ -16,21 +16,21 @@
     {
       "name": "register.json",
       "bytes": 131502,
-      "sha256": "8fb3796cf308473ef4951f2ceace82674b9aad24b28226232941e3cddbe7a331",
-      "chain": "864c34b39c58f92ae9c68cb1bf88297860418db6208de2de30fb9d553051ea89"
+      "sha256": "ef7cd22a2e5a7b9c32ac0a4eddc6d07be6cd8cd31e1515d7f662e647847c91a3",
+      "chain": "ac632cc2b9b1b6ed7118a670e7c99d9fd58d1c763d8f16b4beaa8ea825914b62"
     },
     {
       "name": "exit-plan.pdf",
-      "bytes": 42248,
-      "sha256": "66e716563ad94cb2302fb9175090542fcc35d6067ebc7f7f4ec6986c253a76e8",
-      "chain": "186f4d15e4ecec7e3957c6b1ad8282d8d2359b95706dc8e5ab6500ca2dcd5d4f"
+      "bytes": 42402,
+      "sha256": "0fca80f7ef1ef507bd070a35e330451b66f258eadb98e3cecb22281ed2739e95",
+      "chain": "98dfd8adf84434a4564170937dfa146af6a48da17a7dbbddfcd6cc35d068b6fc"
     },
     {
       "name": "README.txt",
       "bytes": 1778,
-      "sha256": "2d09f859d0253d7fff500d2e1c0aa0a99e9140c8bb88db16234eab22b966a6c6",
-      "chain": "4c21174b6dc78f948706e5659e1e3249ffbe8047a71271540c75528f9d2dbfa4"
+      "sha256": "d4d0eb7bd16260f10016291f7a4bb82e56f8ef03442eb67bfb1f92bfba454208",
+      "chain": "b4b24b9d7fb96ddd88a8c6e3419609f58a3dfc50ffa1ed3e6fbfa0360999f4d7"
     }
   ],
-  "pack_hash": "4c21174b6dc78f948706e5659e1e3249ffbe8047a71271540c75528f9d2dbfa4"
+  "pack_hash": "b4b24b9d7fb96ddd88a8c6e3419609f58a3dfc50ffa1ed3e6fbfa0360999f4d7"
 }

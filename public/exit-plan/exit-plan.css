@@ -1,3 +1,20 @@
+.exitplan .report{background:#0b1418;color:#e6edf0;border-radius:16px;padding:28px 24px;margin:2rem -0.5rem;box-shadow:0 0 0 1px #12323a}
+.exitplan .report a{color:#7ff3ff}.exitplan .report .kicker{color:#00e5ff;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.85rem;margin:0}
+.exitplan .report h2.company{color:#00e5ff;font-size:clamp(2.1rem,6vw,3.2rem);line-height:1.08;margin:.3rem 0 .6rem;font-weight:900}
+.exitplan .report h3{color:#fff;font-size:1.35rem;margin:1.8rem 0 .6rem;border-left:6px solid #00e5ff;padding-left:10px}
+.exitplan .report .sub{font-size:1.08rem;line-height:1.5}
+.exitplan .report .meter{display:block;width:100%;height:22px;margin:14px 0 6px}
+.exitplan .report .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.exitplan .report .stats div{background:#13252b;border-left:3px solid #00e5ff;padding:10px 12px;border-radius:8px;color:#c7d4d8}.exitplan .report .stats b{display:block;font-size:1.9rem;color:#00e5ff}
+.exitplan .report .stats .hot b{color:#ff6b6b}.exitplan .report .stats .hot{border-color:#ff6b6b}
+.exitplan .report .bars{margin:10px 0}.exitplan .report .bar{display:grid;grid-template-columns:minmax(130px,220px) 1fr 2rem;gap:8px;align-items:center;font-size:.9rem;margin:4px 0}
+.exitplan .report .bar svg{display:block;width:100%;height:10px}
+.exitplan .report .scroll{overflow-x:auto}.exitplan .report table.rt{border-collapse:collapse;width:100%;font-size:.9rem;min-width:560px}
+.exitplan .report table.rt th{background:#00e5ff;color:#04161b;text-align:left;padding:7px 8px}.exitplan .report table.rt td{border-bottom:1px solid #1f3a42;padding:8px;vertical-align:top;line-height:1.45}
+.exitplan .report td.n{font-weight:900;color:#00e5ff}.exitplan .report td.bad{color:#ff6b6b}.exitplan .report td.up{color:#00e5ff}.exitplan .report .meta{color:#9fb3b9;font-size:.85rem}
+.exitplan .report .more{color:#c7d4d8;margin-top:1.2rem}
+.exitplan .report a.buy{display:inline-block;background:#00e5ff;color:#04161b;font-weight:900;padding:.75rem 1.2rem;border-radius:12px;text-decoration:none;margin-right:.6rem;box-shadow:0 0 22px rgba(0,229,255,.45)}
+.exitplan .report a.buy:hover,.exitplan .report a.buy:focus-visible{background:#5cf0ff;outline:3px solid #fff;outline-offset:2px}
 .exitplan main{max-width:860px;margin:0 auto;padding:1.5rem 1rem 3rem}
 .exitplan .hero h1{font-size:2rem;margin:.5rem 0}
 .exitplan .lede{font-size:1.1rem;line-height:1.55}

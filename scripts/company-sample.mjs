@@ -32,7 +32,7 @@ audit.tools = await flagTools(ctx, audit.tools, REGISTRY);
 const out = {
   about: `Row 6194: the stored check behind the free company sample pack on scriptsold.com/exit-plan, made by scripts/company-sample.mjs from ${domain}'s live dossier (Saul OK'd ritekit.com as the sample).`,
   domain, name: d.name, checked_at: audit.checked_at,
-  doom: { tier: d.doom.tier, label: d.doom.label, n: d.doom.n, findings: d.doom.findings },
+  doom: { tier: d.doom.tier, label: d.doom.label, n: d.doom.n, findings: d.doom.findings, checked: d.doom.checked },
   graveyard: d.graveyard, items: companyItems(d),
   api_options: Object.fromEntries((d.graveyard || []).map((a) => [a.id, a.options || []])),
   audit, risks: topRisks({ doom: d.doom, graveyard: d.graveyard, audit }),

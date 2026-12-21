@@ -4,7 +4,7 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R 13 0 R] /Count 4 >>
+<< /Type /Pages /Kids [71 0 R 73 0 R 75 0 R 77 0 R 79 0 R 81 0 R 83 0 R 85 0 R 87 0 R] /Count 9 >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
@@ -13,200 +13,1067 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Title (Exit-plan pack: ritekit.com \(sample\)) /Producer (Scriptsold) /Author (Scriptsold) >>
+<< /Title (The company sample: ritekit.com) /Producer (Scriptsold) >>
 endobj
 6 0 obj
-<< /Type /Annot /Subtype /Link /Rect [475.0 24 545.0 36] /Border [0 0 0] /A << /S /URI /URI (https://scriptsold.com) >> >>
+<< /Type /Annot /Subtype /Link /Rect [450.0 698.0 492.5 708.5] /Border [0 0 0] /A << /S /URI /URI (https://endoflife.date/bootstrap) >> >>
 endobj
 7 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R /Annots [6 0 R] >>
+<< /Type /Annot /Subtype /Link /Rect [450.0 687.0 509.5 697.5] /Border [0 0 0] /A << /S /URI /URI (https://endoflife.date/bootstrap) >> >>
 endobj
 8 0 obj
-<< /Length 852 >>
-stream
-q 0.910 0.349 0.047 rg 0 824 595 18 re f Q
-BT /F2 22 Tf 50 730 Td (Scriptsold) Tj ET
-q 0.910 0.349 0.047 rg BT /F2 26 Tf 50 666 Td (Exit-plan pack) Tj ET Q
-BT /F1 12 Tf 50 630 Td (ritekit.com \(sample\)) Tj ET
-BT /F1 12 Tf 50 612 Td (Checked 2026-12-21.) Tj ET
-BT /F1 12 Tf 50 594 Td (Top risk: jQuery 1.11.2 is past its end of life: no more fixes, security ones) Tj ET
-BT /F1 12 Tf 50 576 Td (included.) Tj ET
-BT /F1 12 Tf 50 558 Td (12 neglect signs, 5 tools with a switch plan, 1 item in the register, 1 exit) Tj ET
-BT /F1 12 Tf 50 540 Td (plan.) Tj ET
-BT /F1 12 Tf 50 522 Td (Every finding is dated and linked to where it comes from.) Tj ET
-q 0.910 0.349 0.047 rg 0 0 595 10 re f Q
-BT /F1 8 Tf 50 28 Td (Scriptsold - Exit-plan pack: ritekit.com \(sample\) - page 1 of 4) Tj ET
-q 0.4 0.4 0.4 rg BT /F1 7 Tf 475.0 28 Td (Made with Scriptsold) Tj ET Q
-endstream
+<< /Type /Annot /Subtype /Link /Rect [450.0 659.0 492.5 669.5] /Border [0 0 0] /A << /S /URI /URI (https://endoflife.date/nginx) >> >>
 endobj
 9 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R /Annots [6 0 R] >>
+<< /Type /Annot /Subtype /Link /Rect [450.0 648.0 509.5 658.5] /Border [0 0 0] /A << /S /URI /URI (https://endoflife.date/nginx) >> >>
 endobj
 10 0 obj
-<< /Length 4979 >>
-stream
-q 0.910 0.349 0.047 rg BT /F2 15 Tf 50 772 Td (Summary: the top risks) Tj ET Q
-BT /F2 11 Tf 50 753 Td (1. jQuery 1.11.2 is past its end of life: no more fixes, security ones included.) Tj ET
-BT /F1 8 Tf 50 741 Td (Source: https://endoflife.date/jquery) Tj ET
-BT /F2 11 Tf 50 721 Td (2. Bootstrap 3.3.7 is past its end of life \(2019-07-24\): no more fixes, security ones) Tj ET
-BT /F2 11 Tf 50 706 Td (included.) Tj ET
-BT /F1 8 Tf 50 694 Td (Source: https://endoflife.date/bootstrap) Tj ET
-BT /F2 11 Tf 50 674 Td (3. nginx 1.18.0 is past its end of life \(2021-04-20\): no more fixes, security ones) Tj ET
-BT /F2 11 Tf 50 659 Td (included.) Tj ET
-BT /F1 8 Tf 50 647 Td (Source: https://endoflife.date/nginx) Tj ET
-BT /F2 11 Tf 50 627 Td (4. Its sitemap says the newest page change was 2017-07-24, 9 years ago.) Tj ET
-BT /F1 8 Tf 50 615 Td (Source: https://ritekit.com/sitemap.xml) Tj ET
-BT /F2 11 Tf 50 595 Td (5. The newest dated post on its blog is from 2022-01-20, 4 years ago.) Tj ET
-BT /F1 8 Tf 50 583 Td (Source: https://blog.ritekit.com/) Tj ET
-BT /F1 6 Tf 50 570 Td () Tj ET
-q 0.910 0.349 0.047 rg BT /F2 14 Tf 50 547 Td (Neglect signs \(12 of 14 findings\)) Tj ET Q
-BT /F1 9 Tf 50 532 Td (Is anyone looking after ritekit.com's own site and code? Read 2026-12-21 from what anyone can see: its) Tj ET
-BT /F1 9 Tf 50 520 Td (home page and scripts, its sitemap, archived copies of its home page, its packages, its public code and) Tj ET
-BT /F1 9 Tf 50 508 Td (its certificate records.) Tj ET
-BT /F2 9 Tf 50 491 Td ([SIGN] Code on the site: jQuery 1.11.2 is past its end of life: no more fixes, security ones included.) Tj ET
-BT /F1 7 Tf 50 481 Td (Source: https://endoflife.date/jquery) Tj ET
-BT /F2 9 Tf 50 465 Td ([SIGN] Code on the site: Bootstrap 3.3.7 is past its end of life \(2019-07-24\): no more fixes, security) Tj ET
-BT /F2 9 Tf 50 453 Td (ones included.) Tj ET
-BT /F1 7 Tf 50 443 Td (Source: https://endoflife.date/bootstrap) Tj ET
-BT /F2 9 Tf 50 427 Td ([SIGN] Code on the site: nginx 1.18.0 is past its end of life \(2021-04-20\): no more fixes, security ones) Tj ET
-BT /F2 9 Tf 50 415 Td (included.) Tj ET
-BT /F1 7 Tf 50 405 Td (Source: https://endoflife.date/nginx) Tj ET
-BT /F2 9 Tf 50 389 Td ([SIGN] No sign of updates: Its sitemap says the newest page change was 2017-07-24, 9 years ago.) Tj ET
-BT /F1 7 Tf 50 379 Td (Source: https://ritekit.com/sitemap.xml) Tj ET
-BT /F2 9 Tf 50 363 Td ([SIGN] No sign of updates: The newest dated post on its blog is from 2022-01-20, 4 years ago.) Tj ET
-BT /F1 7 Tf 50 353 Td (Source: https://blog.ritekit.com/) Tj ET
-BT /F2 9 Tf 50 337 Td ([SIGN] Mobile app: Its site links an iPhone app \(App Store id 1221148688\) that the App Store no longer) Tj ET
-BT /F2 9 Tf 50 325 Td (lists.) Tj ET
-BT /F1 7 Tf 50 315 Td (Source: https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8) Tj ET
-BT /F2 9 Tf 50 299 Td ([SIGN] Mobile app: Its site links an iPhone app \(App Store id 1151267309\) that the App Store no longer) Tj ET
-BT /F2 9 Tf 50 287 Td (lists.) Tj ET
-BT /F1 7 Tf 50 277 Td (Source: https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8) Tj ET
-BT /F2 9 Tf 50 261 Td ([SIGN] Mobile app: Its Android app RiteForge Social Media Schedul was last updated 2018-10-06, 8 years) Tj ET
-BT /F2 9 Tf 50 249 Td (ago.) Tj ET
-BT /F1 7 Tf 50 239 Td (Source: https://play.google.com/store/apps/details?id=com.ritekit.riteforge) Tj ET
-BT /F2 9 Tf 50 223 Td ([SIGN] Mobile app: Its site links an Android app \(com.ritekit.riteboost\) that Google Play no longer) Tj ET
-BT /F2 9 Tf 50 211 Td (lists.) Tj ET
-BT /F1 7 Tf 50 201 Td (Source: https://play.google.com/store/apps/details?id=com.ritekit.riteboost) Tj ET
-BT /F2 9 Tf 50 185 Td ([SIGN] Mobile app: Its Android app RiteTag Hashtag Toolkit was last updated 2019-09-06, 7 years ago.) Tj ET
-BT /F1 7 Tf 50 175 Td (Source: https://play.google.com/store/apps/details?id=com.ritekit.ritetag) Tj ET
-BT /F2 9 Tf 50 159 Td ([SIGN] Browser extension: Its Chrome extension RiteForge was last updated 2025-03-08, 21 months ago \(7) Tj ET
-BT /F2 9 Tf 50 147 Td (ratings\).) Tj ET
-BT /F1 7 Tf 50 137 Td (Source: https://chromewebstore.google.com/detail/ifhenecelemoiingiaipaicpnmkhiohn) Tj ET
-BT /F2 9 Tf 50 121 Td ([SIGN] Browser extension: Its Chrome extension RiteBoost was last updated 2025-03-13, 21 months ago \(80) Tj ET
-BT /F2 9 Tf 50 109 Td (ratings\).) Tj ET
-BT /F1 7 Tf 50 99 Td (Source: https://chromewebstore.google.com/detail/flookmlccbimcdpnbblpdjhpmjlblfgg) Tj ET
-BT /F1 9 Tf 50 83 Td (No sign of updates: Archived copies show its home page last changed on 2026-10-11.) Tj ET
-BT /F1 7 Tf 50 73 Td (Source: https://web.archive.org/web/20261011070815/https://ritekit.com/) Tj ET
-BT /F1 9 Tf 50 57 Td (Certificate: Its security certificate is valid until 2027-01-25.) Tj ET
-BT /F1 8 Tf 50 28 Td (Scriptsold - Exit-plan pack: ritekit.com \(sample\) - page 2 of 4) Tj ET
-q 0.4 0.4 0.4 rg BT /F1 7 Tf 475.0 28 Td (Made with Scriptsold) Tj ET Q
-endstream
+<< /Type /Annot /Subtype /Link /Rect [450.0 620.0 492.5 630.5] /Border [0 0 0] /A << /S /URI /URI (https://endoflife.date/jquery) >> >>
 endobj
 11 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R /Annots [6 0 R] >>
+<< /Type /Annot /Subtype /Link /Rect [450.0 609.0 509.5 619.5] /Border [0 0 0] /A << /S /URI /URI (https://endoflife.date/jquery) >> >>
 endobj
 12 0 obj
-<< /Length 4899 >>
-stream
-BT /F1 7 Tf 50 783 Td (Source: https://crt.sh/?q=ritekit.com) Tj ET
-q 0.910 0.349 0.047 rg BT /F2 14 Tf 50 760 Td (Tool stack and switch plan \(5 tools\)) Tj ET Q
-BT /F2 11 Tf 50 742 Td (TOOL-001 Tag manager: Google Tag Manager) Tj ET
-BT /F1 9 Tf 50 729 Td (Action: Keep, or switch when the contract allows. Effort: M \(days: settings, data or templates to move\).) Tj ET
-BT /F1 8 Tf 50 717 Td (Option: Segment https://segment.com/pricing/) Tj ET
-BT /F1 8 Tf 50 705 Td (Option: Tealium https://tealium.com/) Tj ET
-BT /F1 4 Tf 50 699 Td () Tj ET
-BT /F2 11 Tf 50 681 Td (TOOL-002 Changelog and announcements: Headway) Tj ET
-BT /F1 9 Tf 50 668 Td (Action: Keep, or switch when the contract allows. Effort: S \(hours: swap a snippet\).) Tj ET
-BT /F1 8 Tf 50 656 Td (Option: FoxPlug https://foxplug.com/. Writes your changelog and release notes from the work you ship, so the page) Tj ET
-BT /F1 8 Tf 50 645 Td (never goes stale.) Tj ET
-BT /F1 8 Tf 50 633 Td (Option: Beamer https://www.getbeamer.com/pricing) Tj ET
-BT /F1 4 Tf 50 627 Td () Tj ET
-BT /F2 11 Tf 50 609 Td (TOOL-003 Email \(mailboxes\): Hetzner mail hosting) Tj ET
-BT /F1 9 Tf 50 596 Td (Action: Keep, or switch when the contract allows. Effort: L \(weeks: data, accounts and people to move\).) Tj ET
-BT /F1 8 Tf 50 584 Td (Option: Google Workspace https://workspace.google.com/pricing) Tj ET
-BT /F1 8 Tf 50 572 Td (Option: Microsoft 365) Tj ET
-BT /F1 8 Tf 50 561 Td (https://www.microsoft.com/en-us/microsoft-365/business/compare-all-microsoft-365-business-products) Tj ET
-BT /F1 8 Tf 50 549 Td (Option: Fastmail https://www.fastmail.com/pricing/) Tj ET
-BT /F1 4 Tf 50 543 Td () Tj ET
-BT /F2 11 Tf 50 525 Td (TOOL-004 Email sending: SparkPost) Tj ET
-BT /F1 9 Tf 50 512 Td (Action: Keep, or switch when the contract allows. Effort: M \(days: settings, data or templates to move\).) Tj ET
-BT /F1 8 Tf 50 500 Td (Option: Postmark https://postmarkapp.com/pricing) Tj ET
-BT /F1 8 Tf 50 488 Td (Option: Amazon SES https://aws.amazon.com/ses/pricing/) Tj ET
-BT /F1 8 Tf 50 476 Td (Option: Resend https://resend.com/pricing) Tj ET
-BT /F1 4 Tf 50 470 Td () Tj ET
-BT /F2 11 Tf 50 452 Td (TOOL-005 Email sending: Brevo) Tj ET
-BT /F1 9 Tf 50 439 Td (Action: Keep, or switch when the contract allows. Effort: M \(days: settings, data or templates to move\).) Tj ET
-BT /F1 8 Tf 50 427 Td (Option: Postmark https://postmarkapp.com/pricing) Tj ET
-BT /F1 8 Tf 50 415 Td (Option: Amazon SES https://aws.amazon.com/ses/pricing/) Tj ET
-BT /F1 8 Tf 50 403 Td (Option: Resend https://resend.com/pricing) Tj ET
-BT /F1 4 Tf 50 397 Td () Tj ET
-BT /F1 8 Tf 50 383 Td (Alternatives link to each vendor's own pricing page; we quote no prices. Effort is a rough size: S hours, M days, L) Tj ET
-BT /F1 8 Tf 50 372 Td (weeks.) Tj ET
-BT /F2 16 Tf 50 340 Td (Exit-plan evidence pack: ritekit.com \(sample\)) Tj ET
-BT /F1 10 Tf 50 320 Td (Dependencies checked 2026-12-21 08:22 UTC. Pack generated 2026-12-21 08:22:22 UTC.) Tj ET
-BT /F1 9 Tf 50 302 Td (Evidence to support your own register of third-party providers and your exit planning \(for example DORA) Tj ET
-BT /F1 9 Tf 50 290 Td (Article 28\(3\) and 28\(8\), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23\). It is not a) Tj ET
-BT /F1 9 Tf 50 278 Td (statement that you comply with any of them. Criticality is a suggestion: confirm it against your own) Tj ET
-BT /F1 9 Tf 50 266 Td (critical or important functions. Owner, contract and test fields are left for you to fill in.) Tj ET
-BT /F2 11 Tf 50 243 Td (Register: 1 third-party \(suggested criticality: 1 high, 0 medium, 0 low\). Full) Tj ET
-BT /F2 11 Tf 50 228 Td (register in register.csv.) Tj ET
-BT /F2 9 Tf 50 212 Td ([high] ritekit.com: No warning found) Tj ET
-BT /F1 8 Tf 50 200 Td (Company An outside service the code calls: if it stops, the feature that uses it stops. Notice:) Tj ET
-BT /F1 8 Tf 50 189 Td (https://scriptsold.com/doomsday/ritekit.com) Tj ET
-BT /F2 13 Tf 50 167 Td (Exit plans \(1\)) Tj ET
-BT /F2 11 Tf 50 148 Td (EXIT-001 ritekit.com \(Company\)) Tj ET
-BT /F1 9 Tf 50 134 Td (When: Provider failure, a big drop in quality, a security event or the end of the contract \(the risks the) Tj ET
-BT /F1 9 Tf 50 122 Td (exit plan has to cover\). Notice: https://scriptsold.com/doomsday/ritekit.com) Tj ET
-BT /F1 9 Tf 50 108 Td (Replacement candidates: none on record) Tj ET
-BT /F1 9 Tf 50 94 Td (1. List every place that uses ritekit.com and the business function it supports.) Tj ET
-BT /F1 9 Tf 50 81 Td (2. Check the contract: notice period, termination rights, and how your data is returned or deleted at) Tj ET
-BT /F1 9 Tf 50 69 Td (exit.) Tj ET
-BT /F1 9 Tf 50 56 Td (3. No replacement is named on record: list candidates, or plan to bring it in-house.) Tj ET
-BT /F1 8 Tf 50 28 Td (Scriptsold - Exit-plan pack: ritekit.com \(sample\) - page 3 of 4) Tj ET
-q 0.4 0.4 0.4 rg BT /F1 7 Tf 475.0 28 Td (Made with Scriptsold) Tj ET Q
-endstream
+<< /Type /Annot /Subtype /Link /Rect [450.0 581.0 492.5 591.5] /Border [0 0 0] /A << /S /URI /URI (https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8) >> >>
 endobj
 13 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R /Annots [6 0 R] >>
+<< /Type /Annot /Subtype /Link /Rect [450.0 570.0 518.0 580.5] /Border [0 0 0] /A << /S /URI /URI (https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8) >> >>
 endobj
 14 0 obj
-<< /Length 1398 >>
+<< /Type /Annot /Subtype /Link /Rect [450.0 542.0 492.5 552.5] /Border [0 0 0] /A << /S /URI /URI (https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8) >> >>
+endobj
+15 0 obj
+<< /Type /Annot /Subtype /Link /Rect [450.0 531.0 518.0 541.5] /Border [0 0 0] /A << /S /URI /URI (https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8) >> >>
+endobj
+16 0 obj
+<< /Type /Annot /Subtype /Link /Rect [202.5 609.0 232.3 619.5] /Border [0 0 0] /A << /S /URI /URI (https://segment.com/pricing/) >> >>
+endobj
+17 0 obj
+<< /Type /Annot /Subtype /Link /Rect [202.5 598.0 232.3 608.5] /Border [0 0 0] /A << /S /URI /URI (https://segment.com/pricing/) >> >>
+endobj
+18 0 obj
+<< /Type /Annot /Subtype /Link /Rect [202.5 570.0 240.8 580.5] /Border [0 0 0] /A << /S /URI /URI (https://foxplug.com/) >> >>
+endobj
+19 0 obj
+<< /Type /Annot /Subtype /Link /Rect [202.5 559.0 228.0 569.5] /Border [0 0 0] /A << /S /URI /URI (https://foxplug.com/) >> >>
+endobj
+20 0 obj
+<< /Type /Annot /Subtype /Link /Rect [202.5 531.0 270.5 541.5] /Border [0 0 0] /A << /S /URI /URI (https://workspace.google.com/pricing) >> >>
+endobj
+21 0 obj
+<< /Type /Annot /Subtype /Link /Rect [202.5 520.0 257.8 530.5] /Border [0 0 0] /A << /S /URI /URI (https://workspace.google.com/pricing) >> >>
+endobj
+22 0 obj
+<< /Type /Annot /Subtype /Link /Rect [202.5 509.0 236.5 519.5] /Border [0 0 0] /A << /S /URI /URI (https://workspace.google.com/pricing) >> >>
+endobj
+23 0 obj
+<< /Type /Annot /Subtype /Link /Rect [202.5 492.0 236.5 502.5] /Border [0 0 0] /A << /S /URI /URI (https://postmarkapp.com/pricing) >> >>
+endobj
+24 0 obj
+<< /Type /Annot /Subtype /Link /Rect [202.5 481.0 245.0 491.5] /Border [0 0 0] /A << /S /URI /URI (https://postmarkapp.com/pricing) >> >>
+endobj
+25 0 obj
+<< /Type /Annot /Subtype /Link /Rect [202.5 470.0 228.0 480.5] /Border [0 0 0] /A << /S /URI /URI (https://postmarkapp.com/pricing) >> >>
+endobj
+26 0 obj
+<< /Type /Annot /Subtype /Link /Rect [202.5 431.0 236.5 441.5] /Border [0 0 0] /A << /S /URI /URI (https://postmarkapp.com/pricing) >> >>
+endobj
+27 0 obj
+<< /Type /Annot /Subtype /Link /Rect [202.5 420.0 245.0 430.5] /Border [0 0 0] /A << /S /URI /URI (https://postmarkapp.com/pricing) >> >>
+endobj
+28 0 obj
+<< /Type /Annot /Subtype /Link /Rect [202.5 409.0 228.0 419.5] /Border [0 0 0] /A << /S /URI /URI (https://postmarkapp.com/pricing) >> >>
+endobj
+29 0 obj
+<< /Type /Annot /Subtype /Link /Rect [60.0 538.0 183.3 548.5] /Border [0 0 0] /A << /S /URI /URI (https://endoflife.date/jquery) >> >>
+endobj
+30 0 obj
+<< /Type /Annot /Subtype /Link /Rect [60.0 526.0 217.3 536.5] /Border [0 0 0] /A << /S /URI /URI (https://jquery.com/upgrade-guide/3.0/) >> >>
+endobj
+31 0 obj
+<< /Type /Annot /Subtype /Link /Rect [60.0 329.0 196.0 339.5] /Border [0 0 0] /A << /S /URI /URI (https://endoflife.date/bootstrap) >> >>
+endobj
+32 0 obj
+<< /Type /Annot /Subtype /Link /Rect [60.0 317.0 247.0 327.5] /Border [0 0 0] /A << /S /URI /URI (https://getbootstrap.com/docs/5.3/migration/) >> >>
+endobj
+33 0 obj
+<< /Type /Annot /Subtype /Link /Rect [60.0 120.0 179.0 130.5] /Border [0 0 0] /A << /S /URI /URI (https://endoflife.date/nginx) >> >>
+endobj
+34 0 obj
+<< /Type /Annot /Subtype /Link /Rect [60.0 108.0 204.5 118.5] /Border [0 0 0] /A << /S /URI /URI (https://nginx.org/en/download.html) >> >>
+endobj
+35 0 obj
+<< /Type /Annot /Subtype /Link /Rect [60.0 681.0 451.0 691.5] /Border [0 0 0] /A << /S /URI /URI (https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8) >> >>
+endobj
+36 0 obj
+<< /Type /Annot /Subtype /Link /Rect [60.0 551.0 302.3 561.5] /Border [0 0 0] /A << /S /URI /URI (https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8) >> >>
+endobj
+37 0 obj
+<< /Type /Annot /Subtype /Link /Rect [60.0 408.0 344.8 418.5] /Border [0 0 0] /A << /S /URI /URI (https://play.google.com/store/apps/details?id=com.ritekit.riteforge) >> >>
+endobj
+38 0 obj
+<< /Type /Annot /Subtype /Link /Rect [60.0 396.0 361.8 406.5] /Border [0 0 0] /A << /S /URI /URI (https://support.google.com/googleplay/android-developer/answer/11926878) >> >>
+endobj
+39 0 obj
+<< /Type /Annot /Subtype /Link /Rect [60.0 266.0 344.8 276.5] /Border [0 0 0] /A << /S /URI /URI (https://play.google.com/store/apps/details?id=com.ritekit.riteboost) >> >>
+endobj
+40 0 obj
+<< /Type /Annot /Subtype /Link /Rect [60.0 123.0 336.3 133.5] /Border [0 0 0] /A << /S /URI /URI (https://play.google.com/store/apps/details?id=com.ritekit.ritetag) >> >>
+endobj
+41 0 obj
+<< /Type /Annot /Subtype /Link /Rect [60.0 111.0 361.8 121.5] /Border [0 0 0] /A << /S /URI /URI (https://support.google.com/googleplay/android-developer/answer/11926878) >> >>
+endobj
+42 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 704.0 190.0 714.0] /Border [0 0 0] /A << /S /URI /URI (https://endoflife.date/bootstrap) >> >>
+endobj
+43 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 679.0 174.0 689.0] /Border [0 0 0] /A << /S /URI /URI (https://endoflife.date/nginx) >> >>
+endobj
+44 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 654.0 178.0 664.0] /Border [0 0 0] /A << /S /URI /URI (https://endoflife.date/jquery) >> >>
+endobj
+45 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 629.0 430.0 639.0] /Border [0 0 0] /A << /S /URI /URI (https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8) >> >>
+endobj
+46 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 604.0 290.0 614.0] /Border [0 0 0] /A << /S /URI /URI (https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8) >> >>
+endobj
+47 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 579.0 210.0 589.0] /Border [0 0 0] /A << /S /URI /URI (https://jquery.com/upgrade-guide/3.0/) >> >>
+endobj
+48 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 554.0 238.0 564.0] /Border [0 0 0] /A << /S /URI /URI (https://getbootstrap.com/docs/5.3/migration/) >> >>
+endobj
+49 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 529.0 198.0 539.0] /Border [0 0 0] /A << /S /URI /URI (https://nginx.org/en/download.html) >> >>
+endobj
+50 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 504.0 330.0 514.0] /Border [0 0 0] /A << /S /URI /URI (https://play.google.com/store/apps/details?id=com.ritekit.riteforge) >> >>
+endobj
+51 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 479.0 346.0 489.0] /Border [0 0 0] /A << /S /URI /URI (https://support.google.com/googleplay/android-developer/answer/11926878) >> >>
+endobj
+52 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 454.0 330.0 464.0] /Border [0 0 0] /A << /S /URI /URI (https://play.google.com/store/apps/details?id=com.ritekit.riteboost) >> >>
+endobj
+53 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 429.0 322.0 439.0] /Border [0 0 0] /A << /S /URI /URI (https://play.google.com/store/apps/details?id=com.ritekit.ritetag) >> >>
+endobj
+54 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 404.0 186.0 414.0] /Border [0 0 0] /A << /S /URI /URI (https://ritekit.com/sitemap.xml) >> >>
+endobj
+55 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 379.0 162.0 389.0] /Border [0 0 0] /A << /S /URI /URI (https://blog.ritekit.com/) >> >>
+endobj
+56 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 354.0 314.0 364.0] /Border [0 0 0] /A << /S /URI /URI (https://web.archive.org/web/20261011070815/https://ritekit.com/) >> >>
+endobj
+57 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 329.0 178.0 339.0] /Border [0 0 0] /A << /S /URI /URI (https://crt.sh/?q=ritekit.com) >> >>
+endobj
+58 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 304.0 354.0 314.0] /Border [0 0 0] /A << /S /URI /URI (https://chromewebstore.google.com/detail/ifhenecelemoiingiaipaicpnmkhiohn) >> >>
+endobj
+59 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 279.0 354.0 289.0] /Border [0 0 0] /A << /S /URI /URI (https://chromewebstore.google.com/detail/flookmlccbimcdpnbblpdjhpmjlblfgg) >> >>
+endobj
+60 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 254.0 174.0 264.0] /Border [0 0 0] /A << /S /URI /URI (https://segment.com/pricing/) >> >>
+endobj
+61 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 229.0 142.0 239.0] /Border [0 0 0] /A << /S /URI /URI (https://tealium.com/) >> >>
+endobj
+62 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 204.0 142.0 214.0] /Border [0 0 0] /A << /S /URI /URI (https://foxplug.com/) >> >>
+endobj
+63 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 179.0 194.0 189.0] /Border [0 0 0] /A << /S /URI /URI (https://www.getbeamer.com/pricing) >> >>
+endobj
+64 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 154.0 206.0 164.0] /Border [0 0 0] /A << /S /URI /URI (https://workspace.google.com/pricing) >> >>
+endobj
+65 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 129.0 454.0 139.0] /Border [0 0 0] /A << /S /URI /URI (https://www.microsoft.com/en-us/microsoft-365/business/compare-all-microsoft-365-business-products) >> >>
+endobj
+66 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 104.0 194.0 114.0] /Border [0 0 0] /A << /S /URI /URI (https://www.fastmail.com/pricing/) >> >>
+endobj
+67 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 79.0 270.0 89.0] /Border [0 0 0] /A << /S /URI /URI (https://www.rfc-editor.org/rfc/rfc7208#section-4.6.4) >> >>
+endobj
+68 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 54.0 186.0 64.0] /Border [0 0 0] /A << /S /URI /URI (https://postmarkapp.com/pricing) >> >>
+endobj
+69 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 768.0 202.0 778.0] /Border [0 0 0] /A << /S /URI /URI (https://aws.amazon.com/ses/pricing/) >> >>
+endobj
+70 0 obj
+<< /Type /Annot /Subtype /Link /Rect [62.0 743.0 166.0 753.0] /Border [0 0 0] /A << /S /URI /URI (https://resend.com/pricing) >> >>
+endobj
+71 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 72 0 R >>
+endobj
+72 0 obj
+<< /Length 3104 >>
 stream
-BT /F1 9 Tf 50 780 Td (4. Write the switch-over and the way back \(rollback\), and who approves each.) Tj ET
-BT /F1 9 Tf 50 767 Td (5. Test the plan, record the result, and set the next review date.) Tj ET
-BT /F1 9 Tf 50 754 Td (Owner: ____________ Contract ref: ____________ Last tested: ________ Next review: ________) Tj ET
-BT /F2 13 Tf 50 728 Td (Integrity) Tj ET
-BT /F1 8 Tf 50 713 Td (SHA-256 register.csv eb5264fece2a904868bf23faf8207c68f3786fa0c016a2a5d18c5b71a31e151f) Tj ET
-BT /F1 8 Tf 50 701 Td (SHA-256 register.json 255f74f8e60108b06e682da29ebb3a814620b8e633470170d369949e6c067537) Tj ET
-BT /F1 8 Tf 50 689 Td (SHA-256 neglect-signs.csv 64072e76ab26797ffb36c3c9d55f1d8801fc5e22027e675b2e9897760dbaa1e1) Tj ET
-BT /F1 8 Tf 50 677 Td (SHA-256 tool-stack.csv fff8496fcf0a5791519e1a9848ae241dc0fe3fa6f1562faffe818794d381eb8d) Tj ET
-BT /F1 8 Tf 50 665 Td (This PDF's own SHA-256 and the pack hash \(the end of the hash chain over every file\) are in manifest.json; README.txt) Tj ET
-BT /F1 8 Tf 50 654 Td (says how to check them.) Tj ET
-BT /F1 8 Tf 50 637 Td (Statuses come from vendor notices, package registries, endoflife.date and OSV.dev, as linked. Scriptsold,) Tj ET
-BT /F1 8 Tf 50 626 Td (hello@scriptsold.com.) Tj ET
-BT /F1 8 Tf 50 28 Td (Scriptsold - Exit-plan pack: ritekit.com \(sample\) - page 4 of 4) Tj ET
-q 0.4 0.4 0.4 rg BT /F1 7 Tf 475.0 28 Td (Made with Scriptsold) Tj ET Q
+q 0.043 0.078 0.094 rg 0.0 0.0 595.0 842.0 re f Q
+q 0.000 0.898 1.000 rg 0.0 828.0 595.0 14.0 re f Q
+q 0.000 0.898 1.000 rg BT /F2 11 Tf 50.0 772.0 Td (SCRIPTSOLD EXIT-PLAN REPORT) Tj ET Q
+q 0.000 0.898 1.000 rg BT /F2 34 Tf 50.0 702.0 Td (The company sample:) Tj ET Q
+q 0.000 0.898 1.000 rg BT /F2 34 Tf 50.0 660.0 Td (ritekit.com) Tj ET Q
+q 0.902 0.929 0.941 rg BT /F1 13 Tf 50.0 612.0 Td (ritekit.com) Tj ET Q
+q 0.902 0.929 0.941 rg BT /F1 13 Tf 50.0 593.0 Td (Checked 2026-12-21. Top risks, critical items, tools to upgrade and an) Tj ET Q
+q 0.902 0.929 0.941 rg BT /F1 13 Tf 50.0 574.0 Td (exit plan for each critical item, with the evidence for every line.) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 14 Tf 50.0 529.0 Td (Risk score: 68 / 100 \(High\)) Tj ET Q
+q 0.180 0.490 0.196 rg 50.0 503.0 121.8 12.0 re f Q
+q 0.612 0.800 0.396 rg 173.8 503.0 121.8 12.0 re f Q
+q 0.851 0.467 0.024 rg 297.5 503.0 121.8 12.0 re f Q
+q 0.776 0.157 0.157 rg 421.3 503.0 121.8 12.0 re f Q
+q 1.000 1.000 1.000 rg 380.6 523.0 m 392.6 523.0 l 386.6 515.0 l f Q
+q 0.624 0.702 0.725 rg BT /F1 7.5 Tf 52.0 492.0 Td (Low) Tj ET Q
+q 0.624 0.702 0.725 rg BT /F1 7.5 Tf 175.8 492.0 Td (Moderate) Tj ET Q
+q 0.624 0.702 0.725 rg BT /F1 7.5 Tf 299.5 492.0 Td (High) Tj ET Q
+q 0.624 0.702 0.725 rg BT /F1 7.5 Tf 423.3 492.0 Td (Severe) Tj ET Q
+q 0.075 0.145 0.169 rg 50.0 411.0 116.3 58.0 re f Q
+q 0.000 0.898 1.000 rg 50.0 411.0 3.0 58.0 re f Q
+q 0.000 0.898 1.000 rg BT /F2 22 Tf 62.0 441.0 Td (5) Tj ET Q
+q 0.780 0.831 0.847 rg BT /F1 8 Tf 62.0 427.0 Td (top risks) Tj ET Q
+q 0.075 0.145 0.169 rg 176.3 411.0 116.3 58.0 re f Q
+q 1.000 0.420 0.420 rg 176.3 411.0 3.0 58.0 re f Q
+q 1.000 0.420 0.420 rg BT /F2 22 Tf 188.3 441.0 Td (8) Tj ET Q
+q 0.780 0.831 0.847 rg BT /F1 8 Tf 188.3 427.0 Td (critical items) Tj ET Q
+q 0.075 0.145 0.169 rg 302.5 411.0 116.3 58.0 re f Q
+q 0.000 0.898 1.000 rg 302.5 411.0 3.0 58.0 re f Q
+q 0.000 0.898 1.000 rg BT /F2 22 Tf 314.5 441.0 Td (5) Tj ET Q
+q 0.780 0.831 0.847 rg BT /F1 8 Tf 314.5 427.0 Td (tools to review) Tj ET Q
+q 0.075 0.145 0.169 rg 428.8 411.0 116.3 58.0 re f Q
+q 0.000 0.898 1.000 rg 428.8 411.0 3.0 58.0 re f Q
+q 0.000 0.898 1.000 rg BT /F2 22 Tf 440.8 441.0 Td (20) Tj ET Q
+q 0.780 0.831 0.847 rg BT /F1 8 Tf 440.8 427.0 Td (places checked) Tj ET Q
+q 0.624 0.702 0.725 rg BT /F1 9 Tf 50.0 389.0 Td (Evidence to support your own register of third-party providers and your exit planning \(for example DORA) Tj ET Q
+q 0.624 0.702 0.725 rg BT /F1 9 Tf 50.0 376.0 Td (Article 28\(3\) and 28\(8\), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23\). It is not a) Tj ET Q
+q 0.624 0.702 0.725 rg BT /F1 9 Tf 50.0 363.0 Td (statement that you comply with any of them. Criticality is a suggestion: confirm it against your own) Tj ET Q
+q 0.624 0.702 0.725 rg BT /F1 9 Tf 50.0 350.0 Td (critical or important functions. Owner, contract and test fields are left for you to fill in.) Tj ET Q
+q 0.000 0.898 1.000 rg 0.0 0.0 595.0 8.0 re f Q
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (The company sample: ritekit.com - Scriptsold exit-plan report, 2026-12-21 - page 1 of 9) Tj ET Q
+endstream
+endobj
+73 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 74 0 R >>
+endobj
+74 0 obj
+<< /Length 7533 >>
+stream
+q 0.000 0.898 1.000 rg 50.0 758.0 6.0 24.0 re f Q
+q 0.000 0.435 0.486 rg BT /F2 18 Tf 64.0 762.0 Td (Executive summary) Tj ET Q
+q 0.788 0.839 0.851 RG 0.6 w 50.0 752.0 m 545.0 752.0 l S Q
+BT /F1 10.5 Tf 50 730 Td (ritekit.com was checked on 2026-12-21 in 20 places: its filings and status page, its own) Tj ET
+BT /F1 10.5 Tf 50 716 Td (pages and code, its apps, extensions and job board, and the tools and email services it) Tj ET
+BT /F1 10.5 Tf 50 702 Td (runs on. The business itself shows no warning sign \(Healthy\). Its site and products show) Tj ET
+BT /F1 10.5 Tf 50 688 Td (12 neglect signs, 8 of them critical: things that have already broken or will. Fix first:) Tj ET
+BT /F1 10.5 Tf 50 674 Td (jQuery 1.11.2, Bootstrap 3.3.7, nginx 1.18.0. 5 tools were found, each with what to switch) Tj ET
+BT /F1 10.5 Tf 50 660 Td (to and why.) Tj ET
+q 0.043 0.078 0.094 rg BT /F2 14 Tf 50.0 630.0 Td (Risk score: 68 / 100 \(High\)) Tj ET Q
+q 0.180 0.490 0.196 rg 50.0 604.0 121.8 12.0 re f Q
+q 0.612 0.800 0.396 rg 173.8 604.0 121.8 12.0 re f Q
+q 0.851 0.467 0.024 rg 297.5 604.0 121.8 12.0 re f Q
+q 0.776 0.157 0.157 rg 421.3 604.0 121.8 12.0 re f Q
+q 0.043 0.078 0.094 rg 380.6 624.0 m 392.6 624.0 l 386.6 616.0 l f Q
+q 0.357 0.392 0.439 rg BT /F1 7.5 Tf 52.0 593.0 Td (Low) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 7.5 Tf 175.8 593.0 Td (Moderate) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 7.5 Tf 299.5 593.0 Td (High) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 7.5 Tf 423.3 593.0 Td (Severe) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 8 Tf 50.0 580.0 Td (How the score is made: up to 35 for warning signs about the business \(Watch 15, At risk 35\), 9 for each critical item) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 8 Tf 50.0 569.0 Td (\(up to 50\), 2 for each other neglect sign \(up to 20\) and 4 for each tool with a flag \(up to 10\).) Tj ET Q
+BT /F2 10 Tf 50.0 536.0 Td (Signs by category) Tj ET
+BT /F1 9 Tf 50.0 513.0 Td (Code on the site) Tj ET
+q 0.933 0.965 0.969 rg 225.0 510.0 280.0 12.0 re f Q
+q 0.776 0.157 0.157 rg 225.0 510.0 120.0 12.0 re f Q
+BT /F2 9 Tf 351.0 513.0 Td (3) Tj ET
+BT /F1 9 Tf 50.0 493.0 Td (Security) Tj ET
+q 0.933 0.965 0.969 rg 225.0 490.0 280.0 12.0 re f Q
+BT /F2 9 Tf 231.0 493.0 Td (0) Tj ET
+BT /F1 9 Tf 50.0 473.0 Td (Apps and extensions) Tj ET
+q 0.933 0.965 0.969 rg 225.0 470.0 280.0 12.0 re f Q
+q 0.851 0.467 0.024 rg 225.0 470.0 280.0 12.0 re f Q
+BT /F2 9 Tf 511.0 473.0 Td (7) Tj ET
+BT /F1 9 Tf 50.0 453.0 Td (Upkeep \(site, docs, code\)) Tj ET
+q 0.933 0.965 0.969 rg 225.0 450.0 280.0 12.0 re f Q
+q 0.851 0.467 0.024 rg 225.0 450.0 80.0 12.0 re f Q
+BT /F2 9 Tf 311.0 453.0 Td (2) Tj ET
+BT /F1 9 Tf 50.0 433.0 Td (Hiring) Tj ET
+q 0.933 0.965 0.969 rg 225.0 430.0 280.0 12.0 re f Q
+BT /F2 9 Tf 231.0 433.0 Td (0) Tj ET
+BT /F1 9 Tf 50.0 413.0 Td (Tools with a flag) Tj ET
+q 0.933 0.965 0.969 rg 225.0 410.0 280.0 12.0 re f Q
+BT /F2 9 Tf 231.0 413.0 Td (0) Tj ET
+BT /F1 9 Tf 50.0 393.0 Td (The company \(business signs\)) Tj ET
+q 0.933 0.965 0.969 rg 225.0 390.0 280.0 12.0 re f Q
+BT /F2 9 Tf 231.0 393.0 Td (0) Tj ET
+BT /F2 10 Tf 50.0 366.0 Td (Timeline: end dates and last signs of life) Tj ET
+q 0.357 0.392 0.439 RG 1 w 60.0 326.0 m 535.0 326.0 l S Q
+q 0.357 0.392 0.439 RG 0.6 w 60.0 323.0 m 60.0 329.0 l S Q
+q 0.357 0.392 0.439 rg BT /F1 7 Tf 50.0 312.0 Td (2017) Tj ET Q
+q 0.357 0.392 0.439 RG 0.6 w 103.2 323.0 m 103.2 329.0 l S Q
+q 0.357 0.392 0.439 rg BT /F1 7 Tf 93.2 312.0 Td (2018) Tj ET Q
+q 0.357 0.392 0.439 RG 0.6 w 146.3 323.0 m 146.3 329.0 l S Q
+q 0.357 0.392 0.439 rg BT /F1 7 Tf 136.3 312.0 Td (2019) Tj ET Q
+q 0.357 0.392 0.439 RG 0.6 w 189.5 323.0 m 189.5 329.0 l S Q
+q 0.357 0.392 0.439 rg BT /F1 7 Tf 179.5 312.0 Td (2020) Tj ET Q
+q 0.357 0.392 0.439 RG 0.6 w 232.8 323.0 m 232.8 329.0 l S Q
+q 0.357 0.392 0.439 rg BT /F1 7 Tf 222.8 312.0 Td (2021) Tj ET Q
+q 0.357 0.392 0.439 RG 0.6 w 275.9 323.0 m 275.9 329.0 l S Q
+q 0.357 0.392 0.439 rg BT /F1 7 Tf 265.9 312.0 Td (2022) Tj ET Q
+q 0.357 0.392 0.439 RG 0.6 w 319.1 323.0 m 319.1 329.0 l S Q
+q 0.357 0.392 0.439 rg BT /F1 7 Tf 309.1 312.0 Td (2023) Tj ET Q
+q 0.357 0.392 0.439 RG 0.6 w 362.2 323.0 m 362.2 329.0 l S Q
+q 0.357 0.392 0.439 rg BT /F1 7 Tf 352.2 312.0 Td (2024) Tj ET Q
+q 0.357 0.392 0.439 RG 0.6 w 405.5 323.0 m 405.5 329.0 l S Q
+q 0.357 0.392 0.439 rg BT /F1 7 Tf 395.5 312.0 Td (2025) Tj ET Q
+q 0.357 0.392 0.439 RG 0.6 w 448.7 323.0 m 448.7 329.0 l S Q
+q 0.357 0.392 0.439 rg BT /F1 7 Tf 438.7 312.0 Td (2026) Tj ET Q
+q 0.357 0.392 0.439 RG 0.6 w 491.8 323.0 m 491.8 329.0 l S Q
+q 0.357 0.392 0.439 rg BT /F1 7 Tf 481.8 312.0 Td (2027) Tj ET Q
+q 0.357 0.392 0.439 RG 0.6 w 535.0 323.0 m 535.0 329.0 l S Q
+q 0.357 0.392 0.439 rg BT /F1 7 Tf 525.0 312.0 Td (2028) Tj ET Q
+q 0.043 0.078 0.094 RG 1 w 490.5 320.0 m 490.5 348.0 l S Q
+BT /F2 7 Tf 478.5 351.0 Td (today) Tj ET
+q 0.357 0.392 0.439 rg 81.1 329.0 6.0 6.0 re f Q
+q 0.357 0.392 0.439 rg BT /F2 6.5 Tf 82.1 337.0 Td (1) Tj ET Q
+q 0.357 0.392 0.439 rg 133.0 335.0 6.0 6.0 re f Q
+q 0.357 0.392 0.439 rg BT /F2 6.5 Tf 134.0 343.0 Td (2) Tj ET Q
+q 0.776 0.157 0.157 rg 167.4 341.0 6.0 6.0 re f Q
+q 0.776 0.157 0.157 rg BT /F2 6.5 Tf 168.4 349.0 Td (3) Tj ET Q
+q 0.357 0.392 0.439 rg 172.6 329.0 6.0 6.0 re f Q
+q 0.357 0.392 0.439 rg BT /F2 6.5 Tf 173.6 337.0 Td (4) Tj ET Q
+q 0.776 0.157 0.157 rg 242.6 335.0 6.0 6.0 re f Q
+q 0.776 0.157 0.157 rg BT /F2 6.5 Tf 243.6 343.0 Td (5) Tj ET Q
+q 0.357 0.392 0.439 rg 275.2 341.0 6.0 6.0 re f Q
+q 0.357 0.392 0.439 rg BT /F2 6.5 Tf 276.2 349.0 Td (6) Tj ET Q
+q 0.357 0.392 0.439 rg 410.3 329.0 6.0 6.0 re f Q
+q 0.357 0.392 0.439 rg BT /F2 6.5 Tf 411.3 337.0 Td (7) Tj ET Q
+q 0.357 0.392 0.439 rg 410.9 335.0 6.0 6.0 re f Q
+q 0.357 0.392 0.439 rg BT /F2 6.5 Tf 411.9 343.0 Td (8) Tj ET Q
+q 0.851 0.467 0.024 rg 491.7 341.0 6.0 6.0 re f Q
+q 0.851 0.467 0.024 rg BT /F2 6.5 Tf 492.7 349.0 Td (9) Tj ET Q
+q 0.357 0.392 0.439 rg 50.0 290.0 5.0 5.0 re f Q
+BT /F1 8 Tf 60.0 289.0 Td (1. 2017-07-24 last sign of life: sitemap says the newest page change was 2017-07-24) Tj ET
+q 0.357 0.392 0.439 rg 50.0 279.0 5.0 5.0 re f Q
+BT /F1 8 Tf 60.0 278.0 Td (2. 2018-10-06 last sign of life: Android app RiteForge Social Media Schedul was last updated 2018-10-06) Tj ET
+q 0.776 0.157 0.157 rg 50.0 268.0 5.0 5.0 re f Q
+BT /F1 8 Tf 60.0 267.0 Td (3. 2019-07-24 Bootstrap 3.3.7 end of life) Tj ET
+q 0.357 0.392 0.439 rg 50.0 257.0 5.0 5.0 re f Q
+BT /F1 8 Tf 60.0 256.0 Td (4. 2019-09-06 last sign of life: Android app RiteTag Hashtag Toolkit was last updated 2019-09-06) Tj ET
+q 0.776 0.157 0.157 rg 50.0 246.0 5.0 5.0 re f Q
+BT /F1 8 Tf 60.0 245.0 Td (5. 2021-04-20 nginx 1.18.0 end of life) Tj ET
+q 0.357 0.392 0.439 rg 50.0 235.0 5.0 5.0 re f Q
+BT /F1 8 Tf 60.0 234.0 Td (6. 2022-01-20 last sign of life: newest dated post on its blog is from 2022-01-20) Tj ET
+q 0.357 0.392 0.439 rg 50.0 224.0 5.0 5.0 re f Q
+BT /F1 8 Tf 60.0 223.0 Td (7. 2025-03-08 last sign of life: Chrome extension RiteForge was last updated 2025-03-08, 21 months ago) Tj ET
+q 0.357 0.392 0.439 rg 50.0 213.0 5.0 5.0 re f Q
+BT /F1 8 Tf 60.0 212.0 Td (8. 2025-03-13 last sign of life: Chrome extension RiteBoost was last updated 2025-03-13, 21 months ago) Tj ET
+q 0.851 0.467 0.024 rg 50.0 202.0 5.0 5.0 re f Q
+BT /F1 8 Tf 60.0 201.0 Td (9. 2027-01-25 security certificate expires) Tj ET
+q 0.357 0.392 0.439 rg BT /F1 7.5 Tf 50.0 187.0 Td (Red: end of life. Amber: a date still ahead. Grey: the last date anything changed.) Tj ET Q
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (The company sample: ritekit.com - Scriptsold exit-plan report, 2026-12-21 - page 2 of 9) Tj ET Q
+endstream
+endobj
+75 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 76 0 R /Annots [6 0 R 7 0 R 8 0 R 9 0 R 10 0 R 11 0 R 12 0 R 13 0 R 14 0 R 15 0 R] >>
+endobj
+76 0 obj
+<< /Length 9791 >>
+stream
+q 0.000 0.898 1.000 rg 50.0 758.0 6.0 24.0 re f Q
+q 0.000 0.435 0.486 rg BT /F2 18 Tf 64.0 762.0 Td (1. Top risks) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 64.0 746.0 Td (Ranked, most serious first. Each with why it matters, the date and the evidence.) Tj ET Q
+q 0.788 0.839 0.851 RG 0.6 w 50.0 736.0 m 545.0 736.0 l S Q
+q 0.043 0.078 0.094 rg 50.0 711.0 495.0 17.0 re f Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 54.0 717.0 Td (#) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 78.8 717.0 Td (Risk) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 256.9 717.0 Td (Why it matters) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 450.0 717.0 Td (Evidence) Tj ET Q
+BT /F2 8.5 Tf 54.0 700.0 Td (1) Tj ET
+BT /F2 8.5 Tf 78.8 700.0 Td (Bootstrap 3.3.7 is past its end of) Tj ET
+BT /F2 8.5 Tf 78.8 689.0 Td (life \(2019-07-24\): no more fixes,) Tj ET
+BT /F2 8.5 Tf 78.8 678.0 Td (security ones included.) Tj ET
+BT /F1 8.5 Tf 256.9 700.0 Td (No security fix will ever come for this) Tj ET
+BT /F1 8.5 Tf 256.9 689.0 Td (version: the next published hole in it) Tj ET
+BT /F1 8.5 Tf 256.9 678.0 Td (stays open on every page that loads it.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 450.0 700.0 Td (2019-07-24) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 450.0 689.0 Td (endoflife.date) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 672.0 m 545.0 672.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 633.0 495.0 39.0 re f Q
+BT /F2 8.5 Tf 54.0 661.0 Td (2) Tj ET
+BT /F2 8.5 Tf 78.8 661.0 Td (nginx 1.18.0 is past its end of life) Tj ET
+BT /F2 8.5 Tf 78.8 650.0 Td (\(2021-04-20\): no more fixes, security) Tj ET
+BT /F2 8.5 Tf 78.8 639.0 Td (ones included.) Tj ET
+BT /F1 8.5 Tf 256.9 661.0 Td (No security fix will ever come for this) Tj ET
+BT /F1 8.5 Tf 256.9 650.0 Td (version: the next published hole in it) Tj ET
+BT /F1 8.5 Tf 256.9 639.0 Td (stays open on every page that loads it.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 450.0 661.0 Td (2021-04-20) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 450.0 650.0 Td (endoflife.date) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 633.0 m 545.0 633.0 l S Q
+BT /F2 8.5 Tf 54.0 622.0 Td (3) Tj ET
+BT /F2 8.5 Tf 78.8 622.0 Td (jQuery 1.11.2 is past its end of life:) Tj ET
+BT /F2 8.5 Tf 78.8 611.0 Td (no more fixes, security ones included.) Tj ET
+BT /F1 8.5 Tf 256.9 622.0 Td (No security fix will ever come for this) Tj ET
+BT /F1 8.5 Tf 256.9 611.0 Td (version: the next published hole in it) Tj ET
+BT /F1 8.5 Tf 256.9 600.0 Td (stays open on every page that loads it.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 450.0 622.0 Td (2026-12-21) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 450.0 611.0 Td (endoflife.date) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 594.0 m 545.0 594.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 555.0 495.0 39.0 re f Q
+BT /F2 8.5 Tf 54.0 583.0 Td (4) Tj ET
+BT /F2 8.5 Tf 78.8 583.0 Td (Its site links an iPhone app \(App) Tj ET
+BT /F2 8.5 Tf 78.8 572.0 Td (Store id 1221148688\) that the App) Tj ET
+BT /F2 8.5 Tf 78.8 561.0 Td (Store no longer lists.) Tj ET
+BT /F1 8.5 Tf 256.9 583.0 Td (The site still sends visitors to a store) Tj ET
+BT /F1 8.5 Tf 256.9 572.0 Td (page that no longer exists: lost sign-ups) Tj ET
+BT /F1 8.5 Tf 256.9 561.0 Td (and a broken first impression.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 450.0 583.0 Td (2026-12-21) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 450.0 572.0 Td (itunes.apple.com) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 555.0 m 545.0 555.0 l S Q
+BT /F2 8.5 Tf 54.0 544.0 Td (5) Tj ET
+BT /F2 8.5 Tf 78.8 544.0 Td (Its site links an iPhone app \(App) Tj ET
+BT /F2 8.5 Tf 78.8 533.0 Td (Store id 1151267309\) that the App) Tj ET
+BT /F2 8.5 Tf 78.8 522.0 Td (Store no longer lists.) Tj ET
+BT /F1 8.5 Tf 256.9 544.0 Td (The site still sends visitors to a store) Tj ET
+BT /F1 8.5 Tf 256.9 533.0 Td (page that no longer exists: lost sign-ups) Tj ET
+BT /F1 8.5 Tf 256.9 522.0 Td (and a broken first impression.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 450.0 544.0 Td (2026-12-21) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 450.0 533.0 Td (itunes.apple.com) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 516.0 m 545.0 516.0 l S Q
+q 0.000 0.898 1.000 rg 50.0 472.0 6.0 24.0 re f Q
+q 0.000 0.435 0.486 rg BT /F2 18 Tf 64.0 476.0 Td (2. Critical items) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 64.0 460.0 Td (Things that have already broken or will: each with its deadline and the fix.) Tj ET Q
+q 0.788 0.839 0.851 RG 0.6 w 50.0 450.0 m 545.0 450.0 l S Q
+q 0.043 0.078 0.094 rg 50.0 425.0 495.0 17.0 re f Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 54.0 431.0 Td (Item) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 153.0 431.0 Td (What happened) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 311.4 431.0 Td (Deadline) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 380.7 431.0 Td (Fix) Tj ET Q
+BT /F2 8.5 Tf 54.0 414.0 Td (jQuery 1.11.2) Tj ET
+BT /F1 8.5 Tf 153.0 414.0 Td (jQuery 1.11.2 is past its end of) Tj ET
+BT /F1 8.5 Tf 153.0 403.0 Td (life: no more fixes, security ones) Tj ET
+BT /F1 8.5 Tf 153.0 392.0 Td (included.) Tj ET
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 311.4 414.0 Td (Passed) Tj ET Q
+BT /F1 8.5 Tf 380.7 414.0 Td (Move to a supported jQuery release.) Tj ET
+BT /F1 8.5 Tf 380.7 403.0 Td (jQuery 3 drops some old behaviour;) Tj ET
+BT /F1 8.5 Tf 380.7 392.0 Td (the upgrade guide and the jQuery) Tj ET
+BT /F1 8.5 Tf 380.7 381.0 Td (Migrate plugin list what changes.) Tj ET
+q 0.788 0.839 0.851 RG 0.4 w 50.0 375.0 m 545.0 375.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 314.0 495.0 61.0 re f Q
+BT /F2 8.5 Tf 54.0 364.0 Td (Bootstrap 3.3.7) Tj ET
+BT /F1 8.5 Tf 153.0 364.0 Td (Bootstrap 3.3.7 is past its end of) Tj ET
+BT /F1 8.5 Tf 153.0 353.0 Td (life \(2019-07-24\): no more fixes,) Tj ET
+BT /F1 8.5 Tf 153.0 342.0 Td (security ones included.) Tj ET
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 311.4 364.0 Td (Passed) Tj ET Q
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 311.4 353.0 Td (\(2019-07-24\)) Tj ET Q
+BT /F1 8.5 Tf 380.7 364.0 Td (Move to a supported Bootstrap) Tj ET
+BT /F1 8.5 Tf 380.7 353.0 Td (release. Bootstrap 5 changes the) Tj ET
+BT /F1 8.5 Tf 380.7 342.0 Td (grid and many class names and no) Tj ET
+BT /F1 8.5 Tf 380.7 331.0 Td (longer needs jQuery: each page) Tj ET
+BT /F1 8.5 Tf 380.7 320.0 Td (template is reworked.) Tj ET
+q 0.788 0.839 0.851 RG 0.4 w 50.0 314.0 m 545.0 314.0 l S Q
+BT /F2 8.5 Tf 54.0 303.0 Td (nginx 1.18.0) Tj ET
+BT /F1 8.5 Tf 153.0 303.0 Td (nginx 1.18.0 is past its end of) Tj ET
+BT /F1 8.5 Tf 153.0 292.0 Td (life \(2021-04-20\): no more fixes,) Tj ET
+BT /F1 8.5 Tf 153.0 281.0 Td (security ones included.) Tj ET
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 311.4 303.0 Td (Passed) Tj ET Q
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 311.4 292.0 Td (\(2021-04-20\)) Tj ET Q
+BT /F1 8.5 Tf 380.7 303.0 Td (Move to a supported nginx release.) Tj ET
+BT /F1 8.5 Tf 380.7 292.0 Td (Install a supported nginx release) Tj ET
+BT /F1 8.5 Tf 380.7 281.0 Td (from your system packages or) Tj ET
+BT /F1 8.5 Tf 380.7 270.0 Td (nginx.org; the configuration usually) Tj ET
+BT /F1 8.5 Tf 380.7 259.0 Td (carries over.) Tj ET
+q 0.788 0.839 0.851 RG 0.4 w 50.0 253.0 m 545.0 253.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 214.0 495.0 39.0 re f Q
+BT /F2 8.5 Tf 54.0 242.0 Td (iPhone app \(App) Tj ET
+BT /F2 8.5 Tf 54.0 231.0 Td (Store id 1221148688\)) Tj ET
+BT /F1 8.5 Tf 153.0 242.0 Td (Its site links an iPhone app \(App) Tj ET
+BT /F1 8.5 Tf 153.0 231.0 Td (Store id 1221148688\) that the App) Tj ET
+BT /F1 8.5 Tf 153.0 220.0 Td (Store no longer lists.) Tj ET
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 311.4 242.0 Td (Passed) Tj ET Q
+BT /F1 8.5 Tf 380.7 242.0 Td (Take the store link off the site, or) Tj ET
+BT /F1 8.5 Tf 380.7 231.0 Td (publish the app again.) Tj ET
+q 0.788 0.839 0.851 RG 0.4 w 50.0 214.0 m 545.0 214.0 l S Q
+BT /F2 8.5 Tf 54.0 203.0 Td (iPhone app \(App) Tj ET
+BT /F2 8.5 Tf 54.0 192.0 Td (Store id 1151267309\)) Tj ET
+BT /F1 8.5 Tf 153.0 203.0 Td (Its site links an iPhone app \(App) Tj ET
+BT /F1 8.5 Tf 153.0 192.0 Td (Store id 1151267309\) that the App) Tj ET
+BT /F1 8.5 Tf 153.0 181.0 Td (Store no longer lists.) Tj ET
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 311.4 203.0 Td (Passed) Tj ET Q
+BT /F1 8.5 Tf 380.7 203.0 Td (Take the store link off the site, or) Tj ET
+BT /F1 8.5 Tf 380.7 192.0 Td (publish the app again.) Tj ET
+q 0.788 0.839 0.851 RG 0.4 w 50.0 175.0 m 545.0 175.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 125.0 495.0 50.0 re f Q
+BT /F2 8.5 Tf 54.0 164.0 Td (Android app) Tj ET
+BT /F2 8.5 Tf 54.0 153.0 Td (RiteForge Social) Tj ET
+BT /F2 8.5 Tf 54.0 142.0 Td (Media Schedul) Tj ET
+BT /F1 8.5 Tf 153.0 164.0 Td (Its Android app RiteForge Social) Tj ET
+BT /F1 8.5 Tf 153.0 153.0 Td (Media Schedul was last updated) Tj ET
+BT /F1 8.5 Tf 153.0 142.0 Td (2018-10-06, 8 years ago.) Tj ET
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 311.4 164.0 Td (Passed) Tj ET Q
+BT /F1 8.5 Tf 380.7 164.0 Td (Release an update that targets the) Tj ET
+BT /F1 8.5 Tf 380.7 153.0 Td (Android version Google Play now asks) Tj ET
+BT /F1 8.5 Tf 380.7 142.0 Td (for, or take the app and its link) Tj ET
+BT /F1 8.5 Tf 380.7 131.0 Td (down.) Tj ET
+q 0.788 0.839 0.851 RG 0.4 w 50.0 125.0 m 545.0 125.0 l S Q
+BT /F2 8.5 Tf 54.0 114.0 Td (Android app) Tj ET
+BT /F2 8.5 Tf 54.0 103.0 Td (\(com.ritekit.riteboo) Tj ET
+BT /F2 8.5 Tf 54.0 92.0 Td (st\)) Tj ET
+BT /F1 8.5 Tf 153.0 114.0 Td (Its site links an Android app) Tj ET
+BT /F1 8.5 Tf 153.0 103.0 Td (\(com.ritekit.riteboost\) that) Tj ET
+BT /F1 8.5 Tf 153.0 92.0 Td (Google Play no longer lists.) Tj ET
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 311.4 114.0 Td (Passed) Tj ET Q
+BT /F1 8.5 Tf 380.7 114.0 Td (Take the store link off the site, or) Tj ET
+BT /F1 8.5 Tf 380.7 103.0 Td (publish the app again.) Tj ET
+q 0.788 0.839 0.851 RG 0.4 w 50.0 86.0 m 545.0 86.0 l S Q
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (The company sample: ritekit.com - Scriptsold exit-plan report, 2026-12-21 - page 3 of 9) Tj ET Q
+endstream
+endobj
+77 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 78 0 R /Annots [16 0 R 17 0 R 18 0 R 19 0 R 20 0 R 21 0 R 22 0 R 23 0 R 24 0 R 25 0 R 26 0 R 27 0 R 28 0 R] >>
+endobj
+78 0 obj
+<< /Length 5527 >>
+stream
+q 0.043 0.078 0.094 rg 50.0 775.0 495.0 17.0 re f Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 54.0 781.0 Td (Item) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 153.0 781.0 Td (What happened) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 311.4 781.0 Td (Deadline) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 380.7 781.0 Td (Fix) Tj ET Q
+q 0.933 0.965 0.969 rg 50.0 725.0 495.0 50.0 re f Q
+BT /F2 8.5 Tf 54.0 764.0 Td (Android app RiteTag) Tj ET
+BT /F2 8.5 Tf 54.0 753.0 Td (Hashtag Toolkit) Tj ET
+BT /F1 8.5 Tf 153.0 764.0 Td (Its Android app RiteTag Hashtag) Tj ET
+BT /F1 8.5 Tf 153.0 753.0 Td (Toolkit was last updated) Tj ET
+BT /F1 8.5 Tf 153.0 742.0 Td (2019-09-06, 7 years ago.) Tj ET
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 311.4 764.0 Td (Passed) Tj ET Q
+BT /F1 8.5 Tf 380.7 764.0 Td (Release an update that targets the) Tj ET
+BT /F1 8.5 Tf 380.7 753.0 Td (Android version Google Play now asks) Tj ET
+BT /F1 8.5 Tf 380.7 742.0 Td (for, or take the app and its link) Tj ET
+BT /F1 8.5 Tf 380.7 731.0 Td (down.) Tj ET
+q 0.788 0.839 0.851 RG 0.4 w 50.0 725.0 m 545.0 725.0 l S Q
+q 0.000 0.898 1.000 rg 50.0 681.0 6.0 24.0 re f Q
+q 0.000 0.435 0.486 rg BT /F2 18 Tf 64.0 685.0 Td (3. Tools to upgrade) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 64.0 669.0 Td (Every tool its site and email records show, what to switch to and why. Alternatives link to each) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 64.0 657.0 Td (vendor's own page; we quote no prices.) Tj ET Q
+q 0.788 0.839 0.851 RG 0.6 w 50.0 647.0 m 545.0 647.0 l S Q
+q 0.043 0.078 0.094 rg 50.0 622.0 495.0 17.0 re f Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 54.0 628.0 Td (Tool) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 153.0 628.0 Td (Verdict) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 202.5 628.0 Td (Switch to) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 301.5 628.0 Td (Why) Tj ET Q
+BT /F2 8.5 Tf 54.0 611.0 Td (Google Tag Manager) Tj ET
+BT /F2 8.5 Tf 54.0 600.0 Td (Tag manager) Tj ET
+BT /F2 8.5 Tf 153.0 611.0 Td (Review) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 202.5 611.0 Td (Segment) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 202.5 600.0 Td (Tealium) Tj ET Q
+BT /F1 8.5 Tf 301.5 611.0 Td (No problem found. Keep it if your marketing team uses) Tj ET
+BT /F1 8.5 Tf 301.5 600.0 Td (it; the alternatives give server-side tagging and) Tj ET
+BT /F1 8.5 Tf 301.5 589.0 Td (tighter control over what is sent.) Tj ET
+q 0.788 0.839 0.851 RG 0.4 w 50.0 583.0 m 545.0 583.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 544.0 495.0 39.0 re f Q
+BT /F2 8.5 Tf 54.0 572.0 Td (Headway) Tj ET
+BT /F2 8.5 Tf 54.0 561.0 Td (Changelog and) Tj ET
+BT /F2 8.5 Tf 54.0 550.0 Td (announcements) Tj ET
+q 0.000 0.435 0.486 rg BT /F2 8.5 Tf 153.0 572.0 Td (Upgrade) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 202.5 572.0 Td (> FoxPlug) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 202.5 561.0 Td (Beamer) Tj ET Q
+BT /F1 8.5 Tf 301.5 572.0 Td (Writes your changelog and release notes from the work) Tj ET
+BT /F1 8.5 Tf 301.5 561.0 Td (you ship, so the page never goes stale.) Tj ET
+q 0.788 0.839 0.851 RG 0.4 w 50.0 544.0 m 545.0 544.0 l S Q
+BT /F2 8.5 Tf 54.0 533.0 Td (Hetzner mail hosting) Tj ET
+BT /F2 8.5 Tf 54.0 522.0 Td (Email \(mailboxes\)) Tj ET
+BT /F2 8.5 Tf 153.0 533.0 Td (Review) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 202.5 533.0 Td (Google Workspace) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 202.5 522.0 Td (Microsoft 365) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 202.5 511.0 Td (Fastmail) Tj ET Q
+BT /F1 8.5 Tf 301.5 533.0 Td (Mailboxes are rarely the risk. Switch only for admin,) Tj ET
+BT /F1 8.5 Tf 301.5 522.0 Td (security or cost reasons when the contract renews.) Tj ET
+q 0.788 0.839 0.851 RG 0.4 w 50.0 505.0 m 545.0 505.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 444.0 495.0 61.0 re f Q
+BT /F2 8.5 Tf 54.0 494.0 Td (SparkPost) Tj ET
+BT /F2 8.5 Tf 54.0 483.0 Td (Email sending) Tj ET
+BT /F2 8.5 Tf 153.0 494.0 Td (Review) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 202.5 494.0 Td (Postmark) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 202.5 483.0 Td (Amazon SES) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 202.5 472.0 Td (Resend) Tj ET Q
+BT /F1 8.5 Tf 301.5 494.0 Td (Its SPF record names 2 senders \(SparkPost, Brevo\). If) Tj ET
+BT /F1 8.5 Tf 301.5 483.0 Td (one is no longer used, remove it from SPF: every) Tj ET
+BT /F1 8.5 Tf 301.5 472.0 Td (include counts towards SPF's limit of 10 DNS lookups,) Tj ET
+BT /F1 8.5 Tf 301.5 461.0 Td (and an unused sender is an open door for mail sent in) Tj ET
+BT /F1 8.5 Tf 301.5 450.0 Td (your name.) Tj ET
+q 0.788 0.839 0.851 RG 0.4 w 50.0 444.0 m 545.0 444.0 l S Q
+BT /F2 8.5 Tf 54.0 433.0 Td (Brevo) Tj ET
+BT /F2 8.5 Tf 54.0 422.0 Td (Email sending) Tj ET
+BT /F2 8.5 Tf 153.0 433.0 Td (Review) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 202.5 433.0 Td (Postmark) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 202.5 422.0 Td (Amazon SES) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 202.5 411.0 Td (Resend) Tj ET Q
+BT /F1 8.5 Tf 301.5 433.0 Td (Its SPF record names 2 senders \(SparkPost, Brevo\). If) Tj ET
+BT /F1 8.5 Tf 301.5 422.0 Td (one is no longer used, remove it from SPF: every) Tj ET
+BT /F1 8.5 Tf 301.5 411.0 Td (include counts towards SPF's limit of 10 DNS lookups,) Tj ET
+BT /F1 8.5 Tf 301.5 400.0 Td (and an unused sender is an open door for mail sent in) Tj ET
+BT /F1 8.5 Tf 301.5 389.0 Td (your name.) Tj ET
+q 0.788 0.839 0.851 RG 0.4 w 50.0 383.0 m 545.0 383.0 l S Q
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (The company sample: ritekit.com - Scriptsold exit-plan report, 2026-12-21 - page 4 of 9) Tj ET Q
+endstream
+endobj
+79 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 80 0 R /Annots [29 0 R 30 0 R 31 0 R 32 0 R 33 0 R 34 0 R] >>
+endobj
+80 0 obj
+<< /Length 4801 >>
+stream
+q 0.000 0.898 1.000 rg 50.0 758.0 6.0 24.0 re f Q
+q 0.000 0.435 0.486 rg BT /F2 18 Tf 64.0 762.0 Td (4. Exit plan for each critical item) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 64.0 746.0 Td (Steps, effort \(S hours, M days, L weeks\), the role that usually owns it, and links. Fill in the owner) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 64.0 734.0 Td (and dates, then sign off.) Tj ET Q
+q 0.788 0.839 0.851 RG 0.6 w 50.0 724.0 m 545.0 724.0 l S Q
+q 0.043 0.078 0.094 rg BT /F2 12.5 Tf 50.0 698.0 Td (EXIT-001  jQuery 1.11.2) Tj ET Q
+BT /F2 9.5 Tf 50 679 Td (Deadline: Passed. Effort: M. Owner role: Front-end developer.) Tj ET
+BT /F1 9.5 Tf 50 663 Td (jQuery 1.11.2 is past its end of life: no more fixes, security ones included.) Tj ET
+BT /F1 9.5 Tf 60 647 Td (1. Find every page and template that loads jQuery 1.11.2 \(start from the home page; the evidence) Tj ET
+BT /F1 9.5 Tf 60 634 Td (link names the version\).) Tj ET
+BT /F1 9.5 Tf 60 620 Td (2. Pick the target release: a line that endoflife.date or the maintainer still supports \(linked) Tj ET
+BT /F1 9.5 Tf 60 607 Td (below\).) Tj ET
+BT /F1 9.5 Tf 60 593 Td (3. jQuery 3 drops some old behaviour; the upgrade guide and the jQuery Migrate plugin list what) Tj ET
+BT /F1 9.5 Tf 60 580 Td (changes.) Tj ET
+BT /F1 9.5 Tf 60 566 Td (4. Upgrade on a copy of the site, click through the key pages and forms, then release.) Tj ET
+BT /F1 9.5 Tf 60 552 Td (5. Run the Doomsday check again: the item should be gone from this report.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 60 540 Td (https://endoflife.date/jquery) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 60 528 Td (https://jquery.com/upgrade-guide/3.0/) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 50 515 Td (Owner: ______________ Done by: ____________ Tested: ____________ Signed off: ____________) Tj ET Q
+q 0.043 0.078 0.094 rg BT /F2 12.5 Tf 50.0 489.0 Td (EXIT-002  Bootstrap 3.3.7) Tj ET Q
+BT /F2 9.5 Tf 50 470 Td (Deadline: Passed \(2019-07-24\). Effort: L. Owner role: Front-end developer.) Tj ET
+BT /F1 9.5 Tf 50 454 Td (Bootstrap 3.3.7 is past its end of life \(2019-07-24\): no more fixes, security ones included.) Tj ET
+BT /F1 9.5 Tf 60 438 Td (1. Find every page and template that loads Bootstrap 3.3.7 \(start from the home page; the evidence) Tj ET
+BT /F1 9.5 Tf 60 425 Td (link names the version\).) Tj ET
+BT /F1 9.5 Tf 60 411 Td (2. Pick the target release: a line that endoflife.date or the maintainer still supports \(linked) Tj ET
+BT /F1 9.5 Tf 60 398 Td (below\).) Tj ET
+BT /F1 9.5 Tf 60 384 Td (3. Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page) Tj ET
+BT /F1 9.5 Tf 60 371 Td (template is reworked.) Tj ET
+BT /F1 9.5 Tf 60 357 Td (4. Upgrade on a copy of the site, click through the key pages and forms, then release.) Tj ET
+BT /F1 9.5 Tf 60 343 Td (5. Run the Doomsday check again: the item should be gone from this report.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 60 331 Td (https://endoflife.date/bootstrap) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 60 319 Td (https://getbootstrap.com/docs/5.3/migration/) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 50 306 Td (Owner: ______________ Done by: ____________ Tested: ____________ Signed off: ____________) Tj ET Q
+q 0.043 0.078 0.094 rg BT /F2 12.5 Tf 50.0 280.0 Td (EXIT-003  nginx 1.18.0) Tj ET Q
+BT /F2 9.5 Tf 50 261 Td (Deadline: Passed \(2021-04-20\). Effort: S. Owner role: Hosting or operations engineer.) Tj ET
+BT /F1 9.5 Tf 50 245 Td (nginx 1.18.0 is past its end of life \(2021-04-20\): no more fixes, security ones included.) Tj ET
+BT /F1 9.5 Tf 60 229 Td (1. Find every page and template that loads nginx 1.18.0 \(start from the home page; the evidence) Tj ET
+BT /F1 9.5 Tf 60 216 Td (link names the version\).) Tj ET
+BT /F1 9.5 Tf 60 202 Td (2. Pick the target release: a line that endoflife.date or the maintainer still supports \(linked) Tj ET
+BT /F1 9.5 Tf 60 189 Td (below\).) Tj ET
+BT /F1 9.5 Tf 60 175 Td (3. Install a supported nginx release from your system packages or nginx.org; the configuration) Tj ET
+BT /F1 9.5 Tf 60 162 Td (usually carries over.) Tj ET
+BT /F1 9.5 Tf 60 148 Td (4. Upgrade on a copy of the site, click through the key pages and forms, then release.) Tj ET
+BT /F1 9.5 Tf 60 134 Td (5. Run the Doomsday check again: the item should be gone from this report.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 60 122 Td (https://endoflife.date/nginx) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 60 110 Td (https://nginx.org/en/download.html) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 50 97 Td (Owner: ______________ Done by: ____________ Tested: ____________ Signed off: ____________) Tj ET Q
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (The company sample: ritekit.com - Scriptsold exit-plan report, 2026-12-21 - page 5 of 9) Tj ET Q
+endstream
+endobj
+81 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 82 0 R /Annots [35 0 R 36 0 R 37 0 R 38 0 R 39 0 R 40 0 R 41 0 R] >>
+endobj
+82 0 obj
+<< /Length 5022 >>
+stream
+q 0.043 0.078 0.094 rg BT /F2 12.5 Tf 50.0 774.0 Td (EXIT-004  iPhone app \(App Store id 1221148688\)) Tj ET Q
+BT /F2 9.5 Tf 50 755 Td (Deadline: Passed. Effort: S. Owner role: Whoever edits the site.) Tj ET
+BT /F1 9.5 Tf 50 739 Td (Its site links an iPhone app \(App Store id 1221148688\) that the App Store no longer lists.) Tj ET
+BT /F1 9.5 Tf 60 723 Td (1. Find the store badge or link on the site \(the evidence link is the address it points to\).) Tj ET
+BT /F1 9.5 Tf 60 709 Td (2. Remove it, or point it at the web app instead.) Tj ET
+BT /F1 9.5 Tf 60 695 Td (3. If the app should come back, republish it under the same listing.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 60 683 Td (https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 50 670 Td (Owner: ______________ Done by: ____________ Tested: ____________ Signed off: ____________) Tj ET Q
+q 0.043 0.078 0.094 rg BT /F2 12.5 Tf 50.0 644.0 Td (EXIT-005  iPhone app \(App Store id 1151267309\)) Tj ET Q
+BT /F2 9.5 Tf 50 625 Td (Deadline: Passed. Effort: S. Owner role: Whoever edits the site.) Tj ET
+BT /F1 9.5 Tf 50 609 Td (Its site links an iPhone app \(App Store id 1151267309\) that the App Store no longer lists.) Tj ET
+BT /F1 9.5 Tf 60 593 Td (1. Find the store badge or link on the site \(the evidence link is the address it points to\).) Tj ET
+BT /F1 9.5 Tf 60 579 Td (2. Remove it, or point it at the web app instead.) Tj ET
+BT /F1 9.5 Tf 60 565 Td (3. If the app should come back, republish it under the same listing.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 60 553 Td (https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 50 540 Td (Owner: ______________ Done by: ____________ Tested: ____________ Signed off: ____________) Tj ET Q
+q 0.043 0.078 0.094 rg BT /F2 12.5 Tf 50.0 514.0 Td (EXIT-006  Android app RiteForge Social Media Schedul) Tj ET Q
+BT /F2 9.5 Tf 50 495 Td (Deadline: Passed. Effort: M. Owner role: Mobile developer.) Tj ET
+BT /F1 9.5 Tf 50 479 Td (Its Android app RiteForge Social Media Schedul was last updated 2018-10-06, 8 years ago.) Tj ET
+BT /F1 9.5 Tf 60 463 Td (1. Decide: keep the app or retire it.) Tj ET
+BT /F1 9.5 Tf 60 449 Td (2. To keep it: raise its target to the Android version in Google Play's policy \(linked\), fix what) Tj ET
+BT /F1 9.5 Tf 60 436 Td (breaks, and release.) Tj ET
+BT /F1 9.5 Tf 60 422 Td (3. To retire it: unpublish it and take its link off the site.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 60 410 Td (https://play.google.com/store/apps/details?id=com.ritekit.riteforge) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 60 398 Td (https://support.google.com/googleplay/android-developer/answer/11926878) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 50 385 Td (Owner: ______________ Done by: ____________ Tested: ____________ Signed off: ____________) Tj ET Q
+q 0.043 0.078 0.094 rg BT /F2 12.5 Tf 50.0 359.0 Td (EXIT-007  Android app \(com.ritekit.riteboost\)) Tj ET Q
+BT /F2 9.5 Tf 50 340 Td (Deadline: Passed. Effort: S. Owner role: Whoever edits the site.) Tj ET
+BT /F1 9.5 Tf 50 324 Td (Its site links an Android app \(com.ritekit.riteboost\) that Google Play no longer lists.) Tj ET
+BT /F1 9.5 Tf 60 308 Td (1. Find the store badge or link on the site \(the evidence link is the address it points to\).) Tj ET
+BT /F1 9.5 Tf 60 294 Td (2. Remove it, or point it at the web app instead.) Tj ET
+BT /F1 9.5 Tf 60 280 Td (3. If the app should come back, republish it under the same listing.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 60 268 Td (https://play.google.com/store/apps/details?id=com.ritekit.riteboost) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 50 255 Td (Owner: ______________ Done by: ____________ Tested: ____________ Signed off: ____________) Tj ET Q
+q 0.043 0.078 0.094 rg BT /F2 12.5 Tf 50.0 229.0 Td (EXIT-008  Android app RiteTag Hashtag Toolkit) Tj ET Q
+BT /F2 9.5 Tf 50 210 Td (Deadline: Passed. Effort: M. Owner role: Mobile developer.) Tj ET
+BT /F1 9.5 Tf 50 194 Td (Its Android app RiteTag Hashtag Toolkit was last updated 2019-09-06, 7 years ago.) Tj ET
+BT /F1 9.5 Tf 60 178 Td (1. Decide: keep the app or retire it.) Tj ET
+BT /F1 9.5 Tf 60 164 Td (2. To keep it: raise its target to the Android version in Google Play's policy \(linked\), fix what) Tj ET
+BT /F1 9.5 Tf 60 151 Td (breaks, and release.) Tj ET
+BT /F1 9.5 Tf 60 137 Td (3. To retire it: unpublish it and take its link off the site.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 60 125 Td (https://play.google.com/store/apps/details?id=com.ritekit.ritetag) Tj ET Q
+q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 60 113 Td (https://support.google.com/googleplay/android-developer/answer/11926878) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 50 100 Td (Owner: ______________ Done by: ____________ Tested: ____________ Signed off: ____________) Tj ET Q
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (The company sample: ritekit.com - Scriptsold exit-plan report, 2026-12-21 - page 6 of 9) Tj ET Q
+endstream
+endobj
+83 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 84 0 R >>
+endobj
+84 0 obj
+<< /Length 9044 >>
+stream
+q 0.000 0.898 1.000 rg 50.0 758.0 6.0 24.0 re f Q
+q 0.000 0.435 0.486 rg BT /F2 18 Tf 64.0 762.0 Td (5. Also checked) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 64.0 746.0 Td (Every place we read, including those where we found nothing. A clear result is evidence too.) Tj ET Q
+q 0.788 0.839 0.851 RG 0.6 w 50.0 736.0 m 545.0 736.0 l S Q
+q 0.043 0.078 0.094 rg 50.0 711.0 495.0 17.0 re f Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 54.0 717.0 Td (Area) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 128.3 717.0 Td (Check) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 281.7 717.0 Td (Result) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 494.5 717.0 Td (Status) Tj ET Q
+BT /F1 8.5 Tf 54.0 700.0 Td (Company) Tj ET
+BT /F2 8.5 Tf 128.3 700.0 Td (Layoff notices, company filings,) Tj ET
+BT /F2 8.5 Tf 128.3 689.0 Td (funding filings and top) Tj ET
+BT /F2 8.5 Tf 128.3 678.0 Td (departures) Tj ET
+BT /F1 8.5 Tf 281.7 700.0 Td (no company records found for this website) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 700.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 672.0 m 545.0 672.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 655.0 495.0 17.0 re f Q
+BT /F1 8.5 Tf 54.0 661.0 Td (Company) Tj ET
+BT /F2 8.5 Tf 128.3 661.0 Td (Its public status page) Tj ET
+BT /F1 8.5 Tf 281.7 661.0 Td (no public status feed found) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 661.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 655.0 m 545.0 655.0 l S Q
+BT /F1 8.5 Tf 54.0 644.0 Td (Company) Tj ET
+BT /F2 8.5 Tf 128.3 644.0 Td (Our list of APIs being retired) Tj ET
+BT /F1 8.5 Tf 281.7 644.0 Td (none from this company) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 644.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 638.0 m 545.0 638.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 610.0 495.0 28.0 re f Q
+BT /F1 8.5 Tf 54.0 627.0 Td (Company) Tj ET
+BT /F2 8.5 Tf 128.3 627.0 Td (Its own pricing, docs, changelog) Tj ET
+BT /F2 8.5 Tf 128.3 616.0 Td (and status pages) Tj ET
+BT /F1 8.5 Tf 281.7 627.0 Td (2 pages read, no worrying change) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 627.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 610.0 m 545.0 610.0 l S Q
+BT /F1 8.5 Tf 54.0 599.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 599.0 Td (Code libraries and versions in) Tj ET
+BT /F2 8.5 Tf 128.3 588.0 Td (its pages and scripts) Tj ET
+BT /F1 8.5 Tf 281.7 599.0 Td (3 libraries named with a version, 3 past end) Tj ET
+BT /F1 8.5 Tf 281.7 588.0 Td (of life or vulnerable) Tj ET
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 494.5 599.0 Td (Found) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 582.0 m 545.0 582.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 565.0 495.0 17.0 re f Q
+BT /F1 8.5 Tf 54.0 571.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 571.0 Td (Sitemap dates) Tj ET
+BT /F1 8.5 Tf 281.7 571.0 Td (newest page change 2017-07-24) Tj ET
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 494.5 571.0 Td (Found) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 565.0 m 545.0 565.0 l S Q
+BT /F1 8.5 Tf 54.0 554.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 554.0 Td (Footer copyright year) Tj ET
+BT /F1 8.5 Tf 281.7 554.0 Td (no year in the footer) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 554.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 548.0 m 545.0 548.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 531.0 495.0 17.0 re f Q
+BT /F1 8.5 Tf 54.0 537.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 537.0 Td (Blog or changelog) Tj ET
+BT /F1 8.5 Tf 281.7 537.0 Td (newest dated post 2022-01-20) Tj ET
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 494.5 537.0 Td (Found) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 531.0 m 545.0 531.0 l S Q
+BT /F1 8.5 Tf 54.0 520.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 520.0 Td (Archived copies of its home page) Tj ET
+BT /F1 8.5 Tf 281.7 520.0 Td (last change 2026-10-11) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 520.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 514.0 m 545.0 514.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 497.0 495.0 17.0 re f Q
+BT /F1 8.5 Tf 54.0 503.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 503.0 Td (Its packages on npm and PyPI) Tj ET
+BT /F1 8.5 Tf 281.7 503.0 Td (none under its name) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 503.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 497.0 m 545.0 497.0 l S Q
+BT /F1 8.5 Tf 54.0 486.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 486.0 Td (Docs last updated) Tj ET
+BT /F1 8.5 Tf 281.7 486.0 Td (no docs linked) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 486.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 480.0 m 545.0 480.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 463.0 495.0 17.0 re f Q
+BT /F1 8.5 Tf 54.0 469.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 469.0 Td (Public code) Tj ET
+BT /F1 8.5 Tf 281.7 469.0 Td (no public code linked) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 469.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 463.0 m 545.0 463.0 l S Q
+BT /F1 8.5 Tf 54.0 452.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 452.0 Td (Security certificate) Tj ET
+BT /F1 8.5 Tf 281.7 452.0 Td (valid until 2027-01-25) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 452.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 446.0 m 545.0 446.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 429.0 495.0 17.0 re f Q
+BT /F1 8.5 Tf 54.0 435.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 435.0 Td (API version) Tj ET
+BT /F1 8.5 Tf 281.7 435.0 Td (no versioned API address in its pages or docs) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 435.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 429.0 m 545.0 429.0 l S Q
+BT /F1 8.5 Tf 54.0 418.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 418.0 Td (Mobile apps \(App Store, Google) Tj ET
+BT /F2 8.5 Tf 128.3 407.0 Td (Play\)) Tj ET
+BT /F1 8.5 Tf 281.7 418.0 Td (5 apps, 5 stale or gone) Tj ET
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 494.5 418.0 Td (Found) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 401.0 m 545.0 401.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 373.0 495.0 28.0 re f Q
+BT /F1 8.5 Tf 54.0 390.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 390.0 Td (Job board \(Greenhouse, Lever,) Tj ET
+BT /F2 8.5 Tf 128.3 379.0 Td (Ashby, Workable\)) Tj ET
+BT /F1 8.5 Tf 281.7 390.0 Td (no job board linked) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 390.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 373.0 m 545.0 373.0 l S Q
+BT /F1 8.5 Tf 54.0 362.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 362.0 Td (Browser extensions \(Chrome,) Tj ET
+BT /F2 8.5 Tf 128.3 351.0 Td (Firefox\)) Tj ET
+BT /F1 8.5 Tf 281.7 362.0 Td (2 extensions, 2 not updated in over a year) Tj ET
+q 0.776 0.157 0.157 rg BT /F2 8.5 Tf 494.5 362.0 Td (Found) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 345.0 m 545.0 345.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 328.0 495.0 17.0 re f Q
+BT /F1 8.5 Tf 54.0 334.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 334.0 Td (Discord community) Tj ET
+BT /F1 8.5 Tf 281.7 334.0 Td (no Discord invite on its site) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 334.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 328.0 m 545.0 328.0 l S Q
+BT /F1 8.5 Tf 54.0 317.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 317.0 Td (Outside tools in its page and) Tj ET
+BT /F2 8.5 Tf 128.3 306.0 Td (scripts) Tj ET
+BT /F1 8.5 Tf 281.7 317.0 Td (Google Tag Manager, Headway) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 317.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 300.0 m 545.0 300.0 l S Q
+q 0.933 0.965 0.969 rg 50.0 283.0 495.0 17.0 re f Q
+BT /F1 8.5 Tf 54.0 289.0 Td (Site and code) Tj ET
+BT /F2 8.5 Tf 128.3 289.0 Td (Email records \(MX and SPF\)) Tj ET
+BT /F1 8.5 Tf 281.7 289.0 Td (Hetzner mail hosting, SparkPost, Brevo) Tj ET
+q 0.180 0.490 0.196 rg BT /F2 8.5 Tf 494.5 289.0 Td (Clear) Tj ET Q
+q 0.788 0.839 0.851 RG 0.4 w 50.0 283.0 m 545.0 283.0 l S Q
+q 0.000 0.898 1.000 rg 50.0 239.0 6.0 24.0 re f Q
+q 0.000 0.435 0.486 rg BT /F2 18 Tf 64.0 243.0 Td (Register line) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 64.0 227.0 Td (For your third-party register \(DORA Art. 28\(3\), SOC 2 CC9.2, ISO/IEC 27001 A.5.19-5.23\). Criticality) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 64.0 215.0 Td (is a suggestion your team confirms.) Tj ET Q
+q 0.788 0.839 0.851 RG 0.6 w 50.0 205.0 m 545.0 205.0 l S Q
+q 0.043 0.078 0.094 rg 50.0 180.0 495.0 17.0 re f Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 54.0 186.0 Td (Provider) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 162.9 186.0 Td (Type) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 242.1 186.0 Td (Status) Tj ET Q
+q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 341.1 186.0 Td (Suggested criticality) Tj ET Q
+BT /F2 8.5 Tf 54.0 169.0 Td (ritekit.com) Tj ET
+BT /F1 8.5 Tf 162.9 169.0 Td (Company) Tj ET
+BT /F1 8.5 Tf 242.1 169.0 Td (No warning found) Tj ET
+BT /F1 8.5 Tf 341.1 169.0 Td (high: An outside service the code calls: if) Tj ET
+BT /F1 8.5 Tf 341.1 158.0 Td (it stops, the feature that uses it stops.) Tj ET
+q 0.788 0.839 0.851 RG 0.4 w 50.0 152.0 m 545.0 152.0 l S Q
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (The company sample: ritekit.com - Scriptsold exit-plan report, 2026-12-21 - page 7 of 9) Tj ET Q
+endstream
+endobj
+85 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 86 0 R /Annots [42 0 R 43 0 R 44 0 R 45 0 R 46 0 R 47 0 R 48 0 R 49 0 R 50 0 R 51 0 R 52 0 R 53 0 R 54 0 R 55 0 R 56 0 R 57 0 R 58 0 R 59 0 R 60 0 R 61 0 R 62 0 R 63 0 R 64 0 R 65 0 R 66 0 R 67 0 R 68 0 R] >>
+endobj
+86 0 obj
+<< /Length 5579 >>
+stream
+q 0.000 0.898 1.000 rg 50.0 758.0 6.0 24.0 re f Q
+q 0.000 0.435 0.486 rg BT /F2 18 Tf 64.0 762.0 Td (Appendix A: evidence and sources) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 64.0 746.0 Td (Every link behind a line in this report. In the PDF each one is clickable.) Tj ET Q
+q 0.788 0.839 0.851 RG 0.6 w 50.0 736.0 m 545.0 736.0 l S Q
+BT /F2 8.5 Tf 50 717 Td (1. Bootstrap 3.3.7 is past its end of life \(2019-07-24\): no more fixes, security ones included.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 706 Td (https://endoflife.date/bootstrap) Tj ET Q
+BT /F2 8.5 Tf 50 692 Td (2. nginx 1.18.0 is past its end of life \(2021-04-20\): no more fixes, security ones included.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 681 Td (https://endoflife.date/nginx) Tj ET Q
+BT /F2 8.5 Tf 50 667 Td (3. jQuery 1.11.2 is past its end of life: no more fixes, security ones included.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 656 Td (https://endoflife.date/jquery) Tj ET Q
+BT /F2 8.5 Tf 50 642 Td (4. Its site links an iPhone app \(App Store id 1221148688\) that the App Store no longer lists.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 631 Td (https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8) Tj ET Q
+BT /F2 8.5 Tf 50 617 Td (5. Its site links an iPhone app \(App Store id 1151267309\) that the App Store no longer lists.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 606 Td (https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8) Tj ET Q
+BT /F2 8.5 Tf 50 592 Td (6. jQuery 1.11.2) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 581 Td (https://jquery.com/upgrade-guide/3.0/) Tj ET Q
+BT /F2 8.5 Tf 50 567 Td (7. Bootstrap 3.3.7) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 556 Td (https://getbootstrap.com/docs/5.3/migration/) Tj ET Q
+BT /F2 8.5 Tf 50 542 Td (8. nginx 1.18.0) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 531 Td (https://nginx.org/en/download.html) Tj ET Q
+BT /F2 8.5 Tf 50 517 Td (9. Android app RiteForge Social Media Schedul) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 506 Td (https://play.google.com/store/apps/details?id=com.ritekit.riteforge) Tj ET Q
+BT /F2 8.5 Tf 50 492 Td (10. Android app RiteForge Social Media Schedul) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 481 Td (https://support.google.com/googleplay/android-developer/answer/11926878) Tj ET Q
+BT /F2 8.5 Tf 50 467 Td (11. Android app \(com.ritekit.riteboost\)) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 456 Td (https://play.google.com/store/apps/details?id=com.ritekit.riteboost) Tj ET Q
+BT /F2 8.5 Tf 50 442 Td (12. Android app RiteTag Hashtag Toolkit) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 431 Td (https://play.google.com/store/apps/details?id=com.ritekit.ritetag) Tj ET Q
+BT /F2 8.5 Tf 50 417 Td (13. Its sitemap says the newest page change was 2017-07-24, 9 years ago.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 406 Td (https://ritekit.com/sitemap.xml) Tj ET Q
+BT /F2 8.5 Tf 50 392 Td (14. The newest dated post on its blog is from 2022-01-20, 4 years ago.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 381 Td (https://blog.ritekit.com/) Tj ET Q
+BT /F2 8.5 Tf 50 367 Td (15. Archived copies show its home page last changed on 2026-10-11.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 356 Td (https://web.archive.org/web/20261011070815/https://ritekit.com/) Tj ET Q
+BT /F2 8.5 Tf 50 342 Td (16. Its security certificate is valid until 2027-01-25.) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 331 Td (https://crt.sh/?q=ritekit.com) Tj ET Q
+BT /F2 8.5 Tf 50 317 Td (17. Its Chrome extension RiteForge was last updated 2025-03-08, 21 months ago \(7 ratings\).) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 306 Td (https://chromewebstore.google.com/detail/ifhenecelemoiingiaipaicpnmkhiohn) Tj ET Q
+BT /F2 8.5 Tf 50 292 Td (18. Its Chrome extension RiteBoost was last updated 2025-03-13, 21 months ago \(80 ratings\).) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 281 Td (https://chromewebstore.google.com/detail/flookmlccbimcdpnbblpdjhpmjlblfgg) Tj ET Q
+BT /F2 8.5 Tf 50 267 Td (19. Segment \(for Google Tag Manager\)) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 256 Td (https://segment.com/pricing/) Tj ET Q
+BT /F2 8.5 Tf 50 242 Td (20. Tealium \(for Google Tag Manager\)) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 231 Td (https://tealium.com/) Tj ET Q
+BT /F2 8.5 Tf 50 217 Td (21. FoxPlug \(for Headway\)) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 206 Td (https://foxplug.com/) Tj ET Q
+BT /F2 8.5 Tf 50 192 Td (22. Beamer \(for Headway\)) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 181 Td (https://www.getbeamer.com/pricing) Tj ET Q
+BT /F2 8.5 Tf 50 167 Td (23. Google Workspace \(for Hetzner mail hosting\)) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 156 Td (https://workspace.google.com/pricing) Tj ET Q
+BT /F2 8.5 Tf 50 142 Td (24. Microsoft 365 \(for Hetzner mail hosting\)) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 131 Td (https://www.microsoft.com/en-us/microsoft-365/business/compare-all-microsoft-365-business-products) Tj ET Q
+BT /F2 8.5 Tf 50 117 Td (25. Fastmail \(for Hetzner mail hosting\)) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 106 Td (https://www.fastmail.com/pricing/) Tj ET Q
+BT /F2 8.5 Tf 50 92 Td (26. SparkPost) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 81 Td (https://www.rfc-editor.org/rfc/rfc7208#section-4.6.4) Tj ET Q
+BT /F2 8.5 Tf 50 67 Td (27. Postmark \(for SparkPost\)) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 56 Td (https://postmarkapp.com/pricing) Tj ET Q
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (The company sample: ritekit.com - Scriptsold exit-plan report, 2026-12-21 - page 8 of 9) Tj ET Q
+endstream
+endobj
+87 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 88 0 R /Annots [69 0 R 70 0 R] >>
+endobj
+88 0 obj
+<< /Length 2427 >>
+stream
+BT /F2 8.5 Tf 50 781 Td (28. Amazon SES \(for SparkPost\)) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 770 Td (https://aws.amazon.com/ses/pricing/) Tj ET Q
+BT /F2 8.5 Tf 50 756 Td (29. Resend \(for SparkPost\)) Tj ET
+q 0.000 0.435 0.486 rg BT /F1 8 Tf 62 745 Td (https://resend.com/pricing) Tj ET Q
+q 0.000 0.898 1.000 rg 50.0 708.0 6.0 24.0 re f Q
+q 0.000 0.435 0.486 rg BT /F2 18 Tf 64.0 712.0 Td (Appendix B: integrity) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 64.0 696.0 Td (SHA-256 of the other files in this pack. This PDF's own hash and the pack hash are in manifest.json;) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 9 Tf 64.0 684.0 Td (README.txt says how to check them.) Tj ET Q
+q 0.788 0.839 0.851 RG 0.6 w 50.0 674.0 m 545.0 674.0 l S Q
+BT /F1 7.5 Tf 50 656 Td (register.csv b9be7c89f806d0df41321bf866822753edd873caa967498389e44debda1b7e56) Tj ET
+BT /F1 7.5 Tf 50 645 Td (register.json cce81e8da7e259a76862c65be4d0b019771491797ee330b3d4da91b45e6ae7f8) Tj ET
+BT /F1 7.5 Tf 50 634 Td (neglect-signs.csv 9ecee7951890b30383a6f75b237fc14b6e51d99e7f6e8e9e928e6f55c972a118) Tj ET
+BT /F1 7.5 Tf 50 623 Td (tool-stack.csv e884c7c7609d173917e793b44424b72b75e620ae4e4526c11fd1bfbfeccb4182) Tj ET
+BT /F1 6 Tf 50 614 Td () Tj ET
+q 0.357 0.392 0.439 rg BT /F1 8 Tf 50 599 Td (Evidence to support your own register of third-party providers and your exit planning \(for example DORA Article 28\(3\)) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 8 Tf 50 588 Td (and 28\(8\), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23\). It is not a statement that you comply with) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 8 Tf 50 577 Td (any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 8 Tf 50 566 Td (and test fields are left for you to fill in.) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 8 Tf 50 553 Td (Sources: endoflife.date, OSV.dev, package registries, the App Store and Google Play, the Chrome Web Store and Firefox) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 8 Tf 50 542 Td (add-ons, job boards, the Internet Archive, public certificate logs, DNS, Discord and the company's own pages, as) Tj ET Q
+q 0.357 0.392 0.439 rg BT /F1 8 Tf 50 531 Td (linked. Scriptsold, hello@scriptsold.com.) Tj ET Q
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (The company sample: ritekit.com - Scriptsold exit-plan report, 2026-12-21 - page 9 of 9) Tj ET Q
 endstream
 endobj
 xref
-0 15
+0 89
 0000000000 65535 f 
 0000000015 00000 n 
 0000000064 00000 n 
-0000000141 00000 n 
-0000000238 00000 n 
-0000000340 00000 n 
-0000000453 00000 n 
-0000000591 00000 n 
-0000000743 00000 n 
-0000001646 00000 n 
-0000001799 00000 n 
-0000006831 00000 n 
-0000006985 00000 n 
-0000011937 00000 n 
-0000012091 00000 n 
+0000000178 00000 n 
+0000000275 00000 n 
+0000000377 00000 n 
+0000000462 00000 n 
+0000000616 00000 n 
+0000000770 00000 n 
+0000000920 00000 n 
+0000001070 00000 n 
+0000001222 00000 n 
+0000001374 00000 n 
+0000001589 00000 n 
+0000001804 00000 n 
+0000001984 00000 n 
+0000002164 00000 n 
+0000002315 00000 n 
+0000002466 00000 n 
+0000002609 00000 n 
+0000002752 00000 n 
+0000002911 00000 n 
+0000003070 00000 n 
+0000003229 00000 n 
+0000003383 00000 n 
+0000003537 00000 n 
+0000003691 00000 n 
+0000003845 00000 n 
+0000003999 00000 n 
+0000004153 00000 n 
+0000004304 00000 n 
+0000004463 00000 n 
+0000004617 00000 n 
+0000004783 00000 n 
+0000004933 00000 n 
+0000005089 00000 n 
+0000005303 00000 n 
+0000005482 00000 n 
+0000005671 00000 n 
+0000005864 00000 n 
+0000006053 00000 n 
+0000006240 00000 n 
+0000006433 00000 n 
+0000006587 00000 n 
+0000006737 00000 n 
+0000006888 00000 n 
+0000007102 00000 n 
+0000007281 00000 n 
+0000007440 00000 n 
+0000007606 00000 n 
+0000007762 00000 n 
+0000007951 00000 n 
+0000008144 00000 n 
+0000008333 00000 n 
+0000008520 00000 n 
+0000008673 00000 n 
+0000008820 00000 n 
+0000009005 00000 n 
+0000009156 00000 n 
+0000009351 00000 n 
+0000009546 00000 n 
+0000009696 00000 n 
+0000009838 00000 n 
+0000009980 00000 n 
+0000010135 00000 n 
+0000010293 00000 n 
+0000010513 00000 n 
+0000010668 00000 n 
+0000010840 00000 n 
+0000010991 00000 n 
+0000011148 00000 n 
+0000011296 00000 n 
+0000011434 00000 n 
+0000014591 00000 n 
+0000014729 00000 n 
+0000022315 00000 n 
+0000022529 00000 n 
+0000032373 00000 n 
+0000032612 00000 n 
+0000038192 00000 n 
+0000038382 00000 n 
+0000043236 00000 n 
+0000043433 00000 n 
+0000048508 00000 n 
+0000048646 00000 n 
+0000057743 00000 n 
+0000058080 00000 n 
+0000063712 00000 n 
+0000063874 00000 n 
 trailer
-<< /Size 15 /Root 1 0 R /Info 5 0 R >>
+<< /Size 89 /Root 1 0 R /Info 5 0 R >>
 startxref
-13542
+66354
 %%EOF

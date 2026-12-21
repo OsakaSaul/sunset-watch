@@ -1,2 +1,2 @@
 ref,item,type,version,ecosystem_or_provider,status,end_date,days_left,notice_url,suggested_criticality,criticality_reason,replacement_candidates,where_used,checked_at,pack_generated_at
-REG-001,ritekit.com,Company,,ritekit.com,No warning found,,,https://scriptsold.com/doomsday/ritekit.com,high,"An outside service the code calls: if it stops, the feature that uses it stops.",,,2026-12-21T08:22:22.416Z,2026-12-21T08:22:22.416Z
+REG-001,ritekit.com,Company,,ritekit.com,No warning found,,,https://scriptsold.com/doomsday/ritekit.com,high,"An outside service the code calls: if it stops, the feature that uses it stops.",,,2026-12-21T08:57:18.449Z,2026-12-21T08:57:18.449Z

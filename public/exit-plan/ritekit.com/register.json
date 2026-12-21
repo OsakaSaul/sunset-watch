@@ -1,37 +1,42 @@
 {
   "schema": "scriptsold-exit-pack/1",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "project": "ritekit.com (sample)",
   "source": "",
-  "checked_at": "2026-12-21T08:22:22.416Z",
-  "generated_at": "2026-12-21T08:22:22.416Z",
+  "checked_at": "2026-12-21T08:57:18.449Z",
+  "generated_at": "2026-12-21T08:57:18.449Z",
   "audit": true,
   "disclaimer": "Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.",
   "top_risks": [
     {
-      "w": 85,
-      "text": "jQuery 1.11.2 is past its end of life: no more fixes, security ones included.",
-      "url": "https://endoflife.date/jquery"
-    },
-    {
-      "w": 85,
       "text": "Bootstrap 3.3.7 is past its end of life (2019-07-24): no more fixes, security ones included.",
+      "why": "No security fix will ever come for this version: the next published hole in it stays open on every page that loads it.",
+      "date": "2019-07-24",
       "url": "https://endoflife.date/bootstrap"
     },
     {
-      "w": 85,
       "text": "nginx 1.18.0 is past its end of life (2021-04-20): no more fixes, security ones included.",
+      "why": "No security fix will ever come for this version: the next published hole in it stays open on every page that loads it.",
+      "date": "2021-04-20",
       "url": "https://endoflife.date/nginx"
     },
     {
-      "w": 50,
-      "text": "Its sitemap says the newest page change was 2017-07-24, 9 years ago.",
-      "url": "https://ritekit.com/sitemap.xml"
+      "text": "jQuery 1.11.2 is past its end of life: no more fixes, security ones included.",
+      "why": "No security fix will ever come for this version: the next published hole in it stays open on every page that loads it.",
+      "date": "2026-12-21",
+      "url": "https://endoflife.date/jquery"
     },
     {
-      "w": 50,
-      "text": "The newest dated post on its blog is from 2022-01-20, 4 years ago.",
-      "url": "https://blog.ritekit.com/"
+      "text": "Its site links an iPhone app (App Store id 1221148688) that the App Store no longer lists.",
+      "why": "The site still sends visitors to a store page that no longer exists: lost sign-ups and a broken first impression.",
+      "date": "2026-12-21",
+      "url": "https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8"
+    },
+    {
+      "text": "Its site links an iPhone app (App Store id 1151267309) that the App Store no longer lists.",
+      "why": "The site still sends visitors to a store page that no longer exists: lost sign-ups and a broken first impression.",
+      "date": "2026-12-21",
+      "url": "https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8"
     }
   ],
   "neglect_signs": [
@@ -295,6 +300,557 @@
         }
       ],
       "action": "Keep, or switch when the contract allows."
+    }
+  ],
+  "risk_score": 68,
+  "risk_word": "High",
+  "critical_items": [
+    {
+      "id": "lib:jQuery",
+      "kind": "library",
+      "title": "jQuery 1.11.2",
+      "what": "jQuery 1.11.2 is past its end of life: no more fixes, security ones included.",
+      "deadline": "Passed",
+      "date": "",
+      "fix": "Move to a supported jQuery release. jQuery 3 drops some old behaviour; the upgrade guide and the jQuery Migrate plugin list what changes.",
+      "effort": "M",
+      "owner": "Front-end developer",
+      "links": [
+        "https://endoflife.date/jquery",
+        "https://jquery.com/upgrade-guide/3.0/"
+      ],
+      "steps": [
+        "Find every page and template that loads jQuery 1.11.2 (start from the home page; the evidence link names the version).",
+        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).",
+        "jQuery 3 drops some old behaviour; the upgrade guide and the jQuery Migrate plugin list what changes.",
+        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    },
+    {
+      "id": "lib:Bootstrap",
+      "kind": "library",
+      "title": "Bootstrap 3.3.7",
+      "what": "Bootstrap 3.3.7 is past its end of life (2019-07-24): no more fixes, security ones included.",
+      "deadline": "Passed (2019-07-24)",
+      "date": "2019-07-24",
+      "fix": "Move to a supported Bootstrap release. Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked.",
+      "effort": "L",
+      "owner": "Front-end developer",
+      "links": [
+        "https://endoflife.date/bootstrap",
+        "https://getbootstrap.com/docs/5.3/migration/"
+      ],
+      "steps": [
+        "Find every page and template that loads Bootstrap 3.3.7 (start from the home page; the evidence link names the version).",
+        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).",
+        "Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked.",
+        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    },
+    {
+      "id": "lib:nginx",
+      "kind": "library",
+      "title": "nginx 1.18.0",
+      "what": "nginx 1.18.0 is past its end of life (2021-04-20): no more fixes, security ones included.",
+      "deadline": "Passed (2021-04-20)",
+      "date": "2021-04-20",
+      "fix": "Move to a supported nginx release. Install a supported nginx release from your system packages or nginx.org; the configuration usually carries over.",
+      "effort": "S",
+      "owner": "Hosting or operations engineer",
+      "links": [
+        "https://endoflife.date/nginx",
+        "https://nginx.org/en/download.html"
+      ],
+      "steps": [
+        "Find every page and template that loads nginx 1.18.0 (start from the home page; the evidence link names the version).",
+        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).",
+        "Install a supported nginx release from your system packages or nginx.org; the configuration usually carries over.",
+        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    },
+    {
+      "id": "app:https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8",
+      "kind": "app",
+      "title": "iPhone app (App Store id 1221148688)",
+      "what": "Its site links an iPhone app (App Store id 1221148688) that the App Store no longer lists.",
+      "deadline": "Passed",
+      "date": "",
+      "fix": "Take the store link off the site, or publish the app again.",
+      "effort": "S",
+      "owner": "Whoever edits the site",
+      "links": [
+        "https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8"
+      ],
+      "steps": [
+        "Find the store badge or link on the site (the evidence link is the address it points to).",
+        "Remove it, or point it at the web app instead.",
+        "If the app should come back, republish it under the same listing."
+      ]
+    },
+    {
+      "id": "app:https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8",
+      "kind": "app",
+      "title": "iPhone app (App Store id 1151267309)",
+      "what": "Its site links an iPhone app (App Store id 1151267309) that the App Store no longer lists.",
+      "deadline": "Passed",
+      "date": "",
+      "fix": "Take the store link off the site, or publish the app again.",
+      "effort": "S",
+      "owner": "Whoever edits the site",
+      "links": [
+        "https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8"
+      ],
+      "steps": [
+        "Find the store badge or link on the site (the evidence link is the address it points to).",
+        "Remove it, or point it at the web app instead.",
+        "If the app should come back, republish it under the same listing."
+      ]
+    },
+    {
+      "id": "app:https://play.google.com/store/apps/details?id=com.ritekit.riteforge",
+      "kind": "app",
+      "title": "Android app RiteForge Social Media Schedul",
+      "what": "Its Android app RiteForge Social Media Schedul was last updated 2018-10-06, 8 years ago.",
+      "deadline": "Passed",
+      "date": "2018-10-06",
+      "fix": "Release an update that targets the Android version Google Play now asks for, or take the app and its link down.",
+      "effort": "M",
+      "owner": "Mobile developer",
+      "links": [
+        "https://play.google.com/store/apps/details?id=com.ritekit.riteforge",
+        "https://support.google.com/googleplay/android-developer/answer/11926878"
+      ],
+      "steps": [
+        "Decide: keep the app or retire it.",
+        "To keep it: raise its target to the Android version in Google Play's policy (linked), fix what breaks, and release.",
+        "To retire it: unpublish it and take its link off the site."
+      ]
+    },
+    {
+      "id": "app:https://play.google.com/store/apps/details?id=com.ritekit.riteboost",
+      "kind": "app",
+      "title": "Android app (com.ritekit.riteboost)",
+      "what": "Its site links an Android app (com.ritekit.riteboost) that Google Play no longer lists.",
+      "deadline": "Passed",
+      "date": "",
+      "fix": "Take the store link off the site, or publish the app again.",
+      "effort": "S",
+      "owner": "Whoever edits the site",
+      "links": [
+        "https://play.google.com/store/apps/details?id=com.ritekit.riteboost"
+      ],
+      "steps": [
+        "Find the store badge or link on the site (the evidence link is the address it points to).",
+        "Remove it, or point it at the web app instead.",
+        "If the app should come back, republish it under the same listing."
+      ]
+    },
+    {
+      "id": "app:https://play.google.com/store/apps/details?id=com.ritekit.ritetag",
+      "kind": "app",
+      "title": "Android app RiteTag Hashtag Toolkit",
+      "what": "Its Android app RiteTag Hashtag Toolkit was last updated 2019-09-06, 7 years ago.",
+      "deadline": "Passed",
+      "date": "2019-09-06",
+      "fix": "Release an update that targets the Android version Google Play now asks for, or take the app and its link down.",
+      "effort": "M",
+      "owner": "Mobile developer",
+      "links": [
+        "https://play.google.com/store/apps/details?id=com.ritekit.ritetag",
+        "https://support.google.com/googleplay/android-developer/answer/11926878"
+      ],
+      "steps": [
+        "Decide: keep the app or retire it.",
+        "To keep it: raise its target to the Android version in Google Play's policy (linked), fix what breaks, and release.",
+        "To retire it: unpublish it and take its link off the site."
+      ]
+    }
+  ],
+  "tools_to_upgrade": [
+    {
+      "kind": "Tag manager",
+      "tool": "Google Tag Manager",
+      "seen": "googletagmanager.com/gtm.js",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Segment",
+          "url": "https://segment.com/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Tealium",
+          "url": "https://tealium.com/",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "No problem found. Keep it if your marketing team uses it; the alternatives give server-side tagging and tighter control over what is sent.",
+      "effort": "M",
+      "links": []
+    },
+    {
+      "kind": "Changelog and announcements",
+      "tool": "Headway",
+      "seen": "cdn.headwayapp.co",
+      "flags": [],
+      "verdict": "Upgrade",
+      "switchTo": [
+        {
+          "name": "FoxPlug",
+          "url": "https://foxplug.com/",
+          "why": "Writes your changelog and release notes from the work you ship, so the page never goes stale.",
+          "recommended": true
+        },
+        {
+          "name": "Beamer",
+          "url": "https://www.getbeamer.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "Writes your changelog and release notes from the work you ship, so the page never goes stale.",
+      "effort": "S",
+      "links": []
+    },
+    {
+      "kind": "Email (mailboxes)",
+      "tool": "Hetzner mail hosting",
+      "seen": "MX www789.your-server.de",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Google Workspace",
+          "url": "https://workspace.google.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Microsoft 365",
+          "url": "https://www.microsoft.com/en-us/microsoft-365/business/compare-all-microsoft-365-business-products",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Fastmail",
+          "url": "https://www.fastmail.com/pricing/",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "Mailboxes are rarely the risk. Switch only for admin, security or cost reasons when the contract renews.",
+      "effort": "L",
+      "links": []
+    },
+    {
+      "kind": "Email sending",
+      "tool": "SparkPost",
+      "seen": "Named in its SPF record",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Postmark",
+          "url": "https://postmarkapp.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Amazon SES",
+          "url": "https://aws.amazon.com/ses/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Resend",
+          "url": "https://resend.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "Its SPF record names 2 senders (SparkPost, Brevo). If one is no longer used, remove it from SPF: every include counts towards SPF's limit of 10 DNS lookups, and an unused sender is an open door for mail sent in your name.",
+      "effort": "M",
+      "links": [
+        "https://www.rfc-editor.org/rfc/rfc7208#section-4.6.4"
+      ]
+    },
+    {
+      "kind": "Email sending",
+      "tool": "Brevo",
+      "seen": "Named in its SPF record",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Postmark",
+          "url": "https://postmarkapp.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Amazon SES",
+          "url": "https://aws.amazon.com/ses/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Resend",
+          "url": "https://resend.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "Its SPF record names 2 senders (SparkPost, Brevo). If one is no longer used, remove it from SPF: every include counts towards SPF's limit of 10 DNS lookups, and an unused sender is an open door for mail sent in your name.",
+      "effort": "M",
+      "links": [
+        "https://www.rfc-editor.org/rfc/rfc7208#section-4.6.4"
+      ]
+    }
+  ],
+  "also_checked": [
+    {
+      "what": "Layoff notices, company filings, funding filings and top departures",
+      "result": "no company records found for this website",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Its public status page",
+      "result": "no public status feed found",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Our list of APIs being retired",
+      "result": "none from this company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Its own pricing, docs, changelog and status pages",
+      "result": "2 pages read, no worrying change",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Code libraries and versions in its pages and scripts",
+      "result": "3 libraries named with a version, 3 past end of life or vulnerable",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Sitemap dates",
+      "result": "newest page change 2017-07-24",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Footer copyright year",
+      "result": "no year in the footer",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Blog or changelog",
+      "result": "newest dated post 2022-01-20",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Archived copies of its home page",
+      "result": "last change 2026-10-11",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Its packages on npm and PyPI",
+      "result": "none under its name",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Docs last updated",
+      "result": "no docs linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Public code",
+      "result": "no public code linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Security certificate",
+      "result": "valid until 2027-01-25",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "API version",
+      "result": "no versioned API address in its pages or docs",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Mobile apps (App Store, Google Play)",
+      "result": "5 apps, 5 stale or gone",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Job board (Greenhouse, Lever, Ashby, Workable)",
+      "result": "no job board linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Browser extensions (Chrome, Firefox)",
+      "result": "2 extensions, 2 not updated in over a year",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Discord community",
+      "result": "no Discord invite on its site",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Outside tools in its page and scripts",
+      "result": "Google Tag Manager, Headway",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Email records (MX and SPF)",
+      "result": "Hetzner mail hosting, SparkPost, Brevo",
+      "found": false,
+      "group": "Site and code"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://endoflife.date/bootstrap",
+      "label": "Bootstrap 3.3.7 is past its end of life (2019-07-24): no more fixes, security ones included."
+    },
+    {
+      "url": "https://endoflife.date/nginx",
+      "label": "nginx 1.18.0 is past its end of life (2021-04-20): no more fixes, security ones included."
+    },
+    {
+      "url": "https://endoflife.date/jquery",
+      "label": "jQuery 1.11.2 is past its end of life: no more fixes, security ones included."
+    },
+    {
+      "url": "https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8",
+      "label": "Its site links an iPhone app (App Store id 1221148688) that the App Store no longer lists."
+    },
+    {
+      "url": "https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8",
+      "label": "Its site links an iPhone app (App Store id 1151267309) that the App Store no longer lists."
+    },
+    {
+      "url": "https://jquery.com/upgrade-guide/3.0/",
+      "label": "jQuery 1.11.2"
+    },
+    {
+      "url": "https://getbootstrap.com/docs/5.3/migration/",
+      "label": "Bootstrap 3.3.7"
+    },
+    {
+      "url": "https://nginx.org/en/download.html",
+      "label": "nginx 1.18.0"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.ritekit.riteforge",
+      "label": "Android app RiteForge Social Media Schedul"
+    },
+    {
+      "url": "https://support.google.com/googleplay/android-developer/answer/11926878",
+      "label": "Android app RiteForge Social Media Schedul"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.ritekit.riteboost",
+      "label": "Android app (com.ritekit.riteboost)"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.ritekit.ritetag",
+      "label": "Android app RiteTag Hashtag Toolkit"
+    },
+    {
+      "url": "https://ritekit.com/sitemap.xml",
+      "label": "Its sitemap says the newest page change was 2017-07-24, 9 years ago."
+    },
+    {
+      "url": "https://blog.ritekit.com/",
+      "label": "The newest dated post on its blog is from 2022-01-20, 4 years ago."
+    },
+    {
+      "url": "https://web.archive.org/web/20261011070815/https://ritekit.com/",
+      "label": "Archived copies show its home page last changed on 2026-10-11."
+    },
+    {
+      "url": "https://crt.sh/?q=ritekit.com",
+      "label": "Its security certificate is valid until 2027-01-25."
+    },
+    {
+      "url": "https://chromewebstore.google.com/detail/ifhenecelemoiingiaipaicpnmkhiohn",
+      "label": "Its Chrome extension RiteForge was last updated 2025-03-08, 21 months ago (7 ratings)."
+    },
+    {
+      "url": "https://chromewebstore.google.com/detail/flookmlccbimcdpnbblpdjhpmjlblfgg",
+      "label": "Its Chrome extension RiteBoost was last updated 2025-03-13, 21 months ago (80 ratings)."
+    },
+    {
+      "url": "https://segment.com/pricing/",
+      "label": "Segment (for Google Tag Manager)"
+    },
+    {
+      "url": "https://tealium.com/",
+      "label": "Tealium (for Google Tag Manager)"
+    },
+    {
+      "url": "https://foxplug.com/",
+      "label": "FoxPlug (for Headway)"
+    },
+    {
+      "url": "https://www.getbeamer.com/pricing",
+      "label": "Beamer (for Headway)"
+    },
+    {
+      "url": "https://workspace.google.com/pricing",
+      "label": "Google Workspace (for Hetzner mail hosting)"
+    },
+    {
+      "url": "https://www.microsoft.com/en-us/microsoft-365/business/compare-all-microsoft-365-business-products",
+      "label": "Microsoft 365 (for Hetzner mail hosting)"
+    },
+    {
+      "url": "https://www.fastmail.com/pricing/",
+      "label": "Fastmail (for Hetzner mail hosting)"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc7208#section-4.6.4",
+      "label": "SparkPost"
+    },
+    {
+      "url": "https://postmarkapp.com/pricing",
+      "label": "Postmark (for SparkPost)"
+    },
+    {
+      "url": "https://aws.amazon.com/ses/pricing/",
+      "label": "Amazon SES (for SparkPost)"
+    },
+    {
+      "url": "https://resend.com/pricing",
+      "label": "Resend (for SparkPost)"
     }
   ],
   "community": null,

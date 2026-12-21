@@ -92,10 +92,12 @@ test('exit pack (company): neglect signs and the tool stack with a switch plan, 
   assert.match(tools, /TOOL-001,Chat or support widget,Intercom/);
   assert.match(neglectCsv(AUDIT, { generated_at: 'x' }), /NEG-002,No sign of updates,"Its sitemap says/);
   const pdf = Buffer.from(pack.files.find((f) => f.name === 'exit-plan.pdf').data).toString('latin1');
-  assert.match(pdf, /\(Exit-plan pack\) Tj/);
-  assert.match(pdf, /Summary: the top risks/);
-  assert.match(pdf, /Neglect signs \\\(2 of 3 findings\\\)/);
-  assert.match(pdf, /Tool stack and switch plan \\\(2 tools\\\)/);
+  // row 6197: the company report (cover heading, then the three sections)
+  assert.match(pdf, /\(Exit plan: acme\.example\) Tj/);
+  assert.match(pdf, /\(1\. Top risks\) Tj/);
+  assert.match(pdf, /\(2\. Critical items\) Tj/);
+  assert.match(pdf, /\(3\. Tools to upgrade\) Tj/);
+  assert.match(pdf, /\(Intercom/);
   assert.equal(switchPlan(AUDIT).length, 2);
   // a code pack is as before: no audit files, no cover
   const code = await buildExitPack({ kind: 'repo', name: 'x/y', target: 'x/y' }, { checked_at: AUDIT.checked_at, items: [] }, { generatedAt: AUDIT.checked_at });

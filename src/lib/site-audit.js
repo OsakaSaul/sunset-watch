@@ -7,7 +7,7 @@
 import { scanSite, fetchText, robotsAllows } from '../api/site-scan.js';
 import { VENDOR_PACKAGES, cleanVendorDomain } from './vendor-risk.js';
 
-export const AUDIT_VERSION = '0.2.1';   // 0.2.1: Discord no-answer vs dead invite. 0.2.0 row 6195: API version, mobile apps, job posts, browser extensions, Discord community
+export const AUDIT_VERSION = '0.3.0';   // 0.3.0 row 6197: a record of every check (the report's "Also checked"). 0.2.1: 0.2.1: Discord no-answer vs dead invite. 0.2.0 row 6195: API version, mobile apps, job posts, browser extensions, Discord community
 // 0.1.2   // 0.1.2: never Cloudflare from headers (a Worker's own fetch carries CF-Ray and Server: cloudflare)
 export const AUDIT_DAYS = 7;           // a stored audit is used for a week
 const DAY = 86400000;
@@ -695,7 +695,33 @@ export async function auditSite(ctx, domain, opts = {}) {
   if (jobs.unread && jobs.board) unread.push('its job board (no answer this time)');
   for (const e of exts.items) neglect.push(e);
   if (exts.unread) unread.push('its browser extension pages');
-  return { version: AUDIT_VERSION, domain, url: finalUrl, checked_at: new Date(nowMs).toISOString(), read: true, neglect, libraries, tools, community, unread };
+
+  // Row 6197: one line per check, found or not, so a report can show how deep the reading went.
+  const n = (k) => neglect.filter((x) => x.kind === k);
+  const signsOf = (k) => n(k).filter((x) => x.sign).length;
+  const plural = (c, one, many = `${one}s`) => `${c} ${c === 1 ? one : many}`;
+  const libSigns = libraries.filter((l) => l.sign).length;
+  const plugins = scan && !scan.refused ? (scan.plugins || []) : [];
+  const checks = [
+    { what: 'Code libraries and versions in its pages and scripts', found: libSigns > 0, result: !scan || scan.refused ? 'not readable this time' : libraries.length ? `${plural(libraries.length, 'library', 'libraries')} named with a version, ${libSigns} past end of life or vulnerable` : 'no library we could name with a version' },
+    ...(plugins.length ? [{ what: 'WordPress plugins', found: plugins.some((x) => x.status === 'deprecated'), result: `${plural(plugins.length, 'plugin')} read, ${plugins.filter((x) => x.status === 'deprecated').length} abandoned` }] : []),
+    { what: 'Sitemap dates', found: neglect.some((x) => x.kind === 'updates' && x.sign && /sitemap/.test(x.text)), result: sm.read && sm.newest ? `newest page change ${sm.newest}` : sm.read ? 'no dates given' : 'no sitemap found' },
+    { what: 'Footer copyright year', found: Boolean(cy && cy < year - 1), result: cy ? `says ${cy}` : 'no year in the footer' },
+    { what: 'Blog or changelog', found: Boolean(blog?.date && daysSince(blog.date, nowMs) > 365), result: blog?.date ? `newest dated post ${blog.date}` : blogLink ? 'linked, no date we could read' : 'none linked from the home page' },
+    { what: 'Archived copies of its home page', found: false, result: arch.read && arch.changed ? `last change ${arch.changed}` : 'no archived copies read' },
+    { what: 'Its packages on npm and PyPI', found: signsOf('sdk') > 0, result: pkgs.length ? pkgs.map((p) => `${p.name} ${p.date}`).join(', ') : 'none under its name' },
+    { what: 'Docs last updated', found: signsOf('docs') > 0, result: docs?.date ? docs.date : docsLink ? 'linked, no date we could read' : 'no docs linked' },
+    { what: 'Public code', found: signsOf('code') > 0, result: gh?.pushed ? `${ghOrg}, last change ${gh.pushed}` : ghOrg ? 'linked, no answer' : 'no public code linked' },
+    { what: 'Security certificate', found: signsOf('cert') > 0, result: cert.read && cert.expires ? `valid until ${cert.expires}` : 'records not readable' },
+    { what: 'API version', found: Boolean(api?.sign), result: api ? api.text : 'no versioned API address in its pages or docs' },
+    { what: 'Mobile apps (App Store, Google Play)', found: signsOf('apps') > 0, result: n('apps').length ? `${plural(n('apps').length, 'app')}, ${signsOf('apps')} stale or gone` : apps.unread ? 'not readable this time' : 'none linked or found under its name' },
+    { what: 'Job board (Greenhouse, Lever, Ashby, Workable)', found: Boolean(jobs.finding?.sign), result: jobs.finding ? jobs.finding.text.replace(/\.$/, '') : jobs.board ? 'no answer this time' : 'no job board linked' },
+    { what: 'Browser extensions (Chrome, Firefox)', found: signsOf('extension') > 0, result: n('extension').length ? `${plural(n('extension').length, 'extension')}, ${signsOf('extension')} not updated in over a year` : 'none linked' },
+    { what: 'Discord community', found: Boolean(community?.dead), result: !community ? 'no Discord invite on its site' : community.read ? `${community.name}, ${community.listed ? (community.claimed ? 'claimed on GroupFinds' : 'listed on GroupFinds, not claimed') : 'not on GroupFinds'}` : community.why },
+    { what: 'Outside tools in its page and scripts', found: tools.some((t) => t.flags.length), result: seen.length ? seen.map((t) => t.name).join(', ') : 'none we recognise' },
+    { what: 'Email records (MX and SPF)', found: false, result: mail.length ? mail.map((t) => t.name).join(', ') : 'no mail records named a provider' },
+  ];
+  return { version: AUDIT_VERSION, domain, url: finalUrl, checked_at: new Date(nowMs).toISOString(), read: true, neglect, libraries, tools, community, unread, checks };
 }
 
 // Companies with hundreds of APIs: one of them ending says nothing about the tool found on the page.
