@@ -35,7 +35,13 @@
   document.addEventListener('submit', function (e) {
     var f = e.target;
     if (!f || !f.matches) return;
-    if (f.matches('[data-ph-box], form.box')) track('try_box_submit', { box: f.getAttribute('data-ph-box') || 'doomsday' });
+    if (f.matches('form.box')) {
+      // Doomsday's box leaves the page: its campaign tags go along (the server keeps them on the result page), and the send waits
+      // a moment so the count is not lost with the page.
+      try { var tags = new URLSearchParams(); new URLSearchParams(location.search).forEach(function (v, n) { if (n === 'ref' || /^utm_[a-z]+$/.test(n)) tags.set(n, v); }); var ts = tags.toString(); if (ts) { var a0 = new URL(f.action, location.href); ts.split('&').forEach(function (kv) { var p = kv.split('='); a0.searchParams.set(decodeURIComponent(p[0]), decodeURIComponent(p[1] || '')); }); f.action = a0.pathname + a0.search; } } catch (_) {}
+      track('try_box_submit', { box: 'doomsday' });
+      if (window.posthog && window.posthog.__loaded && !f.__phSent) { f.__phSent = 1; e.preventDefault(); setTimeout(function () { f.submit(); }, 300); }
+    } else if (f.matches('[data-ph-box]')) track('try_box_submit', { box: f.getAttribute('data-ph-box') });
     else if (/^\/projects\//.test(f.getAttribute('action') || '')) track('signup_start', { kind: 'watch_game' });
   }, true);
   document.addEventListener('click', function (e) {

@@ -250,6 +250,16 @@ async function formQ(request) {
   } catch { return ''; }
 }
 const see = (path) => new Response(null, { status: 303, headers: { location: path, 'cache-control': 'no-store' } });
+// Row 6131: the campaign tags of the page the box was sent from (ref, utm_*) ride along to the result page, so a Product Hunt
+// visitor keeps the welcome line and the launch counts. Only short plain values pass.
+export function carryTags(request) {
+  try {
+    const out = new URLSearchParams();
+    new URL(request.url).searchParams.forEach((v, k) => { if ((k === 'ref' || /^utm_[a-z]{1,12}$/.test(k)) && /^[A-Za-z0-9._-]{1,40}$/.test(v)) out.set(k, v); });
+    return out;
+  } catch { return new URLSearchParams(); }
+}
+const withTags = (path, request) => { const t = carryTags(request); if (![...t.keys()].length) return path; return path + (path.includes('?') ? '&' : '?') + t; };
 
 /** Everything under /doomsday. */
 export async function doomsday(ctx, request, path) {
@@ -258,7 +268,7 @@ export async function doomsday(ctx, request, path) {
   if (path === BASE || path === `${BASE}/`) {
     if (m !== 'GET' && m !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     const q = new URL(request.url).searchParams.get('q');
-    if (q != null) { const r = resolveCompany(q, ctx.registry); return r.domain ? see(`${BASE}/${r.domain}`) : landing(ctx, { q, error: r.error, status: 400 }); }
+    if (q != null) { const r = resolveCompany(q, ctx.registry); return r.domain ? see(withTags(`${BASE}/${r.domain}`, request)) : landing(ctx, { q, error: r.error, status: 400 }); }
     return landing(ctx, { ph: fromProductHunt(request) });
   }
   if (path === `${BASE}/sitemap.xml`) return sitemap(ctx);
@@ -280,8 +290,8 @@ export async function doomsday(ctx, request, path) {
 
 async function checkAndShow(ctx, request, domain) {
   const d = await doomOf(ctx, domain);
-  if (d.fresh) return see(`${BASE}/${domain}`);   // a stored answer is free and counts against nothing
+  if (d.fresh) return see(withTags(`${BASE}/${domain}`, request));   // a stored answer is free and counts against nothing
   const s = await spend(ctx, request, domain);
   if (!s.ok) return result(ctx, domain, { notice: s.message, status: s.status });
-  return see(`${BASE}/${domain}?checked=1`);
+  return see(withTags(`${BASE}/${domain}?checked=1`, request));
 }

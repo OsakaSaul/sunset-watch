@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { handle } from '../src/worker.js';
-import { resolveCompany, doomsdayLimits } from '../src/api/doomsday.js';
+import { resolveCompany, doomsdayLimits, carryTags } from '../src/api/doomsday.js';
 import { doomsdayJob, nextDomain } from '../src/jobs/doomsday.js';
 import { WELL_KNOWN, WELL_KNOWN_LIST } from '../src/lib/doomsday-domains.js';
 import { VENDOR_API, vendorsOfResult } from '../src/lib/vendor-risk.js';
@@ -230,4 +230,10 @@ test('Product Hunt welcome line: only with ?ref=producthunt or a producthunt.com
     assert.doesNotMatch(await r.text(), /Hello, Product Hunt/, `${path} ${headers.referer || ''}`);
   }
   assert.equal((await get('/doomsday')).headers.get('cache-control'), 'public, max-age=300');
+});
+
+test('row 6131: the box keeps only short ref and utm_* tags on its way to the result page', () => {
+  const t = carryTags(new Request('https://scriptsold.com/doomsday/check?ref=producthunt&utm_source=cc&utm_medium=a%20b&q=stripe&evil=1'));
+  assert.equal(t.toString(), 'ref=producthunt&utm_source=cc');
+  assert.equal(carryTags(new Request('https://scriptsold.com/doomsday/check')).toString(), '');
 });
