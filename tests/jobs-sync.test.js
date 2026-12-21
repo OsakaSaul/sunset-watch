@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGISTRY } from '../src/generated/registry.js';
 import { baselineOf } from './helpers/baseline.js';
-import { SYNC_CHUNK } from '../src/jobs/sync.js';
+const SYNC_CHUNK = 10;   // tests/helpers/ctx.js sets env SYNC_CHUNK=10 (live: src/jobs/sync.js SYNC_CHUNK)
 import { runTick } from '../src/jobs/tick.js';
 import { headline } from '../src/emails/alert.js';
 import { THRESHOLDS } from '../src/jobs/reminders.js';

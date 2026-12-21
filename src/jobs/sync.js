@@ -1,12 +1,14 @@
 // Registry to D1. The Worker carries data/registry.json (src/generated/registry.js) and its revision. When D1's last
-// synced revision differs, this job walks the entries 10 a tick, writes each service row and any change events in one
+// synced revision differs, this job walks the entries SYNC_CHUNK a tick, writes each service row and any change events in one
 // batch (so a row and its event are written together or not at all), and records the revision when it is done.
 // The very first sync (an empty services table) writes the 22 starting services and no events.
 import { diffRegistry } from '../lib/registry.js';
 import { upsertServiceStatement } from '../lib/services-db.js';
 import { nowIso } from '../lib/time.js';
 
-export const SYNC_CHUNK = 10;
+// Row 6143: 30 a tick (was 10). Sync runs first and blocks every other job while it walks; at 10 a full pass of
+// 352 entries took 3 hours after each registry change, starving the daily jobs on deploy days.
+export const SYNC_CHUNK = 30;
 
 export const syncJob = {
   name: 'sync',
@@ -26,13 +28,14 @@ export const syncJob = {
       Object.assign(state, { target: rev, cursor: 0, seed: neverFinished && empty, first_at: state.first_at || iso });
     }
     const existing = (await ctx.db.prepare('SELECT * FROM services').all()).results;
-    const slice = apis.slice(state.cursor, state.cursor + SYNC_CHUNK);
+    const chunk = Number(ctx.env && ctx.env.SYNC_CHUNK) || SYNC_CHUNK;   // the tests use 10 to walk their 22 entries in parts
+    const slice = apis.slice(state.cursor, state.cursor + chunk);
     const { rows, events } = await diffRegistry(existing, { ...ctx.registry, apis: slice }, { seed: state.seed, nowIso: iso, rev });
     await ctx.db.batch([
       ...rows.map((r) => upsertServiceStatement(ctx, r)),
       ...events.map((e) => ctx.db.prepare('INSERT OR IGNORE INTO service_events (service_id, kind, old_json, new_json, new_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(e.service_id, e.kind, e.old_json, e.new_json, e.new_hash, iso)),
     ]);
-    state.cursor += SYNC_CHUNK;
+    state.cursor += chunk;
     if (state.cursor >= apis.length) return { state: { rev, first_at: state.first_at, last_events: events.length }, done: true };
     return { state, more: true };
   },
