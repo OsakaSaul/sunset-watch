@@ -36,6 +36,7 @@ import { projectFutures, futuresHtml } from '../lib/project-futures.js';   // ro
 import { routeFleet, brandForPdf } from './fleet.js';
 import { billingStatus, changeTeam, openPortal, startCheckout, stripeWebhook } from './billing.js';
 import { registerRows, registerCsv } from '../lib/exit-pack.js';
+import { doomOf } from './doomsday.js';   // row 6177: a watched company shows its Doomsday verdict
 import { PLAN_NAMES, isCompanyKind, limitsOf, planOf, planOfId, upgradeError, watchLimit } from '../lib/plan.js';   // row 6169
 
 const upgrade = (message, need) => json(upgradeError(message, need), 403);
@@ -106,6 +107,20 @@ export function vendorHealthHtml(vendors) {
 
 const listProjects = async (ctx, subId) => (await ctx.db.prepare('SELECT * FROM projects WHERE subscriber_id = ? ORDER BY id DESC').bind(subId).all()).results;
 
+// Row 6177: the same verdict and findings as the company's Doomsday page, from stored data only (no lookup is made
+// here). At most DOOM_MAX companies per answer; the rest link to their page.
+const DOOM_MAX = 60;
+export async function doomsFor(ctx, list) {
+  const out = new Map();
+  for (const p of list.filter((x) => x.kind === 'vendor').slice(0, DOOM_MAX)) {
+    try {
+      const d = await doomOf(ctx, p.target);
+      out.set(p.id, { tier: d.doom.tier, label: d.doom.label, findings: d.doom.findings.filter((f) => f.sign).slice(0, 4).map((f) => ({ text: f.text, date: f.date || null, url: f.url || null })) });
+    } catch { /* the card still shows its vendor health */ }
+  }
+  return out;
+}
+
 export async function projectsMe(ctx, request) {
   const s = await signedIn(ctx, request);
   if (s.response) return s.response;
@@ -114,7 +129,8 @@ export async function projectsMe(ctx, request) {
   const sig = await signalsByProject(ctx, s.sub.id);
   const list = await listProjects(ctx, s.sub.id);
   const vh = await vendorHealthFor(ctx, list, isoDate(ctx));
-  return json({ email: s.sub.email, plan, plan_name: PLAN_NAMES[plan], limits: { projects: pl.savedProjects, watched: pl.watchedProjects, companies: pl.watchedCompanies, exit_pack: pl.exitPack, webhook: pl.webhook }, projects: list.map((p) => summary(p, { fixit: fixitConfigured(ctx.env), signals: sig[p.id] || [], vendors: vh[p.id] || [] })), ...(plan === 'team' ? { team_projects: await teamProjects(ctx, s.sub) } : {}) });
+  const doom = await doomsFor(ctx, list);
+  return json({ email: s.sub.email, plan, plan_name: PLAN_NAMES[plan], limits: { projects: pl.savedProjects, watched: pl.watchedProjects, companies: pl.watchedCompanies, exit_pack: pl.exitPack, webhook: pl.webhook }, projects: list.map((p) => ({ ...summary(p, { fixit: fixitConfigured(ctx.env), signals: sig[p.id] || [], vendors: vh[p.id] || [] }), ...(doom.has(p.id) ? { doom: doom.get(p.id) } : {}) })), ...(plan === 'team' ? { team_projects: await teamProjects(ctx, s.sub) } : {}) });
 }
 
 // Row 6169: a Team member sees the owner's projects (the shared board), read only.

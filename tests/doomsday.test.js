@@ -222,6 +222,10 @@ test('doomsday: "Watch this company" keeps the intent through sign-up and become
   assert.deepEqual([p.kind, p.name, p.watched], ['vendor', 'stripe.com', true]);
   const row = t.db.rows('SELECT result_json FROM projects')[0];
   assert.deepEqual(vendorsOfResult(JSON.parse(row.result_json)).map((v) => [v.domain, v.via]), [['stripe.com', 'a company you watch']]);
+  // Row 6177: the dashboard shows the company's Doomsday verdict (the same as its page), from stored data
+  const me = await (await handle(t.ctx, new Request(`${SITE}/projects/api/me`, { headers: { cookie } }))).json();
+  const dm = me.projects.find((x) => x.kind === 'vendor').doom;
+  assert.ok(dm && ['healthy', 'watch', 'at_risk', 'unknown'].includes(dm.tier) && typeof dm.label === 'string' && Array.isArray(dm.findings), JSON.stringify(dm));
   // a junk next is ignored
   assert.equal((await signin({ email: 'x@example.com', next: 'company:https://evil.example/x' })).status, 202);
   await t.flush();

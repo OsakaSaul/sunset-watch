@@ -160,22 +160,39 @@ function card(p) {
   else h.textContent = p.name;
   box.append(h);
   box.append(el('p', { class: 'meta muted small' }, `${KIND[p.kind]}. Checked ${when(p.checked_at)}.${p.watched ? ` Watched: checked every ${p.kind === 'site' || p.kind === 'vendor' ? 'week' : 'day'}, and you get an email only when ${p.kind === 'vendor' ? 'the company moves into at risk' : p.kind === 'game' ? 'a shutdown is announced or its date changes' : 'something new appears (at most one a week)'}.` : ''}`));
-  if (p.checked_at) { const rs = el('p', { class: 'risk-line small' }); rs.append(el('span', { title: riskTip }, riskText(p)), document.createTextNode(' · '), el('span', { title: openTip }, openText(p))); box.append(rs); }
+  // Row 6177: a company shows its Doomsday verdict first, the same as its Doomsday page.
+  if (p.doom) {
+    const v = el('div', { class: 'doom-verdict' });
+    const head = el('p', {});
+    head.append(el('strong', { class: `st st-${p.doom.tier === 'at_risk' ? 'ended' : p.doom.tier === 'watch' ? 'deprecated' : p.doom.tier === 'healthy' ? 'ok' : 'unknown'}`, title: 'Healthy: no warning sign. Watch: one. At risk: two or more at once.' }, p.doom.label), document.createTextNode(p.doom.findings.length ? ' ' : (p.doom.tier === 'healthy' ? ' No warning sign at the last check.' : ' Not enough read yet to say.')));
+    v.append(head);
+    if (p.doom.findings.length) {
+      const ul = el('ul', { class: 'items' });
+      for (const f of p.doom.findings) {
+        const li = el('li', {}, `${f.text}${/\.$/.test(f.text) ? '' : '.'} `);
+        if (f.url) li.append(el('a', { href: f.url, target: '_blank', rel: 'noopener nofollow', title: 'The record or page behind this sign (new tab)' }, 'Source'));
+        ul.append(li);
+      }
+      v.append(ul);
+    }
+    box.append(v);
+  }
+  if (p.checked_at && p.kind !== 'vendor') { const rs = el('p', { class: 'risk-line small' }); rs.append(el('span', { title: riskTip }, riskText(p)), document.createTextNode(' · '), el('span', { title: openTip }, openText(p))); box.append(rs); }
   if (p.check_error) box.append(el('p', { class: 'error small' }, `The last check did not finish: ${p.check_error}`));
   const c = el('p', { class: 'counts' });
   for (const k of ['ended', 'scheduled', 'vulnerable', 'deprecated', 'moved', 'behind', 'ok', 'unknown']) if (p.counts[k]) c.append(el('span', { class: `st-${k}` }, `${WORDS[k]}: ${p.counts[k]}`));
   if (!p.checked_at) c.append(el('span', { class: 'muted' }, 'Not checked yet.'));
-  box.append(c);
+  if (!p.doom) box.append(c);   // row 6177: a company's verdict replaces the package counts
   if (p.estimate_total) box.append(el('p', { class: 'estimate-total', title: p.estimate_rules || '' }, p.estimate_total.text));
   if (p.items.length) {
     const ul = el('ul', { class: 'items' });
     for (const i of p.items.slice(0, 12)) ul.append(itemLine(i));
     box.append(ul);
     if (p.items.length > 12) box.append(el('p', { class: 'muted small' }, `And ${p.items.length - 12} more in the PDF and CSV.`));
-  } else if (p.checked_at && !p.check_error) box.append(el('p', { class: 'small' }, 'Nothing ended, ending, moved, deprecated, vulnerable or behind its latest major.'));
+  } else if (p.checked_at && !p.check_error && !p.doom) box.append(el('p', { class: 'small' }, 'Nothing ended, ending, moved, deprecated, vulnerable or behind its latest major.'));
   for (const n of p.notes || []) box.append(el('p', { class: 'muted small' }, n));
   if (p.futures && (p.futures.lanes.sure.total || p.futures.lanes.likely.total || p.futures.lanes.safe.total)) box.append(renderFutures(p.futures));   // row 6067
-  if (p.vendors && p.vendors.length) box.append(vendorSection(p));
+  if (p.vendors && p.vendors.length && !p.doom) box.append(vendorSection(p));   // row 6177: a company shows its verdict instead
   if (p.runtime) box.append(runtimeSection(p));
 
   const tools = el('div', { class: 'tools' });
