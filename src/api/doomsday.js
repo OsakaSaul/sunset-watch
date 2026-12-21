@@ -276,12 +276,12 @@ figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:16
    background-attachment:fixed, which jumps on phones) scaled with cover; the tall crop on narrow screens; a dark
    overlay so every line reads. AVIF first, WebP fallback, smaller files on smaller screens. */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:#0d0b0a;
-background-image:linear-gradient(90deg,rgba(13,11,10,.93) 0%,rgba(13,11,10,.8) 42%,rgba(13,11,10,.42) 75%,rgba(13,11,10,.55) 100%),linear-gradient(rgba(13,11,10,0) 55%,rgba(13,11,10,.75) 100%),url(/doomsday/art/bg-wide.webp);
-background-image:linear-gradient(90deg,rgba(13,11,10,.93) 0%,rgba(13,11,10,.8) 42%,rgba(13,11,10,.42) 75%,rgba(13,11,10,.55) 100%),linear-gradient(rgba(13,11,10,0) 55%,rgba(13,11,10,.75) 100%),image-set(url(/doomsday/art/bg-wide.avif) type("image/avif"),url(/doomsday/art/bg-wide.webp) type("image/webp"));
+background-image:linear-gradient(90deg,rgba(13,11,10,.70) 0%,rgba(13,11,10,.60) 42%,rgba(13,11,10,.32) 75%,rgba(13,11,10,.41) 100%),linear-gradient(rgba(13,11,10,0) 55%,rgba(13,11,10,.56) 100%),url(/doomsday/art/bg-wide.webp);
+background-image:linear-gradient(90deg,rgba(13,11,10,.70) 0%,rgba(13,11,10,.60) 42%,rgba(13,11,10,.32) 75%,rgba(13,11,10,.41) 100%),linear-gradient(rgba(13,11,10,0) 55%,rgba(13,11,10,.56) 100%),image-set(url(/doomsday/art/bg-wide.avif) type("image/avif"),url(/doomsday/art/bg-wide.webp) type("image/webp"));
 background-size:cover;background-position:65% center;background-repeat:no-repeat}
-@media(max-width:1600px){body::before{background-image:linear-gradient(90deg,rgba(13,11,10,.93) 0%,rgba(13,11,10,.8) 42%,rgba(13,11,10,.42) 75%,rgba(13,11,10,.55) 100%),linear-gradient(rgba(13,11,10,0) 55%,rgba(13,11,10,.75) 100%),image-set(url(/doomsday/art/bg-wide-1600.avif) type("image/avif"),url(/doomsday/art/bg-wide-1600.webp) type("image/webp"))}}
-@media(max-width:760px),(orientation:portrait){body::before{background-position:center top;background-image:linear-gradient(rgba(13,11,10,.72),rgba(13,11,10,.86) 50%,rgba(13,11,10,.92)),image-set(url(/doomsday/art/bg-tall.avif) type("image/avif"),url(/doomsday/art/bg-tall.webp) type("image/webp"))}}
-@media(max-width:480px){body::before{background-image:linear-gradient(rgba(13,11,10,.72),rgba(13,11,10,.86) 50%,rgba(13,11,10,.92)),image-set(url(/doomsday/art/bg-tall-720.avif) type("image/avif"),url(/doomsday/art/bg-tall-720.webp) type("image/webp"))}}
+@media(max-width:1600px){body::before{background-image:linear-gradient(90deg,rgba(13,11,10,.70) 0%,rgba(13,11,10,.60) 42%,rgba(13,11,10,.32) 75%,rgba(13,11,10,.41) 100%),linear-gradient(rgba(13,11,10,0) 55%,rgba(13,11,10,.56) 100%),image-set(url(/doomsday/art/bg-wide-1600.avif) type("image/avif"),url(/doomsday/art/bg-wide-1600.webp) type("image/webp"))}}
+@media(max-width:760px),(orientation:portrait){body::before{background-position:center top;background-image:linear-gradient(rgba(13,11,10,.58),rgba(13,11,10,.69) 50%,rgba(13,11,10,.74)),image-set(url(/doomsday/art/bg-tall.avif) type("image/avif"),url(/doomsday/art/bg-tall.webp) type("image/webp"))}}
+@media(max-width:480px){body::before{background-image:linear-gradient(rgba(13,11,10,.58),rgba(13,11,10,.69) 50%,rgba(13,11,10,.74)),image-set(url(/doomsday/art/bg-tall-720.avif) type("image/avif"),url(/doomsday/art/bg-tall-720.webp) type("image/webp"))}}
 .hero.clock{grid-template-columns:1fr;padding:30px 0 20px;min-height:min(62vh,560px)}
 .hero.clock>div{max-width:620px}
 .hero.clock h1,.hero.clock .lead{text-shadow:0 2px 12px #000}
@@ -325,6 +325,7 @@ table.checked{width:100%;border-collapse:collapse;font-size:.95rem}table.stack t
 ul.ending{list-style:none;padding:0;margin:0;display:grid;gap:8px}ul.ending li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 .ph{background:#2a1a12;border:1px solid #da552f;border-radius:10px;padding:10px 14px;margin:14px 0 0;font-weight:600}
 footer{margin-top:50px;color:var(--mut);font-size:.9rem;border-top:1px solid var(--line);padding-top:18px}
+footer .foot{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 10px;font-weight:600}footer .foot a{color:var(--link)}
 `;
 // Small line icons, one per kind of finding.
 const ICONS = {
@@ -381,7 +382,7 @@ function page({ title, desc, canonical, index, card, body, status = 200, cache =
 <p class="top"><a href="${BASE}" title="Check another company">Doomsday Check</a><a href="${SITE}/" title="Scriptsold home page">by Scriptsold</a></p>
 ${ph ? PH_BANNER : ''}${body}
 <footer><p>Doomsday Check looks for warning signs in four places: public records, the company's status page, our list of APIs being retired, and the company's own pricing, docs and changelog pages. Separately, it reads the company's own website for neglect signs (code past its end of life, no sign of updates) and the outside tools it runs on. It never says a company is closing. Healthy companies show a sign now and then. Records are looked up at most once a week, status pages once a day.</p>
-<p><a href="${SITE}/scan/" title="Find every API and package your code depends on">Scan your code</a> · <a href="${SITE}/projects/" title="Your projects and watched companies">Projects</a> · <a href="https://watch.scriptsold.com/privacy" title="What we keep and what we do not">Privacy</a></p>
+<nav class="foot" aria-label="Scriptsold"><a href="${SITE}/pricing" title="What Scriptsold costs">Pricing</a><a href="${SITE}/exit-plan#company-sample" title="See a sample exit-plan report for a real company">Exit-plan sample</a><a href="${SITE}/scan/" title="Find every API and package your code depends on">Scan your code</a><a href="${SITE}/projects/" title="Your projects and watched companies">Projects</a><a href="https://watch.scriptsold.com/privacy" title="What we keep and what we do not">Privacy</a><a href="mailto:hello@scriptsold.com" title="Write to the person who runs Scriptsold: questions, support, corrections">Support and contact</a><a href="https://mentionfox.com/coming-attractions" title="What is coming next from the same maker, on MentionFox (opens in a new tab)" target="_blank" rel="noopener">Coming Attractions</a></nav>
 <p class="small">Not affiliated with, endorsed by or sponsored by the companies named here. Not affiliated with Marvel or Disney.</p></footer>
 </main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': cache, ...SEC, ...(index ? {} : { 'x-robots-tag': 'noindex, follow' }) } });
