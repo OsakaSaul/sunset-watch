@@ -123,7 +123,7 @@ test('doomsday: an API of the company in our graveyard is listed with its notice
   await stored(t, domain, 0);
   const html = await (await get(t, `/doomsday/${domain}`)).text();
   assert.match(html, /that are ending or ended/);
-  assert.match(html, new RegExp(`href="https://scriptsold\\.com/graveyard/${api.id}/"`));
+  assert.match(html, new RegExp(`href="https://watch\\.scriptsold\\.com/graveyard/${api.id}/"`));
   assert.ok(html.includes(api.name.replace(/&/g, '&amp;')), api.name);
 });
 
