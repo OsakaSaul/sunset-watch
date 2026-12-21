@@ -6,14 +6,16 @@
 // crawlers and share-card readers cost nothing.
 //
 //   GET  /doomsday                 the page with the box (?q= resolves and redirects to the result page)
-//   POST /doomsday/check           q = company or domain: resolve, look up if needed (caps), 303 to the result page
+//   POST /doomsday/check           q = company or domain: resolve, 303 to the result page, which checks it live (row 6151)
+//   POST /doomsday/<domain>/part/<records|status|pages>   one part of the live check, JSON (row 6151)
 //   GET  /doomsday/<domain>        the result page (shareable; its own share card)
 //   POST /doomsday/<domain>        "Check now" for a company not looked up this week
 //   GET  /doomsday/sitemap.xml     the indexable results
 //   GET  /doomsday/og/<card>.png   the share cards (static assets, scripts/doomsday-og.mjs)
 import { cleanVendorDomain, replacementOptions, vendorRiskLimits, VENDOR_PACKAGES } from '../lib/vendor-risk.js';
-import { doomFrom, readStatus, storeStatus, statusReadsOn, STATUS_HOURS } from '../lib/doomsday-findings.js';
-import { vendorPageInfo } from '../lib/vendor-pages.js';
+import { doomFrom, readStatus, storeStatus, statusReadsOn, pageReadsOn, STATUS_HOURS } from '../lib/doomsday-findings.js';
+import { vendorPageInfo, PAGE_DAYS } from '../lib/vendor-pages.js';
+import { readPagesNow } from '../jobs/doomsday.js';
 import { lookupAndStore } from '../jobs/vendor-risk.js';
 import { WELL_KNOWN, WELL_KNOWN_LIST } from '../lib/doomsday-domains.js';
 import { hmacHex } from '../lib/crypto.js';
@@ -74,27 +76,36 @@ function graveyardOf(domain, registry, options) {
   }));
 }
 const statusRow = (ctx, domain) => ctx.db.prepare('SELECT * FROM doomsday_status WHERE domain = ?').bind(domain).first();
-// Row 6135: the status page is read on a check when it was not read today (free, no key).
-async function readStatusIfStale(ctx, domain) {
-  if (!statusReadsOn(ctx.env)) return;
-  const s = await statusRow(ctx, domain);
-  if (s && s.checked_at >= minusHours(ctx, STATUS_HOURS)) return;
-  await storeStatus(ctx, await readStatus(ctx, domain), nowIso(ctx));
+// Row 6151: the state of each part of the check for one company. done = answered recently enough; todo = to run now;
+// queued = the records lookup waits for the next records run (the free daily checks were used up).
+export function partsOf(ctx, { row, status, site }) {
+  const lim = vendorRiskLimits(ctx.env);
+  const weekAgo = minusHours(ctx, lim.days * 24);
+  const records = row?.error === 'queued' ? 'queued'
+    : row && row.checked_at >= weekAgo && (!row.error || row.error === 'company not identified') ? 'done' : 'todo';
+  const statusPart = !statusReadsOn(ctx.env) || (status && status.checked_at >= minusHours(ctx, STATUS_HOURS)) ? 'done' : 'todo';
+  const pages = !pageReadsOn(ctx.env) || (site && site.discovered_at && site.discovered_at >= minusHours(ctx, PAGE_DAYS * 24) && site.discover_status !== 'reading') ? 'done' : 'todo';
+  return { records, status: statusPart, apis: 'done', pages, complete: records !== 'todo' && statusPart === 'done' && pages === 'done' };
 }
-export async function doomOf(ctx, domain) {
+export async function doomOf(ctx, domain, { tried = false } = {}) {
   const lim = vendorRiskLimits(ctx.env);
   const row = await ctx.db.prepare('SELECT * FROM vendor_risk WHERE domain = ?').bind(domain).first();
   const status = await statusRow(ctx, domain);
+  const site = await ctx.db.prepare('SELECT * FROM vendor_sites WHERE domain = ?').bind(domain).first();
   const fresh = Boolean(row && !row.error && row.checked_at >= minusHours(ctx, lim.days * 24));
   const name = row?.name && row.name !== domain ? row.name : nameOf(domain, ctx.registry);
-  const pages = (await vendorPageInfo(ctx, [domain])).get(domain) || null;
-  const doom = doomFrom({ domain, name, row, status, pages, registry: ctx.registry, today: isoDate(ctx) });
+  const info = (await vendorPageInfo(ctx, [domain])).get(domain) || null;
+  const pages = info || site ? { ...(info || { checked: 0, checked_on: null, sign: null }), discover_status: site?.discover_status || null } : null;
+  const parts = partsOf(ctx, { row, status, site });
+  // Row 6151: after a live check ran (?tried=1), a part that did not finish is named instead of shown as still checking.
+  if (tried && !parts.complete) { parts.unfinished = ['records', 'status', 'pages'].filter((p) => parts[p] === 'todo'); parts.complete = true; }
+  const doom = doomFrom({ domain, name, row, status, pages, registry: ctx.registry, today: isoDate(ctx), complete: parts.complete });
   const sourced = doom.findings.filter((f) => f.sign && f.url).length;
-  return { domain, name, row, status, fresh, doom, n: doom.n, sourced, graveyard: graveyardOf(domain, ctx.registry, await replacementOptions(ctx)) };
+  return { domain, name, row, status, site, parts, fresh, doom, n: doom.n, sourced, graveyard: graveyardOf(domain, ctx.registry, await replacementOptions(ctx)) };
 }
 // Indexed only when it says something sourced about a company people search for.
 export const indexable = (d) => WELL_KNOWN.has(d.domain) && d.n >= 1 && d.sourced >= 1;
-const cardOf = (d) => (d.doom.tier === 'unknown' ? 'unknown-0' : d.doom.tier === 'healthy' ? 'healthy-0' : d.doom.tier === 'watch' ? 'watch-1' : `at_risk-${Math.min(6, Math.max(2, d.n))}`);
+const cardOf = (d) => (d.doom.tier === 'unknown' || !d.parts?.complete ? 'unknown-0' : d.doom.tier === 'healthy' ? 'healthy-0' : d.doom.tier === 'watch' ? 'watch-1' : `at_risk-${Math.min(6, Math.max(2, d.n))}`);
 
 // Row 6135: "Closest to midnight": the companies checked, the most warning signs first, at most two healthy ones.
 // Three queries in all, whatever the list length.
@@ -103,6 +114,7 @@ const NOT_LISTED = new Set(['openai.com', 'anthropic.com']);
 export async function closestToMidnight(ctx, max = 18) {
   const rows = new Map((await ctx.db.prepare('SELECT * FROM vendor_risk').all()).results.map((r) => [r.domain, r]));
   const sts = new Map((await ctx.db.prepare('SELECT * FROM doomsday_status').all()).results.map((r) => [r.domain, r]));
+  const sites = new Map((await ctx.db.prepare("SELECT domain FROM vendor_sites WHERE discovered_at IS NOT NULL AND discover_status <> 'reading'").all()).results.map((r) => [r.domain, true]));
   const domains = [...new Set([...rows.keys(), ...sts.keys()])].filter((d) => WELL_KNOWN.has(d) && !NOT_LISTED.has(d));
   const pages = await vendorPageInfo(ctx, domains);
   const today = isoDate(ctx);
@@ -111,7 +123,7 @@ export async function closestToMidnight(ctx, max = 18) {
     const name = row?.name && row.name !== domain ? row.name : nameOf(domain, ctx.registry);
     const doom = doomFrom({ domain, name, row, status: sts.get(domain) || null, pages: pages.get(domain) || null, registry: ctx.registry, today });
     return { domain, name, doom, last: [row?.checked_at, sts.get(domain)?.checked_at].filter(Boolean).sort().pop() || '' };
-  }).filter((x) => x.doom.tier !== 'unknown');
+  }).filter((x) => x.doom.tier !== 'unknown' && rows.has(x.domain) && rows.get(x.domain).error !== 'queued' && (sts.has(x.domain) || !statusReadsOn(ctx.env)) && (sites.has(x.domain) || !pageReadsOn(ctx.env)));   // row 6151: finished dossiers only (records, status, pages)
   const risky = all.filter((x) => x.doom.n > 0).sort((a, b) => b.doom.n - a.doom.n || b.doom.findings.length - a.doom.findings.length || b.last.localeCompare(a.last));
   const calm = all.filter((x) => x.doom.n === 0).sort((a, b) => b.last.localeCompare(a.last)).slice(0, 2);
   return [...risky.slice(0, max - calm.length), ...calm];
@@ -136,6 +148,63 @@ async function spend(ctx, request, domain) {
   return { ok: true };
 }
 
+// ── The live check (row 6151) ────────────────────────────────────────────────────────────────────────────────────────
+// A typed domain is checked right then: the page runs the parts below in parallel and shows each line as it finishes.
+export const PART_NAMES = { records: 'Layoff and filing records', status: 'Status page', apis: 'APIs being retired', pages: 'Its pricing, docs and changelog pages' };
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+// One line per part, from what is stored now. -> { state: done | queued | todo, line }
+export function partLine(d, part) {
+  const st = d.parts[part];
+  const c = d.doom.checked;
+  if (part === 'apis') return { state: 'done', line: c[2].result };
+  if (st === 'queued') return { state: 'queued', line: 'Today\'s free record lookups are used up. Yours is queued for our next records run, every 30 minutes; this page shows it when it is done.' };
+  if (st === 'todo') return { state: 'todo', line: part === 'pages' ? 'reading' : 'checking' };
+  if (part === 'records') return { state: 'done', line: c[0].result };
+  if (part === 'status') return { state: 'done', line: c[1].result };
+  return { state: 'done', line: c[3].result };
+}
+// Put a records lookup in line for the next refresh run (src/jobs/doomsday.js takes queued domains first). A stored answer
+// stays; only its error notes the wait.
+async function queueRecords(ctx, domain) {
+  await ctx.db.prepare("INSERT INTO vendor_risk (domain, name, checked_at, error) VALUES (?, ?, ?, 'queued') ON CONFLICT(domain) DO UPDATE SET error = 'queued'")
+    .bind(domain, nameOf(domain, ctx.registry), nowIso(ctx)).run();
+}
+// Run one part now. -> { state, line } (the line as the page shows it)
+export async function runPart(ctx, request, domain, part) {
+  try {
+    if (part === 'status') {
+      if (statusReadsOn(ctx.env)) await storeStatus(ctx, await readStatus(ctx, domain), nowIso(ctx));
+    } else if (part === 'pages') {
+      if (pageReadsOn(ctx.env)) await readPagesNow(ctx, domain);
+    } else if (part === 'records') {
+      const before = await doomOf(ctx, domain);
+      if (before.parts.records === 'todo') {
+        const s = await spend(ctx, request, domain);
+        if (!s.ok) await queueRecords(ctx, domain);
+        else {
+          const row = await ctx.db.prepare('SELECT error FROM vendor_risk WHERE domain = ?').bind(domain).first();
+          if (row?.error && row.error !== 'company not identified') await queueRecords(ctx, domain);   // did not finish: try again next run
+        }
+      }
+    }
+  } catch (e) {
+    console.log('doomsday_part_error', part, String(e?.message || e).slice(0, 120));
+    if (part === 'records') await queueRecords(ctx, domain).catch(() => {});
+    return { state: 'failed', line: part === 'records' ? 'Did not finish. Queued for our next records run, every 30 minutes.' : 'Did not finish this time. We read it again within a day.' };
+  }
+  const d = await doomOf(ctx, domain);
+  const r = partLine(d, part);
+  if (r.state === 'todo') return { state: 'failed', line: 'Did not finish this time. We read it again within a day.' };
+  return r;
+}
+const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
+// A part may only be started from our own pages (a browser sends Origin on a POST from script).
+function sameSite(request) {
+  const o = request.headers.get('origin');
+  if (!o) return true;
+  try { const h = new URL(o).hostname; return h === 'scriptsold.com' || h.endsWith('.scriptsold.com') || h === new URL(request.url).hostname; } catch { return false; }
+}
+
 // ── Pages ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // Row 6135: rebuilt. The findings lead every result; the meter is a gauge; every kind of finding has its own icon; the art
 // is our fox crew (public/doomsday/art). The film nod is in our own words only (a doomsday clock, an exit plan, a villain
@@ -145,8 +214,14 @@ const ANGLE = { healthy: -58, watch: 0, at_risk: 58 };
 const MEANING = {
   at_risk: (n) => `At risk means ${n} warning signs at once. That is a reason to know your way out, not proof of anything.`,
   watch: () => 'Watch means one warning sign. Worth knowing. Healthy companies show one now and then.',
-  healthy: () => 'Healthy means no warning sign in the four places we checked.',
-  unknown: () => 'Not checked yet.',
+  healthy: () => 'Healthy means no warning sign in the places we could read.',
+  unknown: () => 'We tried all four places and none had anything we could read about this company. That is not a clean bill of health: the table below says why each place came up empty.',
+};
+// Row 6151: the places that had nothing readable, named in the verdict so "Healthy" never hides them.
+const unreadNote = (doom) => {
+  const un = doom.checked.filter((c) => c.read === false);
+  if (!un.length || doom.tier === 'unknown') return '';
+  return ` Not readable this time: ${un.map((c) => c.what.split(',')[0].toLowerCase()).join('; ')} (why, below).`;
 };
 // Row 6146 (v1.1): "12.18.26 is doomsday. When is your API's?" A countdown (days and hours) to every known end date.
 // The page prints it; /doomsday/countdown.js keeps it ticking (the CSP allows scripts from this site only).
@@ -180,8 +255,11 @@ a{color:var(--link)}main{max-width:980px;margin:0 auto;padding:24px 20px 60px}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;margin:26px 0 10px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.hero figure{order:-1}}
 figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:16px;border:3px solid #000;box-shadow:0 12px 40px #000a}
-/* row 6135: art placeholders (Saul: no new art for now) */
-.art-ph{aspect-ratio:1/1;width:100%;border:2px dashed var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.9rem;background:#120f0c}
+/* row 6151: our fox-crew art. The hero sits on the clock over the city, darkened so the text reads. */
+.hero.clock{grid-template-columns:1fr;background:linear-gradient(90deg,rgba(13,11,10,.94) 0%,rgba(13,11,10,.86) 45%,rgba(13,11,10,.55) 100%),url(/doomsday/art/clock.jpg) right center/cover no-repeat;border:3px solid #000;border-radius:20px;padding:40px 34px;min-height:520px;box-shadow:0 12px 40px #000a}
+.hero.clock>div{max-width:620px}
+@media(max-width:760px){.hero.clock{background:linear-gradient(rgba(13,11,10,.82),rgba(13,11,10,.92)),url(/doomsday/art/clock.jpg) center/cover no-repeat;padding:26px 18px;min-height:0}}
+ul.live .pl{color:var(--mut)}ul.live li[data-state="done"] .pl{color:var(--fg)}ul.live li[data-state="failed"] .pl,ul.live li[data-state="queued"] .pl{color:#ffcf8a}
 figcaption{color:var(--mut);font-size:.85rem;margin-top:6px}
 .kicker{letter-spacing:.25em;text-transform:uppercase;color:var(--acc);font-weight:800;font-size:.8rem;margin:0 0 8px}
 h1{font-size:clamp(2.1rem,5.4vw,3.5rem);line-height:1.04;margin:0 0 14px;font-weight:900}
@@ -244,7 +322,7 @@ ${off ? '' : `<g transform="rotate(${a} 110 115)"><path d="M106 115 L110 38 L114
 }
 const SEC = {
   // Row 6117: /scan/ph.js (launch-week PostHog funnel, cookieless) and the PostHog hosts it loads from and sends to.
-  'content-security-policy': "default-src 'none'; script-src 'self' https://us-assets.i.posthog.com; connect-src https://us.i.posthog.com https://us-assets.i.posthog.com; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  'content-security-policy': "default-src 'none'; script-src 'self' https://us-assets.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY',
 };
 // Row 6100: a welcome line for visitors who come from the Product Hunt launch (?ref=producthunt or a
@@ -268,7 +346,7 @@ function page({ title, desc, canonical, index, card, body, status = 200, cache =
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${SITE}${BASE}/og/${card}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}${BASE}/og/${card}.png">
-<style>${STYLE}</style><script src="/scan/ph.js" defer></script><script src="${BASE}/countdown.js" defer></script></head><body><main${phResult ? ` data-ph-result="${esc(phResult)}"` : ''}>
+<style>${STYLE}</style><script src="/scan/ph.js" defer></script><script src="${BASE}/countdown.js" defer></script><script type="module" src="${BASE}/live.js"></script></head><body><main${phResult ? ` data-ph-result="${esc(phResult)}"` : ''}>
 <p class="top"><a href="${BASE}" title="Check another company">Doomsday Check</a><a href="${SITE}/" title="Scriptsold home page">by Scriptsold</a></p>
 ${ph ? PH_BANNER : ''}${body}
 <footer><p>Doomsday Check looks for warning signs in four places: public records, the company's status page, our list of APIs being retired, and the company's own pricing, docs and changelog pages. It never says a company is closing. Healthy companies show a sign now and then. Records are looked up at most once a week, status pages once a day.</p>
@@ -297,7 +375,7 @@ async function landing(ctx, { q = '', error = null, status = 200, ph = false } =
   const today = isoDate(ctx);
   for (const x of mid) x.next = nextDoom(graveyardOf(x.domain, ctx.registry, null), today);
   const ending = endingNext(ctx.registry, today);
-  const body = `<section class="hero"><div>
+  const body = `<section class="hero clock" role="img" aria-label="The fox crew on a rooftop under a giant clock a minute to midnight, over the city" title="A minute to midnight"><div>
 <p class="film">Avengers: Doomsday is in theaters. Your stack's doomsday comes with less warning.</p>
 <p class="device" title="The film opened on 18 December 2026. Most APIs give less notice than a film release.">12.18.26 is doomsday. When is your API's?</p>
 <p class="kicker">Doomsday Check</p>
@@ -306,7 +384,7 @@ async function landing(ctx, { q = '', error = null, status = 200, ph = false } =
 ${boxHtml(q, true)}
 ${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
 ${tries.length ? `<p class="ex">Try: ${tries.map((x) => `<a href="${BASE}/${esc(x.domain)}" title="Open ${esc(x.name)}'s result">${esc(x.domain)}</a>`).join('')}</p>` : ''}
-</div><figure><div class="art-ph" role="img" aria-label="Picture to come" title="Picture to come">Picture to come</div></figure></section>
+</div></section>
 <h2>What the check does</h2>
 <p class="muted">You type a company. We look in these four places and list every warning sign we find, each with its date and a link to where we found it.</p>
 <div class="how">${HOW.map(([k, t, p]) => `<div title="${esc(p)}">${icon(k)}<b>${esc(t)}</b><p>${esc(p)}</p></div>`).join('')}</div>
@@ -316,7 +394,7 @@ ${mid.length ? `<h2>Closest to midnight</h2><p class="muted">Companies we checke
 <p>It is rarely one big outage. It is a quiet layoff notice, a changelog that stopped, a retirement date tucked into the docs. By the time the email arrives, it is nearly midnight.</p>
 <p>Every hero needs an exit. Check the companies you depend on now, then assemble your exit plan. Watch the ones that worry you and we email you when their count goes up.</p>
 <p class="next"><a class="btn" href="#q" title="Go to the box and type a company">Check a company</a></p></div>
-<figure><div class="art-ph" role="img" aria-label="Picture to come" title="Picture to come">Picture to come</div></figure></section>`;
+<figure><img src="/doomsday/art/villain.jpg" width="720" height="720" loading="lazy" alt="A giant shadow falls over a crumbling building while a small fox notices it" title="The villain you didn't see coming"></figure></section>`;
   return page({ title: 'Doomsday Check: is the end coming for a part of your stack?', desc: 'Type a company your product depends on. See every warning sign we find in four places, each dated and linked: layoffs, status page incidents, APIs being retired, changes in its docs. Free, no sign-up.', canonical: `${SITE}${BASE}`, index: !q && !error, card: 'unknown-0', body, status, ph, cache: q || error ? 'no-store' : 'public, max-age=300' });
 }
 
@@ -336,10 +414,29 @@ function resultBody(d, notice = null, nowMs = Date.now(), today = new Date(nowMs
     : ended ? `<p class="when">When: ${esc(ended.name)} already ended on ${esc(ended.date)}.</p>`
     : t === 'at_risk' || t === 'watch' ? `<p class="when">When: ${NO_DATE}</p>` : '';
   const checkedOn = [d.row?.checked_at, d.status?.checked_at].filter(Boolean).map((x) => String(x).slice(0, 10)).sort().pop();
-  const checkBtn = !d.fresh ? `<form method="post" action="${BASE}/${esc(d.domain)}" style="margin:18px 0 0"><button type="submit" title="Look this company up now (free, a few a day per network)">${d.row ? 'Check it again now' : 'Check it now'}</button></form>` : '';
+  const checkBtn = '';
+  // Row 6151: until every part has answered, the card is the live progress list (public/doomsday/live.js runs the parts
+  // and reloads the page when they are done); never "Not checked" beside a finding.
+  if (!d.parts.complete) {
+    const rows = ['records', 'status', 'apis', 'pages'].map((p) => {
+      const r = partLine(d, p);
+      const txt = r.state === 'todo' ? (p === 'pages' ? 'reading…' : 'checking…') : r.line;
+      return `<li data-part="${p}" data-state="${r.state}">${icon(r.state === 'done' ? 'check' : r.state === 'queued' ? 'clock' : 'pulse')}<div><span class="t">${esc(PART_NAMES[p])}</span> <span class="pl">${esc(txt)}</span></div></li>`;
+    }).join('');
+    const live = `<div class="card" id="live" data-domain="${esc(d.domain)}"><p class="kicker" style="margin-bottom:4px">Checking ${esc(d.name)} now</p>
+<p class="count" id="live-head">Looking in four places. Each line fills in as it finishes, usually within 30 seconds. This page updates by itself.</p>
+<ul class="finds live">${rows}</ul>
+<noscript><form method="post" action="${BASE}/${esc(d.domain)}" style="margin:18px 0 0"><button type="submit" title="Run the check now (free, a few a day per network)">Check it now</button></form></noscript></div>`;
+    return `<p class="kicker">Threat dossier</p>
+<h1>${esc(d.name)}${d.name !== d.domain ? ` <span class="muted" style="font-size:.5em">${esc(d.domain)}</span>` : ''}</h1>
+${notice ? `<p class="err" role="alert">${esc(notice)}</p>` : ''}${live}
+<h2>Check another company</h2>${boxHtml()}`;
+  }
+  const unfinished = (d.parts.unfinished || []).map((p) => PART_NAMES[p].toLowerCase());
+  const queuedNote = (unfinished.length ? `<p class="muted small">Did not finish this time: ${esc(unfinished.join('; '))}. We read ${unfinished.length === 1 ? 'it' : 'them'} again within a day; the verdict covers the rest.</p>` : '') + (d.parts.records === 'queued' ? `<p class="muted small">The records part is queued for our next records run (every 30 minutes). The verdict above covers the other three places until then.</p>` : '');
   const finds = doom.findings.length
     ? `<h2>Evidence</h2><ul class="finds">${doom.findings.map(findingLi).join('')}</ul>`
-    : `<h2>Evidence</h2><p>${t === 'unknown' ? `We have not checked ${esc(d.name)} yet.` : `Nothing. We checked the four places below and found no warning sign for ${esc(d.name)}.`}</p>`;
+    : `<h2>Evidence</h2><p>${t === 'unknown' ? `Nothing we could read about ${esc(d.name)} in the four places below.` : `Nothing. We checked the places below and found no warning sign for ${esc(d.name)}.`}</p>`;
   const checked = `<h3>What we checked${checkedOn ? ` <span class="muted small">(last on ${esc(checkedOn)})</span>` : ''}</h3><table class="checked">${doom.checked.map((c) => `<tr><td>${icon(c.found ? 'pulse' : 'check')} ${esc(c.what)}</td><td>${esc(c.result)}</td></tr>`).join('')}</table>`;
   const withOptions = d.graveyard.filter((a) => a.options.length);
   const grave = d.graveyard.length ? `<h2 id="replacements">What's coming, and when: APIs of ${esc(d.name)} that are ending or ended</h2><ul class="finds">${d.graveyard.map((a) => `<li>${icon('plug')}<div><span class="t">${esc(a.name)}</span> <span class="d">${esc(a.status === 'scheduled' ? 'ending' : a.status)}${a.date ? ` ${esc(a.date)}` : ''}</span>${a.status === 'scheduled' && a.date ? ` ${countdown(a.date, nowMs, a.name)}` : ''}${a.url ? `<br><a href="${esc(a.url)}" rel="noopener nofollow" target="_blank" title="The company's own notice">The notice</a>` : ''} · <a href="${WATCH}/graveyard/${esc(a.id)}/" title="How to move off ${esc(a.name)}">How to move off it</a>${a.options.length ? `<br>Your exit: ${a.options.map((o) => `${(o.labels || []).length ? `${esc(o.labels.join(', '))}: ` : ''}<a href="${esc(o.url)}" rel="noopener nofollow" target="_blank" title="Open ${esc(o.name)}">${esc(o.name)}</a>${o.size ? ` (effort ${esc(o.size)})` : ''}${o.migration_url ? ` <a href="${esc(o.migration_url)}" rel="noopener nofollow" target="_blank" title="How to move to ${esc(o.name)}">guide</a>` : ''}${o.pricing_url ? ` <a href="${esc(o.pricing_url)}" rel="noopener nofollow" target="_blank" title="${esc(o.name)} pricing, on its own site">pricing</a>` : ''}${o.warning ? ` <span class="muted">Watch out: ${esc(o.warning)}</span>` : ''}`).join('; ')}` : ' <span class="muted">No good replacement is recorded yet.</span>'}</div></li>`).join('')}</ul>` : '';
@@ -348,26 +445,26 @@ function resultBody(d, notice = null, nowMs = Date.now(), today = new Date(nowMs
 ${notice ? `<p class="err" role="alert">${esc(notice)}</p>` : ''}
 <div class="card"><div class="verdict"><div>${gauge(t, doom.label)}</div><div>
 <p class="tier" style="color:${COLORS[t]}" title="Threat level: how many warning signs we found at once">Threat level: ${esc(doom.label)}</p>
-<p class="count">${t === 'unknown' ? 'No answer yet' : `${doom.n} warning ${doom.n === 1 ? 'sign' : 'signs'}`}</p>
-<p class="meaning">${esc(MEANING[t](doom.n))}</p>${when}</div></div>
+<p class="count">${t === 'unknown' ? 'Nothing we could read' : `${doom.n} warning ${doom.n === 1 ? 'sign' : 'signs'}`}</p>
+<p class="meaning">${esc(MEANING[t](doom.n) + unreadNote(doom))}</p>${when}</div></div>
 ${finds}
 ${checked}
-${checkBtn}
+${queuedNote}${checkBtn}
 </div>
 ${grave}
-<section class="card plan"><figure><div class="art-ph" role="img" aria-label="Picture to come" title="Picture to come">Picture to come</div></figure><div>
+<section class="card plan"><figure><img src="/doomsday/art/exit-plan.jpg" width="720" height="720" loading="lazy" alt="The fox crew at a lamp-lit table tracing an orange escape route on a map" title="Assemble your exit plan"></figure><div>
 <h2 style="margin-top:0">Assemble your exit plan</h2>
-<p>Every hero needs an exit. ${t === 'at_risk' || t === 'watch' ? `Know your way out before you need it. Watch ${esc(d.name)} and we email you when its count goes up.` : `${esc(d.name)} looks fine today. Watch it and we email you if that changes.`}</p>
+<p>Every hero needs an exit. ${t === 'at_risk' || t === 'watch' ? `Know your way out before you need it. Watch ${esc(d.name)} and we email you when its count goes up.` : t === 'healthy' ? `${esc(d.name)} shows no warning sign today. Watch it and we email you if that changes.` : `We could not read enough about ${esc(d.name)} to say. Watch it and we email you if a warning sign shows up.`}</p>
 <p class="next"><a class="btn" href="${SITE}/projects/?watch_company=${encodeURIComponent(d.domain)}" title="Get one email when ${esc(d.domain)}'s warning signs go up (free account, email sign-in)">Watch ${esc(d.name)}</a>
 ${withOptions.length ? `<a class="btn quiet" href="#replacements" title="Replacement options for its APIs that are ending">See replacements</a>` : ''}
 <a class="btn quiet" href="${SITE}/scan/" title="Find every API, SDK and package your code depends on, and which are ending">Check the APIs your code calls</a></p></div></section>
 <h2>Check another company</h2>${boxHtml()}`;
 }
 
-async function result(ctx, domain, { notice = null, status = 200, ph = false } = {}) {
-  const d = await doomOf(ctx, domain);
-  const t = d.doom.tier;
-  const idx = indexable(d) && !notice;
+async function result(ctx, domain, { notice = null, status = 200, ph = false, tried = false } = {}) {
+  const d = await doomOf(ctx, domain, { tried });
+  const t = d.parts.complete ? d.doom.tier : 'unknown';   // row 6151: still checking reads as unknown for the title and cache
+  const idx = indexable(d) && !notice && d.parts.complete;
   const title = t === 'unknown' ? `Doomsday Check: ${d.domain}` : `${d.name} on the doomsday clock: ${d.doom.label}, ${d.n} warning ${d.n === 1 ? 'sign' : 'signs'}`;
   const top = d.doom.findings.slice(0, 2).map((f) => f.text).join('. ');
   const desc = t === 'unknown' ? `Is the end coming for ${d.domain}? See every warning sign we find, dated and linked. Free, no sign-up.` : `${d.name}: ${d.doom.label.toLowerCase()}, ${d.n} warning ${d.n === 1 ? 'sign' : 'signs'}.${top ? ` ${top}.` : ' Nothing worrying in the four places we checked.'}`;
@@ -406,7 +503,7 @@ const withTags = (path, request) => { const t = carryTags(request); if (![...t.k
 /** Everything under /doomsday. */
 export async function doomsday(ctx, request, path) {
   const m = request.method;
-  if (path.startsWith(`${BASE}/og/`) || path.startsWith(`${BASE}/art/`) || path === `${BASE}/countdown.js`) return ctx.env.ASSETS ? ctx.env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
+  if (path.startsWith(`${BASE}/og/`) || path.startsWith(`${BASE}/art/`) || path === `${BASE}/countdown.js` || path === `${BASE}/live.js`) return ctx.env.ASSETS ? ctx.env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
   if (path === BASE || path === `${BASE}/`) {
     if (m !== 'GET' && m !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     const q = new URL(request.url).searchParams.get('q');
@@ -419,7 +516,15 @@ export async function doomsday(ctx, request, path) {
     const q = await formQ(request);
     const r = resolveCompany(q, ctx.registry);
     if (!r.domain) return landing(ctx, { q, error: r.error, status: 400 });
-    return checkAndShow(ctx, request, r.domain);
+    return see(withTags(`${BASE}/${r.domain}`, request));   // row 6151: the result page checks it live
+  }
+  const pm = /^\/doomsday\/([^/]+)\/part\/(records|status|pages)$/.exec(path);
+  if (pm) {
+    if (m !== 'POST') return json({ error: 'POST only' }, 405);
+    if (!sameSite(request)) return json({ error: 'forbidden' }, 403);
+    const dom = cleanVendorDomain(decodeURIComponent(pm[1]));
+    if (!dom) return json({ error: 'not a website' }, 400);
+    return json(await runPart(ctx, request, dom, pm[2]));
   }
   const raw = decodeURIComponent(path.slice(BASE.length + 1)).replace(/\/$/, '');
   const domain = cleanVendorDomain(raw);
@@ -427,14 +532,11 @@ export async function doomsday(ctx, request, path) {
   if (domain !== raw.toLowerCase()) return new Response(null, { status: 301, headers: { location: `${BASE}/${domain}` } });
   if (m === 'POST') return checkAndShow(ctx, request, domain);
   if (m !== 'GET' && m !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD, POST' } });
-  return result(ctx, domain, { ph: fromProductHunt(request) });
+  return result(ctx, domain, { ph: fromProductHunt(request), tried: new URL(request.url).searchParams.get('tried') === '1' });
 }
 
+// The "Check it now" button without JavaScript: every part runs here, then the result page.
 async function checkAndShow(ctx, request, domain) {
-  await readStatusIfStale(ctx, domain);   // row 6135: free, so it runs whatever the caps say
-  const d = await doomOf(ctx, domain);
-  if (d.fresh) return see(withTags(`${BASE}/${domain}`, request));   // a stored answer is free and counts against nothing
-  const s = await spend(ctx, request, domain);
-  if (!s.ok) return result(ctx, domain, { notice: s.message, status: s.status });
-  return see(withTags(`${BASE}/${domain}?checked=1`, request));
+  await Promise.all(['status', 'pages', 'records'].map((p) => runPart(ctx, request, domain, p)));
+  return see(withTags(`${BASE}/${domain}`, request));
 }

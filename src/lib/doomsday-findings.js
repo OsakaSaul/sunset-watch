@@ -11,6 +11,8 @@ import { cleanVendorDomain, healthOf } from './vendor-risk.js';
 
 // DOOMSDAY_STATUS=0 turns the status-page reads off (the tests do; nothing else reaches another site there).
 export const statusReadsOn = (env = {}) => String(env.DOOMSDAY_STATUS ?? '1') !== '0';
+// Row 6151: DOOMSDAY_PAGES=0 turns off reading a company's own pages from the Doomsday Check (the tests do).
+export const pageReadsOn = (env = {}) => String(env.DOOMSDAY_PAGES ?? '1') !== '0';
 export const STATUS_DAYS = 30;
 export const STATUS_HOURS = 24;                    // a status page is read again after a day
 export const STATUS_SIGN = { incidents: 5, major: 2 };   // 5+ incidents in 30 days, or 2+ major or critical ones
@@ -80,13 +82,25 @@ export function recordSentence(s, today) {
     default: return `A public record${d ? ` dated ${d}` : ''}`;
   }
 }
+// Why a site's own pages could not be read (vendor_sites.discover_status), in plain words.
+export const PAGE_WHY = {
+  ok: 'its home page links to no pricing, docs or changelog page we could read',
+  robots: 'the site asks automated readers not to read it, so we did not',
+  needs_js: 'its pages only show their text with JavaScript, which we do not run',
+  error: 'the site did not answer',
+  not_html: 'the site did not send a web page',
+  reading: 'being read now',
+};
+const pageWhy = (st) => PAGE_WHY[st] || (/^http_\d+$/.test(String(st || '')) ? `the site answered with an error (${String(st).slice(5)})` : null);
 const ICON = { layoff_notice: 'people', layoff_notice_same_name: 'people', layoff_8k: 'people', funding_gap: 'money', executive_departure: 'door', acquisition: 'merge', changelog_silence: 'quiet', domain_expiry: 'clock', page_change: 'page', status: 'pulse', api_end: 'plug' };
 
 // ── Everything about one company ───────────────────────────────────────────────────────────────────────────────────────
 // domain; row: vendor_risk row or null; status: doomsday_status row or null; pages: vendorPageInfo entry or null;
 // registry: the dead-API list; today: 'YYYY-MM-DD'; name: shown name.
+// Row 6151: complete = all four places were tried (src/api/doomsday.js partsOf). A complete check with nothing readable is
+// "Unknown" with the reasons, never "Not checked"; pages.discover_status says why a site's pages could not be read.
 // -> { tier, label, n, findings: [{ kind, icon, text, date, url, sign, sub? }], checked: [{ what, result, found }], h }
-export function doomFrom({ domain, name, row, status, pages, registry, today }) {
+export function doomFrom({ domain, name, row, status, pages, registry, today, complete = false }) {
   const h = healthOf({ domain, name }, row && row.warning_signs != null ? row : null, { today, pages });
   const findings = [];
   // 1. records (and the domain end date, and a page change: healthOf already orders them, the page change first)
@@ -130,7 +144,7 @@ export function doomFrom({ domain, name, row, status, pages, registry, today }) 
     else if (recentEnd) { apiSign = true; findings.push({ kind: 'api_end', icon: ICON.api_end, sign: true, url: https(a.source?.url), date, text: `${a.name} was retired on ${date}` }); }
   }
   const tierKnown = h.tier !== 'unknown' || Boolean(row && !row.error && row.checks_run !== 0) ||   // row 6143: a lookup that reports 0 checks run knows nothing
-    Boolean(status && status.host) || apis.length > 0;
+    Boolean(status && status.host) || apis.length > 0 || Boolean(pages?.checked);   // row 6151: pages read count too
   const n = (h.tier === 'unknown' ? (pages?.sign ? 1 : 0) : (h.signs || 0)) + (statusSign ? 1 : 0) + (apiSign ? 1 : 0);
   const tier = !tierKnown && !n ? 'unknown' : n === 0 ? 'healthy' : n === 1 ? 'watch' : 'at_risk';
   // A layoff reported in a company filing on the same day as a layoff notice is the same event: one line, two links.
@@ -145,12 +159,19 @@ export function doomFrom({ domain, name, row, status, pages, registry, today }) 
   const recCount = h.signals.filter((s) => s.kind !== 'page_change' && s.kind !== 'domain_expiry').length;
   const checked = [
     { what: 'Layoff notices, company filings, funding filings and top departures',
-      result: !row ? 'not checked yet' : row.error && row.warning_signs == null ? (row.error === 'company not identified' ? 'we could not tell which company runs this website' : 'the last check did not finish')
-        : row.warning_signs == null ? 'nothing on record' : recCount ? `${plural(recCount, 'record')} found` : 'none found', found: recCount > 0 },
+      result: !row ? 'not checked yet' : row.error === 'queued' ? 'waiting for our next records run (every 30 minutes)'
+        : row.error && row.warning_signs == null ? (row.error === 'company not identified' ? 'we could not tell which company runs this website, so there were no company records to read' : 'the last check did not finish')
+        : row.warning_signs == null || row.checks_run === 0 ? 'no company records found for this website' : recCount ? `${plural(recCount, 'record')} found` : 'none found', found: recCount > 0 },
     { what: 'Its public status page',
       result: !status ? 'not read yet' : !status.host ? 'no public status feed found' : `${status.capped ? `${status.incidents_30d} or more` : status.incidents_30d} ${status.incidents_30d === 1 ? 'incident' : 'incidents'} in ${STATUS_DAYS} days`, found: Boolean(status && status.incidents_30d) },
     { what: 'Our list of APIs being retired', result: apis.length ? `${plural(apis.length, 'API')} of this company on the list` : 'none from this company', found: apiSign },
-    { what: 'Its own pricing, docs, changelog and status pages', result: pages?.sign ? 'a worrying change in the last 90 days' : pages?.checked ? `${plural(pages.checked, 'page')} read, no worrying change` : 'not read yet', found: Boolean(pages?.sign) },
+    { what: 'Its own pricing, docs, changelog and status pages', result: pages?.sign ? 'a worrying change in the last 90 days' : pages?.checked ? `${plural(pages.checked, 'page')} read, no worrying change` : pageWhy(pages?.discover_status) || 'not read yet', found: Boolean(pages?.sign) },
   ];
-  return { tier, label: { healthy: 'Healthy', watch: 'Watch', at_risk: 'At risk', unknown: 'Not checked' }[tier], n, findings, checked, h, statusSign, apiSign };
+  // Row 6151: a check that tried all four places and could read nothing says so; "Not checked" is only for a check not run.
+  // Row 6151: which of the four places had something we could read (the verdict line names the others).
+  checked[0].read = Boolean(row && !row.error && row.warning_signs != null && row.checks_run !== 0);
+  checked[1].read = Boolean(status && status.host);
+  checked[2].read = true;
+  checked[3].read = Boolean(pages?.checked);
+  return { tier, label: { healthy: 'Healthy', watch: 'Watch', at_risk: 'At risk', unknown: complete ? 'Unknown' : 'Not checked' }[tier], n, findings, checked, h, statusSign, apiSign, complete };
 }

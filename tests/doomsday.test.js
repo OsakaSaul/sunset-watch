@@ -54,7 +54,12 @@ test('doomsday: the landing page has the one box, tooltips, no data-source names
   const html = await r.text();
   assert.match(html, /<h1>Is the end coming for a part of your stack\?<\/h1>/);
   assert.match(html, /What the check does/);
-  assert.match(html, /class="art-ph"/);
+  // Row 6151: our fox-crew art: the clock over the city behind the hero (darkened), the villain panel; no placeholders.
+  assert.match(html, /class="hero clock"/);
+  assert.match(html, /url\(\/doomsday\/art\/clock\.jpg\)/);
+  assert.match(html, /<img src="\/doomsday\/art\/villain\.jpg"[^>]*alt="[^"]+"/);
+  assert.doesNotMatch(html, /art-ph|Picture to come/);
+  for (const f of ['clock', 'villain', 'exit-plan']) assert.ok(existsSync(new URL(`../public/doomsday/art/${f}.jpg`, import.meta.url)), f);
   assert.match(html, /<form class="box" method="post" action="\/doomsday\/check"/);
   assert.match(html, /<meta name="robots" content="index, follow">/);
   assert.match(html, /og:image" content="https:\/\/scriptsold\.com\/doomsday\/og\/unknown-0\.png"/);
@@ -98,11 +103,11 @@ test('doomsday: a result shows the meter, each sign with its record, the share c
   assert.match(drop, /og\/at_risk-3\.png/);
   const tiny = await get(t, '/doomsday/tiny-vendor.example');
   assert.equal(tiny.headers.get('x-robots-tag'), 'noindex, follow', 'not on the well-known list');
-  assert.match(await (await get(t, '/doomsday/twilio.com')).text(), /content="noindex, follow"[\s\S]*Healthy[\s\S]*0 warning signs[\s\S]*Nothing\. We checked the four places below/, 'no sign: thin, not indexed');
+  assert.match(await (await get(t, '/doomsday/twilio.com')).text(), /content="noindex, follow"[\s\S]*Healthy[\s\S]*0 warning signs[\s\S]*Nothing\. We checked the places below/, 'no sign: thin, not indexed');
   // checked, but no record at all: said so, not "not checked", and no button
   await t.db.prepare("INSERT INTO vendor_risk (domain, name, checked_at) VALUES ('quiet.example', 'quiet.example', ?)").bind(t.clock.iso()).run();
   const quiet = await (await get(t, '/doomsday/quiet.example')).text();
-  assert.match(quiet, />Healthy<[\s\S]*Layoff notices, company filings, funding filings and top departures<\/td><td>nothing on record/);
+  assert.match(quiet, />Healthy<[\s\S]*Layoff notices, company filings, funding filings and top departures<\/td><td>no company records found for this website/);
   assert.doesNotMatch(quiet, /We have not checked|Check it now/);
   // a sign with no record is not "sourced"
   await stored(t, 'slack.com', 1, { url: false });
@@ -129,56 +134,72 @@ test('doomsday: an API of the company in our graveyard is listed with its notice
   assert.ok(html.includes(api.name.replace(/&/g, '&amp;')), api.name);
 });
 
-test('doomsday: a GET never spends; the box spends only when no answer is stored; caps per network and per day give 429', async () => {
+// Row 6151: a typed company is checked live. The box only resolves and redirects (free); the result page shows the progress
+// list and its script runs the parts. Only the records part spends, inside the caps; over a cap it is queued, never "Not checked".
+const part = (t, domain, name, ip = '203.0.113.7', origin = SITE) => handle(t.ctx, new Request(`${SITE}/doomsday/${domain}/part/${name}`, { method: 'POST', headers: { 'cf-connecting-ip': ip, origin } }));
+test('doomsday: a GET never spends; the box never spends; the records part spends inside the caps and queues past them', async () => {
   const t = await makeTestCtx({ env: { ...KEY, DOOMSDAY_IP_DAILY: '2', DOOMSDAY_DAILY_MAX: '3' } });
   const calls = stubFoxapis(t, { 'notion.so': 2 });
   await stored(t, 'dropbox.com', 1);
-  // GET of a company nobody checked: an offer, no lookup
-  const g = await get(t, '/doomsday/notion.so');
-  assert.equal(g.status, 200);
-  assert.match(await g.text(), /We have not checked Notion yet[\s\S]*Check it now/);
+  // GET of a company nobody checked: the live progress list, no lookup, never "Not checked" or "looks fine"
+  const g = await (await get(t, '/doomsday/notion.so')).text();
+  assert.match(g, /Checking Notion now[\s\S]*data-part="records" data-state="todo"[\s\S]*checking…/);
+  assert.match(g, /data-part="apis" data-state="done"/);
+  assert.match(g, /<script type="module" src="\/doomsday\/live\.js"><\/script>/);
+  assert.doesNotMatch(g, /Not checked|No answer yet|looks fine/);
   assert.equal(calls.length, 0);
-  // the box with a stored company: straight to the page, free
-  const c = await post(t, '/doomsday/check', 'q=Dropbox');
-  assert.equal(c.status, 303);
-  assert.equal(c.headers.get('location'), '/doomsday/dropbox.com');
+  // the box: straight to the page, whatever is stored, and free
+  for (const q of ['Dropbox', 'notion.so']) {
+    const c = await post(t, '/doomsday/check', `q=${q}`);
+    assert.equal(c.status, 303);
+    assert.equal(c.headers.get('location'), `/doomsday/${q === 'Dropbox' ? 'dropbox.com' : 'notion.so'}`);
+  }
   assert.equal(calls.length, 0);
-  // the box with a new company: one lookup, then the page
-  const n = await post(t, '/doomsday/check', 'q=notion.so');
-  assert.equal(n.status, 303);
-  assert.equal(n.headers.get('location'), '/doomsday/notion.so?checked=1');
+  // the records part: one lookup, then the verdict
+  const r1 = await (await part(t, 'notion.so', 'records')).json();
+  assert.equal(r1.state, 'done');
+  assert.match(r1.line, /2 records found/);
   assert.deepEqual(calls, ['notion.so']);
-  assert.match(await (await get(t, '/doomsday/notion.so')).text(), /At risk[\s\S]*2 warning signs/);
-  assert.equal(t.db.rows("SELECT source FROM vendor_risk_calls")[0].source, 'doomsday');
+  const done = await (await get(t, '/doomsday/notion.so')).text();
+  assert.match(done, /At risk[\s\S]*2 warning signs/);
+  assert.doesNotMatch(done, /Checking Notion now/);
+  assert.equal(t.db.rows('SELECT source FROM vendor_risk_calls')[0].source, 'doomsday');
   // the same company again costs nothing
-  assert.equal((await post(t, '/doomsday/notion.so')).status, 303);
+  assert.equal((await (await part(t, 'notion.so', 'records')).json()).state, 'done');
   assert.equal(calls.length, 1);
-  // a second new one from this network, then the cap
-  assert.equal((await post(t, '/doomsday/check', 'q=linear.app')).status, 303);
-  const capped = await post(t, '/doomsday/check', 'q=figma.com');
-  assert.equal(capped.status, 429);
-  assert.match(await capped.text(), /2 new checks from your network today/);
+  // a second new one from this network, then the per-network cap: queued, with when
+  assert.equal((await (await part(t, 'linear.app', 'records')).json()).state, 'done');
+  const capped = await (await part(t, 'figma.com', 'records')).json();
+  assert.equal(capped.state, 'queued');
+  assert.match(capped.line, /queued for our next records run, every 30 minutes/);
   assert.equal(calls.length, 2);
-  // stored answers still answer under the cap
-  assert.equal((await post(t, '/doomsday/check', 'q=dropbox.com')).status, 303);
+  assert.equal(t.db.rows("SELECT error FROM vendor_risk WHERE domain = 'figma.com'")[0].error, 'queued');
+  const fig = await (await get(t, '/doomsday/figma.com')).text();
+  assert.match(fig, /queued for our next records run/);
+  assert.doesNotMatch(fig, /Not checked/);
   // another network: one more, then the day's budget for everyone is spent
-  assert.equal((await post(t, '/doomsday/check', 'q=figma.com', '198.51.100.4')).status, 303);
-  const day = await post(t, '/doomsday/check', 'q=miro.com', '198.51.100.5');
-  assert.equal(day.status, 429);
-  assert.match(await day.text(), /free new checks are used up/);
+  assert.equal((await (await part(t, 'miro.com', 'records', '198.51.100.4')).json()).state, 'done');
+  assert.equal((await (await part(t, 'canva.com', 'records', '198.51.100.5')).json()).state, 'queued');
+  assert.equal(calls.length, 3);
+  // only our own pages may start a part; only POST
+  assert.equal((await part(t, 'asana.com', 'records', '198.51.100.6', 'https://evil.example')).status, 403);
+  assert.equal((await get(t, '/doomsday/asana.com/part/records')).status, 405);
   assert.equal(calls.length, 3);
   // no address of a network is stored: only a keyed hash per day
   for (const r of t.db.rows('SELECT who FROM scan_quota')) assert.match(r.who, /^[0-9a-f]{64}$/);
-  // the doomsday lookups do not eat the watched projects' weekly budget
   assert.deepEqual(doomsdayLimits({}), { perIpDaily: 5, daily: 30 });
 });
 
-test('doomsday: without the lookup key the page says new checks are paused, and nothing is counted', async () => {
+test('doomsday: without the lookup key the records part is queued, and nothing is counted', async () => {
   const t = await makeTestCtx();
-  const r = await post(t, '/doomsday/check', 'q=figma.com');
-  assert.equal(r.status, 503);
-  assert.match(await r.text(), /New checks are paused right now/);
+  assert.equal((await post(t, '/doomsday/check', 'q=figma.com')).status, 303);
+  const r = await (await part(t, 'figma.com', 'records')).json();
+  assert.equal(r.state, 'queued');
   assert.equal(t.db.rows('SELECT * FROM scan_quota').length, 0);
+  // after the live check ran (?tried=1) the page shows one verdict and says the records are queued
+  const html = await (await get(t, '/doomsday/figma.com?tried=1')).text();
+  assert.doesNotMatch(html, /Checking figma\.com now|Not checked/);
+  assert.match(html, /records part is queued/);
 });
 
 test('doomsday: "Watch this company" keeps the intent through sign-up and becomes a watched company', async () => {
@@ -274,4 +295,26 @@ test('doomsday v1.1: the landing page names the film, runs the device and lists 
   assert.match(drop, /<h2>Evidence<\/h2>/);
   assert.match(drop, /When: (No date yet\. The signs are already here\.|.* ends \d{4}-\d\d-\d\d, in <span class="cd" data-end="\d{4}-\d\d-\d\dT00:00:00Z"|.* already ended on )/);
   assert.ok(existsSync('public/doomsday/countdown.js'));
+});
+
+// Row 6151: queued lookups first, then the example companies until each part is answered; one honest verdict always.
+test('doomsday-refresh (row 6151): a queued lookup goes first, then the examples', async () => {
+  const t = await makeTestCtx({ env: { ...KEY, DOOMSDAY_WEEKLY_MAX: '10' } });
+  const calls = stubFoxapis(t);
+  await t.db.prepare("INSERT INTO vendor_risk (domain, name, checked_at, error) VALUES ('small-shop.example', 'small-shop.example', ?, 'queued')").bind(t.clock.iso()).run();
+  const row = { next_due_at: '2000-01-01T00:00:00.000Z', state_json: '{}' };
+  const r = await doomsdayJob.run(t.ctx, row);
+  assert.deepEqual(r.completed, ['small-shop.example', 'stripe.com', 'twilio.com']);
+  assert.deepEqual(calls, ['small-shop.example', 'stripe.com', 'twilio.com']);
+  assert.equal(t.db.rows("SELECT error FROM vendor_risk WHERE domain = 'small-shop.example'")[0].error, null);
+});
+
+test('doomsday (row 6151): a finished check with nothing readable says so, never "Not checked" beside "looks fine"', async () => {
+  const t = await makeTestCtx();
+  await t.db.prepare("INSERT INTO vendor_risk (domain, name, checked_at, error) VALUES ('ritekit.com', 'ritekit.com', ?, 'company not identified')").bind(t.clock.iso()).run();
+  const html = await (await get(t, '/doomsday/ritekit.com')).text();
+  assert.match(html, /Threat level: Unknown[\s\S]*Nothing we could read[\s\S]*not a clean bill of health/);
+  assert.match(html, /we could not tell which company runs this website/);
+  assert.match(html, /We could not read enough about ritekit\.com to say/);
+  assert.doesNotMatch(html, /Not checked|No answer yet|looks fine|We have not checked/);
 });

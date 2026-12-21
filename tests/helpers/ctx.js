@@ -26,6 +26,7 @@ export const TEST_ENV = {
   // Row 6055: the vendor page watch reads other sites; off in tests unless a test turns it on (tests/vendor-pages.test.js).
   VENDOR_PAGES: '0',
   DOOMSDAY_STATUS: '0',
+  DOOMSDAY_PAGES: '0',   // row 6151: no page reads from the Doomsday Check in tests
   SYNC_CHUNK: '10',      // row 6143: live it is 30; 10 lets the 22-entry fixture sync in parts   // row 6135: no status-page reads unless a test turns them on
 };
 

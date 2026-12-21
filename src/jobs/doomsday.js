@@ -2,12 +2,60 @@
 // up in turn, the stalest first, so their result pages are ready (and indexable when they carry a sourced sign) before
 // anyone asks. One lookup a run, at most every 30 minutes, inside DOOMSDAY_WEEKLY_MAX lookups in any 7 days (its own
 // budget, apart from the projects' VENDOR_RISK_WEEKLY_MAX). 0 turns it off.
+// Row 6151: queued lookups first (a live check that hit the free daily cap), then the EXAMPLES (the first 40 of the status
+// seed, shown as "Closest to midnight") until each has all four parts answered: records, status page and its own pages.
+// Up to PER_RUN companies a run, every 10 minutes, inside the same weekly budget.
 import { WELL_KNOWN_LIST } from '../lib/doomsday-domains.js';
 import { vendorRiskLimits } from '../lib/vendor-risk.js';
 import { minusHours, nowIso, plusMinutes } from '../lib/time.js';
+import { PAGE_DAYS } from '../lib/vendor-pages.js';
+import { readStatus, storeStatus, statusReadsOn, pageReadsOn, STATUS_HOURS } from '../lib/doomsday-findings.js';
 import { lookupAndStore } from './vendor-risk.js';
+import { discoverSite, checkPage } from './vendor-pages.js';
+import { SEED } from './doomsday-status.js';
 
-export const EVERY_MINUTES = 30;
+export const EVERY_MINUTES = 10;
+export const PER_RUN = 3;
+export const EXAMPLES = SEED.slice(0, 40);
+
+// A company's own pages, read now: its site joins the weekly page reads, its home page is read for links when not read
+// this week, then each page not read this week (a first read sets the baseline later changes are compared with).
+export async function readPagesNow(ctx, domain, name = domain) {
+  const iso = nowIso(ctx);
+  await ctx.db.prepare("INSERT INTO vendor_sites (domain, name, source, seen_at) VALUES (?, ?, 'doomsday', ?) ON CONFLICT(domain) DO UPDATE SET seen_at = excluded.seen_at").bind(domain, name, iso).run();
+  const week = minusHours(ctx, PAGE_DAYS * 24);
+  const site = await ctx.db.prepare('SELECT * FROM vendor_sites WHERE domain = ?').bind(domain).first();
+  if (!site.discovered_at || site.discovered_at < week || site.discover_status === 'reading') await discoverSite(ctx, site);
+  const due = (await ctx.db.prepare('SELECT * FROM vendor_pages WHERE domain = ? AND (checked_at IS NULL OR checked_at < ?) LIMIT 4').bind(domain, week).all()).results;
+  await Promise.all(due.map((pg) => checkPage(ctx, pg).catch(() => null)));
+}
+
+// What is missing for one company. -> { records, status, pages } (true = needs doing)
+async function missing(ctx, domain) {
+  const lim = vendorRiskLimits(ctx.env);
+  const row = await ctx.db.prepare('SELECT checked_at, error FROM vendor_risk WHERE domain = ?').bind(domain).first();
+  const st = await ctx.db.prepare('SELECT checked_at FROM doomsday_status WHERE domain = ?').bind(domain).first();
+  const site = await ctx.db.prepare('SELECT discovered_at, discover_status FROM vendor_sites WHERE domain = ?').bind(domain).first();
+  return {
+    records: !row || row.error === 'queued' || row.checked_at < minusHours(ctx, lim.days * 24) || Boolean(row.error && row.error !== 'company not identified'),
+    status: statusReadsOn(ctx.env) && (!st || st.checked_at < minusHours(ctx, STATUS_HOURS)),
+    pages: pageReadsOn(ctx.env) && (!site || !site.discovered_at || site.discovered_at < minusHours(ctx, PAGE_DAYS * 24) || site.discover_status === 'reading'),
+  };
+}
+
+// The next companies to complete: queued ones first, then the examples with any part missing.
+// records = false when the weekly budget is spent: then only a missing status or pages part counts.
+export async function nextToComplete(ctx, n = PER_RUN, records = true) {
+  const queued = records ? (await ctx.db.prepare("SELECT domain FROM vendor_risk WHERE error = 'queued' ORDER BY checked_at LIMIT ?").bind(n).all()).results.map((r) => r.domain) : [];
+  const out = [...queued];
+  for (const d of EXAMPLES) {
+    if (out.length >= n) break;
+    if (out.includes(d)) continue;
+    const m = await missing(ctx, d);
+    if ((records && m.records) || m.status || m.pages) out.push(d);
+  }
+  return out;
+}
 export const weeklyMax = (env = {}) => { const n = Math.floor(Number(env.DOOMSDAY_WEEKLY_MAX)); return Number.isFinite(n) && n >= 0 ? n : 100; };
 
 // The next well-known domain to look up: never looked up first (in list order), then the oldest; none fresher than a week.
@@ -27,8 +75,17 @@ export const doomsdayJob = {
   async due(ctx, row) { return weeklyMax(ctx.env) > 0 && Boolean(ctx.env.FOXAPIS_INTERNAL_KEY) && Boolean(row.next_due_at) && row.next_due_at <= nowIso(ctx); },
   async run(ctx, row) {
     const state = row ? JSON.parse(row.state_json || '{}') : {};
-    const used = Number(await ctx.db.prepare("SELECT count(*) AS n FROM vendor_risk_calls WHERE source = 'doomsday_weekly' AND created_at > ?").bind(minusHours(ctx, 7 * 24)).first('n')) || 0;
-    if (used >= weeklyMax(ctx.env)) return { state, budget: 'spent' };
+    const usedOf = async () => Number(await ctx.db.prepare("SELECT count(*) AS n FROM vendor_risk_calls WHERE source = 'doomsday_weekly' AND created_at > ?").bind(minusHours(ctx, 7 * 24)).first('n')) || 0;
+    const done = [];
+    for (const domain of await nextToComplete(ctx, PER_RUN, (await usedOf()) < weeklyMax(ctx.env))) {
+      const m = await missing(ctx, domain);
+      if (m.status) await storeStatus(ctx, await readStatus(ctx, domain), nowIso(ctx)).catch(() => {});
+      if (m.pages) await readPagesNow(ctx, domain).catch(() => {});
+      if (m.records && (await usedOf()) < weeklyMax(ctx.env)) await lookupAndStore(ctx, { domain, name: domain }, 'doomsday_weekly');
+      done.push(domain);
+    }
+    if (done.length) return { state, completed: done };
+    if ((await usedOf()) >= weeklyMax(ctx.env)) return { state, budget: 'spent' };
     const domain = await nextDomain(ctx);
     if (!domain) return { state, idle: true };
     const r = await lookupAndStore(ctx, { domain, name: domain }, 'doomsday_weekly');
