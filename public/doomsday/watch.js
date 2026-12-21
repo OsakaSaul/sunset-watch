@@ -42,6 +42,22 @@ if (a && box) {
     inp.focus();
   }
 
+  const watching = () => {
+    a.textContent = `Watching ${name}`;
+    a.setAttribute('aria-disabled', 'true');
+  };
+  // Already saved (for example at the free limit, saved but not watched): turn Watch on for it, or show the upgrade.
+  async function watchSaved(st) {
+    const me = await callApi(window, 'GET', '/projects/api/me');
+    const p = me.ok && (me.data.projects || []).find((x) => x.kind === 'vendor' && x.target === domain);
+    if (!p) { st.append(`${name} is already one of your projects. `, projectsLink()); return; }
+    if (p.watched) { st.append(`You already watch ${name}. `, projectsLink()); watching(); return; }
+    const w = await callApi(window, 'POST', `/projects/api/projects/${p.id}/watch`, { on: true });
+    if (w.ok) { st.append(`Watching ${name}. We email you when its warning signs go up. `, projectsLink()); watching(); return; }
+    if (w.data && w.data.upgrade) st.append(upgradeLine(window, w.error, w.data.upgrade));
+    else st.textContent = w.error;
+  }
+
   async function save() {
     box.replaceChildren(node('p', { role: 'status', class: 'small' }, `Adding ${name}...`));
     box.hidden = false;
@@ -49,7 +65,7 @@ if (a && box) {
     const st = box.firstChild;
     st.textContent = '';
     if (r.status === 401) { signInForm(); return; }
-    if (r.status === 409) { st.append(`${name} is already one of your projects. `, projectsLink()); return; }
+    if (r.status === 409) { await watchSaved(st); return; }
     if (!r.ok) {
       if (r.data && r.data.upgrade) st.append(upgradeLine(window, r.error, r.data.upgrade));
       else st.textContent = r.error;
@@ -61,8 +77,7 @@ if (a && box) {
       return;
     }
     st.append(`Watching ${name}. We email you when its warning signs go up. `, projectsLink());
-    a.textContent = `Watching ${name}`;
-    a.setAttribute('aria-disabled', 'true');
+    watching();
   }
 
   a.addEventListener('click', async (ev) => {

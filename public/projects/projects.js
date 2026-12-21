@@ -435,8 +435,17 @@ function companyOffer(signedIn) {
     if (!r.ok && r.status !== 409) { say(st, r); yes.disabled = false; return; }
     forgetCompany();
     box.querySelector('.actions')?.remove();
-    st.textContent = r.status === 409 ? `${d} is already one of your projects.` : `Added ${d}.${r.data.watch_note ? ` ${r.data.watch_note}` : ' Watching it.'}`;
-    noteUpgrade(st, r);
+    if (r.status === 409) {
+      // Row 6177: saved before (say at the free limit) but not watched: turn Watch on now, or show the upgrade.
+      const me = await callApi(window, 'GET', `${API}/me`);
+      const p = me.ok && (me.data.projects || []).find((x) => x.kind === 'vendor' && x.target === d);
+      const w = p && !p.watched ? await callApi(window, 'POST', `${API}/projects/${p.id}/watch`, { on: true }) : null;
+      if (w && !w.ok) say(st, w);
+      else st.textContent = w ? `Watching ${d}.` : p && p.watched ? `You already watch ${d}.` : `${d} is already one of your projects.`;
+    } else {
+      st.textContent = `Added ${d}.${r.data.watch_note ? ` ${r.data.watch_note}` : ' Watching it.'}`;
+      noteUpgrade(st, r);
+    }
     load();
   });
   no.addEventListener('click', () => { forgetCompany(); box.remove(); });
