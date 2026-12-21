@@ -359,7 +359,11 @@ export const REPLACEMENT_OPTIONS = {
  "azure-content-moderator": [
   {
    "name": "Azure AI Content Safety",
-   "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-moderator/overview"
+   "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview"
+  },
+  {
+   "name": "Amazon Rekognition content moderation",
+   "url": "https://docs.aws.amazon.com/rekognition/latest/dg/moderation.html"
   }
  ],
  "azure-anomaly-detector": [
@@ -591,6 +595,14 @@ export const REPLACEMENT_OPTIONS = {
   {
    "name": "Batch synthesis API",
    "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/migrate-to-batch-synthesis"
+  },
+  {
+   "name": "Piper",
+   "url": "https://github.com/OHF-Voice/piper1-gpl"
+  },
+  {
+   "name": "Amazon Polly (long audio)",
+   "url": "https://docs.aws.amazon.com/polly/latest/dg/asynchronous.html"
   }
  ],
  "azure-ml-studio-classic": [
@@ -644,6 +656,14 @@ export const REPLACEMENT_OPTIONS = {
   {
    "name": "Azure Maps",
    "url": "https://learn.microsoft.com/en-us/azure/azure-maps/"
+  },
+  {
+   "name": "MapLibre GL JS with OpenStreetMap data",
+   "url": "https://maplibre.org/"
+  },
+  {
+   "name": "Google Maps Platform",
+   "url": "https://developers.google.com/maps/documentation"
   }
  ],
  "azure-cloud-services-classic": [
@@ -686,6 +706,26 @@ export const REPLACEMENT_OPTIONS = {
   {
    "name": "Places SDK for Android and Places SDK for iOS (current)",
    "url": "https://developers.google.com/maps/documentation/places/android-sdk/overview"
+  }
+ ],
+ "azure-custom-question-answering": [
+  {
+   "name": "Microsoft Foundry models",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview"
+  },
+  {
+   "name": "Haystack",
+   "url": "https://github.com/deepset-ai/haystack"
+  }
+ ],
+ "azure-conversational-language-understanding": [
+  {
+   "name": "Microsoft Foundry models",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview"
+  },
+  {
+   "name": "Rasa Open Source",
+   "url": "https://rasa.com/docs/rasa/"
   }
  ]
 };
