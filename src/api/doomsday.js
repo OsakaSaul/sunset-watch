@@ -276,12 +276,15 @@ figcaption{color:var(--mut);font-size:.85rem;margin-top:6px}
 .kicker{letter-spacing:.25em;text-transform:uppercase;color:var(--acc);font-weight:800;font-size:.8rem;margin:0 0 8px}
 h1{font-size:clamp(2.1rem,5.4vw,3.5rem);line-height:1.04;margin:0 0 14px;font-weight:900}
 h2{font-size:1.5rem;margin:40px 0 10px}
-h2.ark{font-size:clamp(2rem,6vw,3.4rem);line-height:1.08;font-weight:900;letter-spacing:-.01em;color:#fff;text-align:center;margin:56px 0 22px;padding:18px 16px;background:rgba(10,8,6,.82);border-top:3px solid var(--acc);border-bottom:3px solid var(--acc);border-radius:10px;text-shadow:0 2px 12px #000}
+h2.ark{font-size:clamp(1.55rem,5.6vw,2.35rem);line-height:1.12;text-wrap:balance;font-weight:900;letter-spacing:-.01em;color:#fff;text-align:center;margin:56px 0 22px;padding:18px 16px;background:rgba(10,8,6,.82);border-top:3px solid var(--acc);border-bottom:3px solid var(--acc);border-radius:10px;text-shadow:0 2px 12px #000}
 .lead{font-size:1.15rem;color:#e6dccd;margin:0 0 22px}
 form.box{display:flex;gap:10px;flex-wrap:wrap}form.box input{flex:1 1 240px;font:inherit;font-size:1.15rem;padding:15px 17px;border-radius:12px;border:2px solid var(--line);background:#120f0c;color:var(--fg)}
 form.box input:focus{outline:none;border-color:var(--acc)}
 button,.btn{font:inherit;font-weight:800;font-size:1.05rem;padding:15px 22px;border-radius:12px;border:0;background:var(--acc);color:#1a0f05;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.quiet{background:transparent;color:var(--fg);border:2px solid var(--line)}
+/* Row 6193: the exit-plan pack button, vivid cyan used nowhere else (contrast 12:1 with its dark text, AA) */
+button.packbuy{background:#00e5ff;color:#04161b;font-weight:900;font-size:1.12rem;box-shadow:0 0 0 3px rgba(0,229,255,.25),0 0 22px rgba(0,229,255,.55)}button.packbuy:hover,button.packbuy:focus-visible{background:#5cf0ff;outline:3px solid #fff;outline-offset:2px}
+.pack .sample{margin-left:6px;font-weight:700}
 .ex{color:var(--mut);margin:12px 0 0;font-size:.95rem}.ex a{margin-right:12px}
 .how{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}@media(max-width:760px){.how{grid-template-columns:1fr 1fr}}
 .how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.how b{display:block;margin:6px 0 4px}.how p{margin:0;color:var(--mut);font-size:.93rem}
@@ -473,7 +476,7 @@ ${grave}
 ${withOptions.length ? `<a class="btn quiet" href="#replacements" title="Replacement options for its APIs that are ending">See replacements</a>` : ''}
 <a class="btn quiet" href="${SITE}/scan/" title="Find every API, SDK and package your code depends on, and which are ending">Check the APIs your code calls</a></p>
 <div id="watch-box" class="watch-box" aria-live="polite" hidden></div>
-<form method="post" action="${BASE}/${esc(d.domain)}/pack" class="pack"><p><button class="btn quiet" type="submit" title="A one-off zip for ${esc(d.domain)}: register (CSV and JSON), exit plan (PDF), SHA-256 manifest. Opens the Stripe payment page.">Buy the exit-plan pack for ${esc(d.name)}</button> ${t === 'at_risk' ? '<b class="answers">Your vendor answers to no one. Your exit plan answers to you.</b> ' : ''}<span style="font-size:.85em">One-off, no account needed: <a href="${SITE}/pricing" title="Prices and what each plan includes">see pricing</a>. Pro and Team include packs for every project.</span></p></form></div></section>
+<form method="post" action="${BASE}/${esc(d.domain)}/pack" class="pack"><p><button class="btn packbuy" type="submit" title="A one-off zip for ${esc(d.domain)}: register (CSV and JSON), exit plan (PDF), SHA-256 manifest.">Buy the exit-plan pack for ${esc(d.name)}</button> <a class="sample" href="${SITE}/exit-plan" target="_blank" rel="noopener" title="Opens the free sample pack on scriptsold.com/exit-plan in a new tab">See a sample pack</a> ${t === 'at_risk' ? '<b class="answers">Your vendor answers to no one. Your exit plan answers to you.</b> ' : ''}<span style="font-size:.85em">One-off, no account needed: <a href="${SITE}/pricing" title="Prices and what each plan includes">see pricing</a>. Pro and Team include packs for every project.</span></p></form></div></section>
 <h2>Check another company</h2>${boxHtml()}`;
 }
 
