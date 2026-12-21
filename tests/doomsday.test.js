@@ -10,6 +10,7 @@ import { VENDOR_API, vendorsOfResult } from '../src/lib/vendor-risk.js';
 import { checkProject } from '../src/lib/project-check.js';
 import { CARDS } from '../scripts/doomsday-og.mjs';
 import { makeTestCtx } from './helpers/ctx.js';
+import { AUDIT_VERSION } from '../src/lib/site-audit.js';
 
 const SITE = 'https://scriptsold.com';
 const KEY = { FOXAPIS_INTERNAL_KEY: 'internal-test-key' };
@@ -355,7 +356,7 @@ test('doomsday (row 6194): the site audit is its own part; a stored one shows ne
   assert.equal(r.state, 'done');
   assert.match(r.line, /^Could not read the site/);
   // a stored audit: neglect signs, tools, switch advice
-  const audit = { domain: 'stripe.com', checked_at: new Date(t.ctx.now()).toISOString(), read: true, unread: [], libraries: [],
+  const audit = { version: AUDIT_VERSION, domain: 'stripe.com', checked_at: new Date(t.ctx.now()).toISOString(), read: true, unread: [], libraries: [],
     neglect: [{ kind: 'updates', text: 'Its sitemap says the newest page change was 2017-07-24, 9 years ago.', date: '2017-07-24', url: 'https://stripe.com/sitemap.xml', sign: true }],
     tools: [{ id: 'intercom', name: 'Intercom', cat: 'chat', category: 'Chat or support widget', effort: 'S', flags: [], alternatives: [{ name: 'GetFoxChat', url: 'https://getfoxchat.com/compare/vs-intercom', why: 'Price is one factor, but the big one is that nothing near GetFoxChat\'s price point does total customer care.', recommended: true }, { name: 'Crisp', url: 'https://crisp.chat/en/pricing/' }] }] };
   await t.db.prepare('INSERT OR REPLACE INTO doomsday_audit (domain, checked_at, result_json) VALUES (?, ?, ?)').bind('stripe.com', audit.checked_at, JSON.stringify(audit)).run();
