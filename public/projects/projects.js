@@ -355,6 +355,46 @@ function gameOffer(signedIn) {
   box.querySelector('.actions').append(yes, document.createTextNode(' '), no);
   $('account').prepend(box);
 }
+// Row 6119: Prescience's "Watch it every week" links here with ?watch_repo=<project target>. Like the company and game
+// wishes, the sign-in email keeps it (next "repo:<target>"); the projects API checks the address again when it is saved.
+function repoWish() {
+  const r = (new URLSearchParams(location.search).get('watch_repo') || '').trim();
+  return /^[A-Za-z0-9._~\/%-]+$/.test(r) && r.includes('/') && r.length <= 250 ? r : null;
+}
+function forgetRepo() {
+  const q = new URLSearchParams(location.search);
+  q.delete('watch_repo');
+  history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash);
+}
+function repoOffer(signedIn) {
+  const r = repoWish();
+  $('repo-offer')?.remove();
+  if (!r) return;
+  const box = el('section', { class: 'panel', id: 'repo-offer', 'aria-labelledby': 'repo-h' });
+  box.append(el('h2', { id: 'repo-h' }, `Watch ${r}`));
+  if (!signedIn) {
+    box.append(el('p', {}, `Sign in below with your email, and we will save ${r} as a watched project: checked every week, one email when something it depends on changes.`));
+    $('signin-box').before(box);
+    return;
+  }
+  box.append(el('p', {}, `Save ${r} as a project, checked every week: one email when something it depends on announces an end or changes its date.`));
+  const yes = el('button', { type: 'button', class: 'btn', title: `Save ${r} as a project and watch it`, 'aria-label': `Watch ${r}` }, 'Save and watch');
+  const no = el('button', { type: 'button', class: 'btn-quiet', title: 'Do not save this repository', 'aria-label': 'No thanks' }, 'No thanks');
+  const st = el('p', { role: 'status', class: 'small' });
+  yes.addEventListener('click', async () => {
+    yes.disabled = true;
+    st.textContent = 'Saving and checking... this can take up to a minute.';
+    const res = await callApi(window, 'POST', `${API}/projects`, { kind: 'repo', target: r, watch: true });
+    if (!res.ok && res.status !== 409) { st.textContent = res.error; yes.disabled = false; return; }
+    forgetRepo();
+    st.textContent = res.status === 409 ? `${r} is already one of your projects.` : `Saved ${res.data.project.name}.${res.data.watch_note ? ` ${res.data.watch_note}` : ' Watching it.'}`;
+    load();
+  });
+  no.addEventListener('click', () => { forgetRepo(); box.remove(); });
+  box.append(el('p', { class: 'actions' }), st);
+  box.querySelector('.actions').append(yes, document.createTextNode(' '), no);
+  $('account').prepend(box);
+}
 function companyOffer(signedIn) {
   const d = companyWish();
   $('company-offer')?.remove();
@@ -387,11 +427,12 @@ function companyOffer(signedIn) {
 
 async function load() {
   const r = await callApi(window, 'GET', `${API}/me`);
-  if (r.status === 401) { $('account').hidden = true; $('signin-box').hidden = false; companyOffer(false); gameOffer(false); return; }
+  if (r.status === 401) { $('account').hidden = true; $('signin-box').hidden = false; companyOffer(false); gameOffer(false); repoOffer(false); return; }
   if (!r.ok) { $('list').textContent = r.error; $('account').hidden = false; return; }
   render(r.data);
   companyOffer(true);
   gameOffer(true);
+  repoOffer(true);
   focusFromHash();
 }
 
@@ -426,7 +467,7 @@ $('signin-form').addEventListener('submit', async (ev) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('signin-result').textContent = 'Enter a valid email address, for example name@example.com.'; return; }
   $('signin-result').textContent = 'Sending...';
   // Row 6043: "Start free" on /for-agencies: the link in the email opens the Fleet report after sign-up.
-  const next = new URLSearchParams(location.search).get('open') === 'fleet' ? 'fleet' : companyWish() ? `company:${companyWish()}` : gameWish() ? gameNext(gameWish()) : undefined;
+  const next = new URLSearchParams(location.search).get('open') === 'fleet' ? 'fleet' : companyWish() ? `company:${companyWish()}` : gameWish() ? gameNext(gameWish()) : repoWish() ? `repo:${repoWish()}` : undefined;
   const r = await callApi(window, 'POST', `${API}/signin`, next ? { email, next } : { email });
   $('signin-result').textContent = r.ok ? r.data.message : r.error;
 });

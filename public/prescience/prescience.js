@@ -48,6 +48,9 @@ export function init(doc, win) {
     const link = `${win.location.origin}/prescience?${q}`;
     $('share-line').textContent = headline(f);
     $('card').setAttribute('href', cardOf(sure));
+    // Row 6119: "Watch it every week" keeps the repository through sign-up (the projects page offers to save it).
+    const go = $('share').querySelector('a.go');
+    if (go) go.setAttribute('href', target ? `/projects/?watch_repo=${encodeURIComponent(target)}` : '/projects/');
     shareLink = link;
     $('copy').textContent = 'Copy the link';
     $('share').hidden = false;

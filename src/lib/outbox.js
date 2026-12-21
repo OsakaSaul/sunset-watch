@@ -22,7 +22,7 @@ const gameQuery = (n) => {
   if (at < 0) return `?watch_game=${encodeURIComponent(v)}`;
   return `?watch_game_name=${encodeURIComponent(v.slice(0, at).split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' '))}&watch_game_site=${encodeURIComponent(v.slice(at + 1))}`;
 };
-const nextQuery = (next) => (next === 'fleet' ? '?open=fleet' : /^company:[a-z0-9.-]+$/.test(String(next || '')) ? `?watch_company=${String(next).slice(8)}` : /^game:[A-Za-z0-9._~\/@-]+$/.test(String(next || '')) ? gameQuery(String(next)) : '');
+const nextQuery = (next) => (next === 'fleet' ? '?open=fleet' : /^company:[a-z0-9.-]+$/.test(String(next || '')) ? `?watch_company=${String(next).slice(8)}` : /^game:[A-Za-z0-9._~\/@-]+$/.test(String(next || '')) ? gameQuery(String(next)) : /^repo:[A-Za-z0-9._~\/%-]+$/.test(String(next || '')) ? `?watch_repo=${encodeURIComponent(String(next).slice(5))}` : '');
 
 export const ALERT_RESERVE = 30; // the last 30 sends of a day are kept for confirmation, sign-in and maintainer mail
 export const MAX_ATTEMPTS = 5;

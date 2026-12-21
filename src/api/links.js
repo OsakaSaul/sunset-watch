@@ -5,6 +5,7 @@ import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
 import { BLOCKS_EVERYTHING, normalizeEmail, suppressionReason } from '../lib/email-address.js';
 import { attemptNow, queueStatement } from '../lib/outbox.js';
 import { formLimiter } from '../lib/limits.js';
+import { parseRepoTarget } from '../lib/repo-host.js';
 import { nowIso, plusDays, plusHours, plusMinutes, minusHours } from '../lib/time.js';
 
 export const NEUTRAL = 'If that address can receive email, we are sending a link now. It can take a few minutes to arrive. You can ask for up to 3 links a day.';
@@ -88,6 +89,8 @@ async function signinLink(ctx, sub, origin = null, next = null) {
 // "Sign in" with an address that has no account sends a sign-up link instead, and a pending address gets its
 // confirmation again. The answer on screen is the same in every case, so the form tells nobody who has an account.
 export const GAME_NEXT = /^game:[a-z0-9]+(?:-[a-z0-9]+)*(?:@[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[A-Za-z0-9._~\/-]*)?)?$/;
+// Row 6119: 'repo:<project target>' (Prescience's "Watch it every week"): only a target the projects API itself would store.
+export const repoNext = (n) => (/^repo:/.test(n) && n.length <= 260 && parseRepoTarget(n.slice(5)) === n.slice(5) ? n : null);
 export async function signin(ctx, request) {
   const pre = await formPrelude(ctx, request);
   if (pre.response) return pre.response;
@@ -99,6 +102,6 @@ export async function signin(ctx, request) {
   // survives opening the email in another browser.
   const n = String(pre.body.next || '');
   // Row 6095: next 'game:<slug>' or 'game:<name slug>@<publisher page>' (Aftergame's "Warn me before the servers close").
-  const next = n === 'fleet' ? 'fleet' : /^company:[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(n) && n.length <= 120 ? n : GAME_NEXT.test(n) && n.length <= 260 ? n : null;
+  const next = n === 'fleet' ? 'fleet' : /^company:[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(n) && n.length <= 120 ? n : GAME_NEXT.test(n) && n.length <= 260 ? n : repoNext(n);
   return startOrSignIn(ctx, email, null, origin, origin ? next : null);
 }
