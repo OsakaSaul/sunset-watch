@@ -1,0 +1,3956 @@
+{
+  "schema": "scriptsold-exit-pack/1",
+  "version": "0.1.0",
+  "project": "claudiajs/claudia (sample)",
+  "source": "https://github.com/claudiajs/claudia",
+  "checked_at": "2026-12-21T02:16:11.813Z",
+  "generated_at": "2026-12-21T02:16:11.813Z",
+  "disclaimer": "Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.",
+  "register": [
+    {
+      "item": "nodejs",
+      "type": "Runtime or platform",
+      "version": "8.10.0",
+      "ecosystem_or_provider": "endoflife.date",
+      "status": "Ended",
+      "status_code": "ended",
+      "end_date": "2019-12-31",
+      "days_left": -2547,
+      "notice_url": "https://endoflife.date/nodejs",
+      "detail": "Release line 8; newest is 26.",
+      "suggested_criticality": "high",
+      "criticality_reason": "Already past its end of support.",
+      "replacements": [
+        {
+          "name": "nodejs 26",
+          "url": "https://endoflife.date/nodejs"
+        }
+      ],
+      "where_used": "package.json"
+    },
+    {
+      "item": "AWS SDK for JavaScript v2 (aws-sdk) API",
+      "type": "Outside API or service",
+      "version": "",
+      "ecosystem_or_provider": "vendor service",
+      "status": "Ended",
+      "status_code": "ended",
+      "end_date": "2025-09-08",
+      "days_left": -469,
+      "notice_url": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-javascript-v2/",
+      "detail": "AWS ended support for the AWS SDK for JavaScript v2 on 8 September 2025; the modular v3 SDK replaces it.",
+      "suggested_criticality": "high",
+      "criticality_reason": "An outside service the code calls: if it stops, the feature that uses it stops.",
+      "replacements": [
+        {
+          "name": "AWS SDK for JavaScript v3",
+          "url": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-javascript-v2/"
+        }
+      ],
+      "where_used": "bin/cmd.js:9"
+    },
+    {
+      "item": "@eslint/eslintrc",
+      "type": "Package",
+      "version": "1.0.3",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/@eslint/eslintrc/v/1.0.3",
+      "detail": "Latest is 3.3.7.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "@eslint/eslintrc 3.3.7",
+          "url": "https://www.npmjs.com/package/@eslint/eslintrc/v/1.0.3"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "@humanwhocodes/config-array",
+      "type": "Package",
+      "version": "0.6.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Deprecated",
+      "status_code": "deprecated",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/@humanwhocodes/config-array/v/0.6.0",
+      "detail": "Use @eslint/config-array instead",
+      "suggested_criticality": "medium",
+      "criticality_reason": "Its owner has deprecated or moved it.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "@humanwhocodes/object-schema",
+      "type": "Package",
+      "version": "1.2.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Deprecated",
+      "status_code": "deprecated",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/@humanwhocodes/object-schema/v/1.2.0",
+      "detail": "Use @eslint/object-schema instead",
+      "suggested_criticality": "medium",
+      "criticality_reason": "Its owner has deprecated or moved it.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "agent-base",
+      "type": "Package",
+      "version": "6.0.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/agent-base/v/6.0.2",
+      "detail": "Latest is 9.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "agent-base 9.0.0",
+          "url": "https://www.npmjs.com/package/agent-base/v/6.0.2"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "ajv",
+      "type": "Package",
+      "version": "6.12.6",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/ajv/v/6.12.6",
+      "detail": "Latest is 8.20.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "ajv 8.20.0",
+          "url": "https://www.npmjs.com/package/ajv/v/6.12.6"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "ansi-regex",
+      "type": "Package",
+      "version": "5.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/ansi-regex/v/5.0.1",
+      "detail": "Latest is 6.6.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "ansi-regex 6.6.0",
+          "url": "https://www.npmjs.com/package/ansi-regex/v/5.0.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "ansi-styles",
+      "type": "Package",
+      "version": "4.3.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/ansi-styles/v/4.3.0",
+      "detail": "Latest is 7.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "ansi-styles 7.0.0",
+          "url": "https://www.npmjs.com/package/ansi-styles/v/4.3.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "archiver",
+      "type": "Package",
+      "version": "3.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/archiver/v/3.1.1",
+      "detail": "Latest is 8.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "archiver 8.0.0",
+          "url": "https://www.npmjs.com/package/archiver/v/3.1.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "archiver",
+      "type": "Package",
+      "version": "3.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/archiver",
+      "detail": "Latest is 8.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "archiver 8.0.0",
+          "url": "https://www.npmjs.com/package/archiver"
+        }
+      ],
+      "where_used": "package.json"
+    },
+    {
+      "item": "archiver-utils",
+      "type": "Package",
+      "version": "2.1.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/archiver-utils/v/2.1.0",
+      "detail": "Latest is 5.0.2.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "archiver-utils 5.0.2",
+          "url": "https://www.npmjs.com/package/archiver-utils/v/2.1.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "argparse",
+      "type": "Package",
+      "version": "1.0.10",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/argparse/v/1.0.10",
+      "detail": "Latest is 3.0.5.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "argparse 3.0.5",
+          "url": "https://www.npmjs.com/package/argparse/v/1.0.10"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "argparse",
+      "type": "Package",
+      "version": "2.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/argparse/v/2.0.1",
+      "detail": "Latest is 3.0.5.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "argparse 3.0.5",
+          "url": "https://www.npmjs.com/package/argparse/v/2.0.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "async",
+      "type": "Package",
+      "version": "2.6.3",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/async/v/2.6.3",
+      "detail": "Latest is 3.2.6.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "async 3.2.6",
+          "url": "https://www.npmjs.com/package/async/v/2.6.3"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "aws-sdk",
+      "type": "Package",
+      "version": "2.1009.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Deprecated",
+      "status_code": "deprecated",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/aws-sdk/v/2.1009.0",
+      "detail": "The AWS SDK for JavaScript (v2) has reached end-of-support, and no longer receives updates. Please migrate your code to use AWS SDK for JavaScript (v3). More info https://a.co/cUPnyil",
+      "suggested_criticality": "medium",
+      "criticality_reason": "Its owner has deprecated or moved it.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "aws-sdk",
+      "type": "Package",
+      "version": "2.2.47",
+      "ecosystem_or_provider": "npm",
+      "status": "Deprecated",
+      "status_code": "deprecated",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/aws-sdk",
+      "detail": "The AWS SDK for JavaScript (v2) has reached end-of-support, and no longer receives updates. Please migrate your code to use AWS SDK for JavaScript (v3). More info https://a.co/cUPnyil",
+      "suggested_criticality": "medium",
+      "criticality_reason": "Its owner has deprecated or moved it.",
+      "replacements": [],
+      "where_used": "spec/test-projects/cloudwatch-log/package.json"
+    },
+    {
+      "item": "aws-sdk",
+      "type": "Package",
+      "version": "2.5.6",
+      "ecosystem_or_provider": "npm",
+      "status": "Deprecated",
+      "status_code": "deprecated",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/aws-sdk",
+      "detail": "The AWS SDK for JavaScript (v2) has reached end-of-support, and no longer receives updates. Please migrate your code to use AWS SDK for JavaScript (v3). More info https://a.co/cUPnyil",
+      "suggested_criticality": "medium",
+      "criticality_reason": "Its owner has deprecated or moved it.",
+      "replacements": [],
+      "where_used": "spec/test-projects/optional-dependencies/package.json"
+    },
+    {
+      "item": "balanced-match",
+      "type": "Package",
+      "version": "1.0.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/balanced-match/v/1.0.2",
+      "detail": "Latest is 5.0.2.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "balanced-match 5.0.2",
+          "url": "https://www.npmjs.com/package/balanced-match/v/1.0.2"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "bl",
+      "type": "Package",
+      "version": "4.1.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/bl/v/4.1.0",
+      "detail": "Latest is 7.0.21.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "bl 7.0.21",
+          "url": "https://www.npmjs.com/package/bl/v/4.1.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "bl",
+      "type": "Package",
+      "version": "1.2.3",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/bl/v/1.2.3",
+      "detail": "Latest is 7.0.21.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "bl 7.0.21",
+          "url": "https://www.npmjs.com/package/bl/v/1.2.3"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "brace-expansion",
+      "type": "Package",
+      "version": "1.1.11",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/brace-expansion/v/1.1.11",
+      "detail": "Latest is 5.1.6.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "brace-expansion 5.1.6",
+          "url": "https://www.npmjs.com/package/brace-expansion/v/1.1.11"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "browserify-zlib",
+      "type": "Package",
+      "version": "0.1.4",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/browserify-zlib/v/0.1.4",
+      "detail": "Latest is 0.2.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "browserify-zlib 0.2.0",
+          "url": "https://www.npmjs.com/package/browserify-zlib/v/0.1.4"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "buffer",
+      "type": "Package",
+      "version": "5.7.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/buffer/v/5.7.1",
+      "detail": "Latest is 6.0.3.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "buffer 6.0.3",
+          "url": "https://www.npmjs.com/package/buffer/v/5.7.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "buffer",
+      "type": "Package",
+      "version": "4.9.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/buffer/v/4.9.2",
+      "detail": "Latest is 6.0.3.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "buffer 6.0.3",
+          "url": "https://www.npmjs.com/package/buffer/v/4.9.2"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "buffer-crc32",
+      "type": "Package",
+      "version": "0.2.13",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/buffer-crc32/v/0.2.13",
+      "detail": "Latest is 1.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "buffer-crc32 1.0.0",
+          "url": "https://www.npmjs.com/package/buffer-crc32/v/0.2.13"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "callsites",
+      "type": "Package",
+      "version": "3.1.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/callsites/v/3.1.0",
+      "detail": "Latest is 4.2.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "callsites 4.2.0",
+          "url": "https://www.npmjs.com/package/callsites/v/3.1.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "chalk",
+      "type": "Package",
+      "version": "4.1.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/chalk/v/4.1.2",
+      "detail": "Latest is 6.0.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "chalk 6.0.1",
+          "url": "https://www.npmjs.com/package/chalk/v/4.1.2"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "chownr",
+      "type": "Package",
+      "version": "1.1.4",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/chownr/v/1.1.4",
+      "detail": "Latest is 3.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "chownr 3.0.0",
+          "url": "https://www.npmjs.com/package/chownr/v/1.1.4"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "color-convert",
+      "type": "Package",
+      "version": "2.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/color-convert/v/2.0.1",
+      "detail": "Latest is 3.1.3.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "color-convert 3.1.3",
+          "url": "https://www.npmjs.com/package/color-convert/v/2.0.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "color-name",
+      "type": "Package",
+      "version": "1.1.4",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/color-name/v/1.1.4",
+      "detail": "Latest is 2.1.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "color-name 2.1.1",
+          "url": "https://www.npmjs.com/package/color-name/v/1.1.4"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "commander",
+      "type": "Package",
+      "version": "2.20.3",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/commander/v/2.20.3",
+      "detail": "Latest is 15.1.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "commander 15.1.0",
+          "url": "https://www.npmjs.com/package/commander/v/2.20.3"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "compress-commons",
+      "type": "Package",
+      "version": "2.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/compress-commons/v/2.1.1",
+      "detail": "Latest is 7.0.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "compress-commons 7.0.1",
+          "url": "https://www.npmjs.com/package/compress-commons/v/2.1.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "crc",
+      "type": "Package",
+      "version": "3.8.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/crc/v/3.8.0",
+      "detail": "Latest is 4.3.2.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "crc 4.3.2",
+          "url": "https://www.npmjs.com/package/crc/v/3.8.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "crc32-stream",
+      "type": "Package",
+      "version": "3.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/crc32-stream/v/3.0.1",
+      "detail": "Latest is 7.0.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "crc32-stream 7.0.1",
+          "url": "https://www.npmjs.com/package/crc32-stream/v/3.0.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "cross-spawn",
+      "type": "Package",
+      "version": "7.0.3",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/cross-spawn/v/7.0.3",
+      "detail": "Latest is 8.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "cross-spawn 8.0.0",
+          "url": "https://www.npmjs.com/package/cross-spawn/v/7.0.3"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "dotenv",
+      "type": "Package",
+      "version": "2.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/dotenv/v/2.0.0",
+      "detail": "Latest is 18.0.10.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "dotenv 18.0.10",
+          "url": "https://www.npmjs.com/package/dotenv/v/2.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "duplexify",
+      "type": "Package",
+      "version": "3.7.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/duplexify/v/3.7.1",
+      "detail": "Latest is 4.1.3.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "duplexify 4.1.3",
+          "url": "https://www.npmjs.com/package/duplexify/v/3.7.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "escape-string-regexp",
+      "type": "Package",
+      "version": "4.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/escape-string-regexp/v/4.0.0",
+      "detail": "Latest is 5.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "escape-string-regexp 5.0.0",
+          "url": "https://www.npmjs.com/package/escape-string-regexp/v/4.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "eslint",
+      "type": "Package",
+      "version": "8.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Deprecated",
+      "status_code": "deprecated",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/eslint/v/8.0.1",
+      "detail": "This version is no longer supported. Please see https://eslint.org/version-support for other options.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "Its owner has deprecated or moved it.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "eslint-scope",
+      "type": "Package",
+      "version": "6.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/eslint-scope/v/6.0.0",
+      "detail": "Latest is 9.1.3.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "eslint-scope 9.1.3",
+          "url": "https://www.npmjs.com/package/eslint-scope/v/6.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "eslint-visitor-keys",
+      "type": "Package",
+      "version": "2.1.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/eslint-visitor-keys/v/2.1.0",
+      "detail": "Latest is 5.0.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "eslint-visitor-keys 5.0.1",
+          "url": "https://www.npmjs.com/package/eslint-visitor-keys/v/2.1.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "eslint-visitor-keys",
+      "type": "Package",
+      "version": "3.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/eslint-visitor-keys/v/3.0.0",
+      "detail": "Latest is 5.0.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "eslint-visitor-keys 5.0.1",
+          "url": "https://www.npmjs.com/package/eslint-visitor-keys/v/3.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "espree",
+      "type": "Package",
+      "version": "9.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/espree/v/9.0.0",
+      "detail": "Latest is 11.2.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "espree 11.2.0",
+          "url": "https://www.npmjs.com/package/espree/v/9.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "events",
+      "type": "Package",
+      "version": "1.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/events/v/1.1.1",
+      "detail": "Latest is 3.3.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "events 3.3.0",
+          "url": "https://www.npmjs.com/package/events/v/1.1.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "fast-levenshtein",
+      "type": "Package",
+      "version": "2.0.6",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/fast-levenshtein/v/2.0.6",
+      "detail": "Latest is 3.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "fast-levenshtein 3.0.0",
+          "url": "https://www.npmjs.com/package/fast-levenshtein/v/2.0.6"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "file-entry-cache",
+      "type": "Package",
+      "version": "6.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/file-entry-cache/v/6.0.1",
+      "detail": "Latest is 11.1.7.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "file-entry-cache 11.1.7",
+          "url": "https://www.npmjs.com/package/file-entry-cache/v/6.0.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "file-type",
+      "type": "Package",
+      "version": "6.2.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/file-type/v/6.2.0",
+      "detail": "Latest is 22.4.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "file-type 22.4.0",
+          "url": "https://www.npmjs.com/package/file-type/v/6.2.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "file-type",
+      "type": "Package",
+      "version": "3.9.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/file-type/v/3.9.0",
+      "detail": "Latest is 22.4.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "file-type 22.4.0",
+          "url": "https://www.npmjs.com/package/file-type/v/3.9.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "file-type",
+      "type": "Package",
+      "version": "5.2.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/file-type/v/5.2.0",
+      "detail": "Latest is 22.4.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "file-type 22.4.0",
+          "url": "https://www.npmjs.com/package/file-type/v/5.2.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "flat-cache",
+      "type": "Package",
+      "version": "3.0.4",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/flat-cache/v/3.0.4",
+      "detail": "Latest is 6.1.25.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "flat-cache 6.1.25",
+          "url": "https://www.npmjs.com/package/flat-cache/v/3.0.4"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "fs-extra",
+      "type": "Package",
+      "version": "6.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/fs-extra/v/6.0.1",
+      "detail": "Latest is 11.4.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "fs-extra 11.4.1",
+          "url": "https://www.npmjs.com/package/fs-extra/v/6.0.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "get-stream",
+      "type": "Package",
+      "version": "2.3.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/get-stream/v/2.3.1",
+      "detail": "Latest is 9.0.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "get-stream 9.0.1",
+          "url": "https://www.npmjs.com/package/get-stream/v/2.3.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "glob",
+      "type": "Package",
+      "version": "7.1.7",
+      "ecosystem_or_provider": "npm",
+      "status": "Deprecated",
+      "status_code": "deprecated",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/glob/v/7.1.7",
+      "detail": "Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me",
+      "suggested_criticality": "medium",
+      "criticality_reason": "Its owner has deprecated or moved it.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "glob",
+      "type": "Package",
+      "version": "7.1.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/glob",
+      "detail": "Latest is 15.0.9.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "glob 15.0.9",
+          "url": "https://www.npmjs.com/package/glob"
+        }
+      ],
+      "where_used": "package.json"
+    },
+    {
+      "item": "glob-parent",
+      "type": "Package",
+      "version": "6.0.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/glob-parent/v/6.0.2",
+      "detail": "Latest is 7.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "glob-parent 7.0.0",
+          "url": "https://www.npmjs.com/package/glob-parent/v/6.0.2"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "globals",
+      "type": "Package",
+      "version": "13.11.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/globals/v/13.11.0",
+      "detail": "Latest is 17.15.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "globals 17.15.0",
+          "url": "https://www.npmjs.com/package/globals/v/13.11.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "has-flag",
+      "type": "Package",
+      "version": "4.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/has-flag/v/4.0.0",
+      "detail": "Latest is 5.0.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "has-flag 5.0.1",
+          "url": "https://www.npmjs.com/package/has-flag/v/4.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "https-proxy-agent",
+      "type": "Package",
+      "version": "5.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/https-proxy-agent/v/5.0.0",
+      "detail": "Latest is 9.1.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "https-proxy-agent 9.1.0",
+          "url": "https://www.npmjs.com/package/https-proxy-agent/v/5.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "huh",
+      "type": "Package",
+      "version": "1.1.4",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/huh",
+      "detail": "Latest is 2.0.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "huh 2.0.1",
+          "url": "https://www.npmjs.com/package/huh"
+        }
+      ],
+      "where_used": "spec/test-projects/optional-dependencies/package.json"
+    },
+    {
+      "item": "ignore",
+      "type": "Package",
+      "version": "4.0.6",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/ignore/v/4.0.6",
+      "detail": "Latest is 7.0.18.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "ignore 7.0.18",
+          "url": "https://www.npmjs.com/package/ignore/v/4.0.6"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "import-fresh",
+      "type": "Package",
+      "version": "3.3.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/import-fresh/v/3.3.0",
+      "detail": "Latest is 4.0.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "import-fresh 4.0.1",
+          "url": "https://www.npmjs.com/package/import-fresh/v/3.3.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "inflight",
+      "type": "Package",
+      "version": "1.0.6",
+      "ecosystem_or_provider": "npm",
+      "status": "Deprecated",
+      "status_code": "deprecated",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/inflight/v/1.0.6",
+      "detail": "This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "Its owner has deprecated or moved it.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "is-gzip",
+      "type": "Package",
+      "version": "1.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/is-gzip/v/1.0.0",
+      "detail": "Latest is 2.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "is-gzip 2.0.0",
+          "url": "https://www.npmjs.com/package/is-gzip/v/1.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "is-stream",
+      "type": "Package",
+      "version": "1.1.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/is-stream/v/1.1.0",
+      "detail": "Latest is 4.0.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "is-stream 4.0.1",
+          "url": "https://www.npmjs.com/package/is-stream/v/1.1.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "isarray",
+      "type": "Package",
+      "version": "1.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/isarray/v/1.0.0",
+      "detail": "Latest is 2.0.5.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "isarray 2.0.5",
+          "url": "https://www.npmjs.com/package/isarray/v/1.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "isexe",
+      "type": "Package",
+      "version": "2.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/isexe/v/2.0.0",
+      "detail": "Latest is 4.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "isexe 4.0.0",
+          "url": "https://www.npmjs.com/package/isexe/v/2.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "jasmine",
+      "type": "Package",
+      "version": "2.99.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/jasmine/v/2.99.0",
+      "detail": "Latest is 7.1.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "jasmine 7.1.0",
+          "url": "https://www.npmjs.com/package/jasmine/v/2.99.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "jasmine",
+      "type": "Package",
+      "version": "2.5.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/jasmine",
+      "detail": "Latest is 7.1.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "jasmine 7.1.0",
+          "url": "https://www.npmjs.com/package/jasmine"
+        }
+      ],
+      "where_used": "package.json"
+    },
+    {
+      "item": "jasmine-core",
+      "type": "Package",
+      "version": "2.99.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/jasmine-core/v/2.99.1",
+      "detail": "Latest is 7.1.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "jasmine-core 7.1.0",
+          "url": "https://www.npmjs.com/package/jasmine-core/v/2.99.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "jasmine-spec-reporter",
+      "type": "Package",
+      "version": "2.7.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/jasmine-spec-reporter/v/2.7.0",
+      "detail": "Latest is 7.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "jasmine-spec-reporter 7.0.0",
+          "url": "https://www.npmjs.com/package/jasmine-spec-reporter/v/2.7.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "jmespath",
+      "type": "Package",
+      "version": "0.15.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/jmespath/v/0.15.0",
+      "detail": "Latest is 0.16.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "jmespath 0.16.0",
+          "url": "https://www.npmjs.com/package/jmespath/v/0.15.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "js-yaml",
+      "type": "Package",
+      "version": "3.14.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/js-yaml/v/3.14.1",
+      "detail": "Latest is 5.6.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "js-yaml 5.6.1",
+          "url": "https://www.npmjs.com/package/js-yaml/v/3.14.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "js-yaml",
+      "type": "Package",
+      "version": "4.1.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/js-yaml/v/4.1.0",
+      "detail": "Latest is 5.6.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "js-yaml 5.6.1",
+          "url": "https://www.npmjs.com/package/js-yaml/v/4.1.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "json-schema-traverse",
+      "type": "Package",
+      "version": "0.4.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/json-schema-traverse/v/0.4.1",
+      "detail": "Latest is 1.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "json-schema-traverse 1.0.0",
+          "url": "https://www.npmjs.com/package/json-schema-traverse/v/0.4.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "jsonfile",
+      "type": "Package",
+      "version": "4.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/jsonfile/v/4.0.0",
+      "detail": "Latest is 6.2.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "jsonfile 6.2.1",
+          "url": "https://www.npmjs.com/package/jsonfile/v/4.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "lru-cache",
+      "type": "Package",
+      "version": "6.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/lru-cache/v/6.0.0",
+      "detail": "Latest is 11.6.4.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "lru-cache 11.6.4",
+          "url": "https://www.npmjs.com/package/lru-cache/v/6.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "make-dir",
+      "type": "Package",
+      "version": "1.3.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/make-dir/v/1.3.0",
+      "detail": "Latest is 5.1.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "make-dir 5.1.0",
+          "url": "https://www.npmjs.com/package/make-dir/v/1.3.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "minimatch",
+      "type": "Package",
+      "version": "3.0.4",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/minimatch/v/3.0.4",
+      "detail": "Latest is 11.0.20.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "minimatch 11.0.20",
+          "url": "https://www.npmjs.com/package/minimatch/v/3.0.4"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "pako",
+      "type": "Package",
+      "version": "0.2.9",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/pako/v/0.2.9",
+      "detail": "Latest is 3.0.3.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "pako 3.0.3",
+          "url": "https://www.npmjs.com/package/pako/v/0.2.9"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "parent-module",
+      "type": "Package",
+      "version": "1.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/parent-module/v/1.0.1",
+      "detail": "Latest is 3.2.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "parent-module 3.2.0",
+          "url": "https://www.npmjs.com/package/parent-module/v/1.0.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "path-is-absolute",
+      "type": "Package",
+      "version": "1.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/path-is-absolute/v/1.0.1",
+      "detail": "Latest is 2.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "path-is-absolute 2.0.0",
+          "url": "https://www.npmjs.com/package/path-is-absolute/v/1.0.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "path-key",
+      "type": "Package",
+      "version": "3.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/path-key/v/3.1.1",
+      "detail": "Latest is 4.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "path-key 4.0.0",
+          "url": "https://www.npmjs.com/package/path-key/v/3.1.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "pify",
+      "type": "Package",
+      "version": "3.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/pify/v/3.0.0",
+      "detail": "Latest is 6.1.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "pify 6.1.0",
+          "url": "https://www.npmjs.com/package/pify/v/3.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "pify",
+      "type": "Package",
+      "version": "2.3.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/pify/v/2.3.0",
+      "detail": "Latest is 6.1.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "pify 6.1.0",
+          "url": "https://www.npmjs.com/package/pify/v/2.3.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "pump",
+      "type": "Package",
+      "version": "2.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/pump/v/2.0.1",
+      "detail": "Latest is 3.0.4.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "pump 3.0.4",
+          "url": "https://www.npmjs.com/package/pump/v/2.0.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "pumpify",
+      "type": "Package",
+      "version": "1.5.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/pumpify/v/1.5.1",
+      "detail": "Latest is 2.0.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "pumpify 2.0.1",
+          "url": "https://www.npmjs.com/package/pumpify/v/1.5.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "punycode",
+      "type": "Package",
+      "version": "1.3.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/punycode/v/1.3.2",
+      "detail": "Latest is 2.3.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "punycode 2.3.1",
+          "url": "https://www.npmjs.com/package/punycode/v/1.3.2"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "querystring",
+      "type": "Package",
+      "version": "0.2.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Deprecated",
+      "status_code": "deprecated",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/querystring/v/0.2.0",
+      "detail": "The querystring API is considered Legacy. new code should use the URLSearchParams API instead.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "Its owner has deprecated or moved it.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "readable-stream",
+      "type": "Package",
+      "version": "2.3.7",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/readable-stream/v/2.3.7",
+      "detail": "Latest is 4.8.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "readable-stream 4.8.0",
+          "url": "https://www.npmjs.com/package/readable-stream/v/2.3.7"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "readable-stream",
+      "type": "Package",
+      "version": "3.6.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/readable-stream/v/3.6.0",
+      "detail": "Latest is 4.8.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "readable-stream 4.8.0",
+          "url": "https://www.npmjs.com/package/readable-stream/v/3.6.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "resolve-from",
+      "type": "Package",
+      "version": "4.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/resolve-from/v/4.0.0",
+      "detail": "Latest is 5.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "resolve-from 5.0.0",
+          "url": "https://www.npmjs.com/package/resolve-from/v/4.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "rimraf",
+      "type": "Package",
+      "version": "3.0.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Deprecated",
+      "status_code": "deprecated",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/rimraf/v/3.0.2",
+      "detail": "Rimraf versions prior to v4 are no longer supported",
+      "suggested_criticality": "medium",
+      "criticality_reason": "Its owner has deprecated or moved it.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "sax",
+      "type": "Package",
+      "version": "1.2.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/sax/v/1.2.1",
+      "detail": "Latest is 2.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "sax 2.0.0",
+          "url": "https://www.npmjs.com/package/sax/v/1.2.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "seek-bzip",
+      "type": "Package",
+      "version": "1.0.6",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/seek-bzip/v/1.0.6",
+      "detail": "Latest is 2.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "seek-bzip 2.0.0",
+          "url": "https://www.npmjs.com/package/seek-bzip/v/1.0.6"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "shebang-regex",
+      "type": "Package",
+      "version": "3.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/shebang-regex/v/3.0.0",
+      "detail": "Latest is 4.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "shebang-regex 4.0.0",
+          "url": "https://www.npmjs.com/package/shebang-regex/v/3.0.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "strip-ansi",
+      "type": "Package",
+      "version": "6.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/strip-ansi/v/6.0.1",
+      "detail": "Latest is 8.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "strip-ansi 8.0.0",
+          "url": "https://www.npmjs.com/package/strip-ansi/v/6.0.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "strip-dirs",
+      "type": "Package",
+      "version": "2.1.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/strip-dirs/v/2.1.0",
+      "detail": "Latest is 3.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "strip-dirs 3.0.0",
+          "url": "https://www.npmjs.com/package/strip-dirs/v/2.1.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "strip-json-comments",
+      "type": "Package",
+      "version": "3.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/strip-json-comments/v/3.1.1",
+      "detail": "Latest is 5.1.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "strip-json-comments 5.1.0",
+          "url": "https://www.npmjs.com/package/strip-json-comments/v/3.1.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "supports-color",
+      "type": "Package",
+      "version": "7.2.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/supports-color/v/7.2.0",
+      "detail": "Latest is 11.0.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "supports-color 11.0.0",
+          "url": "https://www.npmjs.com/package/supports-color/v/7.2.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "tar-fs",
+      "type": "Package",
+      "version": "2.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/tar-fs/v/2.1.1",
+      "detail": "Latest is 3.1.4.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "tar-fs 3.1.4",
+          "url": "https://www.npmjs.com/package/tar-fs/v/2.1.1"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "tar-stream",
+      "type": "Package",
+      "version": "1.6.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/tar-stream/v/1.6.2",
+      "detail": "Latest is 3.3.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "tar-stream 3.3.0",
+          "url": "https://www.npmjs.com/package/tar-stream/v/1.6.2"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "tar-stream",
+      "type": "Package",
+      "version": "2.2.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/tar-stream/v/2.2.0",
+      "detail": "Latest is 3.3.0.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "tar-stream 3.3.0",
+          "url": "https://www.npmjs.com/package/tar-stream/v/2.2.0"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "through2",
+      "type": "Package",
+      "version": "2.0.5",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/through2/v/2.0.5",
+      "detail": "Latest is 5.0.14.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "through2 5.0.14",
+          "url": "https://www.npmjs.com/package/through2/v/2.0.5"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "type-fest",
+      "type": "Package",
+      "version": "0.20.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/type-fest/v/0.20.2",
+      "detail": "Latest is 6.0.3.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "type-fest 6.0.3",
+          "url": "https://www.npmjs.com/package/type-fest/v/0.20.2"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "universalify",
+      "type": "Package",
+      "version": "0.1.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/universalify/v/0.1.2",
+      "detail": "Latest is 2.0.1.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "universalify 2.0.1",
+          "url": "https://www.npmjs.com/package/universalify/v/0.1.2"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "url",
+      "type": "Package",
+      "version": "0.10.3",
+      "ecosystem_or_provider": "npm",
+      "status": "Behind latest major",
+      "status_code": "behind",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/url/v/0.10.3",
+      "detail": "Latest is 0.11.4.",
+      "suggested_criticality": "medium",
+      "criticality_reason": "A newer major version exists; this one will stop getting fixes first.",
+      "replacements": [
+        {
+          "name": "url 0.11.4",
+          "url": "https://www.npmjs.com/package/url/v/0.10.3"
+        }
+      ],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "uuid",
+      "type": "Package",
+      "version": "8.3.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Deprecated",
+      "status_code": "deprecated",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/uuid/v/8.3.2",
+      "detail": "uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).",
+      "suggested_criticality": "medium",
+      "criticality_reason": "Its owner has deprecated or moved it.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "acorn",
+      "type": "Package",
+      "version": "8.5.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/acorn/v/8.5.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "acorn-jsx",
+      "type": "Package",
+      "version": "5.3.2",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/acorn-jsx/v/5.3.2",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "ansi-colors",
+      "type": "Package",
+      "version": "4.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/ansi-colors/v/4.1.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "base64-js",
+      "type": "Package",
+      "version": "1.5.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/base64-js/v/1.5.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "buffer-alloc",
+      "type": "Package",
+      "version": "1.2.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/buffer-alloc/v/1.2.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "buffer-alloc-unsafe",
+      "type": "Package",
+      "version": "1.1.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/buffer-alloc-unsafe/v/1.1.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "buffer-fill",
+      "type": "Package",
+      "version": "1.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/buffer-fill/v/1.0.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "buffer-from",
+      "type": "Package",
+      "version": "1.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/buffer-from/v/1.1.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "colors",
+      "type": "Package",
+      "version": "1.1.2",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/colors/v/1.1.2",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "concat-map",
+      "type": "Package",
+      "version": "0.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/concat-map/v/0.0.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "core-util-is",
+      "type": "Package",
+      "version": "1.0.2",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/core-util-is/v/1.0.2",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "debug",
+      "type": "Package",
+      "version": "4.3.2",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/debug/v/4.3.2",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "decompress",
+      "type": "Package",
+      "version": "4.2.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/decompress/v/4.2.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "decompress",
+      "type": "Package",
+      "version": "4.2.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/decompress",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "package.json"
+    },
+    {
+      "item": "decompress-tar",
+      "type": "Package",
+      "version": "4.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/decompress-tar/v/4.1.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "decompress-tarbz2",
+      "type": "Package",
+      "version": "4.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/decompress-tarbz2/v/4.1.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "decompress-targz",
+      "type": "Package",
+      "version": "4.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/decompress-targz/v/4.1.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "decompress-unzip",
+      "type": "Package",
+      "version": "4.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/decompress-unzip/v/4.0.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "deep-is",
+      "type": "Package",
+      "version": "0.1.4",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/deep-is/v/0.1.4",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "doctrine",
+      "type": "Package",
+      "version": "3.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/doctrine/v/3.0.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "end-of-stream",
+      "type": "Package",
+      "version": "1.4.4",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/end-of-stream/v/1.4.4",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "enquirer",
+      "type": "Package",
+      "version": "2.3.6",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/enquirer/v/2.3.6",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "eslint-utils",
+      "type": "Package",
+      "version": "3.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/eslint-utils/v/3.0.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "esprima",
+      "type": "Package",
+      "version": "4.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/esprima/v/4.0.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "esquery",
+      "type": "Package",
+      "version": "1.4.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/esquery/v/1.4.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "esrecurse",
+      "type": "Package",
+      "version": "4.3.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/esrecurse/v/4.3.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "estraverse",
+      "type": "Package",
+      "version": "5.2.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/estraverse/v/5.2.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "esutils",
+      "type": "Package",
+      "version": "2.0.3",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/esutils/v/2.0.3",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "exit",
+      "type": "Package",
+      "version": "0.1.2",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/exit/v/0.1.2",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "fast-deep-equal",
+      "type": "Package",
+      "version": "3.1.3",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/fast-deep-equal/v/3.1.3",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "fast-json-stable-stringify",
+      "type": "Package",
+      "version": "2.1.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/fast-json-stable-stringify/v/2.1.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "fd-slicer",
+      "type": "Package",
+      "version": "1.1.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/fd-slicer/v/1.1.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "flatted",
+      "type": "Package",
+      "version": "3.2.2",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/flatted/v/3.2.2",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "fs-constants",
+      "type": "Package",
+      "version": "1.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/fs-constants/v/1.0.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "fs.realpath",
+      "type": "Package",
+      "version": "1.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/fs.realpath/v/1.0.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "functional-red-black-tree",
+      "type": "Package",
+      "version": "1.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/functional-red-black-tree/v/1.0.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "graceful-fs",
+      "type": "Package",
+      "version": "4.2.6",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/graceful-fs/v/4.2.6",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "gunzip-maybe",
+      "type": "Package",
+      "version": "1.4.2",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/gunzip-maybe/v/1.4.2",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "gunzip-maybe",
+      "type": "Package",
+      "version": "1.4.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/gunzip-maybe",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "package.json"
+    },
+    {
+      "item": "ieee754",
+      "type": "Package",
+      "version": "1.1.13",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/ieee754/v/1.1.13",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "imurmurhash",
+      "type": "Package",
+      "version": "0.1.4",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/imurmurhash/v/0.1.4",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "inherits",
+      "type": "Package",
+      "version": "2.0.4",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/inherits/v/2.0.4",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "is-deflate",
+      "type": "Package",
+      "version": "1.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/is-deflate/v/1.0.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "is-extglob",
+      "type": "Package",
+      "version": "2.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/is-extglob/v/2.1.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "is-glob",
+      "type": "Package",
+      "version": "4.0.3",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/is-glob/v/4.0.3",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "is-natural-number",
+      "type": "Package",
+      "version": "4.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/is-natural-number/v/4.0.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "json-stable-stringify-without-jsonify",
+      "type": "Package",
+      "version": "1.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/json-stable-stringify-without-jsonify/v/1.0.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "lazystream",
+      "type": "Package",
+      "version": "1.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/lazystream/v/1.0.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "levn",
+      "type": "Package",
+      "version": "0.4.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/levn/v/0.4.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "lodash",
+      "type": "Package",
+      "version": "4.17.21",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/lodash/v/4.17.21",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "lodash.defaults",
+      "type": "Package",
+      "version": "4.2.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/lodash.defaults/v/4.2.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "lodash.difference",
+      "type": "Package",
+      "version": "4.5.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/lodash.difference/v/4.5.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "lodash.flatten",
+      "type": "Package",
+      "version": "4.4.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/lodash.flatten/v/4.4.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "lodash.isplainobject",
+      "type": "Package",
+      "version": "4.0.6",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/lodash.isplainobject/v/4.0.6",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "lodash.merge",
+      "type": "Package",
+      "version": "4.6.2",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/lodash.merge/v/4.6.2",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "lodash.union",
+      "type": "Package",
+      "version": "4.6.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/lodash.union/v/4.6.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "minimal-request-promise",
+      "type": "Package",
+      "version": "1.5.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/minimal-request-promise/v/1.5.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "minimal-request-promise",
+      "type": "Package",
+      "version": "1.1.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/minimal-request-promise",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "package.json"
+    },
+    {
+      "item": "minimist",
+      "type": "Package",
+      "version": "1.2.5",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/minimist/v/1.2.5",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "mkdirp-classic",
+      "type": "Package",
+      "version": "0.5.3",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/mkdirp-classic/v/0.5.3",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "ms",
+      "type": "Package",
+      "version": "2.1.2",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/ms/v/2.1.2",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "natural-compare",
+      "type": "Package",
+      "version": "1.4.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/natural-compare/v/1.4.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "normalize-path",
+      "type": "Package",
+      "version": "3.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/normalize-path/v/3.0.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "object-assign",
+      "type": "Package",
+      "version": "4.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/object-assign/v/4.1.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "oh-no-i-insist",
+      "type": "Package",
+      "version": "1.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/oh-no-i-insist/v/1.1.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "once",
+      "type": "Package",
+      "version": "1.4.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/once/v/1.4.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "optionator",
+      "type": "Package",
+      "version": "0.9.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/optionator/v/0.9.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "peek-stream",
+      "type": "Package",
+      "version": "1.1.3",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/peek-stream/v/1.1.3",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "pend",
+      "type": "Package",
+      "version": "1.2.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/pend/v/1.2.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "pinkie",
+      "type": "Package",
+      "version": "2.0.4",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/pinkie/v/2.0.4",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "pinkie-promise",
+      "type": "Package",
+      "version": "2.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/pinkie-promise/v/2.0.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "prelude-ls",
+      "type": "Package",
+      "version": "1.2.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/prelude-ls/v/1.2.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "process-nextick-args",
+      "type": "Package",
+      "version": "2.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/process-nextick-args/v/2.0.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "progress",
+      "type": "Package",
+      "version": "2.0.3",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/progress/v/2.0.3",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "pump",
+      "type": "Package",
+      "version": "3.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/pump/v/3.0.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "punycode",
+      "type": "Package",
+      "version": "2.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/punycode/v/2.1.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "regexpp",
+      "type": "Package",
+      "version": "3.2.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/regexpp/v/3.2.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "safe-buffer",
+      "type": "Package",
+      "version": "5.1.2",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/safe-buffer/v/5.1.2",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "safe-buffer",
+      "type": "Package",
+      "version": "5.2.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/safe-buffer/v/5.2.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "semver",
+      "type": "Package",
+      "version": "7.3.5",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/semver/v/7.3.5",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "sequential-promise-map",
+      "type": "Package",
+      "version": "1.2.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/sequential-promise-map/v/1.2.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "sequential-promise-map",
+      "type": "Package",
+      "version": "1.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/sequential-promise-map",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "package.json"
+    },
+    {
+      "item": "shebang-command",
+      "type": "Package",
+      "version": "2.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/shebang-command/v/2.0.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "sprintf-js",
+      "type": "Package",
+      "version": "1.0.3",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/sprintf-js/v/1.0.3",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "stream-shift",
+      "type": "Package",
+      "version": "1.0.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/stream-shift/v/1.0.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "string_decoder",
+      "type": "Package",
+      "version": "1.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/string_decoder/v/1.1.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "string_decoder",
+      "type": "Package",
+      "version": "1.3.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/string_decoder/v/1.3.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "text-table",
+      "type": "Package",
+      "version": "0.2.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/text-table/v/0.2.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "through",
+      "type": "Package",
+      "version": "2.3.8",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/through/v/2.3.8",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "to-buffer",
+      "type": "Package",
+      "version": "1.1.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/to-buffer/v/1.1.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "type-check",
+      "type": "Package",
+      "version": "0.4.0",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/type-check/v/0.4.0",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "unbzip2-stream",
+      "type": "Package",
+      "version": "1.4.3",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/unbzip2-stream/v/1.4.3",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "uri-js",
+      "type": "Package",
+      "version": "4.4.1",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/uri-js/v/4.4.1",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "util-deprecate",
+      "type": "Package",
+      "version": "1.0.2",
+      "ecosystem_or_provider": "npm",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://www.npmjs.com/package/util-deprecate/v/1.0.2",
+      "detail": "",
+      "suggested_criticality": "low",
+      "criticality_reason": "No warning sign found at the last check.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "uuid",
+      "type": "Package",
+      "version": "3.3.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Not checked yet",
+      "status_code": "unknown",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "",
+      "detail": "Not looked up yet; checked in turn.",
+      "suggested_criticality": "low",
+      "criticality_reason": "Not checked yet; review when it is.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "v8-compile-cache",
+      "type": "Package",
+      "version": "2.3.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Not checked yet",
+      "status_code": "unknown",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "",
+      "detail": "Not looked up yet; checked in turn.",
+      "suggested_criticality": "low",
+      "criticality_reason": "Not checked yet; review when it is.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "which",
+      "type": "Package",
+      "version": "2.0.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Not checked yet",
+      "status_code": "unknown",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "",
+      "detail": "Not looked up yet; checked in turn.",
+      "suggested_criticality": "low",
+      "criticality_reason": "Not checked yet; review when it is.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "word-wrap",
+      "type": "Package",
+      "version": "1.2.3",
+      "ecosystem_or_provider": "npm",
+      "status": "Not checked yet",
+      "status_code": "unknown",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "",
+      "detail": "Not looked up yet; checked in turn.",
+      "suggested_criticality": "low",
+      "criticality_reason": "Not checked yet; review when it is.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "wrappy",
+      "type": "Package",
+      "version": "1.0.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Not checked yet",
+      "status_code": "unknown",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "",
+      "detail": "Not looked up yet; checked in turn.",
+      "suggested_criticality": "low",
+      "criticality_reason": "Not checked yet; review when it is.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "xml2js",
+      "type": "Package",
+      "version": "0.4.19",
+      "ecosystem_or_provider": "npm",
+      "status": "Not checked yet",
+      "status_code": "unknown",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "",
+      "detail": "Not looked up yet; checked in turn.",
+      "suggested_criticality": "low",
+      "criticality_reason": "Not checked yet; review when it is.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "xmlbuilder",
+      "type": "Package",
+      "version": "9.0.7",
+      "ecosystem_or_provider": "npm",
+      "status": "Not checked yet",
+      "status_code": "unknown",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "",
+      "detail": "Not looked up yet; checked in turn.",
+      "suggested_criticality": "low",
+      "criticality_reason": "Not checked yet; review when it is.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "xtend",
+      "type": "Package",
+      "version": "4.0.2",
+      "ecosystem_or_provider": "npm",
+      "status": "Not checked yet",
+      "status_code": "unknown",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "",
+      "detail": "Not looked up yet; checked in turn.",
+      "suggested_criticality": "low",
+      "criticality_reason": "Not checked yet; review when it is.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "yallist",
+      "type": "Package",
+      "version": "4.0.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Not checked yet",
+      "status_code": "unknown",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "",
+      "detail": "Not looked up yet; checked in turn.",
+      "suggested_criticality": "low",
+      "criticality_reason": "Not checked yet; review when it is.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "yauzl",
+      "type": "Package",
+      "version": "2.10.0",
+      "ecosystem_or_provider": "npm",
+      "status": "Not checked yet",
+      "status_code": "unknown",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "",
+      "detail": "Not looked up yet; checked in turn.",
+      "suggested_criticality": "low",
+      "criticality_reason": "Not checked yet; review when it is.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    },
+    {
+      "item": "zip-stream",
+      "type": "Package",
+      "version": "2.1.3",
+      "ecosystem_or_provider": "npm",
+      "status": "Not checked yet",
+      "status_code": "unknown",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "",
+      "detail": "Not looked up yet; checked in turn.",
+      "suggested_criticality": "low",
+      "criticality_reason": "Not checked yet; review when it is.",
+      "replacements": [],
+      "where_used": "npm-shrinkwrap.json"
+    }
+  ],
+  "exit_plans": [
+    {
+      "ref": "EXIT-001",
+      "item": "nodejs",
+      "type": "Runtime or platform",
+      "trigger": "Ended on 2019-12-31: leave now.",
+      "notice_url": "https://endoflife.date/nodejs",
+      "where_used": "package.json",
+      "replacement_candidates": [
+        {
+          "name": "nodejs 26",
+          "url": "https://endoflife.date/nodejs"
+        }
+      ],
+      "steps": [
+        "List every place that uses nodejs (found first in package.json) and the business function it supports.",
+        "Check the licence and who maintains it; note any support contract.",
+        "Pick a replacement (candidates: nodejs 26) and test it on a copy of the real workload.",
+        "Write the switch-over and the way back (rollback), and who approves each.",
+        "Test the plan, record the result, and set the next review date."
+      ],
+      "owner": "",
+      "contract_reference": "",
+      "last_tested": "",
+      "next_review": ""
+    },
+    {
+      "ref": "EXIT-002",
+      "item": "AWS SDK for JavaScript v2 (aws-sdk) API",
+      "type": "Outside API or service",
+      "trigger": "Ended on 2025-09-08: leave now.",
+      "notice_url": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-javascript-v2/",
+      "where_used": "bin/cmd.js:9",
+      "replacement_candidates": [
+        {
+          "name": "AWS SDK for JavaScript v3",
+          "url": "https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-javascript-v2/"
+        }
+      ],
+      "steps": [
+        "List every place that uses AWS SDK for JavaScript v2 (aws-sdk) API (found first in bin/cmd.js:9) and the business function it supports.",
+        "Check the contract: notice period, termination rights, and how your data is returned or deleted at exit.",
+        "Pick a replacement (candidates: AWS SDK for JavaScript v3) and test it on a copy of the real workload.",
+        "Write the switch-over and the way back (rollback), and who approves each.",
+        "Test the plan, record the result, and set the next review date."
+      ],
+      "owner": "",
+      "contract_reference": "",
+      "last_tested": "",
+      "next_review": ""
+    }
+  ]
+}

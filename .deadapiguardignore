@@ -25,3 +25,5 @@ scripts/graveyard.mjs
 src/generated/effort.js
 # vendor-successor rewrite rules (row 6033): data only; the old addresses are the patterns the rules match
 src/lib/fixit-engine/successor-rules.js
+# replacement names and doc links per API id, for the exit-plan pack (row 6137); holds no call to any API
+src/generated/replacement-options.js

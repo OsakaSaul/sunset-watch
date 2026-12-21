@@ -1,0 +1,480 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R] /Count 7 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Title (Exit-plan evidence pack: claudiajs/claudia \(sample\)) /Producer (Scriptsold) >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 5638 >>
+stream
+BT /F2 16 Tf 50 770 Td (Exit-plan evidence pack: claudiajs/claudia \(sample\)) Tj ET
+BT /F1 10 Tf 50 750 Td (https://github.com/claudiajs/claudia. Dependencies checked 2026-12-21 02:16 UTC. Pack generated) Tj ET
+BT /F1 10 Tf 50 736 Td (2026-12-21 02:16:11 UTC.) Tj ET
+BT /F1 9 Tf 50 718 Td (Evidence to support your own register of third-party providers and your exit planning \(for example DORA) Tj ET
+BT /F1 9 Tf 50 706 Td (Article 28\(3\) and 28\(8\), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23\). It is not a) Tj ET
+BT /F1 9 Tf 50 694 Td (statement that you comply with any of them. Criticality is a suggestion: confirm it against your own) Tj ET
+BT /F1 9 Tf 50 682 Td (critical or important functions. Owner, contract and test fields are left for you to fill in.) Tj ET
+BT /F2 11 Tf 50 659 Td (Register: 213 third-parties \(suggested criticality: 2 high, 106 medium, 105 low\). Full) Tj ET
+BT /F2 11 Tf 50 644 Td (register in register.csv.) Tj ET
+BT /F2 9 Tf 50 628 Td ([high] nodejs 8.10.0: Ended 2019-12-31 \(-2547 days\)) Tj ET
+BT /F1 8 Tf 50 616 Td (Runtime or platform Already past its end of support. Notice: https://endoflife.date/nodejs Replacements on record:) Tj ET
+BT /F1 8 Tf 50 605 Td (nodejs 26.) Tj ET
+BT /F2 9 Tf 50 589 Td ([high] AWS SDK for JavaScript v2 \(aws-sdk\) API: Ended 2025-09-08 \(-469 days\)) Tj ET
+BT /F1 8 Tf 50 577 Td (Outside API or service An outside service the code calls: if it stops, the feature that uses it stops. Notice:) Tj ET
+BT /F1 8 Tf 50 566 Td (https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-javascript-v2/ Replacements on) Tj ET
+BT /F1 8 Tf 50 555 Td (record: AWS SDK for JavaScript v3.) Tj ET
+BT /F2 9 Tf 50 539 Td ([medium] @eslint/eslintrc 1.0.3: Behind latest major) Tj ET
+BT /F1 8 Tf 50 527 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 516 Td (https://www.npmjs.com/package/@eslint/eslintrc/v/1.0.3 Replacements on record: @eslint/eslintrc 3.3.7.) Tj ET
+BT /F2 9 Tf 50 500 Td ([medium] @humanwhocodes/config-array 0.6.0: Deprecated) Tj ET
+BT /F1 8 Tf 50 488 Td (Package Its owner has deprecated or moved it. Notice:) Tj ET
+BT /F1 8 Tf 50 477 Td (https://www.npmjs.com/package/@humanwhocodes/config-array/v/0.6.0) Tj ET
+BT /F2 9 Tf 50 461 Td ([medium] @humanwhocodes/object-schema 1.2.0: Deprecated) Tj ET
+BT /F1 8 Tf 50 449 Td (Package Its owner has deprecated or moved it. Notice:) Tj ET
+BT /F1 8 Tf 50 438 Td (https://www.npmjs.com/package/@humanwhocodes/object-schema/v/1.2.0) Tj ET
+BT /F2 9 Tf 50 422 Td ([medium] agent-base 6.0.2: Behind latest major) Tj ET
+BT /F1 8 Tf 50 410 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 399 Td (https://www.npmjs.com/package/agent-base/v/6.0.2 Replacements on record: agent-base 9.0.0.) Tj ET
+BT /F2 9 Tf 50 383 Td ([medium] ajv 6.12.6: Behind latest major) Tj ET
+BT /F1 8 Tf 50 371 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 360 Td (https://www.npmjs.com/package/ajv/v/6.12.6 Replacements on record: ajv 8.20.0.) Tj ET
+BT /F2 9 Tf 50 344 Td ([medium] ansi-regex 5.0.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 332 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 321 Td (https://www.npmjs.com/package/ansi-regex/v/5.0.1 Replacements on record: ansi-regex 6.6.0.) Tj ET
+BT /F2 9 Tf 50 305 Td ([medium] ansi-styles 4.3.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 293 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 282 Td (https://www.npmjs.com/package/ansi-styles/v/4.3.0 Replacements on record: ansi-styles 7.0.0.) Tj ET
+BT /F2 9 Tf 50 266 Td ([medium] archiver 3.1.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 254 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 243 Td (https://www.npmjs.com/package/archiver/v/3.1.1 Replacements on record: archiver 8.0.0.) Tj ET
+BT /F2 9 Tf 50 227 Td ([medium] archiver 3.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 215 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 204 Td (https://www.npmjs.com/package/archiver Replacements on record: archiver 8.0.0.) Tj ET
+BT /F2 9 Tf 50 188 Td ([medium] archiver-utils 2.1.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 176 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 165 Td (https://www.npmjs.com/package/archiver-utils/v/2.1.0 Replacements on record: archiver-utils 5.0.2.) Tj ET
+BT /F2 9 Tf 50 149 Td ([medium] argparse 1.0.10: Behind latest major) Tj ET
+BT /F1 8 Tf 50 137 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 126 Td (https://www.npmjs.com/package/argparse/v/1.0.10 Replacements on record: argparse 3.0.5.) Tj ET
+BT /F2 9 Tf 50 110 Td ([medium] argparse 2.0.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 98 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 87 Td (https://www.npmjs.com/package/argparse/v/2.0.1 Replacements on record: argparse 3.0.5.) Tj ET
+BT /F2 9 Tf 50 71 Td ([medium] async 2.6.3: Behind latest major) Tj ET
+BT /F1 8 Tf 50 59 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 28 Td (Exit-plan evidence pack: claudiajs/claudia \(sample\) - page 1 of 7) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 5840 >>
+stream
+BT /F1 8 Tf 50 781 Td (https://www.npmjs.com/package/async/v/2.6.3 Replacements on record: async 3.2.6.) Tj ET
+BT /F2 9 Tf 50 765 Td ([medium] aws-sdk 2.1009.0: Deprecated) Tj ET
+BT /F1 8 Tf 50 753 Td (Package Its owner has deprecated or moved it. Notice: https://www.npmjs.com/package/aws-sdk/v/2.1009.0) Tj ET
+BT /F2 9 Tf 50 737 Td ([medium] aws-sdk 2.2.47: Deprecated) Tj ET
+BT /F1 8 Tf 50 725 Td (Package Its owner has deprecated or moved it. Notice: https://www.npmjs.com/package/aws-sdk) Tj ET
+BT /F2 9 Tf 50 709 Td ([medium] aws-sdk 2.5.6: Deprecated) Tj ET
+BT /F1 8 Tf 50 697 Td (Package Its owner has deprecated or moved it. Notice: https://www.npmjs.com/package/aws-sdk) Tj ET
+BT /F2 9 Tf 50 681 Td ([medium] balanced-match 1.0.2: Behind latest major) Tj ET
+BT /F1 8 Tf 50 669 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 658 Td (https://www.npmjs.com/package/balanced-match/v/1.0.2 Replacements on record: balanced-match 5.0.2.) Tj ET
+BT /F2 9 Tf 50 642 Td ([medium] bl 4.1.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 630 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 619 Td (https://www.npmjs.com/package/bl/v/4.1.0 Replacements on record: bl 7.0.21.) Tj ET
+BT /F2 9 Tf 50 603 Td ([medium] bl 1.2.3: Behind latest major) Tj ET
+BT /F1 8 Tf 50 591 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 580 Td (https://www.npmjs.com/package/bl/v/1.2.3 Replacements on record: bl 7.0.21.) Tj ET
+BT /F2 9 Tf 50 564 Td ([medium] brace-expansion 1.1.11: Behind latest major) Tj ET
+BT /F1 8 Tf 50 552 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 541 Td (https://www.npmjs.com/package/brace-expansion/v/1.1.11 Replacements on record: brace-expansion 5.1.6.) Tj ET
+BT /F2 9 Tf 50 525 Td ([medium] browserify-zlib 0.1.4: Behind latest major) Tj ET
+BT /F1 8 Tf 50 513 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 502 Td (https://www.npmjs.com/package/browserify-zlib/v/0.1.4 Replacements on record: browserify-zlib 0.2.0.) Tj ET
+BT /F2 9 Tf 50 486 Td ([medium] buffer 5.7.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 474 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 463 Td (https://www.npmjs.com/package/buffer/v/5.7.1 Replacements on record: buffer 6.0.3.) Tj ET
+BT /F2 9 Tf 50 447 Td ([medium] buffer 4.9.2: Behind latest major) Tj ET
+BT /F1 8 Tf 50 435 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 424 Td (https://www.npmjs.com/package/buffer/v/4.9.2 Replacements on record: buffer 6.0.3.) Tj ET
+BT /F2 9 Tf 50 408 Td ([medium] buffer-crc32 0.2.13: Behind latest major) Tj ET
+BT /F1 8 Tf 50 396 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 385 Td (https://www.npmjs.com/package/buffer-crc32/v/0.2.13 Replacements on record: buffer-crc32 1.0.0.) Tj ET
+BT /F2 9 Tf 50 369 Td ([medium] callsites 3.1.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 357 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 346 Td (https://www.npmjs.com/package/callsites/v/3.1.0 Replacements on record: callsites 4.2.0.) Tj ET
+BT /F2 9 Tf 50 330 Td ([medium] chalk 4.1.2: Behind latest major) Tj ET
+BT /F1 8 Tf 50 318 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 307 Td (https://www.npmjs.com/package/chalk/v/4.1.2 Replacements on record: chalk 6.0.1.) Tj ET
+BT /F2 9 Tf 50 291 Td ([medium] chownr 1.1.4: Behind latest major) Tj ET
+BT /F1 8 Tf 50 279 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 268 Td (https://www.npmjs.com/package/chownr/v/1.1.4 Replacements on record: chownr 3.0.0.) Tj ET
+BT /F2 9 Tf 50 252 Td ([medium] color-convert 2.0.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 240 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 229 Td (https://www.npmjs.com/package/color-convert/v/2.0.1 Replacements on record: color-convert 3.1.3.) Tj ET
+BT /F2 9 Tf 50 213 Td ([medium] color-name 1.1.4: Behind latest major) Tj ET
+BT /F1 8 Tf 50 201 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 190 Td (https://www.npmjs.com/package/color-name/v/1.1.4 Replacements on record: color-name 2.1.1.) Tj ET
+BT /F2 9 Tf 50 174 Td ([medium] commander 2.20.3: Behind latest major) Tj ET
+BT /F1 8 Tf 50 162 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 151 Td (https://www.npmjs.com/package/commander/v/2.20.3 Replacements on record: commander 15.1.0.) Tj ET
+BT /F2 9 Tf 50 135 Td ([medium] compress-commons 2.1.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 123 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 112 Td (https://www.npmjs.com/package/compress-commons/v/2.1.1 Replacements on record: compress-commons 7.0.1.) Tj ET
+BT /F2 9 Tf 50 96 Td ([medium] crc 3.8.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 84 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 73 Td (https://www.npmjs.com/package/crc/v/3.8.0 Replacements on record: crc 4.3.2.) Tj ET
+BT /F2 9 Tf 50 57 Td ([medium] crc32-stream 3.0.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 28 Td (Exit-plan evidence pack: claudiajs/claudia \(sample\) - page 2 of 7) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 6137 >>
+stream
+BT /F1 8 Tf 50 781 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 770 Td (https://www.npmjs.com/package/crc32-stream/v/3.0.1 Replacements on record: crc32-stream 7.0.1.) Tj ET
+BT /F2 9 Tf 50 754 Td ([medium] cross-spawn 7.0.3: Behind latest major) Tj ET
+BT /F1 8 Tf 50 742 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 731 Td (https://www.npmjs.com/package/cross-spawn/v/7.0.3 Replacements on record: cross-spawn 8.0.0.) Tj ET
+BT /F2 9 Tf 50 715 Td ([medium] dotenv 2.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 703 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 692 Td (https://www.npmjs.com/package/dotenv/v/2.0.0 Replacements on record: dotenv 18.0.10.) Tj ET
+BT /F2 9 Tf 50 676 Td ([medium] duplexify 3.7.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 664 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 653 Td (https://www.npmjs.com/package/duplexify/v/3.7.1 Replacements on record: duplexify 4.1.3.) Tj ET
+BT /F2 9 Tf 50 637 Td ([medium] escape-string-regexp 4.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 625 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 614 Td (https://www.npmjs.com/package/escape-string-regexp/v/4.0.0 Replacements on record: escape-string-regexp 5.0.0.) Tj ET
+BT /F2 9 Tf 50 598 Td ([medium] eslint 8.0.1: Deprecated) Tj ET
+BT /F1 8 Tf 50 586 Td (Package Its owner has deprecated or moved it. Notice: https://www.npmjs.com/package/eslint/v/8.0.1) Tj ET
+BT /F2 9 Tf 50 570 Td ([medium] eslint-scope 6.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 558 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 547 Td (https://www.npmjs.com/package/eslint-scope/v/6.0.0 Replacements on record: eslint-scope 9.1.3.) Tj ET
+BT /F2 9 Tf 50 531 Td ([medium] eslint-visitor-keys 2.1.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 519 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 508 Td (https://www.npmjs.com/package/eslint-visitor-keys/v/2.1.0 Replacements on record: eslint-visitor-keys 5.0.1.) Tj ET
+BT /F2 9 Tf 50 492 Td ([medium] eslint-visitor-keys 3.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 480 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 469 Td (https://www.npmjs.com/package/eslint-visitor-keys/v/3.0.0 Replacements on record: eslint-visitor-keys 5.0.1.) Tj ET
+BT /F2 9 Tf 50 453 Td ([medium] espree 9.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 441 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 430 Td (https://www.npmjs.com/package/espree/v/9.0.0 Replacements on record: espree 11.2.0.) Tj ET
+BT /F2 9 Tf 50 414 Td ([medium] events 1.1.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 402 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 391 Td (https://www.npmjs.com/package/events/v/1.1.1 Replacements on record: events 3.3.0.) Tj ET
+BT /F2 9 Tf 50 375 Td ([medium] fast-levenshtein 2.0.6: Behind latest major) Tj ET
+BT /F1 8 Tf 50 363 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 352 Td (https://www.npmjs.com/package/fast-levenshtein/v/2.0.6 Replacements on record: fast-levenshtein 3.0.0.) Tj ET
+BT /F2 9 Tf 50 336 Td ([medium] file-entry-cache 6.0.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 324 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 313 Td (https://www.npmjs.com/package/file-entry-cache/v/6.0.1 Replacements on record: file-entry-cache 11.1.7.) Tj ET
+BT /F2 9 Tf 50 297 Td ([medium] file-type 6.2.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 285 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 274 Td (https://www.npmjs.com/package/file-type/v/6.2.0 Replacements on record: file-type 22.4.0.) Tj ET
+BT /F2 9 Tf 50 258 Td ([medium] file-type 3.9.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 246 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 235 Td (https://www.npmjs.com/package/file-type/v/3.9.0 Replacements on record: file-type 22.4.0.) Tj ET
+BT /F2 9 Tf 50 219 Td ([medium] file-type 5.2.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 207 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 196 Td (https://www.npmjs.com/package/file-type/v/5.2.0 Replacements on record: file-type 22.4.0.) Tj ET
+BT /F2 9 Tf 50 180 Td ([medium] flat-cache 3.0.4: Behind latest major) Tj ET
+BT /F1 8 Tf 50 168 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 157 Td (https://www.npmjs.com/package/flat-cache/v/3.0.4 Replacements on record: flat-cache 6.1.25.) Tj ET
+BT /F2 9 Tf 50 141 Td ([medium] fs-extra 6.0.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 129 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 118 Td (https://www.npmjs.com/package/fs-extra/v/6.0.1 Replacements on record: fs-extra 11.4.1.) Tj ET
+BT /F2 9 Tf 50 102 Td ([medium] get-stream 2.3.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 90 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 79 Td (https://www.npmjs.com/package/get-stream/v/2.3.1 Replacements on record: get-stream 9.0.1.) Tj ET
+BT /F2 9 Tf 50 63 Td ([medium] glob 7.1.7: Deprecated) Tj ET
+BT /F1 8 Tf 50 51 Td (Package Its owner has deprecated or moved it. Notice: https://www.npmjs.com/package/glob/v/7.1.7) Tj ET
+BT /F1 8 Tf 50 28 Td (Exit-plan evidence pack: claudiajs/claudia \(sample\) - page 3 of 7) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 5942 >>
+stream
+BT /F2 9 Tf 50 780 Td ([medium] glob 7.1.2: Behind latest major) Tj ET
+BT /F1 8 Tf 50 768 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 757 Td (https://www.npmjs.com/package/glob Replacements on record: glob 15.0.9.) Tj ET
+BT /F2 9 Tf 50 741 Td ([medium] glob-parent 6.0.2: Behind latest major) Tj ET
+BT /F1 8 Tf 50 729 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 718 Td (https://www.npmjs.com/package/glob-parent/v/6.0.2 Replacements on record: glob-parent 7.0.0.) Tj ET
+BT /F2 9 Tf 50 702 Td ([medium] globals 13.11.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 690 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 679 Td (https://www.npmjs.com/package/globals/v/13.11.0 Replacements on record: globals 17.15.0.) Tj ET
+BT /F2 9 Tf 50 663 Td ([medium] has-flag 4.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 651 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 640 Td (https://www.npmjs.com/package/has-flag/v/4.0.0 Replacements on record: has-flag 5.0.1.) Tj ET
+BT /F2 9 Tf 50 624 Td ([medium] https-proxy-agent 5.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 612 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 601 Td (https://www.npmjs.com/package/https-proxy-agent/v/5.0.0 Replacements on record: https-proxy-agent 9.1.0.) Tj ET
+BT /F2 9 Tf 50 585 Td ([medium] huh 1.1.4: Behind latest major) Tj ET
+BT /F1 8 Tf 50 573 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 562 Td (https://www.npmjs.com/package/huh Replacements on record: huh 2.0.1.) Tj ET
+BT /F2 9 Tf 50 546 Td ([medium] ignore 4.0.6: Behind latest major) Tj ET
+BT /F1 8 Tf 50 534 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 523 Td (https://www.npmjs.com/package/ignore/v/4.0.6 Replacements on record: ignore 7.0.18.) Tj ET
+BT /F2 9 Tf 50 507 Td ([medium] import-fresh 3.3.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 495 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 484 Td (https://www.npmjs.com/package/import-fresh/v/3.3.0 Replacements on record: import-fresh 4.0.1.) Tj ET
+BT /F2 9 Tf 50 468 Td ([medium] inflight 1.0.6: Deprecated) Tj ET
+BT /F1 8 Tf 50 456 Td (Package Its owner has deprecated or moved it. Notice: https://www.npmjs.com/package/inflight/v/1.0.6) Tj ET
+BT /F2 9 Tf 50 440 Td ([medium] is-gzip 1.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 428 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 417 Td (https://www.npmjs.com/package/is-gzip/v/1.0.0 Replacements on record: is-gzip 2.0.0.) Tj ET
+BT /F2 9 Tf 50 401 Td ([medium] is-stream 1.1.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 389 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 378 Td (https://www.npmjs.com/package/is-stream/v/1.1.0 Replacements on record: is-stream 4.0.1.) Tj ET
+BT /F2 9 Tf 50 362 Td ([medium] isarray 1.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 350 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 339 Td (https://www.npmjs.com/package/isarray/v/1.0.0 Replacements on record: isarray 2.0.5.) Tj ET
+BT /F2 9 Tf 50 323 Td ([medium] isexe 2.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 311 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 300 Td (https://www.npmjs.com/package/isexe/v/2.0.0 Replacements on record: isexe 4.0.0.) Tj ET
+BT /F2 9 Tf 50 284 Td ([medium] jasmine 2.99.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 272 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 261 Td (https://www.npmjs.com/package/jasmine/v/2.99.0 Replacements on record: jasmine 7.1.0.) Tj ET
+BT /F2 9 Tf 50 245 Td ([medium] jasmine 2.5.2: Behind latest major) Tj ET
+BT /F1 8 Tf 50 233 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 222 Td (https://www.npmjs.com/package/jasmine Replacements on record: jasmine 7.1.0.) Tj ET
+BT /F2 9 Tf 50 206 Td ([medium] jasmine-core 2.99.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 194 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 183 Td (https://www.npmjs.com/package/jasmine-core/v/2.99.1 Replacements on record: jasmine-core 7.1.0.) Tj ET
+BT /F2 9 Tf 50 167 Td ([medium] jasmine-spec-reporter 2.7.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 155 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 144 Td (https://www.npmjs.com/package/jasmine-spec-reporter/v/2.7.0 Replacements on record: jasmine-spec-reporter 7.0.0.) Tj ET
+BT /F2 9 Tf 50 128 Td ([medium] jmespath 0.15.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 116 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 105 Td (https://www.npmjs.com/package/jmespath/v/0.15.0 Replacements on record: jmespath 0.16.0.) Tj ET
+BT /F2 9 Tf 50 89 Td ([medium] js-yaml 3.14.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 77 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 66 Td (https://www.npmjs.com/package/js-yaml/v/3.14.1 Replacements on record: js-yaml 5.6.1.) Tj ET
+BT /F2 9 Tf 50 50 Td ([medium] js-yaml 4.1.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 28 Td (Exit-plan evidence pack: claudiajs/claudia \(sample\) - page 4 of 7) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 6042 >>
+stream
+BT /F1 8 Tf 50 781 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 770 Td (https://www.npmjs.com/package/js-yaml/v/4.1.0 Replacements on record: js-yaml 5.6.1.) Tj ET
+BT /F2 9 Tf 50 754 Td ([medium] json-schema-traverse 0.4.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 742 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 731 Td (https://www.npmjs.com/package/json-schema-traverse/v/0.4.1 Replacements on record: json-schema-traverse 1.0.0.) Tj ET
+BT /F2 9 Tf 50 715 Td ([medium] jsonfile 4.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 703 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 692 Td (https://www.npmjs.com/package/jsonfile/v/4.0.0 Replacements on record: jsonfile 6.2.1.) Tj ET
+BT /F2 9 Tf 50 676 Td ([medium] lru-cache 6.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 664 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 653 Td (https://www.npmjs.com/package/lru-cache/v/6.0.0 Replacements on record: lru-cache 11.6.4.) Tj ET
+BT /F2 9 Tf 50 637 Td ([medium] make-dir 1.3.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 625 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 614 Td (https://www.npmjs.com/package/make-dir/v/1.3.0 Replacements on record: make-dir 5.1.0.) Tj ET
+BT /F2 9 Tf 50 598 Td ([medium] minimatch 3.0.4: Behind latest major) Tj ET
+BT /F1 8 Tf 50 586 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 575 Td (https://www.npmjs.com/package/minimatch/v/3.0.4 Replacements on record: minimatch 11.0.20.) Tj ET
+BT /F2 9 Tf 50 559 Td ([medium] pako 0.2.9: Behind latest major) Tj ET
+BT /F1 8 Tf 50 547 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 536 Td (https://www.npmjs.com/package/pako/v/0.2.9 Replacements on record: pako 3.0.3.) Tj ET
+BT /F2 9 Tf 50 520 Td ([medium] parent-module 1.0.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 508 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 497 Td (https://www.npmjs.com/package/parent-module/v/1.0.1 Replacements on record: parent-module 3.2.0.) Tj ET
+BT /F2 9 Tf 50 481 Td ([medium] path-is-absolute 1.0.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 469 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 458 Td (https://www.npmjs.com/package/path-is-absolute/v/1.0.1 Replacements on record: path-is-absolute 2.0.0.) Tj ET
+BT /F2 9 Tf 50 442 Td ([medium] path-key 3.1.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 430 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 419 Td (https://www.npmjs.com/package/path-key/v/3.1.1 Replacements on record: path-key 4.0.0.) Tj ET
+BT /F2 9 Tf 50 403 Td ([medium] pify 3.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 391 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 380 Td (https://www.npmjs.com/package/pify/v/3.0.0 Replacements on record: pify 6.1.0.) Tj ET
+BT /F2 9 Tf 50 364 Td ([medium] pify 2.3.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 352 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 341 Td (https://www.npmjs.com/package/pify/v/2.3.0 Replacements on record: pify 6.1.0.) Tj ET
+BT /F2 9 Tf 50 325 Td ([medium] pump 2.0.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 313 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 302 Td (https://www.npmjs.com/package/pump/v/2.0.1 Replacements on record: pump 3.0.4.) Tj ET
+BT /F2 9 Tf 50 286 Td ([medium] pumpify 1.5.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 274 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 263 Td (https://www.npmjs.com/package/pumpify/v/1.5.1 Replacements on record: pumpify 2.0.1.) Tj ET
+BT /F2 9 Tf 50 247 Td ([medium] punycode 1.3.2: Behind latest major) Tj ET
+BT /F1 8 Tf 50 235 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 224 Td (https://www.npmjs.com/package/punycode/v/1.3.2 Replacements on record: punycode 2.3.1.) Tj ET
+BT /F2 9 Tf 50 208 Td ([medium] querystring 0.2.0: Deprecated) Tj ET
+BT /F1 8 Tf 50 196 Td (Package Its owner has deprecated or moved it. Notice: https://www.npmjs.com/package/querystring/v/0.2.0) Tj ET
+BT /F2 9 Tf 50 180 Td ([medium] readable-stream 2.3.7: Behind latest major) Tj ET
+BT /F1 8 Tf 50 168 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 157 Td (https://www.npmjs.com/package/readable-stream/v/2.3.7 Replacements on record: readable-stream 4.8.0.) Tj ET
+BT /F2 9 Tf 50 141 Td ([medium] readable-stream 3.6.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 129 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 118 Td (https://www.npmjs.com/package/readable-stream/v/3.6.0 Replacements on record: readable-stream 4.8.0.) Tj ET
+BT /F2 9 Tf 50 102 Td ([medium] resolve-from 4.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 90 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 79 Td (https://www.npmjs.com/package/resolve-from/v/4.0.0 Replacements on record: resolve-from 5.0.0.) Tj ET
+BT /F2 9 Tf 50 63 Td ([medium] rimraf 3.0.2: Deprecated) Tj ET
+BT /F1 8 Tf 50 51 Td (Package Its owner has deprecated or moved it. Notice: https://www.npmjs.com/package/rimraf/v/3.0.2) Tj ET
+BT /F1 8 Tf 50 28 Td (Exit-plan evidence pack: claudiajs/claudia \(sample\) - page 5 of 7) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 17 0 R >>
+endobj
+17 0 obj
+<< /Length 6803 >>
+stream
+BT /F2 9 Tf 50 780 Td ([medium] sax 1.2.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 768 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 757 Td (https://www.npmjs.com/package/sax/v/1.2.1 Replacements on record: sax 2.0.0.) Tj ET
+BT /F2 9 Tf 50 741 Td ([medium] seek-bzip 1.0.6: Behind latest major) Tj ET
+BT /F1 8 Tf 50 729 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 718 Td (https://www.npmjs.com/package/seek-bzip/v/1.0.6 Replacements on record: seek-bzip 2.0.0.) Tj ET
+BT /F2 9 Tf 50 702 Td ([medium] shebang-regex 3.0.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 690 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 679 Td (https://www.npmjs.com/package/shebang-regex/v/3.0.0 Replacements on record: shebang-regex 4.0.0.) Tj ET
+BT /F2 9 Tf 50 663 Td ([medium] strip-ansi 6.0.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 651 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 640 Td (https://www.npmjs.com/package/strip-ansi/v/6.0.1 Replacements on record: strip-ansi 8.0.0.) Tj ET
+BT /F2 9 Tf 50 624 Td ([medium] strip-dirs 2.1.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 612 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 601 Td (https://www.npmjs.com/package/strip-dirs/v/2.1.0 Replacements on record: strip-dirs 3.0.0.) Tj ET
+BT /F2 9 Tf 50 585 Td ([medium] strip-json-comments 3.1.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 573 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 562 Td (https://www.npmjs.com/package/strip-json-comments/v/3.1.1 Replacements on record: strip-json-comments 5.1.0.) Tj ET
+BT /F2 9 Tf 50 546 Td ([medium] supports-color 7.2.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 534 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 523 Td (https://www.npmjs.com/package/supports-color/v/7.2.0 Replacements on record: supports-color 11.0.0.) Tj ET
+BT /F2 9 Tf 50 507 Td ([medium] tar-fs 2.1.1: Behind latest major) Tj ET
+BT /F1 8 Tf 50 495 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 484 Td (https://www.npmjs.com/package/tar-fs/v/2.1.1 Replacements on record: tar-fs 3.1.4.) Tj ET
+BT /F2 9 Tf 50 468 Td ([medium] tar-stream 1.6.2: Behind latest major) Tj ET
+BT /F1 8 Tf 50 456 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 445 Td (https://www.npmjs.com/package/tar-stream/v/1.6.2 Replacements on record: tar-stream 3.3.0.) Tj ET
+BT /F2 9 Tf 50 429 Td ([medium] tar-stream 2.2.0: Behind latest major) Tj ET
+BT /F1 8 Tf 50 417 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 406 Td (https://www.npmjs.com/package/tar-stream/v/2.2.0 Replacements on record: tar-stream 3.3.0.) Tj ET
+BT /F2 9 Tf 50 390 Td ([medium] through2 2.0.5: Behind latest major) Tj ET
+BT /F1 8 Tf 50 378 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 367 Td (https://www.npmjs.com/package/through2/v/2.0.5 Replacements on record: through2 5.0.14.) Tj ET
+BT /F2 9 Tf 50 351 Td ([medium] type-fest 0.20.2: Behind latest major) Tj ET
+BT /F1 8 Tf 50 339 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 328 Td (https://www.npmjs.com/package/type-fest/v/0.20.2 Replacements on record: type-fest 6.0.3.) Tj ET
+BT /F2 9 Tf 50 312 Td ([medium] universalify 0.1.2: Behind latest major) Tj ET
+BT /F1 8 Tf 50 300 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 289 Td (https://www.npmjs.com/package/universalify/v/0.1.2 Replacements on record: universalify 2.0.1.) Tj ET
+BT /F2 9 Tf 50 273 Td ([medium] url 0.10.3: Behind latest major) Tj ET
+BT /F1 8 Tf 50 261 Td (Package A newer major version exists; this one will stop getting fixes first. Notice:) Tj ET
+BT /F1 8 Tf 50 250 Td (https://www.npmjs.com/package/url/v/0.10.3 Replacements on record: url 0.11.4.) Tj ET
+BT /F2 9 Tf 50 234 Td ([medium] uuid 8.3.2: Deprecated) Tj ET
+BT /F1 8 Tf 50 222 Td (Package Its owner has deprecated or moved it. Notice: https://www.npmjs.com/package/uuid/v/8.3.2) Tj ET
+BT /F1 8 Tf 50 207 Td (Low \(105\): acorn 8.5.0, acorn-jsx 5.3.2, ansi-colors 4.1.1, base64-js 1.5.1, buffer-alloc 1.2.0, buffer-alloc-unsafe) Tj ET
+BT /F1 8 Tf 50 196 Td (1.1.0, buffer-fill 1.0.0, buffer-from 1.1.1, colors 1.1.2, concat-map 0.0.1, core-util-is 1.0.2, debug 4.3.2,) Tj ET
+BT /F1 8 Tf 50 185 Td (decompress 4.2.1, decompress 4.2.0, decompress-tar 4.1.1, decompress-tarbz2 4.1.1, decompress-targz 4.1.1,) Tj ET
+BT /F1 8 Tf 50 174 Td (decompress-unzip 4.0.1, deep-is 0.1.4, doctrine 3.0.0, end-of-stream 1.4.4, enquirer 2.3.6, eslint-utils 3.0.0,) Tj ET
+BT /F1 8 Tf 50 163 Td (esprima 4.0.1, esquery 1.4.0, esrecurse 4.3.0, estraverse 5.2.0, esutils 2.0.3, exit 0.1.2, fast-deep-equal 3.1.3,) Tj ET
+BT /F1 8 Tf 50 152 Td (fast-json-stable-stringify 2.1.0, fd-slicer 1.1.0, flatted 3.2.2, fs-constants 1.0.0, fs.realpath 1.0.0,) Tj ET
+BT /F1 8 Tf 50 141 Td (functional-red-black-tree 1.0.1, graceful-fs 4.2.6, gunzip-maybe 1.4.2, gunzip-maybe 1.4.0, ieee754 1.1.13,) Tj ET
+BT /F1 8 Tf 50 130 Td (imurmurhash 0.1.4, inherits 2.0.4, is-deflate 1.0.0, is-extglob 2.1.1, is-glob 4.0.3, is-natural-number 4.0.1,) Tj ET
+BT /F1 8 Tf 50 119 Td (json-stable-stringify-without-jsonify 1.0.1, lazystream 1.0.0, levn 0.4.1, lodash 4.17.21, lodash.defaults 4.2.0,) Tj ET
+BT /F1 8 Tf 50 108 Td (lodash.difference 4.5.0, lodash.flatten 4.4.0, lodash.isplainobject 4.0.6, lodash.merge 4.6.2, lodash.union 4.6.0,) Tj ET
+BT /F1 8 Tf 50 97 Td (minimal-request-promise 1.5.0, minimal-request-promise 1.1.0, minimist 1.2.5, mkdirp-classic 0.5.3, ms 2.1.2,) Tj ET
+BT /F1 8 Tf 50 86 Td (natural-compare 1.4.0, normalize-path 3.0.0, object-assign 4.1.1, oh-no-i-insist 1.1.1, once 1.4.0, optionator 0.9.1,) Tj ET
+BT /F1 8 Tf 50 75 Td (peek-stream 1.1.3, pend 1.2.0, pinkie 2.0.4, pinkie-promise 2.0.1, prelude-ls 1.2.1, process-nextick-args 2.0.1,) Tj ET
+BT /F1 8 Tf 50 64 Td (progress 2.0.3, pump 3.0.0, punycode 2.1.1, regexpp 3.2.0, safe-buffer 5.1.2, safe-buffer 5.2.1, semver 7.3.5,) Tj ET
+BT /F1 8 Tf 50 53 Td (sequential-promise-map 1.2.0, sequential-promise-map 1.0.0, shebang-command 2.0.0, sprintf-js 1.0.3, stream-shift) Tj ET
+BT /F1 8 Tf 50 28 Td (Exit-plan evidence pack: claudiajs/claudia \(sample\) - page 6 of 7) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 19 0 R >>
+endobj
+19 0 obj
+<< /Length 3568 >>
+stream
+BT /F1 8 Tf 50 781 Td (1.0.1, string_decoder 1.1.1, string_decoder 1.3.0, text-table 0.2.0, through 2.3.8, to-buffer 1.1.1, type-check 0.4.0,) Tj ET
+BT /F1 8 Tf 50 770 Td (unbzip2-stream 1.4.3, uri-js 4.4.1, util-deprecate 1.0.2, uuid 3.3.2, v8-compile-cache 2.3.0, which 2.0.2, word-wrap) Tj ET
+BT /F1 8 Tf 50 759 Td (1.2.3, wrappy 1.0.2, xml2js 0.4.19, xmlbuilder 9.0.7, xtend 4.0.2, yallist 4.0.0, yauzl 2.10.0, zip-stream 2.1.3) Tj ET
+BT /F2 13 Tf 50 733 Td (Exit plans \(2\)) Tj ET
+BT /F2 11 Tf 50 714 Td (EXIT-001 nodejs \(Runtime or platform\)) Tj ET
+BT /F1 9 Tf 50 700 Td (When: Ended on 2019-12-31: leave now. Notice: https://endoflife.date/nodejs) Tj ET
+BT /F1 9 Tf 50 686 Td (Replacement candidates: nodejs 26 \(https://endoflife.date/nodejs\)) Tj ET
+BT /F1 9 Tf 50 672 Td (1. List every place that uses nodejs \(found first in package.json\) and the business function it supports.) Tj ET
+BT /F1 9 Tf 50 659 Td (2. Check the licence and who maintains it; note any support contract.) Tj ET
+BT /F1 9 Tf 50 646 Td (3. Pick a replacement \(candidates: nodejs 26\) and test it on a copy of the real workload.) Tj ET
+BT /F1 9 Tf 50 633 Td (4. Write the switch-over and the way back \(rollback\), and who approves each.) Tj ET
+BT /F1 9 Tf 50 620 Td (5. Test the plan, record the result, and set the next review date.) Tj ET
+BT /F1 9 Tf 50 607 Td (Owner: ____________ Contract ref: ____________ Last tested: ________ Next review: ________) Tj ET
+BT /F2 11 Tf 50 584 Td (EXIT-002 AWS SDK for JavaScript v2 \(aws-sdk\) API \(Outside API or service\)) Tj ET
+BT /F1 9 Tf 50 570 Td (When: Ended on 2025-09-08: leave now. Notice:) Tj ET
+BT /F1 9 Tf 50 558 Td (https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-javascript-v2/) Tj ET
+BT /F1 9 Tf 50 544 Td (Replacement candidates: AWS SDK for JavaScript v3) Tj ET
+BT /F1 9 Tf 50 532 Td (\(https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-javascript-v2/\)) Tj ET
+BT /F1 9 Tf 50 518 Td (1. List every place that uses AWS SDK for JavaScript v2 \(aws-sdk\) API \(found first in bin/cmd.js:9\) and) Tj ET
+BT /F1 9 Tf 50 506 Td (the business function it supports.) Tj ET
+BT /F1 9 Tf 50 493 Td (2. Check the contract: notice period, termination rights, and how your data is returned or deleted at) Tj ET
+BT /F1 9 Tf 50 481 Td (exit.) Tj ET
+BT /F1 9 Tf 50 468 Td (3. Pick a replacement \(candidates: AWS SDK for JavaScript v3\) and test it on a copy of the real workload.) Tj ET
+BT /F1 9 Tf 50 455 Td (4. Write the switch-over and the way back \(rollback\), and who approves each.) Tj ET
+BT /F1 9 Tf 50 442 Td (5. Test the plan, record the result, and set the next review date.) Tj ET
+BT /F1 9 Tf 50 429 Td (Owner: ____________ Contract ref: ____________ Last tested: ________ Next review: ________) Tj ET
+BT /F2 13 Tf 50 403 Td (Integrity) Tj ET
+BT /F1 8 Tf 50 388 Td (SHA-256 register.csv 85571e6fdeac43f4195dc0085bb91f72bc9e216521939c5ac04ab5d0829acf20) Tj ET
+BT /F1 8 Tf 50 376 Td (SHA-256 register.json 896fe4645cae199646990ce94248d8534ead20a9ba2228dc0a1fbba8f0974f52) Tj ET
+BT /F1 8 Tf 50 364 Td (This PDF's own SHA-256 and the pack hash \(the end of the hash chain over every file\) are in manifest.json; README.txt) Tj ET
+BT /F1 8 Tf 50 353 Td (says how to check them.) Tj ET
+BT /F1 8 Tf 50 336 Td (Statuses come from vendor notices, package registries, endoflife.date and OSV.dev, as linked. Scriptsold,) Tj ET
+BT /F1 8 Tf 50 325 Td (hello@scriptsold.com.) Tj ET
+BT /F1 8 Tf 50 28 Td (Exit-plan evidence pack: claudiajs/claudia \(sample\) - page 7 of 7) Tj ET
+endstream
+endobj
+xref
+0 20
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000162 00000 n 
+0000000259 00000 n 
+0000000361 00000 n 
+0000000468 00000 n 
+0000000604 00000 n 
+0000006294 00000 n 
+0000006430 00000 n 
+0000012322 00000 n 
+0000012460 00000 n 
+0000018650 00000 n 
+0000018788 00000 n 
+0000024783 00000 n 
+0000024921 00000 n 
+0000031016 00000 n 
+0000031154 00000 n 
+0000038010 00000 n 
+0000038148 00000 n 
+trailer
+<< /Size 20 /Root 1 0 R /Info 5 0 R >>
+startxref
+41769
+%%EOF

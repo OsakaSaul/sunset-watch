@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exit-plan evidence pack: your third-party register and exit plans from your own code | Scriptsold</title>
+<meta name="description" content="Turn a repository into a register of every outside API, package and runtime it depends on, with health, end dates and notice links, an exit plan for each critical one, and SHA-256 hashes that show nothing was changed. Free sample pack.">
+<link rel="canonical" href="https://scriptsold.com/exit-plan">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Exit-plan evidence pack">
+<meta property="og:description" content="Your third-party register and exit plans, built from your own code, with a hash chain that shows nothing was changed.">
+<meta property="og:url" content="https://scriptsold.com/exit-plan">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/exit-plan/exit-plan.css">
+</head>
+<body class="exitplan">
+<a class="skip" href="#main-content" title="Skip to the page content">Skip to the page content</a>
+<header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/prescience" title="What in your code dies first, and when">Prescience</a></li><li><a href="/projects/" title="Your saved projects, checked every week">Projects</a></li></ul></nav></div></header>
+<main id="main-content">
+<section class="hero">
+<h1>Exit-plan evidence pack</h1>
+<p class="lede">Regulated teams have to keep a register of the outside technology they depend on and an exit plan for the critical parts. Scriptsold already reads your code and knows which APIs, SDKs, packages and runtimes are ending. The pack turns that into evidence you can hand to an auditor.</p>
+<p><a class="go" href="/exit-plan/sample-claudia.zip" download title="Download the free sample pack (zip): register, exit plans, hashes">Download the free sample pack</a> <a class="go quiet" href="/projects/" title="Save your repository as a project, then download its pack from Projects">Make one for my code</a></p>
+<p class="note">Evidence to support your own register and exit planning. It is not a statement that you comply with any rule.</p>
+</section>
+<section>
+<h2>What is in the pack</h2>
+<ul class="parts">
+<li><strong>The register</strong> (register.csv and register.json): one line per outside API, service, package and runtime, with its version, status, end date and days left, the link to the notice, a suggested criticality with the reason, named replacements, and where it is used.</li>
+<li><strong>Exit plans</strong> (exit-plan.pdf): one per critical item. When to leave, what to move to, and the steps: where it is used, the contract terms to check, the replacement to test, the switch-over and the way back. Owner, contract reference, last test and next review are left blank for your team to fill in and sign off.</li>
+<li><strong>Proof nothing was changed</strong> (manifest.json): the SHA-256 of every file, linked in a hash chain that ends in one pack hash. Change one byte and the pack hash changes. Keep the pack hash in your ticket or audit log; the next pack can name it, so your packs form one chain over time.</li>
+</ul>
+</section>
+<section>
+<h2>What it supports</h2>
+<ul class="parts">
+<li><strong>EU DORA</strong>: Article 28(3) asks financial entities to keep a register of information on their ICT third-party arrangements, marking those that support critical or important functions; Article 28(8) asks for exit strategies and exit plans for those services, documented, tested and reviewed. <a href="https://eur-lex.europa.eu/eli/reg/2022/2554/oj" title="Regulation (EU) 2022/2554 (DORA) on EUR-Lex">Read the regulation</a>. The register's own format is set by <a href="https://eur-lex.europa.eu/eli/reg_impl/2024/2956/oj" title="Commission Implementing Regulation (EU) 2024/2956 on EUR-Lex">Implementing Regulation (EU) 2024/2956</a>; the pack is input for it, not that template.</li>
+<li><strong>SOC 2</strong>: criterion CC9.2, where an entity assesses and manages the risks from its vendors and business partners.</li>
+<li><strong>ISO/IEC 27001:2022</strong>: the supplier controls in Annex A 5.19 to 5.23, including the supply chain of information and communication technology (5.21) and cloud services (5.23).</li>
+</ul>
+<p class="note">Your code shows what you depend on. It cannot show your contracts, your business functions or your other suppliers; those stay yours to add.</p>
+</section>
+<section>
+<h2>The sample: claudiajs/claudia</h2>
+<p>Built from the public repository <a href="https://github.com/claudiajs/claudia" title="The public repository the sample pack was built from">claudiajs/claudia</a>, checked 2026-12-21: 213 items, suggested criticality 2 high, 106 medium and 105 low, and 2 exit plans.</p>
+<table class="sample"><caption>Critical items in the sample</caption><thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Replacements on record</th></tr></thead><tbody>
+<tr><td>nodejs 8.10.0</td><td>Ended 2019-12-31</td><td>nodejs 26</td></tr>
+<tr><td>AWS SDK for JavaScript v2 (aws-sdk) API</td><td>Ended 2025-09-08</td><td>AWS SDK for JavaScript v3</td></tr>
+</tbody></table>
+<p><a class="go" href="/exit-plan/sample-claudia.zip" download title="Download the free sample pack (zip)">Download the sample pack (zip)</a> <a href="/exit-plan/sample/exit-plan.pdf" title="Open the sample exit plans (PDF)">exit-plan.pdf</a> · <a href="/exit-plan/sample/register.csv" title="Open the sample register (CSV)">register.csv</a> · <a href="/exit-plan/sample/manifest.json" title="Open the sample manifest with the SHA-256 hashes">manifest.json</a></p>
+<p class="note">Pack format scriptsold-exit-pack/1. Each line links to the notice or registry entry it comes from.</p>
+</section>
+<section>
+<h2>Make one for your code</h2>
+<p>Save a repository, a website or a dependency file in <a href="/projects/" title="Your saved projects">Projects</a>, then press <em>Exit-plan pack</em> on it. Every new pack is built from the latest check.</p>
+</section>
+</main>
+<footer class="foot"><p><a href="/privacy" title="What Scriptsold collects and why">Privacy</a> · <a href="mailto:hello@scriptsold.com" title="Write to Scriptsold">hello@scriptsold.com</a></p></footer>
+</body>
+</html>

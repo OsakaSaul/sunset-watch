@@ -198,7 +198,7 @@ function card(p) {
   const w = el('button', { type: 'button', class: 'btn-quiet', 'aria-pressed': String(p.watched), title: p.watched ? 'Stop the emails for this project' : `Email me when something in this project changes (the free plan watches ${limits.watched} project${limits.watched === 1 ? '' : 's'})`, 'aria-label': p.watched ? `Stop watching ${p.name}` : `Watch ${p.name}` }, p.watched ? 'Stop watching' : 'Watch');
   w.addEventListener('click', () => act('watch', { on: !p.watched }, 'Saving...'));
   tools.append(w);
-  for (const [f, label, tip] of [['pdf', 'PDF', 'Download a PDF report'], ['csv', 'CSV', 'Download every item as CSV'], ['cdx.json', 'SBOM', 'Download a CycloneDX 1.5 SBOM (JSON)']]) {
+  for (const [f, label, tip] of [['pdf', 'PDF', 'Download a PDF report'], ['csv', 'CSV', 'Download every item as CSV'], ['cdx.json', 'SBOM', 'Download a CycloneDX 1.5 SBOM (JSON)'], ['exit-pack.zip', 'Exit-plan pack', 'Download the exit-plan evidence pack (zip): register, exit plans for critical items, SHA-256 hashes']]) {
     tools.append(el('a', { class: 'btn-quiet', href: `${API}/projects/${p.id}/export.${f}`, download: '', title: tip, 'aria-label': `${tip} for ${p.name}` }, label));
   }
   // Row 5965: Fix-it pull requests, shown only while Fix-it is turned on for the site (p.fixit is absent otherwise).

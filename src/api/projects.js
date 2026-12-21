@@ -22,6 +22,9 @@ import { checkAddress } from './site-scan.js';
 import { counts, projectLimits, ATTENTION } from '../lib/project-check.js';
 import { recheckAndRecord } from '../jobs/projects.js';
 import { fileBase, projectCsv, projectCycloneDx, projectPdf } from '../lib/project-export.js';
+import { buildExitPack } from '../lib/exit-pack.js';   // row 6137
+import { REPLACEMENT_OPTIONS } from '../generated/replacement-options.js';
+import { PACKAGE_REPLACEMENTS } from '../generated/package-replacements.js';
 import { withEstimates, RULES, estimateLine } from '../lib/project-estimate.js';
 import { esc } from '../emails/common.js';
 import { setFixit } from './fixit.js';
@@ -266,7 +269,14 @@ export function exportResponse(p, format, brand = null, vendors = null) {
   if (format === 'csv') return new Response(projectCsv(p, r), { headers: { ...common, 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="${base}.csv"` } });
   if (format === 'cdx.json') return new Response(JSON.stringify(projectCycloneDx(p, r), null, 2), { headers: { ...common, 'content-type': 'application/vnd.cyclonedx+json; charset=utf-8', 'content-disposition': `attachment; filename="${base}.cdx.json"` } });
   if (format === 'pdf') return new Response(projectPdf(p, r, brand, vendors), { headers: { ...common, 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${base}.pdf"` } });
+  if (format === 'exit-pack.zip') return exitPackResponse(p, r, base, common);
   return apiError(404, 'There is no such export.');
+}
+
+// Row 6137: the exit-plan evidence pack (register, exit plans, SHA-256 manifest and hash chain), one zip.
+async function exitPackResponse(p, r, base, common) {
+  const pack = await buildExitPack(p, r, { apiOptions: REPLACEMENT_OPTIONS, packageReplacements: PACKAGE_REPLACEMENTS });
+  return new Response(pack.zip, { headers: { ...common, 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${base}-exit-pack.zip"`, 'x-pack-hash': pack.pack_hash } });
 }
 
 export async function exportProject(ctx, request, id, format) {
@@ -297,7 +307,7 @@ export function renderSharePage(p, token, vendors = null) {
 <main id="main-content"><h1>${esc(p.name)}</h1>
 <p class="sub">${where}. Checked ${esc(s.checked_at ? `${s.checked_at.slice(0, 16).replace('T', ' ')} UTC` : 'not yet')}. ${rows.length} finding${rows.length === 1 ? '' : 's'}, ${fine} item${fine === 1 ? '' : 's'} fine or not checked.</p>
 ${s.estimate_total ? `<p class="estimate-total" title="${esc(RULES)}">${esc(s.estimate_total.text)}</p>` : ''}
-<p class="actions">${exp('pdf', 'PDF')} ${exp('csv', 'CSV')} ${exp('cdx.json', 'CycloneDX SBOM')}</p>
+<p class="actions">${exp('pdf', 'PDF')} ${exp('csv', 'CSV')} ${exp('cdx.json', 'CycloneDX SBOM')} ${exp('exit-pack.zip', 'Exit-plan pack')}</p>
 ${table}
 ${futuresHtml(s.futures)}
 ${vendorHealthHtml(vendors)}
@@ -324,7 +334,7 @@ export async function routeProjects(ctx, request, path, account) {
   if (path === '/projects/api/confirm' && m === 'POST') return account.confirm(ctx, request);
   if (path === '/projects/api/logout' && m === 'POST') return account.logout(ctx, request);
   if (path === '/projects/api/projects' && m === 'POST') return createProject(ctx, request);
-  let x = /^\/projects\/api\/projects\/(\d{1,12})(?:\/(rescan|watch|share|fixit|runtime-key|export\.csv|export\.pdf|export\.cdx\.json))?$/.exec(path);
+  let x = /^\/projects\/api\/projects\/(\d{1,12})(?:\/(rescan|watch|share|fixit|runtime-key|export\.csv|export\.pdf|export\.cdx\.json|export\.exit-pack\.zip))?$/.exec(path);
   if (x) {
     const [, id, action] = x;
     if (!action && m === 'DELETE') return deleteProject(ctx, request, id);
@@ -336,7 +346,7 @@ export async function routeProjects(ctx, request, path, account) {
     if (action && action.startsWith('export.') && m === 'GET') return exportProject(ctx, request, id, action.slice(7));
     return apiError(405, 'That method is not allowed here.');
   }
-  x = /^\/projects\/share\/([^/]+)(?:\/export\.(csv|pdf|cdx\.json))?\/?$/.exec(path);
+  x = /^\/projects\/share\/([^/]+)(?:\/export\.(csv|pdf|cdx\.json|exit-pack\.zip))?\/?$/.exec(path);
   if (x && (m === 'GET' || m === 'HEAD')) return sharedProject(ctx, request, x[1], x[2] || null);
   // Row 6043: the Fleet report, white-label settings and the fleet share link (src/api/fleet.js).
   const f = await routeFleet(ctx, request, path);

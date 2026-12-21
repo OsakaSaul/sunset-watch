@@ -1,0 +1,11 @@
+.exitplan main{max-width:860px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.exitplan .hero h1{font-size:2rem;margin:.5rem 0}
+.exitplan .lede{font-size:1.1rem;line-height:1.55}
+.exitplan .note{color:#555;font-size:.92rem}
+.exitplan .parts li{margin:.5rem 0;line-height:1.5}
+.exitplan .go{display:inline-block;background:#1d4ed8;color:#fff;padding:.55rem 1rem;border-radius:6px;text-decoration:none;margin:.25rem .5rem .25rem 0}
+.exitplan .go.quiet{background:#e5e7eb;color:#111}
+.exitplan table.sample{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem}
+.exitplan table.sample th,.exitplan table.sample td{border:1px solid #d1d5db;padding:.4rem .5rem;text-align:left;vertical-align:top}
+.exitplan table.sample caption{text-align:left;font-weight:600;margin-bottom:.3rem}
+.exitplan .foot{text-align:center;padding:1rem;color:#555}
