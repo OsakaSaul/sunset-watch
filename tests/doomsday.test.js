@@ -52,11 +52,11 @@ test('doomsday: the landing page has the one box, tooltips, no data-source names
   const r = await get(t, '/doomsday');
   assert.equal(r.status, 200);
   const html = await r.text();
-  assert.match(html, /<h1>Is the end coming for a part of your stack\?<\/h1>/);
+  assert.match(html, /<h1>Avengers: Doomsday is in theaters; your stack is in trouble\.<\/h1>/);
   assert.match(html, /What the check does/);
   // Row 6151: our fox-crew art: the clock over the city behind the hero (darkened), the villain panel; no placeholders.
   assert.match(html, /class="hero clock"/);
-  assert.match(html, /url\(\/doomsday\/art\/clock\.jpg\)/);
+  assert.match(html, /url\(\/doomsday\/art\/bg-wide\.webp\)/); // row 6168: full-page background
   assert.match(html, /<img src="\/doomsday\/art\/villain\.jpg"[^>]*alt="[^"]+"/);
   assert.doesNotMatch(html, /art-ph|Picture to come/);
   for (const f of ['clock', 'villain', 'exit-plan']) assert.ok(existsSync(new URL(`../public/doomsday/art/${f}.jpg`, import.meta.url)), f);
@@ -283,7 +283,7 @@ test('doomsday v1.1: the landing page names the film, runs the device and lists 
   const t = await makeTestCtx();
   await stored(t, 'dropbox.com', 3);
   const html = await (await get(t, '/doomsday')).text();
-  assert.match(html, /Avengers: Doomsday is in theaters\. Your stack's doomsday comes with less warning\./);
+  assert.match(html, /bg-wide\.avif/); // row 6168: the film is named in the headline now; the art is the page background
   assert.match(html, /12\.18\.26 is doomsday\. When is your API's\?/);
   assert.match(html, /Not affiliated with Marvel or Disney\./);
   assert.match(html, /<script src="\/doomsday\/countdown\.js" defer><\/script>/);

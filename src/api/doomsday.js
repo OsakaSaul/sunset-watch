@@ -250,16 +250,26 @@ function endingNext(registry, today, max = 6) {
 const NO_DATE = 'No date yet. The signs are already here.';
 const STYLE = `
 :root{color-scheme:dark;--bg:#0d0b0a;--fg:#f4ece0;--mut:#b3a796;--card:#17130f;--line:#352b22;--link:#ffb35c;--acc:#ff9a1f;--red:#e0442e}
-*{box-sizing:border-box}html{background:#0d0b0a}body{margin:0;font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse 120% 900px at top,#2a1710,#0d0b0a) no-repeat;color:var(--fg)}
+*{box-sizing:border-box}html{background:#0d0b0a}body{margin:0;font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:transparent;color:var(--fg);position:relative;z-index:0}
 a{color:var(--link)}main{max-width:980px;margin:0 auto;padding:24px 20px 60px}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:.95rem}.top a{color:var(--fg);text-decoration:none;font-weight:700}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;margin:26px 0 10px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.hero figure{order:-1}}
 figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:16px;border:3px solid #000;box-shadow:0 12px 40px #000a}
-/* row 6151: our fox-crew art. The hero sits on the clock over the city, darkened so the text reads. */
-.hero.clock{grid-template-columns:1fr;background:linear-gradient(90deg,rgba(13,11,10,.94) 0%,rgba(13,11,10,.86) 45%,rgba(13,11,10,.55) 100%),url(/doomsday/art/clock.jpg) right center/cover no-repeat;border:3px solid #000;border-radius:20px;padding:40px 34px;min-height:520px;box-shadow:0 12px 40px #000a}
+/* row 6168: the fox over the city at a minute to midnight is the whole page background. A fixed layer (not
+   background-attachment:fixed, which jumps on phones) scaled with cover; the tall crop on narrow screens; a dark
+   overlay so every line reads. AVIF first, WebP fallback, smaller files on smaller screens. */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:#0d0b0a;
+background-image:linear-gradient(90deg,rgba(13,11,10,.93) 0%,rgba(13,11,10,.8) 42%,rgba(13,11,10,.42) 75%,rgba(13,11,10,.55) 100%),linear-gradient(rgba(13,11,10,0) 55%,rgba(13,11,10,.75) 100%),url(/doomsday/art/bg-wide.webp);
+background-image:linear-gradient(90deg,rgba(13,11,10,.93) 0%,rgba(13,11,10,.8) 42%,rgba(13,11,10,.42) 75%,rgba(13,11,10,.55) 100%),linear-gradient(rgba(13,11,10,0) 55%,rgba(13,11,10,.75) 100%),image-set(url(/doomsday/art/bg-wide.avif) type("image/avif"),url(/doomsday/art/bg-wide.webp) type("image/webp"));
+background-size:cover;background-position:65% center;background-repeat:no-repeat}
+@media(max-width:1600px){body::before{background-image:linear-gradient(90deg,rgba(13,11,10,.93) 0%,rgba(13,11,10,.8) 42%,rgba(13,11,10,.42) 75%,rgba(13,11,10,.55) 100%),linear-gradient(rgba(13,11,10,0) 55%,rgba(13,11,10,.75) 100%),image-set(url(/doomsday/art/bg-wide-1600.avif) type("image/avif"),url(/doomsday/art/bg-wide-1600.webp) type("image/webp"))}}
+@media(max-width:760px),(orientation:portrait){body::before{background-position:center top;background-image:linear-gradient(rgba(13,11,10,.72),rgba(13,11,10,.86) 50%,rgba(13,11,10,.92)),image-set(url(/doomsday/art/bg-tall.avif) type("image/avif"),url(/doomsday/art/bg-tall.webp) type("image/webp"))}}
+@media(max-width:480px){body::before{background-image:linear-gradient(rgba(13,11,10,.72),rgba(13,11,10,.86) 50%,rgba(13,11,10,.92)),image-set(url(/doomsday/art/bg-tall-720.avif) type("image/avif"),url(/doomsday/art/bg-tall-720.webp) type("image/webp"))}}
+.hero.clock{grid-template-columns:1fr;padding:30px 0 20px;min-height:min(62vh,560px)}
 .hero.clock>div{max-width:620px}
-@media(max-width:760px){.hero.clock{background:linear-gradient(rgba(13,11,10,.82),rgba(13,11,10,.92)),url(/doomsday/art/clock.jpg) center/cover no-repeat;padding:26px 18px;min-height:0}}
+.hero.clock h1,.hero.clock .lead{text-shadow:0 2px 12px #000}
+@media(max-width:760px){.hero.clock{padding:14px 0 6px;min-height:0}}
 ul.live .pl{color:var(--mut)}ul.live li[data-state="done"] .pl{color:var(--fg)}ul.live li[data-state="failed"] .pl,ul.live li[data-state="queued"] .pl{color:#ffcf8a}
 figcaption{color:var(--mut);font-size:.85rem;margin-top:6px}
 .kicker{letter-spacing:.25em;text-transform:uppercase;color:var(--acc);font-weight:800;font-size:.8rem;margin:0 0 8px}
@@ -376,11 +386,10 @@ async function landing(ctx, { q = '', error = null, status = 200, ph = false } =
   const today = isoDate(ctx);
   for (const x of mid) x.next = nextDoom(graveyardOf(x.domain, ctx.registry, null), today);
   const ending = endingNext(ctx.registry, today);
-  const body = `<section class="hero clock" role="img" aria-label="The fox crew on a rooftop under a giant clock a minute to midnight, over the city" title="A minute to midnight"><div>
-<p class="film">Avengers: Doomsday is in theaters. Your stack's doomsday comes with less warning.</p>
+  const body = `<section class="hero clock" aria-label="Doomsday Check" title="A minute to midnight"><div>
 <p class="device" title="The film opened on 18 December 2026. Most APIs give less notice than a film release.">12.18.26 is doomsday. When is your API's?</p>
 <p class="kicker">Doomsday Check</p>
-<h1>Is the end coming for a part of your stack?</h1>
+<h1>Avengers: Doomsday is in theaters; your stack is in trouble.</h1>
 <p class="lead">Type a company your product depends on. We look in four places for warning signs and show you each one, with its date and a link. Free. No sign-up.</p>
 ${boxHtml(q, true)}
 ${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
