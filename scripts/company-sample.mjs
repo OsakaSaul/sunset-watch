@@ -27,7 +27,7 @@ const db = { prepare: (sql) => { const st = { args: [], bind: (...a) => { st.arg
 const ctx = { env: {}, now: () => Date.now(), fetch: (...a) => fetch(...a), registry: REGISTRY, db };
 
 const d = await doomOf(ctx, domain);
-const audit = await auditSite(ctx, domain);
+const audit = await auditSite(ctx, domain, { name: process.argv[3] || null });
 audit.tools = await flagTools(ctx, audit.tools, REGISTRY);
 const out = {
   about: `Row 6194: the stored check behind the free company sample pack on scriptsold.com/exit-plan, made by scripts/company-sample.mjs from ${domain}'s live dossier (Saul OK'd ritekit.com as the sample).`,

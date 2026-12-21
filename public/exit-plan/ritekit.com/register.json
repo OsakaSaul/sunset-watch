@@ -1,10 +1,10 @@
 {
   "schema": "scriptsold-exit-pack/1",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "project": "ritekit.com (sample)",
   "source": "",
-  "checked_at": "2026-12-21T08:00:59.935Z",
-  "generated_at": "2026-12-21T08:00:59.935Z",
+  "checked_at": "2026-12-21T08:22:22.416Z",
+  "generated_at": "2026-12-21T08:22:22.416Z",
   "audit": true,
   "disclaimer": "Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.",
   "top_risks": [
@@ -103,6 +103,62 @@
       "date": "2027-01-25",
       "url": "https://crt.sh/?q=ritekit.com",
       "sign": false
+    },
+    {
+      "kind": "apps",
+      "icon": "page",
+      "text": "Its site links an iPhone app (App Store id 1221148688) that the App Store no longer lists.",
+      "date": "",
+      "url": "https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8",
+      "sign": true
+    },
+    {
+      "kind": "apps",
+      "icon": "page",
+      "text": "Its site links an iPhone app (App Store id 1151267309) that the App Store no longer lists.",
+      "date": "",
+      "url": "https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8",
+      "sign": true
+    },
+    {
+      "kind": "apps",
+      "icon": "clock",
+      "text": "Its Android app RiteForge Social Media Schedul was last updated 2018-10-06, 8 years ago.",
+      "date": "2018-10-06",
+      "url": "https://play.google.com/store/apps/details?id=com.ritekit.riteforge",
+      "sign": true
+    },
+    {
+      "kind": "apps",
+      "icon": "page",
+      "text": "Its site links an Android app (com.ritekit.riteboost) that Google Play no longer lists.",
+      "date": "",
+      "url": "https://play.google.com/store/apps/details?id=com.ritekit.riteboost",
+      "sign": true
+    },
+    {
+      "kind": "apps",
+      "icon": "clock",
+      "text": "Its Android app RiteTag Hashtag Toolkit was last updated 2019-09-06, 7 years ago.",
+      "date": "2019-09-06",
+      "url": "https://play.google.com/store/apps/details?id=com.ritekit.ritetag",
+      "sign": true
+    },
+    {
+      "kind": "extension",
+      "icon": "plug",
+      "text": "Its Chrome extension RiteForge was last updated 2025-03-08, 21 months ago (7 ratings).",
+      "date": "2025-03-08",
+      "url": "https://chromewebstore.google.com/detail/ifhenecelemoiingiaipaicpnmkhiohn",
+      "sign": true
+    },
+    {
+      "kind": "extension",
+      "icon": "plug",
+      "text": "Its Chrome extension RiteBoost was last updated 2025-03-13, 21 months ago (80 ratings).",
+      "date": "2025-03-13",
+      "url": "https://chromewebstore.google.com/detail/flookmlccbimcdpnbblpdjhpmjlblfgg",
+      "sign": true
     }
   ],
   "not_readable": [],
@@ -241,6 +297,7 @@
       "action": "Keep, or switch when the contract allows."
     }
   ],
+  "community": null,
   "register": [
     {
       "item": "ritekit.com",

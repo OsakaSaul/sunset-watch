@@ -370,3 +370,26 @@ test('doomsday (row 6194): the site audit is its own part; a stored one shows ne
   assert.match(html, /href="https:\/\/scriptsold\.com\/exit-plan#company-sample"[^>]*>See a sample pack<\/a>/);
   assert.match(html, /Threat level: Watch/, 'the meter counts business signs only');
 });
+
+test('doomsday (row 6195): its Discord shows with the GroupFinds claim advice when unclaimed, and none when claimed', async () => {
+  const t = await makeTestCtx();
+  await stored(t, 'stripe.com', 1, { name: 'Stripe' });
+  const base = { version: AUDIT_VERSION, domain: 'stripe.com', checked_at: new Date(t.ctx.now()).toISOString(), read: true, unread: [], libraries: [], tools: [],
+    neglect: [{ kind: 'apps', icon: 'clock', text: 'Its iPhone app Stripe Express was last updated 2024-11-21, 2 years ago.', date: '2024-11-21', url: 'https://apps.apple.com/us/app/stripe-express/id1560214813', sign: true }] };
+  const put = (a) => t.db.prepare('INSERT OR REPLACE INTO doomsday_audit (domain, checked_at, result_json) VALUES (?, ?, ?)').bind('stripe.com', a.checked_at, JSON.stringify(a)).run();
+  const community = { invite: 'https://discord.gg/stripe', read: true, name: 'Stripe Developers', guild_id: '839993398554656828', members: 12000, online: 900, listed: true, claimed: false, page: 'https://www.groupfinds.com/discord/stripe', claim_url: 'https://www.groupfinds.com/claim/dd076f8f-b658-4db4-acd0-e186e1193211?intent=claim' };
+  await put({ ...base, community });
+  let html = await (await get(t, '/doomsday/stripe.com')).text();
+  assert.match(html, /Its iPhone app Stripe Express was last updated 2024-11-21/);
+  assert.match(html, /<h2 id="community">Community: Stripe Developers on Discord<\/h2>/);
+  assert.match(html, /12,000 members, 900 online now\. It is listed on GroupFinds, but nobody has claimed it yet\./);
+  assert.match(html, /<p>Add the GroupFinds bot for the analytics Discord does not give you/);
+  assert.match(html, /<a class="btn" href="https:\/\/www\.groupfinds\.com\/claim\/dd076f8f-b658-4db4-acd0-e186e1193211\?intent=claim"[^>]*title="[^"]+">Claim it on GroupFinds, free<\/a>/);
+  await put({ ...base, community: { ...community, claimed: true, claim_url: null } });
+  html = await (await get(t, '/doomsday/stripe.com')).text();
+  assert.match(html, /its owner has claimed it/);
+  assert.doesNotMatch(html, /Claim it on GroupFinds/);
+  await put(base);
+  html = await (await get(t, '/doomsday/stripe.com')).text();
+  assert.doesNotMatch(html, /id="community"/, 'no Discord link, no section');
+});

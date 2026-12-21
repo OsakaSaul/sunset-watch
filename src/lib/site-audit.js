@@ -7,7 +7,8 @@
 import { scanSite, fetchText, robotsAllows } from '../api/site-scan.js';
 import { VENDOR_PACKAGES, cleanVendorDomain } from './vendor-risk.js';
 
-export const AUDIT_VERSION = '0.1.2';   // 0.1.2: never Cloudflare from headers (a Worker's own fetch carries CF-Ray and Server: cloudflare)
+export const AUDIT_VERSION = '0.2.0';   // row 6195: API version, mobile apps, job posts, browser extensions, Discord community
+// 0.1.2   // 0.1.2: never Cloudflare from headers (a Worker's own fetch carries CF-Ray and Server: cloudflare)
 export const AUDIT_DAYS = 7;           // a stored audit is used for a week
 const DAY = 86400000;
 const UA = 'scriptsold-doomsday/0.1 (+https://scriptsold.com/doomsday)';
@@ -213,12 +214,16 @@ export const ALTERNATIVES = {
   newsletter: [P('Kit', 'https://kit.com/pricing'), P('beehiiv', 'https://www.beehiiv.com/pricing'), P('MailerLite', 'https://www.mailerlite.com/pricing')],
   errors: [P('Sentry', 'https://sentry.io/pricing/'), P('Bugsnag', 'https://www.bugsnag.com/pricing/'), P('Rollbar', 'https://rollbar.com/pricing/')],
   changelog: [P('FoxPlug', 'https://foxplug.com/', 'Writes your changelog and release notes from the work you ship, so the page never goes stale.'), P('Beamer', 'https://www.getbeamer.com/pricing'), P('Headway', 'https://headwayapp.co/')],
+  // Row 6195 (Saul): GetFoxChat's dashboard includes "Pointers, Announcements & Changelog". When the chat switch already
+  // recommends GetFoxChat, its changelog is the answer here too, and FoxPlug is not recommended beside it.
+  changelogWithChat: [P('GetFoxChat', 'https://getfoxchat.com/pricing', 'The GetFoxChat switch recommended for the chat widget above includes announcements and a changelog in the same dashboard, so this tool can go too.'), P('Beamer', 'https://www.getbeamer.com/pricing'), P('Headway', 'https://headwayapp.co/')],
   cms: [P('Webflow', 'https://webflow.com/pricing'), P('Ghost', 'https://ghost.org/pricing/'), P('Framer', 'https://www.framer.com/pricing')],
   enrichment: [P('FoxAPIs', 'https://foxapis.com/pricing', 'Company records by API, priced per answer, with a free trial key.'), P('People Data Labs', 'https://www.peopledatalabs.com/pricing')],
   hosting: [P('Cloudflare', 'https://www.cloudflare.com/plans/'), P('Vercel', 'https://vercel.com/pricing'), P('Netlify', 'https://www.netlify.com/pricing/')],
 };
-export function alternativesFor(tool) {
+export function alternativesFor(tool, { chat = false } = {}) {
   const same = (a) => a.name.toLowerCase().split(/\s/)[0] === tool.name.toLowerCase().split(/\s/)[0];
+  if (tool.cat === 'changelog' && chat) return ALTERNATIVES.changelogWithChat.filter((a) => !same(a)).slice(0, 3);
   if (tool.cat === 'chat') {
     const fox = { name: 'GetFoxChat', url: tool.fox ? `https://getfoxchat.com/compare/${tool.fox}` : 'https://getfoxchat.com/pricing', why: FOX_CHAT_WHY, recommended: true };
     return [fox, ...ALTERNATIVES.chat.filter((a) => !same(a))].slice(0, 3);
@@ -325,7 +330,7 @@ async function certOf(ctx, domain) {
 }
 // A page's own "last updated" date: its markup (dateModified, article:modified_time, "Last updated <date>"), else the
 // newest date written in it, else the Last-Modified header.
-async function pageDate(ctx, url, nowMs, { newestWritten = true } = {}) {
+async function pageDate(ctx, url, nowMs, { newestWritten = true, keepHtml = false } = {}) {
   const r = await fetchText(ctx, url, 1_500_000);
   if (r.error || r.status !== 200) return { read: false, url };
   const h = r.text;
@@ -335,7 +340,231 @@ async function pageDate(ctx, url, nowMs, { newestWritten = true } = {}) {
   const lm = r.headers?.get?.('last-modified');
   const header = lm && !Number.isNaN(Date.parse(lm)) ? iso(Date.parse(lm)) : null;
   const date = marked || written || null;
-  return { read: true, url: r.finalUrl || url, date, how: marked ? 'marked' : written ? 'newest date on the page' : null, header };
+  return { read: true, url: r.finalUrl || url, date, how: marked ? 'marked' : written ? 'newest date on the page' : null, header, ...(keepHtml ? { html: h.slice(0, 600000) } : {}) };
+}
+
+// ── Row 6195: API version, mobile apps, job posts, browser extensions, Discord ──────────────────────────────────────
+/** "Still on v1, no newer version": API addresses written in its home page and docs. -> finding or null. Only a sign
+ * when its docs or changelog are also over two years old (plenty of healthy APIs are v1). */
+export function apiVersionOf(domain, pages, lastDate, docsUrl, nowMs) {
+  const esc = domain.replace(/\./g, '\\.');
+  const re = new RegExp(`(?:https?://)?(?:api|developers?|docs)\\.${esc}/(?:[a-z-]+/)?v(\\d{1,2})\\b|https?://(?:www\\.)?${esc}/api/v(\\d{1,2})\\b`, 'gi');
+  const seen = [];
+  for (const p of pages) for (const m of String(p.html || '').matchAll(re)) seen.push({ v: Number(m[1] || m[2]), at: m[0], page: p.url });
+  if (!seen.length) return null;
+  const max = Math.max(...seen.map((x) => x.v));
+  if (max !== 1) return null;
+  const old = lastDate ? daysSince(lastDate, nowMs) > 730 : false;
+  const ex = seen[0].at.replace(/^(?!https?:)/, 'https://');
+  return { kind: 'api', icon: 'plug', text: `Its API is still on v1 (${ex}): its pages name no newer version${lastDate ? `, and its docs or changelog were last dated ${lastDate}` : ''}.`, date: lastDate || '', url: docsUrl || seen[0].page, sign: old };
+}
+const PLAY_UPDATED = /Updated on<\/div><div[^>]*>([^<]{6,20})</i;
+/** Its mobile apps: store links on its site, else an App Store search kept only when the seller's website is this domain. */
+async function appsOf(ctx, domain, links, name, nowMs) {
+  const items = [];
+  const iosLinks = new Map();
+  for (const l of links) {
+    const m = /(?:apps|itunes)\.apple\.com\/(?:([a-z]{2})\/)?[^"'\s]*?\/id(\d{5,12})/.exec(l.url);
+    if (m && !iosLinks.has(m[2])) iosLinks.set(m[2], { country: m[1] || 'us', url: l.url });
+  }
+  const ios = [...iosLinks.keys()].slice(0, 3);
+  const play = [...new Set(links.map((l) => /play\.google\.com\/store\/apps\/details\?id=([\w.]{3,150})/.exec(l.url)?.[1]).filter(Boolean))].slice(0, 3);
+  let unread = false;
+  const ownSeller = (u) => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return h === domain || h.endsWith(`.${domain}`); } catch { return false; } };
+  let apple = [];
+  if (ios.length) {
+    const r = await getJson(ctx, `https://itunes.apple.com/lookup?id=${ios.join(',')}`);
+    if (!r.data) unread = true;
+    else {
+      apple = r.data.results || [];
+      // A linked app the US store does not list is looked up in the store its link names; gone from both = removed.
+      for (const id of ios.filter((x) => !apple.some((a) => String(a.trackId) === x))) {
+        const { country, url } = iosLinks.get(id);
+        const r2 = country !== 'us' ? await getJson(ctx, `https://itunes.apple.com/lookup?id=${id}&country=${country}`) : { data: { results: [] } };
+        if (!r2.data) { unread = true; continue; }
+        if (r2.data.results?.length) { apple.push(...r2.data.results); continue; }
+        items.push({ kind: 'apps', icon: 'page', text: `Its site links an iPhone app (App Store id ${id}) that the App Store no longer lists.`, date: '', url, sign: true });
+      }
+    }
+  } else if (name && name !== domain) {
+    const r = await getJson(ctx, `https://itunes.apple.com/search?term=${encodeURIComponent(name)}&entity=software&limit=10`);
+    if (r.data) apple = (r.data.results || []).filter((a) => ownSeller(a.sellerUrl) && String(a.sellerName || a.artistName || '').toLowerCase().startsWith(String(name).toLowerCase())).slice(0, 2);
+  }
+  for (const a of apple) {
+    const d = String(a.currentVersionReleaseDate || '').slice(0, 10);
+    if (!okDate(d)) continue;
+    const days = daysSince(d, nowMs);
+    items.push({ kind: 'apps', icon: 'clock', text: `Its iPhone app ${a.trackName} was last updated ${d}${days > 365 ? `, ${ago(days)}` : ''} (version ${a.version}${a.userRatingCount ? `, ${a.userRatingCount} ratings` : ''}).`, date: d, url: a.trackViewUrl ? String(a.trackViewUrl).split('?')[0] : `https://apps.apple.com/app/id${a.trackId}`, sign: days > 365 });
+  }
+  for (const id of play) {
+    const url = `https://play.google.com/store/apps/details?id=${id}&hl=en_US`;
+    const r = await fetchText(ctx, url, 2_000_000);
+    if (r.status === 404) {
+      items.push({ kind: 'apps', icon: 'page', text: `Its site links an Android app (${id}) that Google Play no longer lists.`, date: '', url: url.replace('&hl=en_US', ''), sign: true });
+      continue;
+    }
+    const m = r.status === 200 ? PLAY_UPDATED.exec(r.text) : null;
+    const d = m ? datesInHtml(m[1], nowMs)[0] : null;
+    if (!d) { unread = true; continue; }
+    const days = daysSince(d, nowMs);
+    const title = (/<meta property="og:title" content="([^"]+?)(?: - Apps on Google Play)?"/i.exec(r.text)?.[1] || /<title[^>]*>([^<]+?)(?: - Apps on Google Play)?<\/title>/i.exec(r.text)?.[1] || id).replace(/&amp;/g, '&');
+    items.push({ kind: 'apps', icon: 'clock', text: `Its Android app ${title} was last updated ${d}${days > 365 ? `, ${ago(days)}` : ''}.`, date: d, url: url.replace('&hl=en_US', ''), sign: days > 365 });
+  }
+  return { items, unread };
+}
+// Job boards we can count: [ats, company slug].
+export function atsOf(links) {
+  for (const l of links) {
+    const u = String(l.url || l);
+    let m = /(?:boards|job-boards)\.greenhouse\.io\/(?:embed\/job_board\?for=)?([A-Za-z0-9_-]{2,60})/i.exec(u); if (m && m[1] !== 'embed') return { ats: 'Greenhouse', co: m[1] };
+    m = /jobs\.lever\.co\/([A-Za-z0-9_-]{2,60})/i.exec(u); if (m) return { ats: 'Lever', co: m[1] };
+    m = /jobs\.ashbyhq\.com\/([A-Za-z0-9._-]{2,60})/i.exec(u); if (m) return { ats: 'Ashby', co: m[1] };
+    m = /apply\.workable\.com\/([A-Za-z0-9_-]{2,60})/i.exec(u); if (m && m[1] !== 'api') return { ats: 'Workable', co: m[1] };
+  }
+  return null;
+}
+export const atsEmbeds = (html) => [...String(html || '').matchAll(/https?:\/\/(?:boards|job-boards)\.greenhouse\.io\/[^"'\s<>]+|https?:\/\/jobs\.lever\.co\/[^"'\s<>]+|https?:\/\/jobs\.ashbyhq\.com\/[^"'\s<>]+|https?:\/\/apply\.workable\.com\/[^"'\s<>]+/gi)].map((m) => ({ url: m[0], text: '' }));
+const BOARD = {
+  // job-boards.greenhouse.io shows 50 a page and writes the full count as "total"; the old boards.greenhouse.io listed all
+  Greenhouse: { now: (co) => `https://boards-api.greenhouse.io/v1/boards/${co}/jobs`, count: (j) => (Array.isArray(j?.jobs) ? j.jobs.length : null), page: (co) => `https://job-boards.greenhouse.io/${co}`, pages: (co) => [`https://job-boards.greenhouse.io/${co}`, `https://boards.greenhouse.io/${co}`], past: (h) => Number(/"total":(\d{1,5})[,}]/.exec(h)?.[1]) || new Set([...h.matchAll(/\/jobs\/(\d{5,12})/g)].map((m) => m[1])).size },
+  Lever: { now: (co) => `https://api.lever.co/v0/postings/${co}?mode=json`, count: (j) => (Array.isArray(j) ? j.length : null), page: (co) => `https://jobs.lever.co/${co}`, past: (h, co) => new Set([...h.matchAll(new RegExp(`jobs\\.lever\\.co/${co}/([0-9a-f-]{36})`, 'gi'))].map((m) => m[1])).size },
+  Ashby: { now: (co) => `https://api.ashbyhq.com/posting-api/job-board/${co}`, count: (j) => (Array.isArray(j?.jobs) ? j.jobs.length : null), page: (co) => `https://jobs.ashbyhq.com/${co}`, past: null },
+  Workable: { now: (co) => `https://apply.workable.com/api/v1/widget/accounts/${co}`, count: (j) => (Array.isArray(j?.jobs) ? j.jobs.length : null), page: (co) => `https://apply.workable.com/${co}/`, past: null },
+};
+// The archived copy of a page closest to a day, when one exists within 45 days of it: { date, url, html } or null.
+async function archivedNear(ctx, url, dayIso) {
+  const ts = dayIso.replace(/-/g, '');
+  const a = await getJson(ctx, `https://archive.org/wayback/available?url=${encodeURIComponent(url)}&timestamp=${ts}`, { timeout: 10000 });
+  if (!a.data) return { unread: true };
+  const c = a.data?.archived_snapshots?.closest;
+  if (!c || !c.available || String(c.status) !== '200' || !/^\d{14}$/.test(c.timestamp || '')) return null;
+  const d = `${c.timestamp.slice(0, 4)}-${c.timestamp.slice(4, 6)}-${c.timestamp.slice(6, 8)}`;
+  if (Math.abs(Date.parse(d) - Date.parse(dayIso)) > 45 * DAY) return null;
+  const raw = await fetchText(ctx, `https://web.archive.org/web/${c.timestamp}id_/${url}`, 3_000_000);
+  return raw.status === 200 ? { date: d, url: `https://web.archive.org/web/${c.timestamp}/${url}`, html: raw.text } : { unread: true };
+}
+/** Open roles on its job board now, and in archived copies of the board 6 and 12 months ago. */
+export async function jobsOf(ctx, links, nowMs) {
+  const b = atsOf(links);
+  if (!b) return { board: null };
+  const k = BOARD[b.ats];
+  const r = await getJson(ctx, k.now(b.co));
+  const now = k.count(r.data);
+  if (now == null) return { board: b, unread: true };
+  // One archive read at a time (the archive answers bursts with 429); for each age the first board address with a copy.
+  const past = [];
+  let archiveUnread = false;
+  if (k.past) {
+    for (const ago_ of [182, 365]) {
+      let got = null;
+      for (const pageUrl of (k.pages ? k.pages(b.co) : [k.page(b.co)])) {
+        const p = await archivedNear(ctx, pageUrl, iso(nowMs - ago_ * DAY)).catch(() => ({ unread: true }));
+        if (p?.unread) { archiveUnread = true; continue; }
+        if (p) { got = p; break; }
+      }
+      past.push(got);
+    }
+  } else past.push(null, null);
+  const counts = past.map((p) => (p ? { date: p.date, url: p.url, n: k.past(p.html, b.co) } : null)).map((p) => (p && p.n > 0 ? p : null));
+  const [six, year] = counts;
+  const base = year || six;
+  const sign = Boolean(base && base.n >= 4 && now < base.n / 2);
+  const parts = [`${now} open role${now === 1 ? '' : 's'} on its ${b.ats} job board now`];
+  if (six) parts.push(`${six.n} on ${six.date}`);
+  if (year) parts.push(`${year.n} on ${year.date}`);
+  const text = `${parts.join(', ')}${!six && !year ? (!k.past ? ' (this board is drawn by script, so archived copies cannot be counted)' : archiveUnread ? ' (the web archive did not answer this time, so there is no count from 6 or 12 months ago)' : ' (no archived copy of the board 6 or 12 months ago to compare)') : ''}.`;
+  return { board: b, finding: { kind: 'jobs', icon: 'people', text: sign ? `Job posts are disappearing: ${text}` : text, date: (year || six)?.date || '', url: k.page(b.co), url2: (year || six)?.url || '', sign } };
+}
+/** Its browser extensions linked from its site: last update and rating count. */
+async function extensionsOf(ctx, links, nowMs) {
+  const items = [];
+  let unread = false;
+  const chrome = [...new Set(links.map((l) => /(?:chromewebstore\.google\.com\/detail\/(?:[^/]+\/)?|chrome\.google\.com\/webstore\/detail\/(?:[^/]+\/)?)([a-p]{32})/.exec(l.url)?.[1]).filter(Boolean))].slice(0, 2);
+  const firefox = [...new Set(links.map((l) => /addons\.mozilla\.org\/(?:[a-z-]+\/)?firefox\/addon\/([^/?#]+)/.exec(l.url)?.[1]).filter(Boolean))].slice(0, 2);
+  for (const id of chrome) {
+    const url = `https://chromewebstore.google.com/detail/${id}?hl=en`;
+    const r = await fetchText(ctx, url, 2_000_000);
+    const h = r.status === 200 ? r.text : '';
+    const upd = /Updated<\/div><div[^>]*>([^<]{6,30})</i.exec(h)?.[1] || /"Updated"[^>]*>[^<]*<[^>]*>([A-Z][a-z]+ \d{1,2}, 20\d{2})/.exec(h)?.[1];
+    const d = upd ? datesInHtml(upd, nowMs)[0] : null;
+    const ratings = /([\d,.]+[KM]?) ratings?/i.exec(h)?.[1] || null;
+    const title = /<title>([^<]+?)(?: - Chrome Web Store)?<\/title>/i.exec(h)?.[1] || id;
+    if (!d) { unread = true; continue; }
+    const days = daysSince(d, nowMs);
+    items.push({ kind: 'extension', icon: 'plug', text: `Its Chrome extension ${title} was last updated ${d}${days > 365 ? `, ${ago(days)}` : ''}${ratings ? ` (${ratings} ratings)` : ''}.`, date: d, url: url.replace('?hl=en', ''), sign: days > 365 });
+  }
+  for (const slug of firefox) {
+    const r = await getJson(ctx, `https://addons.mozilla.org/api/v5/addons/addon/${encodeURIComponent(slug)}/`);
+    const d = String(r.data?.last_updated || '').slice(0, 10);
+    if (!okDate(d)) { unread = true; continue; }
+    const days = daysSince(d, nowMs);
+    const n = r.data?.ratings?.count;
+    const title = typeof r.data?.name === 'object' ? (r.data.name['en-US'] || Object.values(r.data.name)[0]) : r.data?.name || slug;
+    items.push({ kind: 'extension', icon: 'plug', text: `Its Firefox add-on ${title} was last updated ${d}${days > 365 ? `, ${ago(days)}` : ''}${n != null ? ` (${n} ratings)` : ''}.`, date: d, url: `https://addons.mozilla.org/firefox/addon/${slug}/`, sign: days > 365 });
+  }
+  return { items, unread };
+}
+// Discord: the invite on its site, the server it opens, and whether GroupFinds lists it and its owner claimed it.
+const GF = 'https://www.groupfinds.com';
+const GF_DATA = 'https://kbjrfnqytvjegkumtuvo.supabase.co/functions/v1/gf-directory-data';
+export const GF_ADVICE = 'Add the GroupFinds bot for the analytics Discord does not give you: growth, activity and retention over time, with reports you can download for stakeholders. It also handles moderation and levelling. Claiming the server on GroupFinds is free and adds a server page, a permanent invite, and member and online history.';
+/** What to tell the owner about its Discord: { state, advice, url, button, tip } (advice empty when it is already claimed). */
+export function communityAdvice(c) {
+  if (!c || !c.read) return { state: '', advice: '' };
+  if (c.listed && c.claimed) return { state: `It is listed on GroupFinds and its owner has claimed it (${c.page}).`, advice: '' };
+  if (c.listed) return { state: 'It is listed on GroupFinds, but nobody has claimed it yet.', advice: GF_ADVICE, url: c.claim_url, button: 'Claim it on GroupFinds, free', tip: `Prove with your Discord account that you run ${c.name}. Free.` };
+  if (c.gf_unread) return { state: 'GroupFinds did not answer this time, so we could not see whether it is listed there.', advice: '' };
+  return { state: 'It is not listed on GroupFinds.', advice: GF_ADVICE, url: `${GF}/add-community`, button: 'List and claim it on GroupFinds, free', tip: `Add ${c.name} to GroupFinds and claim it. Free.` };
+}
+export const inviteOf = (links) => links.map((l) => /(?:discord\.gg|discord(?:app)?\.com\/invite)\/([A-Za-z0-9-]{2,40})/.exec(l.url)?.[1]).find(Boolean) || null;
+async function discordInvite(ctx, code) {
+  const r = await getJson(ctx, `https://discord.com/api/v10/invites/${encodeURIComponent(code)}?with_counts=true`);
+  const g = r.data?.guild;
+  return g && /^\d{15,21}$/.test(g.id) ? { id: g.id, name: String(g.name || ''), members: r.data.approximate_member_count ?? null, online: r.data.approximate_presence_count ?? null } : null;
+}
+// A "discord.<its domain>" or "<its domain>/discord" link that redirects to an invite counts too (supabase.com uses one).
+async function inviteVia(ctx, links) {
+  const via = links.find((l) => { try { const u = new URL(l.url); return /^discord\./i.test(u.hostname) || /^\/(discord|community\/discord)\/?$/i.test(u.pathname); } catch { return false; } });
+  if (!via) return null;
+  let url = via.url;
+  for (let i = 0; i < 4; i++) {
+    let r;
+    try { r = await ctx.fetch(url, { redirect: 'manual', headers: { 'user-agent': UA }, signal: AbortSignal.timeout(T) }); } catch { return null; }
+    const loc = r.headers.get('location');
+    if (!loc) return null;
+    url = new URL(loc, url).toString();
+    const code = inviteOf([{ url }]);
+    if (code) return code;
+  }
+  return null;
+}
+export async function discordOf(ctx, links) {
+  const code = inviteOf(links) || (await inviteVia(ctx, links));
+  if (!code) return null;
+  const invite = `https://discord.gg/${code}`;
+  const g = await discordInvite(ctx, code);
+  if (!g) return { invite, read: false, why: 'Discord did not open that invite (it may have expired).' };
+  const out = { invite, read: true, name: g.name, guild_id: g.id, members: g.members, online: g.online, listed: false, claimed: false, page: null, claim_url: null };
+  // GroupFinds' own directory data (the public function its pages are drawn from: groupfinds.com answers scripts with a
+  // bot check). A result counts only when it is the same Discord server: its icon or its join link names this guild id.
+  const data = (q) => getJson(ctx, `${GF_DATA}?${q}`, { timeout: 12000 });
+  const s = await data(`q=${encodeURIComponent(g.name.slice(0, 100))}`);
+  if (!s.data || !Array.isArray(s.data.rows)) { out.gf_unread = true; return out; }
+  const norm = (x) => String(x || '').trim().toLowerCase();
+  const rows = s.data.rows.filter((r) => norm(r.name) === norm(g.name) && /^\/discord\/[A-Za-z0-9._~-]{1,160}$/.test(r.url || '')).slice(0, 3);
+  for (const r of rows) {
+    const p = await data(`path=${encodeURIComponent(r.url)}`);
+    const v = p.data?.server;
+    if (!v || !v.id) continue;
+    let same = new RegExp(`/icons/${g.id}/`).test(String(v.logo_url || ''));
+    if (!same) {
+      const c = inviteOf([{ url: String(v.join_link || '') }]);
+      same = Boolean(c && (c === code || (await discordInvite(ctx, c))?.id === g.id));
+    }
+    if (!same) continue;
+    return { ...out, listed: true, claimed: v.claimed === true, page: `${GF}${r.url}`, claim_url: v.claimed === true ? null : `${GF}/claim/${v.id}?intent=claim` };
+  }
+  return out;
 }
 
 // ── the audit ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -354,7 +583,7 @@ function libFinding(f) {
 }
 
 /** Run the whole audit for one domain. -> result (stored as JSON and shown). Never throws for a read that fails. */
-export async function auditSite(ctx, domain) {
+export async function auditSite(ctx, domain, opts = {}) {
   const nowMs = ctx.now();
   const today = iso(nowMs);
   const year = Number(today.slice(0, 4));
@@ -376,6 +605,7 @@ export async function auditSite(ctx, domain) {
   const ghOrg = ghLink ? ghLink.url.split('/')[3] : null;
   const blogLink = links.find((l) => { try { const u = new URL(l.url); return cleanVendorDomain(u.hostname)?.endsWith(domain) && (/^blog\./i.test(u.hostname) && u.pathname.split('/').filter(Boolean).length <= 1 || /^\/(blog|news|changelog|release-?notes|updates|whats-?new)\/?$/i.test(u.pathname) || (/^(blog|news|changelog|release notes|what's new|updates)$/i.test(l.text) && u.pathname.split('/').filter(Boolean).length <= 1)); } catch { return false; } });
   const docsLink = links.find((l) => { try { const u = new URL(l.url); return cleanVendorDomain(u.hostname)?.endsWith(domain) && (/^(docs|developers?)\./i.test(u.hostname) || /\/(docs|documentation|developers?|api)\/?$/i.test(u.pathname) || /^(docs|documentation|api docs|developers)$/i.test(l.text)); } catch { return false; } });
+  const careersLink = links.find((l) => { try { const u = new URL(l.url); return cleanVendorDomain(u.hostname)?.endsWith(domain) && (/^\/(careers|jobs|join-us|work-with-us)\/?$/i.test(u.pathname) || /^careers\./i.test(u.hostname)); } catch { return false; } });
   const robots = origin === new URL(home).origin ? robots0 : await fetchText(ctx, `${origin}/robots.txt`, 200000);
 
   const [scan, mx, txt, sm, arch, gh, cert, blog, docs] = await Promise.all([
@@ -387,8 +617,9 @@ export async function auditSite(ctx, domain) {
     ghOrg ? githubOf(ctx, ghOrg).catch(() => ({ read: false })) : Promise.resolve(null),
     certOf(ctx, domain).catch(() => ({ read: false })),
     blogLink ? pageDate(ctx, blogLink.url, nowMs).catch(() => ({ read: false })) : Promise.resolve(null),
-    docsLink ? pageDate(ctx, docsLink.url, nowMs, { newestWritten: false }).catch(() => ({ read: false })) : Promise.resolve(null),
+    docsLink ? pageDate(ctx, docsLink.url, nowMs, { newestWritten: false, keepHtml: true }).catch(() => ({ read: false })) : Promise.resolve(null),
   ]);
+  const careers = careersLink && !atsOf([...links]) ? await fetchText(ctx, careersLink.url, 1_500_000).then((r) => (r.status === 200 ? { links: linksOf(r.text, r.finalUrl || careersLink.url).concat(atsEmbeds(r.text)) } : null)).catch(() => null) : null;
   const pkgs = await packagesOf(ctx, domain, ghOrg).catch(() => []);
 
   // 1. front-end libraries
@@ -438,11 +669,29 @@ export async function auditSite(ctx, domain) {
   // Read from a Worker, every answer carries CF-Ray and Server: cloudflare from our own fetch, so Cloudflare is never
   // named from headers (row 6194: stripe.com and ritekit.com showed it falsely).
   const hosting = (scan && !scan.refused ? scan.cdn || [] : []).filter((c) => c.name !== 'Cloudflare').map((c) => ({ id: `cdn-${c.name}`, name: c.name, cat: 'hosting', dom: '', evidence: c.evidence }));
+  const chat = seen.some((t) => t.cat === 'chat');
   const tools = [...seen, ...mail, ...hosting].map((t) => ({
     id: t.id, name: t.name, cat: t.cat, category: CATS[t.cat]?.label || t.cat, effort: CATS[t.cat]?.effort || 'M', dom: t.dom || '', evidence: t.evidence || '',
-    flags: t.flag ? [t.flag] : [], alternatives: alternativesFor(t),
+    flags: t.flag ? [t.flag] : [], alternatives: alternativesFor(t, { chat }),
   }));
-  return { version: AUDIT_VERSION, domain, url: finalUrl, checked_at: new Date(nowMs).toISOString(), read: true, neglect, libraries, tools, unread };
+
+  // Row 6195: more neglect signs, and the Discord community.
+  const allLinks = [...links, ...(careers?.links || [])];
+  const [api, apps, jobs, exts, community] = await Promise.all([
+    Promise.resolve(apiVersionOf(domain, [{ url: finalUrl, html }, ...(docs?.html ? [{ url: docs.url, html: docs.html }] : [])], docs?.date || blog?.date || null, docs?.url || docsLink?.url || null, nowMs)),
+    appsOf(ctx, domain, links, opts.name, nowMs).catch(() => ({ items: [], unread: true })),
+    jobsOf(ctx, allLinks, nowMs).catch(() => ({ unread: true })),
+    extensionsOf(ctx, links, nowMs).catch(() => ({ items: [], unread: true })),
+    discordOf(ctx, links).catch(() => null),
+  ]);
+  if (api) neglect.push(api);
+  for (const a of apps.items) neglect.push(a);
+  if (apps.unread) unread.push('its mobile app pages');
+  if (jobs.finding) neglect.push(jobs.finding);
+  if (jobs.unread && jobs.board) unread.push('its job board (no answer this time)');
+  for (const e of exts.items) neglect.push(e);
+  if (exts.unread) unread.push('its browser extension pages');
+  return { version: AUDIT_VERSION, domain, url: finalUrl, checked_at: new Date(nowMs).toISOString(), read: true, neglect, libraries, tools, community, unread };
 }
 
 // Companies with hundreds of APIs: one of them ending says nothing about the tool found on the page.
@@ -475,8 +724,8 @@ export async function storedAudit(ctx, domain) {
   } catch { return null; }
 }
 export const auditFresh = (a, nowMs) => Boolean(a && a.version === AUDIT_VERSION && Date.parse(a.checked_at) > nowMs - AUDIT_DAYS * DAY);
-export async function runAudit(ctx, domain) {
-  const a = await auditSite(ctx, domain);
+export async function runAudit(ctx, domain, name = null) {
+  const a = await auditSite(ctx, domain, { name });
   a.tools = await flagTools(ctx, a.tools, ctx.registry);
   await ctx.db.prepare('INSERT INTO doomsday_audit (domain, checked_at, result_json) VALUES (?, ?, ?) ON CONFLICT(domain) DO UPDATE SET checked_at = excluded.checked_at, result_json = excluded.result_json')
     .bind(domain, a.checked_at, JSON.stringify(a)).run();

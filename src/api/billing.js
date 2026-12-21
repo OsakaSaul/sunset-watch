@@ -211,7 +211,7 @@ export async function packPage(ctx, request, token, { download = false, doomOf }
   const d = await doomOf(ctx, row.domain);
   // Row 6194: the site audit goes in the pack; read it now when this week's is missing (a paid download, once a week).
   let audit = d.audit && auditFresh(d.audit, ctx.now()) ? d.audit : null;
-  if (!audit) audit = await runAudit(ctx, row.domain).catch(() => d.audit || null);
+  if (!audit) audit = await runAudit(ctx, row.domain, d.name || null).catch(() => d.audit || null);
   const p = { kind: 'vendor', name: d.name || row.domain, target: row.domain };
   const pack = await buildExitPack(p, { checked_at: nowIso(ctx), items: companyItems(d) }, { apiOptions: Object.fromEntries((d.graveyard || []).map((a) => [a.id, a.options || []])), audit: audit || { domain: row.domain, checked_at: nowIso(ctx), neglect: [], tools: [], unread: ['its website (no answer)'] }, risks: topRisks({ doom: d.doom, graveyard: d.graveyard, audit }) });
   return new Response(pack.zip, { headers: { ...head, 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${row.domain.replace(/[^a-z0-9.-]/g, '-')}-exit-pack.zip"`, 'x-pack-hash': pack.pack_hash } });

@@ -102,3 +102,98 @@ test('exit pack (company): neglect signs and the tool stack with a switch plan, 
   assert.ok(!code.files.some((f) => f.name === 'tool-stack.csv'));
   assert.doesNotMatch(Buffer.from(code.files.find((f) => f.name === 'exit-plan.pdf').data).toString('latin1'), /Summary: the top risks/);
 });
+
+// Row 6195: API version, mobile apps, job boards, extensions, Discord community, and the GetFoxChat changelog rule.
+import { apiVersionOf, atsOf, atsEmbeds, inviteOf, communityAdvice, discordOf, GF_ADVICE } from '../src/lib/site-audit.js';
+
+test('row 6195: an API still on v1 is noted, and is a sign only when its docs are over two years old', () => {
+  const pages = [{ url: 'https://acme.com/', html: '<a href="https://api.acme.com/v1/users">API</a> curl https://api.acme.com/v1/orders' }];
+  const old = apiVersionOf('acme.com', pages, '2023-05-01', 'https://docs.acme.com', NOW);
+  assert.equal(old.sign, true);
+  assert.match(old.text, /still on v1 \(https:\/\/api\.acme\.com\/v1\).*last dated 2023-05-01/);
+  assert.equal(apiVersionOf('acme.com', pages, '2026-11-01', null, NOW).sign, false);
+  assert.equal(apiVersionOf('acme.com', [{ url: 'x', html: 'https://api.acme.com/v1/a https://api.acme.com/v2/b' }], null, null, NOW), null, 'a newer version exists');
+  assert.equal(apiVersionOf('acme.com', [{ url: 'x', html: 'https://api.other.com/v1/a' }], null, null, NOW), null, 'another company\'s API');
+});
+
+test('row 6195: job boards are found from links and embeds', () => {
+  assert.deepEqual(atsOf([{ url: 'https://boards.greenhouse.io/acme' }]), { ats: 'Greenhouse', co: 'acme' });
+  assert.deepEqual(atsOf([{ url: 'https://jobs.lever.co/acme/abc' }]), { ats: 'Lever', co: 'acme' });
+  assert.deepEqual(atsOf([{ url: 'https://jobs.ashbyhq.com/acme' }]), { ats: 'Ashby', co: 'acme' });
+  assert.deepEqual(atsOf([{ url: 'https://apply.workable.com/acme/' }]), { ats: 'Workable', co: 'acme' });
+  assert.equal(atsOf([{ url: 'https://acme.com/careers' }]), null);
+  assert.deepEqual(atsOf(atsEmbeds('<script src="https://boards.greenhouse.io/embed/job_board/js?for=acme"></script> <iframe src="https://job-boards.greenhouse.io/acme"></iframe>')), { ats: 'Greenhouse', co: 'acme' });
+});
+
+test('row 6195: Discord invites are read from discord.gg and discord.com/invite links', () => {
+  assert.equal(inviteOf([{ url: 'https://acme.com/blog' }, { url: 'https://discord.gg/acme-dev' }]), 'acme-dev');
+  assert.equal(inviteOf([{ url: 'https://discord.com/invite/AbC123' }]), 'AbC123');
+  assert.equal(inviteOf([{ url: 'https://discord.com/channels/1/2' }]), null);
+});
+
+const GID = '839993398554656828';
+function gfCtx({ listedName = 'Acme', guild = GID, claimed = false, icon = true } = {}) {
+  return {
+    fetch: async (url) => {
+      const u = String(url);
+      const j = (x) => new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } });
+      if (u.startsWith('https://discord.com/api/v10/invites/acme')) return j({ guild: { id: GID, name: 'Acme' }, approximate_member_count: 5000, approximate_presence_count: 400 });
+      if (u.startsWith('https://discord.com/api/v10/invites/other')) return j({ guild: { id: '111111111111111111', name: 'Acme' } });
+      if (u.includes('gf-directory-data?q=')) return j({ rows: [{ url: '/discord/acme', name: listedName }] });
+      if (u.includes('gf-directory-data?path=')) return j({ server: { id: 'dd076f8f-b658-4db4-acd0-e186e1193211', claimed, logo_url: icon ? `https://cdn.discordapp.com/icons/${guild}/x.png` : null, join_link: icon ? null : `https://discord.gg/${guild === GID ? 'acme' : 'other'}` } });
+      return new Response('', { status: 404 });
+    },
+  };
+}
+
+test('row 6195: a listed, unclaimed server gets the claim link and the analytics advice first', async () => {
+  const c = await discordOf(gfCtx(), [{ url: 'https://discord.gg/acme' }]);
+  assert.equal(c.listed, true);
+  assert.equal(c.claimed, false);
+  assert.equal(c.members, 5000);
+  assert.equal(c.claim_url, 'https://www.groupfinds.com/claim/dd076f8f-b658-4db4-acd0-e186e1193211?intent=claim');
+  const adv = communityAdvice(c);
+  assert.equal(adv.url, c.claim_url);
+  assert.match(adv.advice, /^Add the GroupFinds bot for the analytics Discord does not give you: growth, activity and retention/);
+  assert.match(GF_ADVICE, /moderation and levelling/);
+  assert.match(GF_ADVICE, /free and adds a server page, a permanent invite, and member and online history/);
+});
+
+test('row 6195: a claimed server gets no advice; a same-name server that is another guild is not a match', async () => {
+  const claimed = await discordOf(gfCtx({ claimed: true }), [{ url: 'https://discord.gg/acme' }]);
+  assert.equal(claimed.claimed, true);
+  assert.equal(communityAdvice(claimed).advice, '');
+  const other = await discordOf(gfCtx({ guild: '222222222222222222' }), [{ url: 'https://discord.gg/acme' }]);
+  assert.equal(other.listed, false, 'icon names another guild');
+  const viaJoin = await discordOf(gfCtx({ icon: false }), [{ url: 'https://discord.gg/acme' }]);
+  assert.equal(viaJoin.listed, true, 'join link opens the same guild');
+  const nameOnly = await discordOf(gfCtx({ listedName: 'Acme Fans' }), [{ url: 'https://discord.gg/acme' }]);
+  assert.equal(nameOnly.listed, false);
+  assert.equal(communityAdvice(nameOnly).url, 'https://www.groupfinds.com/add-community');
+  assert.equal(await discordOf(gfCtx(), [{ url: 'https://acme.com/' }]), null, 'no invite, no section');
+});
+
+test('row 6195 (Saul 17:06 JST): with GetFoxChat recommended for chat, the changelog goes to GetFoxChat, never FoxPlug beside it', () => {
+  const head = { id: 'headway', name: 'Headway', cat: 'changelog' };
+  const withChat = alternativesFor(head, { chat: true });
+  assert.equal(withChat[0].name, 'GetFoxChat');
+  assert.ok(!withChat.some((a) => a.name === 'FoxPlug'));
+  assert.equal(alternativesFor(head)[0].name, 'FoxPlug', 'no chat widget: FoxPlug stays');
+  const beamer = alternativesFor({ id: 'beamer', name: 'Beamer', cat: 'changelog' }, { chat: true });
+  assert.ok(!beamer.some((a) => a.name === 'Beamer'), 'never itself');
+});
+
+test('row 6195: the pack carries the community section and the new neglect kinds', async () => {
+  const audit = { domain: 'acme.com', checked_at: '2026-12-21T00:00:00Z', read: true, libraries: [], tools: [], unread: [],
+    neglect: [{ kind: 'apps', icon: 'clock', text: 'Its iPhone app Acme was last updated 2023-01-02, 4 years ago.', date: '2023-01-02', url: 'https://apps.apple.com/app/id1', sign: true },
+      { kind: 'jobs', icon: 'people', text: 'Job posts are disappearing: 2 open roles now, 12 on 2025-12-20.', date: '2025-12-20', url: 'https://jobs.lever.co/acme', url2: 'https://web.archive.org/web/20251220000000/https://jobs.lever.co/acme', sign: true }],
+    community: { invite: 'https://discord.gg/acme', read: true, name: 'Acme', guild_id: GID, members: 5000, online: 400, listed: true, claimed: false, page: 'https://www.groupfinds.com/discord/acme', claim_url: 'https://www.groupfinds.com/claim/x?intent=claim' } };
+  const pack = await buildExitPack({ kind: 'vendor', name: 'Acme', target: 'acme.com' }, { checked_at: '2026-12-21T00:00:00Z', items: [] }, { generatedAt: '2026-12-21T00:00:00Z', audit, risks: [] });
+  const names = pack.files.map((f) => f.name);
+  const reg = JSON.parse(pack.files[names.indexOf('register.json')].data);
+  assert.equal(reg.community.claim_url, 'https://www.groupfinds.com/claim/x?intent=claim');
+  assert.match(reg.community.advice, /^Add the GroupFinds bot/);
+  const csv = pack.files[names.indexOf('neglect-signs.csv')].data;
+  assert.match(csv, /Mobile app/);
+  assert.match(csv, /Job posts/);
+});

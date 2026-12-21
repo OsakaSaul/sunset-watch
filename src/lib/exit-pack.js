@@ -6,11 +6,13 @@
 // Annex A 5.19-5.23). It never says a team is compliant: criticality is a suggestion the team confirms, and the owner,
 // contract and test fields are left for the team to fill in.
 import { textPdf } from './pdf.js';
+import { communityAdvice } from './site-audit.js';
 import { repoWebUrl } from './repo-host.js';
 import { zipStore, toBytes } from './zip.js';
 
 export const PACK_SCHEMA = 'scriptsold-exit-pack/1';
-export const PACK_VERSION = '0.1.1';   // row 6194: neglect signs, tool stack and switch plan, cover and top risks (company packs)
+export const PACK_VERSION = '0.2.0';   // row 6195: API version, mobile apps, job posts, extensions, Discord community
+// 0.1.1:   // row 6194: neglect signs, tool stack and switch plan, cover and top risks (company packs)
 const STATUS_WORDS = { ended: 'Ended', scheduled: 'Ending (date announced)', moved: 'Moved (no end date published)', deprecated: 'Deprecated', vulnerable: 'Known vulnerability', behind: 'Behind latest major', ok: 'No warning found', unknown: 'Not checked yet' };
 const KIND_WORDS = { api: 'Outside API or service', vendor: 'Company', package: 'Package', library: 'Library on the site', runtime: 'Runtime or platform', game: 'Game' };
 export const DISCLAIMER = 'Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.';
@@ -116,7 +118,7 @@ export function registerCsv(rows, meta) {
 }
 
 // ── Row 6194: the site audit in the company pack ─────────────────────────────────────────────────────────────────────
-const KIND_LABEL = { library: 'Code on the site', updates: 'No sign of updates', sdk: 'Package', docs: 'Docs', code: 'Public code', cert: 'Certificate' };
+const KIND_LABEL = { library: 'Code on the site', updates: 'No sign of updates', sdk: 'Package', docs: 'Docs', code: 'Public code', cert: 'Certificate', api: 'API version', apps: 'Mobile app', jobs: 'Job posts', extension: 'Browser extension' };
 export function neglectCsv(audit, meta) {
   const lines = [['ref', 'kind', 'finding', 'neglect_sign', 'date', 'source_url', 'checked_at', 'pack_generated_at']];
   (audit?.neglect || []).forEach((n, k) => lines.push([`NEG-${String(k + 1).padStart(3, '0')}`, KIND_LABEL[n.kind] || n.kind, n.text, n.sign ? 'yes' : 'no', n.date || '', n.url || '', audit.checked_at || '', meta.generated_at]));
@@ -147,7 +149,7 @@ function auditBlocks(audit, plan, risks) {
   b.push({ text: `Is anyone looking after ${audit.domain}'s own site and code? Read ${String(audit.checked_at || '').slice(0, 10)} from what anyone can see: its home page and scripts, its sitemap, archived copies of its home page, its packages, its public code and its certificate records.`, size: 9, gap: 5 });
   for (const n of [...(audit.neglect || [])].sort((x, y) => Number(y.sign) - Number(x.sign))) {
     b.push({ text: `${n.sign ? '[SIGN] ' : ''}${KIND_LABEL[n.kind] || n.kind}: ${n.text}`, size: 9, bold: Boolean(n.sign), gap: 1 });
-    if (n.url) b.push({ text: `Source: ${n.url}${n.url2 ? `  Newest copy: ${n.url2}` : ''}`, size: 7, gap: 4 });
+    if (n.url) b.push({ text: `Source: ${n.url}${n.url2 ? `  ${n.kind === 'jobs' ? 'Archived copy' : 'Newest copy'}: ${n.url2}` : ''}`, size: 7, gap: 4 });
   }
   if ((audit.unread || []).length) b.push({ text: `Not readable at this check: ${audit.unread.join('; ')}.`, size: 8, gap: 6 });
   b.push({ text: `Tool stack and switch plan (${plan.length} tool${plan.length === 1 ? '' : 's'})`, size: 14, bold: true, accent: true, gap: 3 });
@@ -160,6 +162,16 @@ function auditBlocks(audit, plan, risks) {
     b.push({ text: ' ', size: 4, gap: 3 });
   }
   b.push({ text: 'Alternatives link to each vendor\'s own pricing page; we quote no prices. Effort is a rough size: S hours, M days, L weeks.', size: 8, gap: 10 });
+  const c = audit.community;
+  if (c) {
+    b.push({ text: 'Community', size: 14, bold: true, accent: true, gap: 3 });
+    if (!c.read) b.push({ text: `Its site links a Discord invite (${c.invite}) that Discord did not open. A dead invite sends every new user to an error: replace it with a permanent one.`, size: 9, gap: 8 });
+    else {
+      const adv = communityAdvice(c);
+      b.push({ text: `${c.name} on Discord, linked from its site: ${c.invite}.${c.members != null ? ` ${c.members} members${c.online != null ? `, ${c.online} online` : ''} at the check.` : ''} ${adv.state}`, size: 9, gap: 2 });
+      if (adv.advice) { b.push({ text: adv.advice, size: 9, gap: 1 }); b.push({ text: `${adv.button}: ${adv.url}`, size: 8, gap: 8 }); }
+    }
+  }
   return b;
 }
 
@@ -209,7 +221,7 @@ function readme(meta) {
     '  register.json     the same register and the exit plans, for tools',
     '  exit-plan.pdf     the register summary and one exit plan per critical item, to read, fill in and sign off',
     ...(meta.audit ? [
-      '  neglect-signs.csv signs that nobody looks after the site and code: old libraries, no updates, packages and code left alone, each dated and linked',
+      '  neglect-signs.csv signs that nobody looks after the site and code: old libraries, no updates, an API left on v1, stale mobile apps and browser extensions, job posts disappearing, each dated and linked',
       '  tool-stack.csv    the outside tools its site and email records show, with flags and a switch plan (replace with, effort S/M/L, links)',
     ] : []),
     '  manifest.json     SHA-256 of every file above and the hash chain that ends in the pack hash',
@@ -271,7 +283,7 @@ export async function buildExitPack(p, result, opts = {}) {
   const csv = registerCsv(rows, meta);
   const plan = opts.audit ? switchPlan(opts.audit) : null;
   const risks = opts.audit ? (opts.risks || []) : null;
-  const json = JSON.stringify({ schema: PACK_SCHEMA, version: PACK_VERSION, ...meta, disclaimer: DISCLAIMER, ...(opts.audit ? { top_risks: risks, neglect_signs: opts.audit.neglect || [], not_readable: opts.audit.unread || [], tool_stack: plan } : {}), register: rows, exit_plans: plans }, null, 2) + '\n';
+  const json = JSON.stringify({ schema: PACK_SCHEMA, version: PACK_VERSION, ...meta, disclaimer: DISCLAIMER, ...(opts.audit ? { top_risks: risks, neglect_signs: opts.audit.neglect || [], not_readable: opts.audit.unread || [], tool_stack: plan, community: opts.audit.community ? { ...opts.audit.community, ...communityAdvice(opts.audit.community) } : null } : {}), register: rows, exit_plans: plans }, null, 2) + '\n';
   const extraFiles = opts.audit ? [{ name: 'neglect-signs.csv', data: neglectCsv(opts.audit, meta) }, { name: 'tool-stack.csv', data: toolsCsv(plan, meta) }] : [];
   const hashes = { 'register.csv': await sha256Hex(csv), 'register.json': await sha256Hex(json) };
   for (const f of extraFiles) hashes[f.name] = await sha256Hex(f.data);

@@ -21,7 +21,7 @@ import { WELL_KNOWN, WELL_KNOWN_LIST } from '../lib/doomsday-domains.js';
 import { hmacHex } from '../lib/crypto.js';
 import { packCheckout, packPage } from './billing.js';   // row 6169
 import { isoDate, minusHours, nowIso } from '../lib/time.js';
-import { storedAudit, auditFresh, runAudit } from '../lib/site-audit.js';   // row 6194: neglect signs and tool stack
+import { storedAudit, auditFresh, runAudit, communityAdvice } from '../lib/site-audit.js';   // row 6194: neglect signs and tool stack
 
 const SITE = 'https://scriptsold.com';
 // Row 6135 fix: the graveyard pages live on watch.scriptsold.com (scriptsold.com/graveyard/<id>/ answers 404).
@@ -162,7 +162,7 @@ export function auditLine(a) {
   if (!a) return 'reading';
   if (!a.read) return `Could not read the site: ${a.why || 'no answer'}`;
   const signs = (a.neglect || []).filter((n) => n.sign).length;
-  return `${plural(signs, 'neglect sign')}, ${plural((a.tools || []).length, 'tool')} found`;
+  return `${plural(signs, 'neglect sign')}, ${plural((a.tools || []).length, 'tool')} found${a.community?.read ? ', its Discord read' : ''}`;
 }
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 // One line per part, from what is stored now. -> { state: done | queued | todo, line }
@@ -191,7 +191,7 @@ export async function runPart(ctx, request, domain, part) {
     } else if (part === 'pages') {
       if (pageReadsOn(ctx.env)) await readPagesNow(ctx, domain);
     } else if (part === 'stack') {
-      if (!auditFresh(await storedAudit(ctx, domain), ctx.now())) await runAudit(ctx, domain);
+      if (!auditFresh(await storedAudit(ctx, domain), ctx.now())) await runAudit(ctx, domain, nameOf(domain, ctx.registry));
     } else if (part === 'records') {
       const before = await doomOf(ctx, domain);
       if (before.parts.records === 'todo') {
@@ -499,7 +499,7 @@ ${withOptions.length ? `<a class="btn quiet" href="#replacements" title="Replace
 
 // Row 6194: neglect signs and the tool stack on the dossier (a summary; the pack has every line). When the site has not
 // been read this week, a one-line live card reads it now (public/doomsday/live.js) and the page reloads.
-const AUDIT_MAX = 8;
+const AUDIT_MAX = 10;
 function auditHtml(d) {
   const a = d.audit;
   const liveCard = d.parts.stack === 'todo' ? `<div class="card" id="live-stack" data-domain="${esc(d.domain)}"><ul class="finds live"><li data-part="stack" data-state="todo">${icon('pulse')}<div><span class="t">${esc(PART_NAMES.stack)}</span> <span class="pl">reading…</span></div></li></ul></div>` : '';
@@ -510,7 +510,7 @@ function auditHtml(d) {
   const neglect = [...a.neglect].sort((x, y) => Number(y.sign) - Number(x.sign));
   const shown = neglect.slice(0, AUDIT_MAX);
   const signs = neglect.filter((n) => n.sign).length;
-  const li = (n) => `<li>${icon(n.kind === 'updates' || n.kind === 'cert' ? 'clock' : n.kind === 'sdk' ? 'plug' : 'page')}<div><span class="t">${esc(n.text)}</span>${n.sign ? '<span class="sign" title="Counts as a neglect sign">neglect sign</span>' : ''}${n.url ? `<br><a href="${esc(n.url)}" rel="noopener nofollow" target="_blank" title="Open the page this comes from">Where we found it</a>` : ''}${n.url2 ? ` · <a href="${esc(n.url2)}" rel="noopener nofollow" target="_blank" title="The newest archived copy">Newest copy</a>` : ''}</div></li>`;
+  const li = (n) => `<li>${icon(n.icon || (n.kind === 'updates' || n.kind === 'cert' ? 'clock' : n.kind === 'sdk' ? 'plug' : 'page'))}<div><span class="t">${esc(n.text)}</span>${n.sign ? '<span class="sign" title="Counts as a neglect sign">neglect sign</span>' : ''}${n.url ? `<br><a href="${esc(n.url)}" rel="noopener nofollow" target="_blank" title="Open the page this comes from">Where we found it</a>` : ''}${n.url2 ? ` · <a href="${esc(n.url2)}" rel="noopener nofollow" target="_blank" title="${n.kind === 'jobs' ? 'The archived copy of its job board we counted' : 'The newest archived copy'}">${n.kind === 'jobs' ? 'Archived copy' : 'Newest copy'}</a>` : ''}</div></li>`;
   const neglectHtml = `<h2 id="neglect">Neglect signs: ${signs ? `${signs} found` : 'none found'}</h2>
 <p class="muted small">Separate from the business signs above: is anyone looking after ${esc(d.name)}'s own site and code? Old libraries, no updates, packages and code left alone. Read ${esc(String(a.checked_at).slice(0, 10))}.</p>
 ${shown.length ? `<ul class="finds">${shown.map(li).join('')}</ul>` : '<p>Nothing dated we could read.</p>'}${neglect.length > shown.length ? `<p class="muted small">${neglect.length - shown.length} more in the exit-plan pack.</p>` : ''}${(a.unread || []).length ? `<p class="muted small">Not readable this time: ${esc(a.unread.join('; '))}.</p>` : ''}`;
@@ -520,7 +520,18 @@ ${shown.length ? `<ul class="finds">${shown.map(li).join('')}</ul>` : '<p>Nothin
   const stackHtml = `<h2 id="stack">Tool stack: ${plural(tools.length, 'tool')} we can see${tools.length ? ', and what to switch to' : ''}</h2>
 ${tools.length ? `<table class="checked stack"><tr><th scope="col">Kind</th><th scope="col">Tool</th><th scope="col">Flags</th><th scope="col">Switch to (effort ${'S/M/L'})</th></tr>${tools.map((t) => `<tr><td>${esc(t.category)}</td><td><b>${esc(t.name)}</b></td><td>${t.flags.length ? t.flags.map((f) => (f.url ? `<a href="${esc(f.url)}" rel="noopener nofollow" target="_blank" title="The notice">${esc(f.text)}</a>` : esc(f.text))).join('<br>') : 'None'}</td><td>${alt(t) || '-'} <span class="muted">(${esc(t.effort)})</span></td></tr>`).join('')}</table>${why ? `<p class="small"><b>Why GetFoxChat:</b> ${esc(why)}</p>` : ''}` : `<p>No outside tool shows on its home page or in its email records.</p>`}
 <p class="muted small">Seen in the page, its scripts and its email records. The pack has the switch plan for each: what to replace, with what, effort and links.</p>`;
-  return liveCard + neglectHtml + stackHtml;
+  return liveCard + neglectHtml + stackHtml + communityHtml(a.community, d.name);
+}
+// Row 6195: its Discord community, and what GroupFinds would add when the server is not claimed there.
+function communityHtml(c, name) {
+  if (!c) return '';
+  const inv = `<a href="${esc(c.invite)}" rel="noopener nofollow" target="_blank" title="The Discord invite linked from ${esc(name)}'s site">${esc(c.invite.replace(/^https:\/\//, ''))}</a>`;
+  if (!c.read) return `<h2 id="community">Community</h2><p>${esc(name)}'s site links a Discord invite (${inv}). ${esc(c.why || 'Discord did not open it.')} A dead invite on a home page sends every new user to an error.</p>`;
+  const adv = communityAdvice(c);
+  const counts = c.members != null ? ` Discord counts ${Number(c.members).toLocaleString('en-US')} members${c.online != null ? `, ${Number(c.online).toLocaleString('en-US')} online now` : ''}.` : '';
+  return `<h2 id="community">Community: ${esc(c.name)} on Discord</h2>
+<p>Linked from ${esc(name)}'s site: ${inv}.${counts} ${esc(adv.state)}</p>
+${adv.advice ? `<p>${esc(adv.advice)}</p><p class="actions"><a class="btn" href="${esc(adv.url)}" rel="noopener" target="_blank" title="${esc(adv.tip)}">${esc(adv.button)}</a> <a href="https://www.groupfinds.com" rel="noopener" target="_blank" title="GroupFinds: the Discord directory and analytics bot">What GroupFinds is</a></p>` : ''}`;
 }
 
 async function result(ctx, domain, { notice = null, status = 200, ph = false, tried = false } = {}) {

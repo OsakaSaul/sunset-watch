@@ -1,7 +1,7 @@
-Scriptsold exit-plan evidence pack (scriptsold-exit-pack/1, version 0.1.1)
+Scriptsold exit-plan evidence pack (scriptsold-exit-pack/1, version 0.2.0)
 Project: ritekit.com (sample)
-Dependencies checked: 2026-12-21T08:00:59.935Z
-Pack generated: 2026-12-21T08:00:59.935Z
+Dependencies checked: 2026-12-21T08:22:22.416Z
+Pack generated: 2026-12-21T08:22:22.416Z
 
 Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.
 
@@ -9,7 +9,7 @@ Files
   register.csv      the register: one line per API, service, package and runtime, with suggested criticality, status, end date, notice link and replacements
   register.json     the same register and the exit plans, for tools
   exit-plan.pdf     the register summary and one exit plan per critical item, to read, fill in and sign off
-  neglect-signs.csv signs that nobody looks after the site and code: old libraries, no updates, packages and code left alone, each dated and linked
+  neglect-signs.csv signs that nobody looks after the site and code: old libraries, no updates, an API left on v1, stale mobile apps and browser extensions, job posts disappearing, each dated and linked
   tool-stack.csv    the outside tools its site and email records show, with flags and a switch plan (replace with, effort S/M/L, links)
   manifest.json     SHA-256 of every file above and the hash chain that ends in the pack hash
 

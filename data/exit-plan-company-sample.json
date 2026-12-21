@@ -2,7 +2,7 @@
  "about": "Row 6194: the stored check behind the free company sample pack on scriptsold.com/exit-plan, made by scripts/company-sample.mjs from ritekit.com's live dossier (Saul OK'd ritekit.com as the sample).",
  "domain": "ritekit.com",
  "name": "ritekit.com",
- "checked_at": "2026-12-21T08:00:59.935Z",
+ "checked_at": "2026-12-21T08:22:22.416Z",
  "doom": {
   "tier": "healthy",
   "label": "Healthy",
@@ -25,10 +25,10 @@
  ],
  "api_options": {},
  "audit": {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "domain": "ritekit.com",
   "url": "https://ritekit.com/",
-  "checked_at": "2026-12-21T08:00:59.935Z",
+  "checked_at": "2026-12-21T08:22:22.416Z",
   "read": true,
   "neglect": [
    {
@@ -99,6 +99,62 @@
     "date": "2027-01-25",
     "url": "https://crt.sh/?q=ritekit.com",
     "sign": false
+   },
+   {
+    "kind": "apps",
+    "icon": "page",
+    "text": "Its site links an iPhone app (App Store id 1221148688) that the App Store no longer lists.",
+    "date": "",
+    "url": "https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8",
+    "sign": true
+   },
+   {
+    "kind": "apps",
+    "icon": "page",
+    "text": "Its site links an iPhone app (App Store id 1151267309) that the App Store no longer lists.",
+    "date": "",
+    "url": "https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8",
+    "sign": true
+   },
+   {
+    "kind": "apps",
+    "icon": "clock",
+    "text": "Its Android app RiteForge Social Media Schedul was last updated 2018-10-06, 8 years ago.",
+    "date": "2018-10-06",
+    "url": "https://play.google.com/store/apps/details?id=com.ritekit.riteforge",
+    "sign": true
+   },
+   {
+    "kind": "apps",
+    "icon": "page",
+    "text": "Its site links an Android app (com.ritekit.riteboost) that Google Play no longer lists.",
+    "date": "",
+    "url": "https://play.google.com/store/apps/details?id=com.ritekit.riteboost",
+    "sign": true
+   },
+   {
+    "kind": "apps",
+    "icon": "clock",
+    "text": "Its Android app RiteTag Hashtag Toolkit was last updated 2019-09-06, 7 years ago.",
+    "date": "2019-09-06",
+    "url": "https://play.google.com/store/apps/details?id=com.ritekit.ritetag",
+    "sign": true
+   },
+   {
+    "kind": "extension",
+    "icon": "plug",
+    "text": "Its Chrome extension RiteForge was last updated 2025-03-08, 21 months ago (7 ratings).",
+    "date": "2025-03-08",
+    "url": "https://chromewebstore.google.com/detail/ifhenecelemoiingiaipaicpnmkhiohn",
+    "sign": true
+   },
+   {
+    "kind": "extension",
+    "icon": "plug",
+    "text": "Its Chrome extension RiteBoost was last updated 2025-03-13, 21 months ago (80 ratings).",
+    "date": "2025-03-13",
+    "url": "https://chromewebstore.google.com/detail/flookmlccbimcdpnbblpdjhpmjlblfgg",
+    "sign": true
    }
   ],
   "libraries": [
@@ -266,6 +322,7 @@
     ]
    }
   ],
+  "community": null,
   "unread": []
  },
  "risks": [
