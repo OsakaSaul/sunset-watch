@@ -285,6 +285,8 @@ background-size:cover;background-position:65% center;background-repeat:no-repeat
 .hero.clock{grid-template-columns:1fr;padding:30px 0 20px;min-height:min(62vh,560px)}
 .hero.clock>div{max-width:620px}
 .hero.clock h1,.hero.clock .lead{text-shadow:0 2px 12px #000}
+/* row 6203: the overlay is lighter, so the two small coloured labels get their own dark backing (AA over the fox art) */
+.hero.clock .device{background:rgba(13,11,10,.9);color:#ff6a50;border-color:#ff6a50}.hero.clock .kicker{display:inline-block;background:rgba(13,11,10,.85);padding:3px 8px;border-radius:4px}.hero.clock .ex{text-shadow:0 1px 6px #000}
 @media(max-width:760px){.hero.clock{padding:14px 0 6px;min-height:0}}
 ul.live .pl{color:var(--mut)}ul.live li[data-state="done"] .pl{color:var(--fg)}ul.live li[data-state="failed"] .pl,ul.live li[data-state="queued"] .pl{color:#ffcf8a}
 figcaption{color:var(--mut);font-size:.85rem;margin-top:6px}
