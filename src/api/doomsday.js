@@ -1,4 +1,4 @@
-// Row 6064: the Doomsday Check, scriptsold.com/doomsday. A free, no-signup page: type a company or its domain and see its
+// Row 6064: the Doomsday Check, scriptsold.com/doomsday. Row 6135: rebuilt around the findings (src/lib/doomsday-findings.js). A free, no-signup page: type a company or its domain and see its
 // doom meter (healthy / watch / at risk), each dated warning sign with the record behind it, and replacement options when
 // the company sells an API in our graveyard. Same engine as Projects vendor health and the MCP tool vendor_health
 // (row 6047): the stored weekly lookup answers for free; a new lookup is spent only on a POST (the box or the
@@ -11,16 +11,16 @@
 //   POST /doomsday/<domain>        "Check now" for a company not looked up this week
 //   GET  /doomsday/sitemap.xml     the indexable results
 //   GET  /doomsday/og/<card>.png   the share cards (static assets, scripts/doomsday-og.mjs)
-import { cleanVendorDomain, healthOf, replacementOptions, vendorRiskLimits, VENDOR_PACKAGES } from '../lib/vendor-risk.js';
+import { cleanVendorDomain, replacementOptions, vendorRiskLimits, VENDOR_PACKAGES } from '../lib/vendor-risk.js';
+import { doomFrom, readStatus, storeStatus, statusReadsOn, STATUS_HOURS } from '../lib/doomsday-findings.js';
 import { vendorPageInfo } from '../lib/vendor-pages.js';
 import { lookupAndStore } from '../jobs/vendor-risk.js';
 import { WELL_KNOWN, WELL_KNOWN_LIST } from '../lib/doomsday-domains.js';
 import { hmacHex } from '../lib/crypto.js';
-import { isoDate, minusHours } from '../lib/time.js';
+import { isoDate, minusHours, nowIso } from '../lib/time.js';
 
 const SITE = 'https://scriptsold.com';
 const BASE = '/doomsday';
-const SIX = 6;   // the six kinds of sign: layoffs, funding gone quiet, departures, acquisition, changelog silence, domain expiry
 const MAX_Q = 200;
 
 export function doomsdayLimits(env = {}) {
@@ -67,26 +67,53 @@ const nameOf = (domain, registry) => {
 // Every API of this company in our graveyard, each with its replacement options (up to 3).
 function graveyardOf(domain, registry, options) {
   return (registry?.apis || []).filter((a) => (a.hosts || []).some((h) => cleanVendorDomain(h) === domain)).slice(0, 6).map((a) => ({
-    name: a.name, status: a.status, date: a.date || '', url: safeUrl(a.source?.url),
+    id: a.id, name: a.name, status: a.status, date: a.date || '', url: safeUrl(a.source?.url),
     options: (options?.apis?.[a.id] || []).filter((o) => o && o.name && safeUrl(o.url)).slice(0, 3).map((o) => ({ name: String(o.name), url: o.url })),
   }));
+}
+const statusRow = (ctx, domain) => ctx.db.prepare('SELECT * FROM doomsday_status WHERE domain = ?').bind(domain).first();
+// Row 6135: the status page is read on a check when it was not read today (free, no key).
+async function readStatusIfStale(ctx, domain) {
+  if (!statusReadsOn(ctx.env)) return;
+  const s = await statusRow(ctx, domain);
+  if (s && s.checked_at >= minusHours(ctx, STATUS_HOURS)) return;
+  await storeStatus(ctx, await readStatus(ctx, domain), nowIso(ctx));
 }
 export async function doomOf(ctx, domain) {
   const lim = vendorRiskLimits(ctx.env);
   const row = await ctx.db.prepare('SELECT * FROM vendor_risk WHERE domain = ?').bind(domain).first();
+  const status = await statusRow(ctx, domain);
   const fresh = Boolean(row && !row.error && row.checked_at >= minusHours(ctx, lim.days * 24));
-  const vendor = { domain, name: row?.name && row.name !== domain ? row.name : nameOf(domain, ctx.registry) };
+  const name = row?.name && row.name !== domain ? row.name : nameOf(domain, ctx.registry);
   const pages = (await vendorPageInfo(ctx, [domain])).get(domain) || null;
-  const h = healthOf(vendor, row && row.warning_signs != null ? row : null, { today: isoDate(ctx), pages });
-  const n = h.signs == null ? 0 : Math.min(SIX, h.signs);
-  const sourced = h.signals.filter((s) => safeUrl(s.url)).length;
-  // checked, answered, and no record found at all (the lookup is free then): not the same as never checked
-  const nodata = Boolean(row && !row.error && row.warning_signs == null);
-  return { domain, name: vendor.name, row, fresh, h, n, sourced, nodata, failed: row && row.error && row.warning_signs == null ? row.error : null, graveyard: graveyardOf(domain, ctx.registry, await replacementOptions(ctx)) };
+  const doom = doomFrom({ domain, name, row, status, pages, registry: ctx.registry, today: isoDate(ctx) });
+  const sourced = doom.findings.filter((f) => f.sign && f.url).length;
+  return { domain, name, row, status, fresh, doom, n: doom.n, sourced, graveyard: graveyardOf(domain, ctx.registry, await replacementOptions(ctx)) };
 }
 // Indexed only when it says something sourced about a company people search for.
 export const indexable = (d) => WELL_KNOWN.has(d.domain) && d.n >= 1 && d.sourced >= 1;
-const cardOf = (d) => (d.h.tier === 'unknown' ? 'unknown-0' : d.h.tier === 'healthy' ? 'healthy-0' : d.h.tier === 'watch' ? 'watch-1' : `at_risk-${Math.max(2, d.n)}`);
+const cardOf = (d) => (d.doom.tier === 'unknown' ? 'unknown-0' : d.doom.tier === 'healthy' ? 'healthy-0' : d.doom.tier === 'watch' ? 'watch-1' : `at_risk-${Math.min(6, Math.max(2, d.n))}`);
+
+// Row 6135: "Closest to midnight": the companies checked, the most warning signs first, at most two healthy ones.
+// Three queries in all, whatever the list length.
+// Never on the landing list (their result pages still answer): makers of the models we use (copy rule: no model names).
+const NOT_LISTED = new Set(['openai.com', 'anthropic.com']);
+export async function closestToMidnight(ctx, max = 18) {
+  const rows = new Map((await ctx.db.prepare('SELECT * FROM vendor_risk').all()).results.map((r) => [r.domain, r]));
+  const sts = new Map((await ctx.db.prepare('SELECT * FROM doomsday_status').all()).results.map((r) => [r.domain, r]));
+  const domains = [...new Set([...rows.keys(), ...sts.keys()])].filter((d) => WELL_KNOWN.has(d) && !NOT_LISTED.has(d));
+  const pages = await vendorPageInfo(ctx, domains);
+  const today = isoDate(ctx);
+  const all = domains.map((domain) => {
+    const row = rows.get(domain) || null;
+    const name = row?.name && row.name !== domain ? row.name : nameOf(domain, ctx.registry);
+    const doom = doomFrom({ domain, name, row, status: sts.get(domain) || null, pages: pages.get(domain) || null, registry: ctx.registry, today });
+    return { domain, name, doom, last: [row?.checked_at, sts.get(domain)?.checked_at].filter(Boolean).sort().pop() || '' };
+  }).filter((x) => x.doom.tier !== 'unknown');
+  const risky = all.filter((x) => x.doom.n > 0).sort((a, b) => b.doom.n - a.doom.n || b.doom.findings.length - a.doom.findings.length || b.last.localeCompare(a.last));
+  const calm = all.filter((x) => x.doom.n === 0).sort((a, b) => b.last.localeCompare(a.last)).slice(0, 2);
+  return [...risky.slice(0, max - calm.length), ...calm];
+}
 
 // ── Spending a lookup ────────────────────────────────────────────────────────────────────────────────────────────────
 // -> { ok: true } or { status, message }. Counts only lookups that would spend: a stored answer is free.
@@ -108,35 +135,84 @@ async function spend(ctx, request, domain) {
 }
 
 // ── Pages ────────────────────────────────────────────────────────────────────────────────────────────────────────────
-const COLORS = { healthy: '#16a34a', watch: '#d97706', at_risk: '#dc2626', unknown: '#64748b' };
-const POS = { healthy: 12, watch: 50, at_risk: 88 };
+// Row 6135: rebuilt. The findings lead every result; the meter is a gauge; every kind of finding has its own icon; the art
+// is our fox crew (public/doomsday/art). The film nod is in our own words only (a doomsday clock, an exit plan, a villain
+// you did not see coming): no film names, characters or art.
+const COLORS = { healthy: '#22c55e', watch: '#f59e0b', at_risk: '#ef4444', unknown: '#64748b' };
+const ANGLE = { healthy: -58, watch: 0, at_risk: 58 };
+const MEANING = {
+  at_risk: (n) => `At risk means ${n} warning signs at once. That is a reason to know your way out, not proof of anything.`,
+  watch: () => 'Watch means one warning sign. Worth knowing. Healthy companies show one now and then.',
+  healthy: () => 'Healthy means no warning sign in the four places we checked.',
+  unknown: () => 'Not checked yet.',
+};
 const STYLE = `
-:root{color-scheme:light dark;--bg:#0b0f19;--fg:#f1f5f9;--mut:#94a3b8;--card:#141a29;--line:#26304a;--link:#7dd3fc}
-*{box-sizing:border-box}body{margin:0;font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0b0f19,#1c1325) fixed;color:var(--fg)}
-a{color:var(--link)}main{max-width:820px;margin:0 auto;padding:28px 20px 60px}
+:root{color-scheme:dark;--bg:#0d0b0a;--fg:#f4ece0;--mut:#b3a796;--card:#17130f;--line:#352b22;--link:#ffb35c;--acc:#ff9a1f;--red:#e0442e}
+*{box-sizing:border-box}html{background:#0d0b0a}body{margin:0;font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse 120% 900px at top,#2a1710,#0d0b0a) no-repeat;color:var(--fg)}
+a{color:var(--link)}main{max-width:980px;margin:0 auto;padding:24px 20px 60px}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:.95rem}.top a{color:var(--fg);text-decoration:none;font-weight:700}
-.kicker{letter-spacing:.3em;text-transform:uppercase;color:var(--mut);font-weight:700;font-size:.85rem;margin:40px 0 6px}
-h1{font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;margin:0 0 14px;font-weight:900}
-h1 em{font-style:normal;background:linear-gradient(90deg,#f59e0b,#ef4444);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:1.15rem;color:#cbd5e1;margin:0 0 26px}
-form.box{display:flex;gap:10px;flex-wrap:wrap}form.box input{flex:1 1 260px;font:inherit;font-size:1.2rem;padding:16px 18px;border-radius:14px;border:2px solid var(--line);background:#0f1422;color:var(--fg)}
-form.box input:focus{outline:none;border-color:#f59e0b}
-button,.btn{font:inherit;font-weight:800;font-size:1.1rem;padding:16px 24px;border-radius:14px;border:0;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#0b0f19;cursor:pointer;text-decoration:none;display:inline-block}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;margin:26px 0 10px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero figure{order:-1}}
+figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:16px;border:3px solid #000;box-shadow:0 12px 40px #000a}
+/* row 6135: art placeholders (Saul: no new art for now) */
+.art-ph{aspect-ratio:1/1;width:100%;border:2px dashed var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.9rem;background:#120f0c}
+figcaption{color:var(--mut);font-size:.85rem;margin-top:6px}
+.kicker{letter-spacing:.25em;text-transform:uppercase;color:var(--acc);font-weight:800;font-size:.8rem;margin:0 0 8px}
+h1{font-size:clamp(2.1rem,5.4vw,3.5rem);line-height:1.04;margin:0 0 14px;font-weight:900}
+h2{font-size:1.5rem;margin:40px 0 10px}
+.lead{font-size:1.15rem;color:#e6dccd;margin:0 0 22px}
+form.box{display:flex;gap:10px;flex-wrap:wrap}form.box input{flex:1 1 240px;font:inherit;font-size:1.15rem;padding:15px 17px;border-radius:12px;border:2px solid var(--line);background:#120f0c;color:var(--fg)}
+form.box input:focus{outline:none;border-color:var(--acc)}
+button,.btn{font:inherit;font-weight:800;font-size:1.05rem;padding:15px 22px;border-radius:12px;border:0;background:var(--acc);color:#1a0f05;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.quiet{background:transparent;color:var(--fg);border:2px solid var(--line)}
 .ex{color:var(--mut);margin:12px 0 0;font-size:.95rem}.ex a{margin-right:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;margin:30px 0}
-.tier{font-size:clamp(2.4rem,8vw,4.2rem);font-weight:900;margin:0;line-height:1}.count{font-size:1.4rem;font-weight:700;margin:6px 0 18px}
-.meter{position:relative;height:26px;border-radius:13px;background:linear-gradient(90deg,#22c55e,#f59e0b 50%,#ef4444);margin:10px 0 8px}
-.meter.off{opacity:.3}.dot{position:absolute;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#0b0f19;border:6px solid #f8fafc}
-.scale{display:flex;justify-content:space-between;color:var(--mut);font-size:.85rem}
-.not{border-left:4px solid #f59e0b;padding:8px 14px;background:#1a1f2e;border-radius:8px;margin:18px 0;font-weight:600}
-ul.signs{list-style:none;padding:0;margin:0}ul.signs li{padding:12px 0;border-top:1px solid var(--line)}ul.signs .d{color:var(--mut);font-size:.9rem}
-.muted{color:var(--mut)}.small{font-size:.9rem}.err{color:#fca5a5;font-weight:600}
-.next{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 0}
-.grid{display:flex;flex-wrap:wrap;gap:8px}.grid a{padding:6px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--fg);font-size:.95rem}
-.ph{background:#2a1a12;border:1px solid #da552f;border-radius:10px;padding:10px 14px;margin:0 0 18px;font-weight:600}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}@media(max-width:760px){.how{grid-template-columns:1fr 1fr}}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.how b{display:block;margin:6px 0 4px}.how p{margin:0;color:var(--mut);font-size:.93rem}
+.ico{width:26px;height:26px;stroke:var(--acc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin:24px 0}
+.verdict{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:center}@media(max-width:600px){.verdict{grid-template-columns:1fr}}
+.tier{font-size:clamp(2.3rem,7vw,3.6rem);font-weight:900;margin:0;line-height:1}.count{font-size:1.25rem;font-weight:700;margin:6px 0 8px}
+.meaning{color:#e6dccd;margin:0}
+ul.finds{list-style:none;padding:0;margin:8px 0 0}ul.finds>li{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+ul.finds .t{font-weight:700}ul.finds .d{color:var(--mut);font-size:.9rem}ul.finds .q{color:var(--mut);font-size:.9rem;font-style:italic}
+ul.finds .sign{color:var(--red);font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-left:6px}
+ul.sub{margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:.92rem}
+table.checked{width:100%;border-collapse:collapse;font-size:.95rem}table.checked td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}table.checked td:last-child{color:var(--mut)}
+.muted{color:var(--mut)}.small{font-size:.9rem}.err{color:#ffb4a6;font-weight:600}
+.next{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 0}
+.plan{display:grid;grid-template-columns:280px 1fr;gap:22px;align-items:center}@media(max-width:700px){.plan{grid-template-columns:1fr}}
+.mid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.mid a{display:block;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--fg)}
+.mid b{font-size:1.05rem}.mid .l{float:right;font-weight:800;color:var(--c);font-size:.9rem}.mid p{margin:4px 0 0;color:var(--mut);font-size:.9rem}
+.villain{display:grid;grid-template-columns:1fr 300px;gap:22px;align-items:center}@media(max-width:700px){.villain{grid-template-columns:1fr}}
+.ph{background:#2a1a12;border:1px solid #da552f;border-radius:10px;padding:10px 14px;margin:14px 0 0;font-weight:600}
 footer{margin-top:50px;color:var(--mut);font-size:.9rem;border-top:1px solid var(--line);padding-top:18px}
 `;
+// Small line icons, one per kind of finding.
+const ICONS = {
+  people: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11l5 5M21 11l-5 5"/>',
+  money: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M3 3l18 18"/>',
+  door: '<path d="M14 3H6v18h8"/><path d="M14 12h7M18 9l3 3-3 3"/>',
+  merge: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7M8 7l8 4M8 17l8-4"/>',
+  quiet: '<path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 15l4 4M21 15l-4 4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  page: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+  pulse: '<path d="M3 12h4l2-6 4 12 2-6h6"/>',
+  plug: '<path d="M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-10 0z"/><path d="M12 17v4"/><path d="M4 4l16 16"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+};
+const icon = (k, title = '') => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="${title ? 'false' : 'true'}"${title ? ` role="img"><title>${esc(title)}</title` : ''}>${ICONS[k] || ICONS.page}</svg>`;
+// The doom meter: a gauge, its needle on Healthy, Watch or At risk.
+function gauge(tier, label) {
+  const off = tier === 'unknown';
+  const a = ANGLE[tier] ?? 0;
+  return `<svg viewBox="0 0 220 130" width="220" height="130" role="img" aria-label="Doom meter: ${esc(label)}"><title>Doom meter: ${esc(label)}</title>
+<path d="M20 115 A90 90 0 0 1 65 37" stroke="#22c55e" stroke-width="18" fill="none"${off ? ' opacity=".3"' : ''}/>
+<path d="M69 35 A90 90 0 0 1 151 35" stroke="#f59e0b" stroke-width="18" fill="none"${off ? ' opacity=".3"' : ''}/>
+<path d="M155 37 A90 90 0 0 1 200 115" stroke="#ef4444" stroke-width="18" fill="none"${off ? ' opacity=".3"' : ''}/>
+${off ? '' : `<g transform="rotate(${a} 110 115)"><path d="M106 115 L110 38 L114 115 Z" fill="#f4ece0"/></g><circle cx="110" cy="115" r="9" fill="#f4ece0"/>`}
+<text x="18" y="128" fill="#b3a796" font-size="11">Healthy</text><text x="94" y="16" fill="#b3a796" font-size="11">Watch</text><text x="166" y="128" fill="#b3a796" font-size="11">At risk</text></svg>`;
+}
 const SEC = {
   // Row 6117: /scan/ph.js (launch-week PostHog funnel, cookieless) and the PostHog hosts it loads from and sends to.
   'content-security-policy': "default-src 'none'; script-src 'self' https://us-assets.i.posthog.com; connect-src https://us.i.posthog.com https://us-assets.i.posthog.com; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
@@ -154,7 +230,7 @@ export function fromProductHunt(request) {
     return h === 'producthunt.com' || h.endsWith('.producthunt.com');
   } catch { return false; }
 }
-const PH_BANNER = `<p class="ph" role="note" title="You came from our Product Hunt launch">Hello, Product Hunt. Doomsday Check is free and needs no sign-up: type any company and every sign links to its public record. Tell us on the launch page which signs you would add.</p>`;
+const PH_BANNER = `<p class="ph" role="note" title="You came from our Product Hunt launch">Hello, Product Hunt. Doomsday Check is free and needs no sign-up. Type any company: every finding links to where we found it. Tell us on the launch page what we should check next.</p>`;
 function page({ title, desc, canonical, index, card, body, status = 200, cache = 'no-store', ph = false, phResult = '' }) {
   if (ph) cache = 'no-store';
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -166,7 +242,7 @@ function page({ title, desc, canonical, index, card, body, status = 200, cache =
 <style>${STYLE}</style><script src="/scan/ph.js" defer></script></head><body><main${phResult ? ` data-ph-result="${esc(phResult)}"` : ''}>
 <p class="top"><a href="${BASE}" title="Check another company">Doomsday Check</a><a href="${SITE}/" title="Scriptsold home page">by Scriptsold</a></p>
 ${ph ? PH_BANNER : ''}${body}
-<footer><p>The meter counts warning signs found in public filings and company signals: layoff notices, funding that went quiet, departures at the top, an acquisition, a changelog gone silent and a domain about to expire. These are signals, not an announcement: healthy companies show them too, and nothing here says a company is closing. Each company is looked up at most once a week.</p>
+<footer><p>Doomsday Check looks for warning signs in four places: public records, the company's status page, our list of APIs being retired, and the company's own pricing, docs and changelog pages. It never says a company is closing. Healthy companies show a sign now and then. Records are looked up at most once a week, status pages once a day.</p>
 <p><a href="${SITE}/scan/" title="Find every API and package your code depends on">Scan your code</a> · <a href="${SITE}/projects/" title="Your projects and watched companies">Projects</a> · <a href="https://watch.scriptsold.com/privacy" title="What we keep and what we do not">Privacy</a></p>
 <p class="small">Not affiliated with, endorsed by or sponsored by the companies named here.</p></footer>
 </main></body></html>`;
@@ -174,62 +250,87 @@ ${ph ? PH_BANNER : ''}${body}
 }
 const boxHtml = (q = '', autofocus = false) => `<form class="box" method="post" action="${BASE}/check" role="search">
 <label for="q" style="position:absolute;left:-9999px">Company name or website</label>
-<input id="q" name="q" value="${esc(q)}" maxlength="${MAX_Q}" placeholder="stripe.com, Dropbox, notion.so" title="Type a company name or its website" autocomplete="off" spellcheck="false"${autofocus ? ' autofocus' : ''}>
-<button type="submit" title="Check this company's warning signs">Check it</button></form>`;
+<input id="q" name="q" value="${esc(q)}" maxlength="${MAX_Q}" placeholder="stripe.com, Dropbox, fly.io" title="Type a company name or its website" autocomplete="off" spellcheck="false"${autofocus ? ' autofocus' : ''}>
+<button type="submit" title="Look for this company's warning signs (free, no sign-up)">Check it</button></form>`;
 
-async function recent(ctx) {
-  const rows = (await ctx.db.prepare('SELECT domain, tier FROM vendor_risk WHERE warning_signs IS NOT NULL ORDER BY checked_at DESC LIMIT 200').all()).results;
-  return rows.filter((r) => WELL_KNOWN.has(r.domain)).slice(0, 30);
-}
+const HOW = [
+  ['people', 'Public records', 'Layoff notices, company filings, funding filings and senior departures.'],
+  ['pulse', 'Its status page', 'How many incidents it posted in the last 30 days, and how bad.'],
+  ['plug', 'APIs being retired', 'Any of its APIs on our list of APIs being shut down, with the date.'],
+  ['page', 'Its own pages', 'Pricing, docs and changelog, read weekly for words like deprecate or retire.'],
+];
+const midCard = (x) => `<a href="${BASE}/${esc(x.domain)}" style="--c:${COLORS[x.doom.tier]}" title="Open ${esc(x.name)}'s result: ${esc(x.doom.label)}, ${x.doom.n} warning ${x.doom.n === 1 ? 'sign' : 'signs'}"><span class="l">${esc(x.doom.label)}</span><b>${esc(x.name)}</b>${x.name !== x.domain ? ` <span class="muted small">${esc(x.domain)}</span>` : ''}<p>${x.doom.findings[0] ? esc(x.doom.findings[0].text) : 'Nothing worrying in the four places we checked'}</p></a>`;
 
 async function landing(ctx, { q = '', error = null, status = 200, ph = false } = {}) {
-  const r = await recent(ctx);
-  const body = `<p class="kicker">Doomsday Check</p>
-<h1>Is this company headed for <em>doomsday?</em></h1>
-<p class="lead">Type any company or its website. See its warning signs from public filings and company signals, each one dated and linked to its record. Free, no sign-up.</p>
+  const mid = await closestToMidnight(ctx);
+  const tries = mid.filter((x) => x.doom.n > 0).slice(0, 3);
+  const body = `<section class="hero"><div>
+<p class="kicker">Doomsday Check</p>
+<h1>Is the end coming for a part of your stack?</h1>
+<p class="lead">Type a company your product depends on. We look in four places for warning signs and show you each one, with its date and a link. Free. No sign-up.</p>
 ${boxHtml(q, true)}
 ${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
-<p class="ex">Try: <a href="${BASE}/stripe.com" title="Stripe's result">stripe.com</a><a href="${BASE}/dropbox.com" title="Dropbox's result">dropbox.com</a><a href="${BASE}/twilio.com" title="Twilio's result">twilio.com</a></p>
-<div class="card"><p class="not">Signals, not an announcement.</p><p>Healthy means no warning sign at the last check. Watch means one. At risk means two or more at once. A company can show signs and be fine; it is a reason to know where your exit is, not a verdict.</p></div>
-${r.length ? `<h2>Recently checked</h2><p class="grid">${r.map((x) => `<a href="${BASE}/${esc(x.domain)}" title="${esc(x.domain)}: ${esc(x.tier || 'checked')}">${esc(x.domain)}</a>`).join('')}</p>` : ''}`;
-  return page({ title: 'Doomsday Check: is this company headed for doomsday?', desc: 'Type any company. See its warning signs from public filings and company signals, dated and linked: layoffs, funding gone quiet, departures, an acquisition. Free, no sign-up.', canonical: `${SITE}${BASE}`, index: !q && !error, card: 'unknown-0', body, status, ph, cache: q || error ? 'no-store' : 'public, max-age=300' });
+${tries.length ? `<p class="ex">Try: ${tries.map((x) => `<a href="${BASE}/${esc(x.domain)}" title="Open ${esc(x.name)}'s result">${esc(x.domain)}</a>`).join('')}</p>` : ''}
+</div><figure><div class="art-ph" role="img" aria-label="Picture to come" title="Picture to come">Picture to come</div></figure></section>
+<h2>What the check does</h2>
+<p class="muted">You type a company. We look in these four places and list every warning sign we find, each with its date and a link to where we found it.</p>
+<div class="how">${HOW.map(([k, t, p]) => `<div title="${esc(p)}">${icon(k)}<b>${esc(t)}</b><p>${esc(p)}</p></div>`).join('')}</div>
+${mid.length ? `<h2>Closest to midnight</h2><p class="muted">Companies we checked lately, the most warning signs first.</p><div class="mid">${mid.map(midCard).join('')}</div>` : ''}
+<section class="villain"><div><h2>The villain you didn't see coming</h2>
+<p>It is rarely one big outage. It is a quiet layoff notice, a changelog that stopped, a retirement date tucked into the docs. By the time the email arrives, it is nearly midnight.</p>
+<p>Check the companies you depend on now. Watch the ones that worry you and we email you when their count goes up.</p>
+<p class="next"><a class="btn" href="#q" title="Go to the box and type a company">Check a company</a></p></div>
+<figure><div class="art-ph" role="img" aria-label="Picture to come" title="Picture to come">Picture to come</div></figure></section>`;
+  return page({ title: 'Doomsday Check: is the end coming for a part of your stack?', desc: 'Type a company your product depends on. See every warning sign we find in four places, each dated and linked: layoffs, status page incidents, APIs being retired, changes in its docs. Free, no sign-up.', canonical: `${SITE}${BASE}`, index: !q && !error, card: 'unknown-0', body, status, ph, cache: q || error ? 'no-store' : 'public, max-age=300' });
+}
+
+function findingLi(f) {
+  return `<li>${icon(f.icon)}<div><span class="t">${esc(f.text)}</span>${f.sign ? '<span class="sign" title="Counts as a warning sign on the meter">warning sign</span>' : ''}${f.date ? ` <span class="d">${esc(f.date)}</span>` : ''}
+${f.quote ? `<br><span class="q">"${esc(f.quote)}"</span>` : ''}
+${f.sub && f.sub.length ? `<ul class="sub">${f.sub.map((s) => `<li>${s.url ? `<a href="${esc(s.url)}" rel="noopener nofollow" target="_blank" title="Open this incident on the status page">${esc(s.text)}</a>` : esc(s.text)} <span class="d">${esc(s.date)}${s.major ? ', major' : ''}</span></li>`).join('')}</ul>` : ''}
+${f.url ? `<br><a href="${esc(f.url)}" rel="noopener nofollow" target="_blank" title="Open the page this finding comes from">Where we found it</a>` : ''}${f.url2 ? ` · <a href="${esc(f.url2)}" rel="noopener nofollow" target="_blank" title="Open the company filing">The company filing</a>` : ''}</div></li>`;
 }
 
 function resultBody(d, notice = null) {
-  const { h } = d;
-  const color = COLORS[h.tier];
-  const meter = h.tier === 'unknown' ? '<div class="meter off" aria-hidden="true"></div>' : `<div class="meter" role="img" aria-label="Doom meter: ${esc(h.label)}"><span class="dot" style="left:${POS[h.tier]}%"></span></div>`;
-  const checked = d.row?.checked_at ? `Checked ${esc(String(d.row.checked_at).slice(0, 10))}.` : '';
-  const signs = h.signals.length ? `<h2>The signs</h2><ul class="signs">${h.signals.map((s) => `<li><strong>${esc(s.label)}</strong>${s.date ? ` <span class="d">${esc(s.date)}</span>` : ''}${s.snippet ? `<br><span class="muted small">"${esc(s.snippet)}"</span>` : ''}${safeUrl(s.url) ? `<br><a href="${esc(s.url)}" rel="noopener nofollow" target="_blank" title="Open the public record behind this sign">Source</a>` : ''}</li>`).join('')}</ul>` : '';
+  const { doom } = d;
+  const t = doom.tier;
+  const checkedOn = [d.row?.checked_at, d.status?.checked_at].filter(Boolean).map((x) => String(x).slice(0, 10)).sort().pop();
   const checkBtn = !d.fresh ? `<form method="post" action="${BASE}/${esc(d.domain)}" style="margin:18px 0 0"><button type="submit" title="Look this company up now (free, a few a day per network)">${d.row ? 'Check it again now' : 'Check it now'}</button></form>` : '';
-  const grave = d.graveyard.length ? `<h2>APIs of ${esc(d.name)} that already ended or are ending</h2><ul class="signs">${d.graveyard.map((a) => `<li><strong>${esc(a.name)}</strong> <span class="d">${esc(a.status)}${a.date ? ` ${esc(a.date)}` : ''}</span>${a.url ? ` <a href="${esc(a.url)}" rel="noopener nofollow" target="_blank" title="The company's own notice">Notice</a>` : ''}${a.options.length ? `<br>Replacement options: ${a.options.map((o) => `<a href="${esc(o.url)}" rel="noopener nofollow" target="_blank" title="Open ${esc(o.name)}">${esc(o.name)}</a>`).join(', ')}` : ''}</li>`).join('')}</ul>` : '';
-  const what = d.nodata ? `<p>Checked ${esc(String(d.row.checked_at).slice(0, 10))}: no public filings or company signals were found for ${esc(d.name)}, so there is nothing to count. Small and private companies often leave no records.</p>` : d.failed ? `<p class="err">${d.failed === 'company not identified' ? 'We could not tell which company runs this website from the domain alone.' : 'The last check could not be finished.'}</p>` : h.tier === 'unknown' ? '<p>Not checked this week yet.</p>' : '';
-  return `<p class="kicker">Doomsday meter</p>
-<h1>${esc(d.domain)}</h1>
+  const finds = doom.findings.length
+    ? `<h2>What we found</h2><ul class="finds">${doom.findings.map(findingLi).join('')}</ul>`
+    : `<h2>What we found</h2><p>${t === 'unknown' ? `We have not checked ${esc(d.name)} yet.` : `Nothing. We checked the four places below and found no warning sign for ${esc(d.name)}.`}</p>`;
+  const checked = `<h3>What we checked${checkedOn ? ` <span class="muted small">(last on ${esc(checkedOn)})</span>` : ''}</h3><table class="checked">${doom.checked.map((c) => `<tr><td>${icon(c.found ? 'pulse' : 'check')} ${esc(c.what)}</td><td>${esc(c.result)}</td></tr>`).join('')}</table>`;
+  const withOptions = d.graveyard.filter((a) => a.options.length);
+  const grave = d.graveyard.length ? `<h2 id="replacements">APIs of ${esc(d.name)} that are ending or ended</h2><ul class="finds">${d.graveyard.map((a) => `<li>${icon('plug')}<div><span class="t">${esc(a.name)}</span> <span class="d">${esc(a.status === 'scheduled' ? 'ending' : a.status)}${a.date ? ` ${esc(a.date)}` : ''}</span>${a.url ? `<br><a href="${esc(a.url)}" rel="noopener nofollow" target="_blank" title="The company's own notice">The notice</a>` : ''} · <a href="${SITE}/graveyard/${esc(a.id)}/" title="How to move off ${esc(a.name)}">How to move off it</a>${a.options.length ? `<br>Replace it with: ${a.options.map((o) => `<a href="${esc(o.url)}" rel="noopener nofollow" target="_blank" title="Open ${esc(o.name)}">${esc(o.name)}</a>`).join(', ')}` : ''}</div></li>`).join('')}</ul>` : '';
+  return `<p class="kicker">Doomsday clock</p>
+<h1>${esc(d.name)}${d.name !== d.domain ? ` <span class="muted" style="font-size:.5em">${esc(d.domain)}</span>` : ''}</h1>
 ${notice ? `<p class="err" role="alert">${esc(notice)}</p>` : ''}
-<div class="card">
-<p class="tier" style="color:${color}" title="${esc(d.nodata ? 'Checked, and no record about this company was found in public filings and company signals.' : h.tip)}">${esc(d.nodata ? 'No records' : h.tier === 'unknown' ? 'Not checked' : h.label)}</p>
-<p class="count">${d.nodata ? 'Nothing to count' : h.tier === 'unknown' ? 'No answer yet' : `${d.n} of ${SIX} signs`}</p>
-${meter}<p class="scale" aria-hidden="true"><span>Healthy</span><span>Watch</span><span>At risk</span></p>
-<p class="not">Signals, not an announcement. Nothing here says ${esc(d.name)} is closing.</p>
-${what}${signs}
-<p class="muted small">${checked} From public filings and company signals.${h.pages_checked ? ` Its own pricing, docs, changelog and status pages read this week: ${h.pages_checked}.` : ''}</p>
+<div class="card"><div class="verdict"><div>${gauge(t, doom.label)}</div><div>
+<p class="tier" style="color:${COLORS[t]}">${esc(doom.label)}</p>
+<p class="count">${t === 'unknown' ? 'No answer yet' : `${doom.n} warning ${doom.n === 1 ? 'sign' : 'signs'}`}</p>
+<p class="meaning">${esc(MEANING[t](doom.n))}</p></div></div>
+${finds}
+${checked}
 ${checkBtn}
 </div>
 ${grave}
-<h2>What next</h2>
-<p class="next"><a class="btn" href="${SITE}/projects/?watch_company=${encodeURIComponent(d.domain)}" title="Get one email if ${esc(d.domain)} moves into at risk (free account, email sign-in)">Watch this company</a>
-<a class="btn quiet" href="${SITE}/scan/" title="Find every API, SDK and package your code depends on, and which are ending">Check the APIs your code depends on</a></p>
+<section class="card plan"><figure><div class="art-ph" role="img" aria-label="Picture to come" title="Picture to come">Picture to come</div></figure><div>
+<h2 style="margin-top:0">Assemble your exit plan</h2>
+<p>${t === 'at_risk' || t === 'watch' ? `Know your way out before you need it. Watch ${esc(d.name)} and we email you when its count goes up.` : `${esc(d.name)} looks fine today. Watch it and we email you if that changes.`}</p>
+<p class="next"><a class="btn" href="${SITE}/projects/?watch_company=${encodeURIComponent(d.domain)}" title="Get one email when ${esc(d.domain)}'s warning signs go up (free account, email sign-in)">Watch ${esc(d.name)}</a>
+${withOptions.length ? `<a class="btn quiet" href="#replacements" title="Replacement options for its APIs that are ending">See replacements</a>` : ''}
+<a class="btn quiet" href="${SITE}/scan/" title="Find every API, SDK and package your code depends on, and which are ending">Check the APIs your code calls</a></p></div></section>
 <h2>Check another company</h2>${boxHtml()}`;
 }
 
 async function result(ctx, domain, { notice = null, status = 200, ph = false } = {}) {
   const d = await doomOf(ctx, domain);
+  const t = d.doom.tier;
   const idx = indexable(d) && !notice;
-  const word = d.h.tier === 'unknown' ? 'Not checked' : d.h.label;
-  const title = d.h.tier === 'unknown' ? `Doomsday Check: ${d.domain}` : `Doomsday meter for ${d.domain}: ${word}, ${d.n} of ${SIX} signs`;
-  const desc = d.h.tier === 'unknown' ? `Is ${d.domain} headed for doomsday? Check its warning signs from public filings and company signals. Free, no sign-up.` : `${d.name}: ${word.toLowerCase()} on the doom meter, ${d.n} of ${SIX} warning signs${d.h.signals[0] ? ` (${d.h.signals.slice(0, 2).map((s) => s.label).join('; ')})` : ''}. Signals, not an announcement.`;
-  return page({ title, desc, canonical: `${SITE}${BASE}/${d.domain}`, index: idx, card: cardOf(d), body: resultBody(d, notice), status, ph, phResult: notice ? 'notice' : d.h.tier, cache: d.h.tier === 'unknown' || notice ? 'no-store' : 'public, max-age=300' });
+  const title = t === 'unknown' ? `Doomsday Check: ${d.domain}` : `${d.name} on the doomsday clock: ${d.doom.label}, ${d.n} warning ${d.n === 1 ? 'sign' : 'signs'}`;
+  const top = d.doom.findings.slice(0, 2).map((f) => f.text).join('. ');
+  const desc = t === 'unknown' ? `Is the end coming for ${d.domain}? See every warning sign we find, dated and linked. Free, no sign-up.` : `${d.name}: ${d.doom.label.toLowerCase()}, ${d.n} warning ${d.n === 1 ? 'sign' : 'signs'}.${top ? ` ${top}.` : ' Nothing worrying in the four places we checked.'}`;
+  return page({ title, desc, canonical: `${SITE}${BASE}/${d.domain}`, index: idx, card: cardOf(d), body: resultBody(d, notice), status, ph, phResult: notice ? 'notice' : t, cache: t === 'unknown' || notice ? 'no-store' : 'public, max-age=300' });
 }
 
 async function sitemap(ctx) {
@@ -264,7 +365,7 @@ const withTags = (path, request) => { const t = carryTags(request); if (![...t.k
 /** Everything under /doomsday. */
 export async function doomsday(ctx, request, path) {
   const m = request.method;
-  if (path.startsWith(`${BASE}/og/`)) return ctx.env.ASSETS ? ctx.env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
+  if (path.startsWith(`${BASE}/og/`) || path.startsWith(`${BASE}/art/`)) return ctx.env.ASSETS ? ctx.env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
   if (path === BASE || path === `${BASE}/`) {
     if (m !== 'GET' && m !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     const q = new URL(request.url).searchParams.get('q');
@@ -289,6 +390,7 @@ export async function doomsday(ctx, request, path) {
 }
 
 async function checkAndShow(ctx, request, domain) {
+  await readStatusIfStale(ctx, domain);   // row 6135: free, so it runs whatever the caps say
   const d = await doomOf(ctx, domain);
   if (d.fresh) return see(withTags(`${BASE}/${domain}`, request));   // a stored answer is free and counts against nothing
   const s = await spend(ctx, request, domain);

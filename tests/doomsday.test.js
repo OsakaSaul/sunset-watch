@@ -52,13 +52,16 @@ test('doomsday: the landing page has the one box, tooltips, no data-source names
   const r = await get(t, '/doomsday');
   assert.equal(r.status, 200);
   const html = await r.text();
-  assert.match(html, /Is this company headed for <em>doomsday\?<\/em>/);
+  assert.match(html, /<h1>Is the end coming for a part of your stack\?<\/h1>/);
+  assert.match(html, /What the check does/);
+  assert.match(html, /class="art-ph"/);
   assert.match(html, /<form class="box" method="post" action="\/doomsday\/check"/);
   assert.match(html, /<meta name="robots" content="index, follow">/);
   assert.match(html, /og:image" content="https:\/\/scriptsold\.com\/doomsday\/og\/unknown-0\.png"/);
-  assert.match(html, /Signals, not an announcement/);
+  assert.doesNotMatch(html, /Signals, not an announcement|signals|landscape|seamless|Avengers|Marvel/i);
+  assert.doesNotMatch(html, /Healthy means|At risk means/, 'no verdict explainer before a check');
   for (const tag of html.match(/<(button|input|a)\b[^>]*>/g)) if (!/type="hidden"|rel="canonical"/.test(tag)) assert.match(tag, /title="/, `no tooltip: ${tag}`);
-  assert.doesNotMatch(html, /FoxAPIs|OpenAI|Anthropic|Crunchbase|SEC EDGAR|WARN Act|\$\s?\d|per month|pricing/i);
+  assert.doesNotMatch(html, /FoxAPIs|OpenAI|Anthropic|Crunchbase|SEC EDGAR|WARN Act|\$\s?\d|per month|our pricing|pricing plans?\b/i);
   assert.match(r.headers.get('content-security-policy'), /default-src 'none'/);
   // watch.scriptsold.com sends people to the one home
   const w = await get(t, '/doomsday/stripe.com', 'watch.scriptsold.com');
@@ -76,13 +79,16 @@ test('doomsday: a result shows the meter, each sign with its record, the share c
   assert.equal(r.status, 200);
   const html = await r.text();
   assert.match(html, /<p class="tier"[^>]*>Watch<\/p>/);
-  assert.match(html, /1 of 6 signs/);
-  assert.match(html, /<strong>Layoff notice<\/strong> <span class="d">2026-11-01<\/span><br><a href="https:\/\/records\.example\/stripe\.com\/0"[^>]*>Source<\/a>/);
-  assert.match(html, /Signals, not an announcement\. Nothing here says Stripe is closing\./);
+  assert.match(html, /1 warning sign</);
+  assert.match(html, /Watch means one warning sign/);
+  assert.match(html, /<span class="t">Layoff notice filed 2026-11-01<\/span>[\s\S]*?<a href="https:\/\/records\.example\/stripe\.com\/0"[^>]*>Where we found it<\/a>/);
+  assert.match(html, /What we checked[\s\S]*Its public status page/);
+  assert.doesNotMatch(html, /Signals, not an announcement/);
   assert.match(html, /og:image" content="https:\/\/scriptsold\.com\/doomsday\/og\/watch-1\.png"/);
-  assert.match(html, /<title>Doomsday meter for stripe\.com: Watch, 1 of 6 signs<\/title>/);
-  assert.match(html, /href="https:\/\/scriptsold\.com\/projects\/\?watch_company=stripe\.com"[^>]*>Watch this company</);
-  assert.match(html, /href="https:\/\/scriptsold\.com\/scan\/"[^>]*>Check the APIs your code depends on</);
+  assert.match(html, /<title>Stripe on the doomsday clock: Watch, 1 warning sign<\/title>/);
+  assert.match(html, /Assemble your exit plan/);
+  assert.match(html, /href="https:\/\/scriptsold\.com\/projects\/\?watch_company=stripe\.com"[^>]*>Watch Stripe</);
+  assert.match(html, /href="https:\/\/scriptsold\.com\/scan\/"[^>]*>Check the APIs your code calls</);
   assert.match(html, /content="index, follow"/, 'well known, with a sourced sign');
   assert.doesNotMatch(html, /Check it now/, 'a fresh answer needs no button');
   const drop = await (await get(t, '/doomsday/dropbox.com')).text();
@@ -90,12 +96,12 @@ test('doomsday: a result shows the meter, each sign with its record, the share c
   assert.match(drop, /og\/at_risk-3\.png/);
   const tiny = await get(t, '/doomsday/tiny-vendor.example');
   assert.equal(tiny.headers.get('x-robots-tag'), 'noindex, follow', 'not on the well-known list');
-  assert.match(await (await get(t, '/doomsday/twilio.com')).text(), /content="noindex, follow"[\s\S]*Healthy[\s\S]*0 of 6 signs/, 'no sign: thin, not indexed');
+  assert.match(await (await get(t, '/doomsday/twilio.com')).text(), /content="noindex, follow"[\s\S]*Healthy[\s\S]*0 warning signs[\s\S]*Nothing\. We checked the four places below/, 'no sign: thin, not indexed');
   // checked, but no record at all: said so, not "not checked", and no button
   await t.db.prepare("INSERT INTO vendor_risk (domain, name, checked_at) VALUES ('quiet.example', 'quiet.example', ?)").bind(t.clock.iso()).run();
   const quiet = await (await get(t, '/doomsday/quiet.example')).text();
-  assert.match(quiet, />No records<[\s\S]*Nothing to count[\s\S]*no public filings or company signals were found/);
-  assert.doesNotMatch(quiet, /Not checked this week yet|Check it now/);
+  assert.match(quiet, />Healthy<[\s\S]*Layoff notices, company filings, funding filings and top departures<\/td><td>nothing on record/);
+  assert.doesNotMatch(quiet, /We have not checked|Check it now/);
   // a sign with no record is not "sourced"
   await stored(t, 'slack.com', 1, { url: false });
   assert.match(await (await get(t, '/doomsday/slack.com')).text(), /content="noindex, follow"/);
@@ -116,7 +122,8 @@ test('doomsday: an API of the company in our graveyard is listed with its notice
   const domain = resolveCompany(api.hosts[0]).domain;
   await stored(t, domain, 0);
   const html = await (await get(t, `/doomsday/${domain}`)).text();
-  assert.match(html, /that already ended or are ending/);
+  assert.match(html, /that are ending or ended/);
+  assert.match(html, new RegExp(`href="https://scriptsold\\.com/graveyard/${api.id}/"`));
   assert.ok(html.includes(api.name.replace(/&/g, '&amp;')), api.name);
 });
 
@@ -127,7 +134,7 @@ test('doomsday: a GET never spends; the box spends only when no answer is stored
   // GET of a company nobody checked: an offer, no lookup
   const g = await get(t, '/doomsday/notion.so');
   assert.equal(g.status, 200);
-  assert.match(await g.text(), /Not checked this week yet[\s\S]*Check it now/);
+  assert.match(await g.text(), /We have not checked Notion yet[\s\S]*Check it now/);
   assert.equal(calls.length, 0);
   // the box with a stored company: straight to the page, free
   const c = await post(t, '/doomsday/check', 'q=Dropbox');
@@ -139,7 +146,7 @@ test('doomsday: a GET never spends; the box spends only when no answer is stored
   assert.equal(n.status, 303);
   assert.equal(n.headers.get('location'), '/doomsday/notion.so?checked=1');
   assert.deepEqual(calls, ['notion.so']);
-  assert.match(await (await get(t, '/doomsday/notion.so')).text(), /At risk[\s\S]*2 of 6 signs/);
+  assert.match(await (await get(t, '/doomsday/notion.so')).text(), /At risk[\s\S]*2 warning signs/);
   assert.equal(t.db.rows("SELECT source FROM vendor_risk_calls")[0].source, 'doomsday');
   // the same company again costs nothing
   assert.equal((await post(t, '/doomsday/notion.so')).status, 303);

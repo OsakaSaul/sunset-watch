@@ -249,6 +249,7 @@ export const STORED = [
   // Row 6055: the vendor page watch. Only vendors' own public pages; nothing about you.
   ['aftergame_games', 'The online games and worlds on scriptsold.com/aftergame: the name, whether and when its servers closed, its publisher, its official site and the link to the source of each fact. Public facts about games. Nothing about you.'],
   ['vendor_sites', 'The API vendors whose own pages we read: the website domain, the company name, why it is on the list (a watched project uses it, or our graveyard lists it) and when its home page was last read. Nothing about you.'],
+  ['doomsday_status', 'For the Doomsday Check: for each company checked, which public status page answered, how many incidents it posted in the last 30 days and how many were major, the names, dates and links of the newest three, and when it was read (once a day). Nothing about you.'],
   ['vendor_pages', 'Up to four public pages of each of those vendors (prices, docs, changelog, status), the last text read from each (compressed), when it was read and whether it changed. Nothing about you.'],
   ['vendor_page_changes', 'What changed on those vendor pages: the lines added and removed, and the sentence that made it a warning sign. Nothing about you.'],
   ['vendor_robots', 'Each vendor website\'s own robots.txt rules, kept for a week so we read only what the site allows. Nothing about you.'],
