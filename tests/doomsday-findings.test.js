@@ -117,3 +117,9 @@ test('row 6135: the art goes to the assets, not to a result page', async () => {
   assert.equal(r.status, 404);
   assert.equal(await r.text(), 'Not found');
 });
+
+test('row 6143: a records lookup that ran no check, with nothing else known, is "not checked", never healthy', async () => {
+  const { doomFrom } = await import('../src/lib/doomsday-findings.js');
+  const d = doomFrom({ domain: 'fly.io', name: 'fly.io', row: { warning_signs: null, checks_run: 0, signals_json: '[]', error: null }, status: null, pages: null, registry: [], today: '2026-12-21' });
+  assert.equal(d.tier, 'unknown');
+});

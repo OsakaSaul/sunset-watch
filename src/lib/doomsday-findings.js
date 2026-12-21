@@ -129,7 +129,8 @@ export function doomFrom({ domain, name, row, status, pages, registry, today }) 
     if (a.status === 'scheduled' && ahead) { apiSign = true; findings.push({ kind: 'api_end', icon: ICON.api_end, sign: true, url: https(a.source?.url), date, text: `${a.name}: retirement announced for ${date}` }); }
     else if (recentEnd) { apiSign = true; findings.push({ kind: 'api_end', icon: ICON.api_end, sign: true, url: https(a.source?.url), date, text: `${a.name} was retired on ${date}` }); }
   }
-  const tierKnown = h.tier !== 'unknown' || Boolean(row && !row.error) || Boolean(status && status.host) || apis.length > 0;
+  const tierKnown = h.tier !== 'unknown' || Boolean(row && !row.error && row.checks_run !== 0) ||   // row 6143: a lookup that reports 0 checks run knows nothing
+    Boolean(status && status.host) || apis.length > 0;
   const n = (h.tier === 'unknown' ? (pages?.sign ? 1 : 0) : (h.signs || 0)) + (statusSign ? 1 : 0) + (apiSign ? 1 : 0);
   const tier = !tierKnown && !n ? 'unknown' : n === 0 ? 'healthy' : n === 1 ? 'watch' : 'at_risk';
   // A layoff reported in a company filing on the same day as a layoff notice is the same event: one line, two links.
