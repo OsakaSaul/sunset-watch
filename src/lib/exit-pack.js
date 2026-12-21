@@ -165,7 +165,7 @@ function auditBlocks(audit, plan, risks) {
   const c = audit.community;
   if (c) {
     b.push({ text: 'Community', size: 14, bold: true, accent: true, gap: 3 });
-    if (!c.read) b.push({ text: `Its site links a Discord invite (${c.invite}) that Discord did not open. A dead invite sends every new user to an error: replace it with a permanent one.`, size: 9, gap: 8 });
+    if (!c.read) b.push({ text: c.dead ? `Its site links a Discord invite (${c.invite}) that Discord says is no longer valid. A dead invite sends every new user to an error: replace it with a permanent one.` : `Its site links a Discord invite (${c.invite}). Discord did not answer at this check, so its server was not read.`, size: 9, gap: 8 });
     else {
       const adv = communityAdvice(c);
       b.push({ text: `${c.name} on Discord, linked from its site: ${c.invite}.${c.members != null ? ` ${c.members} members${c.online != null ? `, ${c.online} online` : ''} at the check.` : ''} ${adv.state}`, size: 9, gap: 2 });

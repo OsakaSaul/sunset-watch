@@ -197,3 +197,14 @@ test('row 6195: the pack carries the community section and the new neglect kinds
   assert.match(csv, /Mobile app/);
   assert.match(csv, /Job posts/);
 });
+
+test('row 6195: only a 404 from Discord makes a dead invite; no answer is said as no answer', async () => {
+  const mk = (status) => ({ fetch: async () => new Response(status === 404 ? '{"code":10006}' : '', { status }) });
+  const dead = await discordOf(mk(404), [{ url: 'https://discord.gg/gone' }]);
+  assert.equal(dead.dead, true);
+  assert.match(dead.why, /no longer valid/);
+  const busy = await discordOf(mk(429), [{ url: 'https://discord.gg/busy' }]);
+  assert.equal(busy.read, false);
+  assert.ok(!busy.dead);
+  assert.equal(busy.why, 'Discord did not answer this time.');
+});

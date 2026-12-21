@@ -518,9 +518,12 @@ export function communityAdvice(c) {
 }
 export const inviteOf = (links) => links.map((l) => /(?:discord\.gg|discord(?:app)?\.com\/invite)\/([A-Za-z0-9-]{2,40})/.exec(l.url)?.[1]).find(Boolean) || null;
 async function discordInvite(ctx, code) {
-  const r = await getJson(ctx, `https://discord.com/api/v10/invites/${encodeURIComponent(code)}?with_counts=true`);
+  const url = `https://discord.com/api/v10/invites/${encodeURIComponent(code)}?with_counts=true`;
+  let r = await getJson(ctx, url);
+  if (!r.data && r.status !== 404) { await new Promise((ok) => setTimeout(ok, 1500)); r = await getJson(ctx, url); }   // one retry: Discord throttles shared addresses
   const g = r.data?.guild;
-  return g && /^\d{15,21}$/.test(g.id) ? { id: g.id, name: String(g.name || ''), members: r.data.approximate_member_count ?? null, online: r.data.approximate_presence_count ?? null } : null;
+  if (g && /^\d{15,21}$/.test(g.id)) return { id: g.id, name: String(g.name || ''), members: r.data.approximate_member_count ?? null, online: r.data.approximate_presence_count ?? null };
+  return r.status === 404 ? { dead: true } : null;   // only Discord's 404 (Unknown Invite) means the invite is dead
 }
 // A "discord.<its domain>" or "<its domain>/discord" link that redirects to an invite counts too (supabase.com uses one).
 async function inviteVia(ctx, links) {
@@ -543,7 +546,8 @@ export async function discordOf(ctx, links) {
   if (!code) return null;
   const invite = `https://discord.gg/${code}`;
   const g = await discordInvite(ctx, code);
-  if (!g) return { invite, read: false, why: 'Discord did not open that invite (it may have expired).' };
+  if (g?.dead) return { invite, read: false, dead: true, why: 'Discord says this invite is no longer valid.' };
+  if (!g) return { invite, read: false, why: 'Discord did not answer this time.' };
   const out = { invite, read: true, name: g.name, guild_id: g.id, members: g.members, online: g.online, listed: false, claimed: false, page: null, claim_url: null };
   // GroupFinds' own directory data (the public function its pages are drawn from: groupfinds.com answers scripts with a
   // bot check). A result counts only when it is the same Discord server: its icon or its join link names this guild id.

@@ -526,7 +526,7 @@ ${tools.length ? `<table class="checked stack"><tr><th scope="col">Kind</th><th 
 function communityHtml(c, name) {
   if (!c) return '';
   const inv = `<a href="${esc(c.invite)}" rel="noopener nofollow" target="_blank" title="The Discord invite linked from ${esc(name)}'s site">${esc(c.invite.replace(/^https:\/\//, ''))}</a>`;
-  if (!c.read) return `<h2 id="community">Community</h2><p>${esc(name)}'s site links a Discord invite (${inv}). ${esc(c.why || 'Discord did not open it.')} A dead invite on a home page sends every new user to an error.</p>`;
+  if (!c.read) return `<h2 id="community">Community</h2><p>${esc(name)}'s site links a Discord invite (${inv}). ${esc(c.why || 'Discord did not answer this time.')}${c.dead ? ' A dead invite on a home page sends every new user to an error: replace it with a permanent one.' : ' We read it again at the next check.'}</p>`;
   const adv = communityAdvice(c);
   const counts = c.members != null ? ` Discord counts ${Number(c.members).toLocaleString('en-US')} members${c.online != null ? `, ${Number(c.online).toLocaleString('en-US')} online now` : ''}.` : '';
   return `<h2 id="community">Community: ${esc(c.name)} on Discord</h2>
