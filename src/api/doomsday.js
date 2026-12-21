@@ -284,7 +284,7 @@ button,.btn{font:inherit;font-weight:800;font-size:1.05rem;padding:15px 22px;bor
 .btn.quiet{background:transparent;color:var(--fg);border:2px solid var(--line)}
 /* Row 6193: the exit-plan pack button, vivid cyan used nowhere else (contrast 12:1 with its dark text, AA) */
 button.packbuy{background:#00e5ff;color:#04161b;font-weight:900;font-size:1.12rem;box-shadow:0 0 0 3px rgba(0,229,255,.25),0 0 22px rgba(0,229,255,.55)}button.packbuy:hover,button.packbuy:focus-visible{background:#5cf0ff;outline:3px solid #fff;outline-offset:2px}
-.pack .sample{margin-left:6px;font-weight:700}
+.pack .sample{margin-left:6px;font-weight:700}.pack .answers{display:block;margin:12px 0 4px;font-size:1.05rem}
 .ex{color:var(--mut);margin:12px 0 0;font-size:.95rem}.ex a{margin-right:12px}
 .how{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}@media(max-width:760px){.how{grid-template-columns:1fr 1fr}}
 .how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.how b{display:block;margin:6px 0 4px}.how p{margin:0;color:var(--mut);font-size:.93rem}
