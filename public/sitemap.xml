@@ -4,10 +4,6 @@
   <url><loc>https://watch.scriptsold.com/about</loc></url>
   <url><loc>https://watch.scriptsold.com/privacy</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/</loc></url>
-  <url><loc>https://watch.scriptsold.com/calendar/azure-qna-maker/</loc></url>
-  <url><loc>https://watch.scriptsold.com/calendar/azure-luis/</loc></url>
-  <url><loc>https://watch.scriptsold.com/calendar/azure-personalizer/</loc></url>
-  <url><loc>https://watch.scriptsold.com/calendar/azure-anomaly-detector/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/lusha-person-v2/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/circleci-graphql-unstable/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/google-custom-search/</loc></url>
@@ -211,24 +207,28 @@
   <url><loc>https://watch.scriptsold.com/graveyard/aws-pinpoint/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/reversecontact-legacy/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/aws-iot-greengrass-v1/</loc></url>
+  <url><loc>https://watch.scriptsold.com/graveyard/azure-anomaly-detector/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/facebook-graph-api-v20-and-older/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/azure-maps-web-sdk-v1/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/azure-maps-render-v1/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/azure-monitor-data-collector-api/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/azure-computer-vision-v1-v3-1/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/azure-form-recognizer-v2-0/</loc></url>
+  <url><loc>https://watch.scriptsold.com/graveyard/azure-personalizer/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/office-365-connectors-teams/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/aws-inspector-classic/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/azure-metrics-advisor/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/google-maps-kml-layer/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/sharepoint-add-ins/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/app-insights-query-api-keys/</loc></url>
+  <url><loc>https://watch.scriptsold.com/graveyard/azure-luis/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/azure-speech-to-text-v3-0/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/aws-sdk-java-v1/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/clearbit-logo/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/gh-actions-macos-13/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/aws-elastic-transcoder/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/slack-files-upload/</loc></url>
+  <url><loc>https://watch.scriptsold.com/graveyard/azure-qna-maker/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/log-analytics-legacy-alert-api/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/aws-robomaker/</loc></url>
   <url><loc>https://watch.scriptsold.com/graveyard/aws-sdk-js-v2/</loc></url>

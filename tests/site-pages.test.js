@@ -22,7 +22,10 @@ test('the committed pages and registry.json are what the build writes', async ()
   // Row 5992: the build adds the AI model retirements (data/retirements.json): calendar pages, no service pages.
   const { browserCopy } = await import('../scripts/build-site.mjs');
   const built = browserCopy(REGISTRY, JSON.parse(read('data', 'retirements.json')));
-  const fullPages = buildPages(built);
+  // Row 6136: service pages carry the replacement table's options, as the build writes them.
+  const { replacementTable } = await import('../src/lib/replacements.js');
+  const table = replacementTable(REGISTRY, JSON.parse(read('data', 'replacements.json')), JSON.parse(read('data', 'foxapis-links.json')));
+  const fullPages = buildPages(built, table.apis);
   for (const f of Object.keys(fullPages)) assert.equal(read('public', f), fullPages[f], `${f} is out of date: run npm run build`);
   assert.equal(read('public', 'registry.json'), JSON.stringify(built, null, 1) + '\n');
   assert.equal(files.filter((f) => f.startsWith('service/')).length, REGISTRY.apis.length, 'one page per service');

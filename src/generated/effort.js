@@ -483,9 +483,21 @@ export const EFFORT = {
   ],
   "azure-qna-maker": [
     {
-      "name": "custom question answering (Azure AI Language)",
+      "name": "custom question answering (Azure Language)",
       "effort": "small change",
-      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "effort_why": "export each knowledge base and import it; the runtime call moves to a new endpoint",
+      "missing": []
+    },
+    {
+      "name": "Haystack",
+      "effort": "rewrite",
+      "effort_why": "you build and host the question answering pipeline yourself",
+      "missing": []
+    },
+    {
+      "name": "Microsoft Foundry models",
+      "effort": "rewrite",
+      "effort_why": "a model and a prompt replace the trained knowledge base or intent model",
       "missing": []
     }
   ],
@@ -493,7 +505,19 @@ export const EFFORT = {
     {
       "name": "conversational language understanding (CLU)",
       "effort": "small change",
-      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "effort_why": "export each LUIS app, import, retrain and point prediction calls at the new endpoint",
+      "missing": []
+    },
+    {
+      "name": "Rasa Open Source",
+      "effort": "rewrite",
+      "effort_why": "intents and entities are rewritten in Rasa's training data format and served from your own server",
+      "missing": []
+    },
+    {
+      "name": "Microsoft Foundry models",
+      "effort": "rewrite",
+      "effort_why": "a model and a prompt replace the trained knowledge base or intent model",
       "missing": []
     }
   ],
@@ -507,17 +531,35 @@ export const EFFORT = {
   ],
   "azure-anomaly-detector": [
     {
-      "name": "Microsoft Fabric or the open-source anomaly-detector",
-      "effort": "small change",
-      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "name": "Microsoft Fabric anomaly detection",
+      "effort": "rewrite",
+      "effort_why": "detection moves into Fabric eventhouse tables instead of an API call",
+      "missing": []
+    },
+    {
+      "name": "PyOD",
+      "effort": "rewrite",
+      "effort_why": "detection runs in your code instead of an API call; you choose and tune the model",
       "missing": []
     }
   ],
   "azure-personalizer": [
     {
       "name": "microsoft/learning-loop (open source)",
-      "effort": "small change",
-      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "effort": "rewrite",
+      "effort_why": "you deploy and run the loop yourself, then point Rank and Reward calls at it",
+      "missing": []
+    },
+    {
+      "name": "Vowpal Wabbit",
+      "effort": "rewrite",
+      "effort_why": "you run the learner yourself and log rewards to it",
+      "missing": []
+    },
+    {
+      "name": "Amazon Personalize",
+      "effort": "rewrite",
+      "effort_why": "a different kind of service: you import data and train recommenders instead of calling Rank and Reward",
       "missing": []
     }
   ],

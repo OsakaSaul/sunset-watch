@@ -18,12 +18,12 @@ test('the real registry has 118 entries and passes every rule, with one warning'
   const { problems, warnings } = validateRegistry(real, { today: TODAY });
   assert.deepEqual(problems, []);
   assert.equal(real.apis.length, 118); // row 6022: 19 more vendor-notice entries
-  assert.deepEqual(warnings.map((w) => w.id), ['lusha-person-v2', 'azure-qna-maker', 'azure-luis', 'azure-anomaly-detector', 'azure-personalizer']); // row 6022: Office 365 Connectors confirmed retired; announced dates passed, shutdown not confirmed: held off the graveyard
+  assert.deepEqual(warnings.map((w) => w.id), ['lusha-person-v2']); // row 6136: the 4 Azure services confirmed ended from their own notices (read 2026-12-21)
 });
 
 test('every announced shutdown carries its notice facts: official source, what breaks, steps, a replacement', () => {
   const scheduled = real.apis.filter((a) => a.status === 'scheduled');
-  assert.equal(scheduled.length, 20);
+  assert.equal(scheduled.length, 16); // row 6136: 4 Azure services ended
   for (const a of scheduled) {
     assert.equal(a.source.official, true, `${a.id}: official`);
     assert.ok(a.breaks.length >= 1 && a.steps.length >= 2, `${a.id}: breaks and steps`);

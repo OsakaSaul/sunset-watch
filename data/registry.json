@@ -2707,19 +2707,34 @@
     {
       "id": "azure-qna-maker",
       "name": "QnA Maker",
-      "status": "scheduled",
+      "status": "ended",
       "date": "2025-10-31",
-      "summary": "Microsoft set 31 October 2025 as the date QnA Maker is retired. Its successor is custom question answering in Azure AI Language.",
+      "summary": "Microsoft retired QnA Maker on 31 October 2025. Its notice names custom question answering in Azure Language as the migration target.",
       "source": {
         "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/qnamaker/overview/overview",
-        "read_on": "2026-12-20",
+        "read_on": "2026-12-21",
         "official": true
       },
       "quote": "The QnA Maker service is being retired on the October 31, 2025",
+      "breaks": [
+        "Knowledge base and runtime calls under /qnamaker/ stop being served once the retirement takes effect."
+      ],
+      "steps": [
+        "Export each QnA Maker knowledge base.",
+        "Import it into a custom question answering project in an Azure AI Language resource.",
+        "Point your bot or app at the new endpoint and test the answers."
+      ],
       "successor": {
-        "name": "custom question answering (Azure AI Language)",
-        "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/qnamaker/overview/overview",
-        "note": "Microsoft names custom question answering as the migration target. Read on 2026-12-20."
+        "name": "custom question answering (Azure Language)",
+        "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/question-answering/overview",
+        "note": "The migration target the QnA Maker notice names: import each exported knowledge base. Read on 2026-12-21.",
+        "migration_url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/reference/migrate",
+        "pricing_url": "https://azure.microsoft.com/en-us/pricing/details/cognitive-services/language-service/",
+        "effort": "small change",
+        "effort_why": "export each knowledge base and import it; the runtime call moves to a new endpoint",
+        "size": "M",
+        "warning": "Microsoft retires custom question answering itself from Azure Language on 31 March 2029 and sends new projects to Microsoft Foundry (read on 2026-12-21).",
+        "checked": "2026-12-21"
       },
       "hosts": [
         "cognitiveservices.azure.com",
@@ -2738,31 +2753,52 @@
           "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
         }
       ],
-      "breaks": [
-        "Knowledge base and runtime calls under /qnamaker/ stop being served once the retirement takes effect."
-      ],
-      "steps": [
-        "Export each QnA Maker knowledge base.",
-        "Import it into a custom question answering project in an Azure AI Language resource.",
-        "Point your bot or app at the new endpoint and test the answers."
+      "history": [
+        {
+          "status": "scheduled",
+          "date": "2025-10-31",
+          "summary": "Microsoft set 31 October 2025 as the date QnA Maker is retired. Its successor is custom question answering in Azure AI Language.",
+          "source": {
+            "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/qnamaker/overview/overview",
+            "read_on": "2026-12-20",
+            "official": true
+          },
+          "quote": "The QnA Maker service is being retired on the October 31, 2025",
+          "replaced_on": "2026-12-21"
+        }
       ]
     },
     {
       "id": "azure-luis",
       "name": "Language Understanding (LUIS)",
-      "status": "scheduled",
+      "status": "ended",
       "date": "2026-03-31",
-      "summary": "Microsoft announced that Language Understanding (LUIS) is fully retired on 31 March 2026, and asks owners of LUIS apps to move them to conversational language understanding.",
+      "summary": "Microsoft fully retired Language Understanding (LUIS) on 31 March 2026: its runtime and authoring endpoints no longer answer. Microsoft points LUIS apps to conversational language understanding or Microsoft Foundry.",
       "source": {
         "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/luis/what-is-luis",
-        "read_on": "2026-12-20",
+        "read_on": "2026-12-21",
         "official": true
       },
       "quote": "will be fully retired on March 31, 2026",
+      "breaks": [
+        "Prediction and authoring calls under /luis/ stop working once LUIS is retired."
+      ],
+      "steps": [
+        "Export each LUIS app.",
+        "Import it into conversational language understanding in Azure AI Language.",
+        "Retrain, deploy and switch your prediction calls to the new endpoint."
+      ],
       "successor": {
         "name": "conversational language understanding (CLU)",
-        "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/luis/what-is-luis",
-        "note": "Microsoft provides a LUIS to CLU migration path. Read on 2026-12-20."
+        "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/conversational-language-understanding/overview",
+        "note": "The migration target the LUIS notice names: import the exported LUIS app, retrain and deploy. Read on 2026-12-21.",
+        "migration_url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/reference/migrate",
+        "pricing_url": "https://azure.microsoft.com/en-us/pricing/details/cognitive-services/language-service/",
+        "effort": "small change",
+        "effort_why": "export each LUIS app, import, retrain and point prediction calls at the new endpoint",
+        "size": "M",
+        "warning": "Microsoft retires conversational language understanding itself from Azure Language on 31 March 2029 and sends new projects to Microsoft Foundry (read on 2026-12-21).",
+        "checked": "2026-12-21"
       },
       "hosts": [
         "cognitiveservices.azure.com",
@@ -2780,13 +2816,19 @@
           "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
         }
       ],
-      "breaks": [
-        "Prediction and authoring calls under /luis/ stop working once LUIS is retired."
-      ],
-      "steps": [
-        "Export each LUIS app.",
-        "Import it into conversational language understanding in Azure AI Language.",
-        "Retrain, deploy and switch your prediction calls to the new endpoint."
+      "history": [
+        {
+          "status": "scheduled",
+          "date": "2026-03-31",
+          "summary": "Microsoft announced that Language Understanding (LUIS) is fully retired on 31 March 2026, and asks owners of LUIS apps to move them to conversational language understanding.",
+          "source": {
+            "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/luis/what-is-luis",
+            "read_on": "2026-12-20",
+            "official": true
+          },
+          "quote": "will be fully retired on March 31, 2026",
+          "replaced_on": "2026-12-21"
+        }
       ]
     },
     {
@@ -2834,19 +2876,33 @@
     {
       "id": "azure-anomaly-detector",
       "name": "Azure AI Anomaly Detector",
-      "status": "scheduled",
+      "status": "ended",
       "date": "2026-10-01",
-      "summary": "Microsoft announced the retirement of the Anomaly Detector service on 1 October 2026.",
+      "summary": "Microsoft retired the Anomaly Detector service on 1 October 2026. Its notice names Microsoft Fabric and the open-source anomaly-detector project as the ways forward.",
       "source": {
         "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/anomaly-detector/overview",
-        "read_on": "2026-12-20",
+        "read_on": "2026-12-21",
         "official": true
       },
       "quote": "The Anomaly Detector service is being retired 1 October 2026.",
+      "breaks": [
+        "Detection calls under /anomalydetector/ stop working once the service is retired."
+      ],
+      "steps": [
+        "Find every call to the Anomaly Detector endpoints.",
+        "Move detection to Microsoft Fabric, or run the open-source microsoft/anomaly-detector project yourself.",
+        "Compare results on your own data before switching over."
+      ],
       "successor": {
-        "name": "Microsoft Fabric or the open-source anomaly-detector",
-        "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/anomaly-detector/overview",
-        "note": "Microsoft names Fabric and the open-source project as the ways forward. Read on 2026-12-20."
+        "name": "Microsoft Fabric anomaly detection",
+        "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/anomaly-detection",
+        "note": "The Anomaly Detector notice recommends Microsoft Fabric. The open-source microsoft/anomaly-detector repository it also names is archived (read on 2026-12-21).",
+        "pricing_url": "https://azure.microsoft.com/en-us/pricing/details/microsoft-fabric/",
+        "effort": "rewrite",
+        "effort_why": "detection moves into Fabric eventhouse tables instead of an API call",
+        "size": "L",
+        "warning": "Not a safe target: Microsoft is retiring Fabric Anomaly Detector too. No new detectors from 1 December 2026, and detection stops after 1 January 2027 (read on 2026-12-21).",
+        "checked": "2026-12-21"
       },
       "hosts": [
         "cognitiveservices.azure.com",
@@ -2864,31 +2920,54 @@
           "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
         }
       ],
-      "breaks": [
-        "Detection calls under /anomalydetector/ stop working once the service is retired."
-      ],
-      "steps": [
-        "Find every call to the Anomaly Detector endpoints.",
-        "Move detection to Microsoft Fabric, or run the open-source microsoft/anomaly-detector project yourself.",
-        "Compare results on your own data before switching over."
+      "history": [
+        {
+          "status": "scheduled",
+          "date": "2026-10-01",
+          "summary": "Microsoft announced the retirement of the Anomaly Detector service on 1 October 2026.",
+          "source": {
+            "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/anomaly-detector/overview",
+            "read_on": "2026-12-20",
+            "official": true
+          },
+          "quote": "The Anomaly Detector service is being retired 1 October 2026.",
+          "replaced_on": "2026-12-21"
+        }
       ]
     },
     {
       "id": "azure-personalizer",
       "name": "Azure AI Personalizer",
-      "status": "scheduled",
+      "status": "ended",
       "date": "2026-08-25",
-      "summary": "Microsoft announced that the Personalizer service retires on 25 August 2026.",
+      "summary": "Microsoft retired Personalizer on 25 August 2026. Its notice recommends the open-source microsoft/learning-loop.",
       "source": {
         "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/personalizer/what-is-personalizer",
-        "read_on": "2026-12-20",
+        "read_on": "2026-12-21",
         "official": true
       },
       "quote": "The Personalizer service is retiring 25 August 2026.",
+      "breaks": [
+        "Rank and Reward calls under /personalizer/ stop working once the service is retired."
+      ],
+      "steps": [
+        "Export your Personalizer logs and model if you need them.",
+        "Move to the open-source microsoft/learning-loop and host it yourself.",
+        "Switch your Rank and Reward calls to the new service."
+      ],
       "successor": {
         "name": "microsoft/learning-loop (open source)",
-        "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/personalizer/what-is-personalizer",
-        "note": "Microsoft points owners to the open-source learning-loop project. Read on 2026-12-20."
+        "url": "https://github.com/microsoft/learning-loop",
+        "note": "The Personalizer notice recommends this open-source project, which you deploy and run yourself. It is young: no tagged release and about a dozen GitHub stars on 2026-12-21.",
+        "migration_url": "https://github.com/microsoft/learning-loop/blob/main/DEPLOY.md",
+        "effort": "rewrite",
+        "effort_why": "you deploy and run the loop yourself, then point Rank and Reward calls at it",
+        "size": "L",
+        "roles": [
+          "lowest_cost"
+        ],
+        "role_why": "Open source (MIT licence): no licence fee; you pay only for the hosting you run it on.",
+        "checked": "2026-12-21"
       },
       "hosts": [
         "cognitiveservices.azure.com",
@@ -2906,13 +2985,19 @@
           "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
         }
       ],
-      "breaks": [
-        "Rank and Reward calls under /personalizer/ stop working once the service is retired."
-      ],
-      "steps": [
-        "Export your Personalizer logs and model if you need them.",
-        "Move to the open-source microsoft/learning-loop and host it yourself.",
-        "Switch your Rank and Reward calls to the new service."
+      "history": [
+        {
+          "status": "scheduled",
+          "date": "2026-08-25",
+          "summary": "Microsoft announced that the Personalizer service retires on 25 August 2026.",
+          "source": {
+            "url": "https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/personalizer/what-is-personalizer",
+            "read_on": "2026-12-20",
+            "official": true
+          },
+          "quote": "The Personalizer service is retiring 25 August 2026.",
+          "replaced_on": "2026-12-21"
+        }
       ]
     },
     {

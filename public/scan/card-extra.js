@@ -117,13 +117,24 @@ export function optionsList(options, apiName) {
   for (const o of options) {
     const li = el('li', { class: `option option-${o.kind}` });
     const head = el('p', { class: 'option-head' });
+    // Row 6136: Official successor / Lowest cost / Most likely to last, with the reason in the tooltip.
+    if ((o.labels || []).length) { head.append(el('span', { class: 'badge', title: o.role_why || 'The replacement the vendor\'s own notice names' }, o.labels.join(', '))); head.append(document.createTextNode(' ')); }
     head.append(el('span', { class: 'option-kind muted small' }, KIND[o.kind] || o.kind));
     head.append(document.createTextNode(' '));
     head.append(el('a', { href: o.url, target: '_blank', rel: 'noopener', title: `${o.name}: its docs, in a new tab` }, o.name));
     head.append(document.createTextNode(' '));
-    head.append(el('span', { class: `effort effort-${o.effort.replace(/\s+/g, '-')}`, title: `${EFFORT_TIP[o.effort] || ''}${o.effort_why ? ` Here: ${o.effort_why}.` : ''}` }, o.effort));
+    head.append(el('span', { class: `effort effort-${o.effort.replace(/\s+/g, '-')}`, title: `${EFFORT_TIP[o.effort] || ''}${o.effort_why ? ` Here: ${o.effort_why}.` : ''}` }, o.size ? `${o.effort}, effort ${o.size}` : o.effort));
     li.append(head);
     li.append(el('p', { class: 'small' }, o.covers));
+    if (o.role_why) li.append(el('p', { class: 'small muted' }, o.role_why));
+    if (o.warning) li.append(el('p', { class: 'small' }, `Watch out: ${o.warning}`));
+    if (o.migration_url || o.pricing_url) {
+      const lk = el('p', { class: 'small' });
+      if (o.migration_url) lk.append(el('a', { href: o.migration_url, target: '_blank', rel: 'noopener', title: `How to move to ${o.name}, in a new tab` }, 'Migration guide'));
+      if (o.migration_url && o.pricing_url) lk.append(document.createTextNode(' · '));
+      if (o.pricing_url) lk.append(el('a', { href: o.pricing_url, target: '_blank', rel: 'noopener', title: `${o.name} pricing, on its own site, in a new tab` }, 'Pricing'));
+      li.append(lk);
+    }
     if (o.input) li.append(el('p', { class: 'small muted' }, `You send: ${o.input}.`));
     const fieldsLine = el('p', { class: 'small' });
     if (o.compared && o.fields.length) fieldsLine.textContent = `Old fields that come back: ${o.fields.slice(0, 10).join(', ')}${o.fields.length > 10 ? ` and ${o.fields.length - 10} more` : ''}.${o.missing.length ? ` Missing: ${o.missing.length}.` : ''}`;

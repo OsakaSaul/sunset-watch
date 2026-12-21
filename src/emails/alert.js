@@ -3,6 +3,7 @@
 // items: [{ service: <services row>, event: { id, kind, old, new } }], old and new being the parsed event states.
 import { daysLeft } from '../lib/registry.js';
 import { FOXAPIS_KEY_URL, footerBlocks, oneLine, render, statusPhrase, url } from './common.js';
+import { replaceWithBlocks } from '../lib/replacements.js';
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -43,7 +44,8 @@ function replacementBlock(s) {
   return [{ p: 'No FoxAPIs equivalent is known.' }];
 }
 
-function itemBlocks({ service: s, event }, { today, stopUrl }) {
+// Row 6136: options = the replacement table (public/scan/replacements.json); each item gets a "Replace with" list.
+function itemBlocks({ service: s, event }, { today, stopUrl, options }) {
   const nw = event.new;
   const state = event.kind === 'reminder' ? s : { ...s, ...nw };
   const sourceUrl = (event.kind === 'reminder' ? s.source_url : nw.source_url) || s.source_url;
@@ -61,6 +63,7 @@ function itemBlocks({ service: s, event }, { today, stopUrl }) {
     blocks.push({ p: n === 0 ? 'It ends today (UTC).' : `${n} ${n === 1 ? 'day' : 'days'} left, counted in whole UTC calendar days.` });
   }
   blocks.push(...replacementBlock(s));
+  if (options) blocks.push(...replaceWithBlocks(options.apis?.[s.id] || [], s.name));
   blocks.push({ small: [{ href: stopUrl(s.id), label: 'Stop watching this service' }, '.'] });
   return blocks;
 }
@@ -70,10 +73,10 @@ export function alertSubject(items) {
   return `Scriptsold: ${items.length} updates on services you watch`;
 }
 
-export function alertEmail({ origin, today, items, unsubUrl, stopUrl }) {
+export function alertEmail({ origin, today, items, unsubUrl, stopUrl, options = null }) {
   const blocks = [
     { p: items.length === 1 ? 'A service on your watch list has news.' : `${items.length} updates on services on your watch list.` },
-    ...items.flatMap((it) => itemBlocks(it, { today, stopUrl })),
+    ...items.flatMap((it) => itemBlocks(it, { today, stopUrl, options })),
     ...footerBlocks({ origin, why: 'You are getting this because you asked to be told about the services you chose.', unsubUrl }),
   ];
   const subject = alertSubject(items);

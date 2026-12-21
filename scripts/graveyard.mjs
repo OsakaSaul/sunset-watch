@@ -118,12 +118,19 @@ function foxapisLinkFor(ep, links) {
 // Row 5896: the other options from the same table as the Scan page (data/replacements.json via src/lib/replacements.js):
 // another vendor or open source, and the vendor's successor when the notice entry above does not already name it.
 const EFFORT_WORDS = { 'drop-in': 'drop-in', 'small change': 'small change', rewrite: 'rewrite' };
+// Row 6136: labels (Official successor, Lowest cost, Most likely to last), effort S/M/L, a warning, pricing and migration links.
+const SIZE_WORDS6136 = { S: 'S, hours', M: 'M, days', L: 'L, weeks' };
+function optionExtras(o) {
+  const links = [o.migration_url ? link(o.migration_url, 'Migration guide', `How to move to ${o.name}`, 'rel="noopener"') : '', o.pricing_url ? link(o.pricing_url, 'Pricing', `${o.name} pricing, on its own site`, 'rel="noopener"') : ''].filter(Boolean).join(' · ');
+  return `${o.role_why ? ` <span class="muted">${esc(o.role_why)}</span>` : ''}${o.warning ? `<br><strong>Watch out:</strong> ${esc(o.warning)}` : ''}${links ? `<br>${links}` : ''}`;
+}
+const labelBadge = (o) => ((o.labels || []).length ? `<span class="badge" title="${esc(o.role_why || 'The replacement the vendor\'s own notice names')}">${esc(o.labels.join(', '))}</span> ` : '');
 function otherOptions(e) {
   const shown = e.api.successor?.url;
   const opts = (e.options || []).filter((o) => o.kind !== 'foxapis' && o.url !== shown);
   if (!opts.length) return '';
   const kind = { successor: 'The vendor\'s own replacement', vendor: 'Another vendor', 'open-source': 'Open source' };
-  const items = opts.map((o) => `<li><strong>${link(o.url, o.name, `${o.name}: its docs`, 'rel="noopener"')}</strong> <span class="muted">(${esc(kind[o.kind] || o.kind)}, ${esc(EFFORT_WORDS[o.effort] || o.effort)})</span><br>${esc(o.covers)}${o.input ? ` You send: ${esc(o.input)}.` : ''}${o.fields.length ? ` Fields its docs list: ${o.fields.slice(0, 8).map((f) => `<code>${esc(f)}</code>`).join(', ')}.` : ''}${o.missing.length ? ` Not returned: ${o.missing.map((m) => `<code>${esc(m.field)}</code>`).join(', ')}.` : ''}${o.checked ? ` <span class="muted">Read on ${esc(o.checked)}.</span>` : ''}</li>`).join('\n');
+  const items = opts.map((o) => `<li>${labelBadge(o)}<strong>${link(o.url, o.name, `${o.name}: its docs`, 'rel="noopener"')}</strong> <span class="muted">(${esc(kind[o.kind] || o.kind)}, ${esc(EFFORT_WORDS[o.effort] || o.effort)}${o.size ? `, effort ${esc(SIZE_WORDS6136[o.size] || o.size)}` : ''})</span><br>${esc(o.covers)}${o.input ? ` You send: ${esc(o.input)}.` : ''}${o.fields.length ? ` Fields its docs list: ${o.fields.slice(0, 8).map((f) => `<code>${esc(f)}</code>`).join(', ')}.` : ''}${o.missing.length ? ` Not returned: ${o.missing.map((m) => `<code>${esc(m.field)}</code>`).join(', ')}.` : ''}${o.checked ? ` <span class="muted">Read on ${esc(o.checked)}.</span>` : ''}${optionExtras(o)}</li>`).join('\n');
   return `<h3>Other options</h3>\n<ul>\n${items}\n</ul>`;
 }
 
@@ -132,7 +139,8 @@ function replacementSection(e, links, guides, brief = false) {
   const guide = guides.find((g) => g.id === e.api.id);
   if (e.api.successor) {
     const s = e.api.successor;
-    parts.push(`<h3>Named in the notice: ${esc(s.name)}</h3>\n<p>${s.note ? `${esc(s.note)} ` : ''}${link(s.url, `${s.name}`, `The replacement ${e.api.name}'s own notice names`, 'rel="noopener"')}</p>${guide ? `\n<p>${link(`/migrate/${guide.slug}/`, `Migration guide: ${e.api.name} to ${guide.to}`, 'Code before and after, checked against the replacement\'s own documentation')}</p>` : ''}`);
+    const so = (e.options || []).find((o) => o.kind === 'successor' && o.url === s.url) || {};
+    parts.push(`<h3>Official successor, named in the notice: ${esc(s.name)}</h3>\n<p>${s.note ? `${esc(s.note)} ` : ''}${link(s.url, `${s.name}`, `The replacement ${e.api.name}'s own notice names`, 'rel="noopener"')}${so.size ? ` <span class="muted">Effort ${esc(SIZE_WORDS6136[so.size] || so.size)}.</span>` : ''}${optionExtras(so)}</p>${guide ? `\n<p>${link(`/migrate/${guide.slug}/`, `Migration guide: ${e.api.name} to ${guide.to}`, 'Code before and after, checked against the replacement\'s own documentation')}</p>` : ''}`);
   }
   if (e.mapped.length) {
     const eps = e.mapped.map((ep) => {

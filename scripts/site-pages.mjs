@@ -8,6 +8,7 @@ import { coverageCounts } from '../src/lib/registry.js';
 import { DISCLAIMER, FOXAPIS_KEY_URL, POSTAL_ADDRESS } from '../src/emails/common.js';
 import { calendarPages, hasPage as hasCalendarPage, pageFile as calendarPageFile, pagesOf as calendarPagesOf } from './calendar.mjs';
 import { guideFor, guideHref, migrateFiles, migratePages } from './migrate.mjs';
+import { replaceWithHtml } from '../src/lib/replacements.js';
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const SITE_NAME = 'Scriptsold';
 export const CONTACT = 'hello@scriptsold.com';
@@ -134,7 +135,8 @@ function replacementBlock(a) {
   if (r.state === 'unverified') return `<p>A FoxAPIs replacement is listed but not confirmed (${esc(r.note)}). ${link(r.url, 'See what is known', `Open the page about the unconfirmed replacement for ${a.name}`)}.</p>`;
   return '<p>No FoxAPIs equivalent is known.</p>';
 }
-function servicePage(a) {
+// Row 6136: options = the replacement table's options for this API (labelled, with effort, pricing and migration links).
+function servicePage(a, options) {
   const body = `<p class="status-line">${statusCell(a)}</p>
 <p>${esc(statusSentence(a))}${a.status_note ? ` Note: ${esc(a.status_note)}.` : ''}</p>
 <h2>What the source says</h2>
@@ -143,6 +145,7 @@ ${a.quote ? `<blockquote>${esc(a.quote)}</blockquote>\n` : ''}<p>${link(a.source
 <p id="recheck" data-id="${esc(a.id)}">Source re-checked: no result yet.</p>
 <h2>A replacement</h2>
 ${replacementBlock(a)}
+${a.status === 'moved' && !options?.length ? '' : replaceWithHtml(options, a.name, { heading: 'Replace it with', level: 3 })}
 <p class="actions">${link(`/#watch=${a.id}`, 'Watch this service', `Choose ${a.name} on the home page and get an email when its notice changes`, 'class="btn"')}${guideFor(a.id) ? ` ${link(guideHref(guideFor(a.id)), 'Migration guide', `Code before and after for moving off ${a.name}`)}` : ''}${hasCalendarPage(a) ? ` ${link(`/calendar/${a.id}/`, 'What to do before the shutdown', `The shutdown date, what breaks and the migration steps for ${a.name}`)}` : ''}</p>`;
   return shell({ title: `${a.name}: status and dates | ${SITE_NAME}`, description: `${a.name}: ${statusLabel(a)}, from its own notice.`, heading: a.name, body, script: '/service.js' });
 }
@@ -330,7 +333,7 @@ export function apiOnly(reg) {
   if (!apiOnlyCache.has(reg)) apiOnlyCache.set(reg, { ...reg, apis: reg.apis.filter((a) => !a.retirement) });
   return apiOnlyCache.get(reg);
 }
-export function buildPages(full) {
+export function buildPages(full, options = {}) {
   const reg = apiOnly(full);
   const out = {
     'index.html': homePage(reg),
@@ -341,7 +344,7 @@ export function buildPages(full) {
     'about.html': aboutPage(reg),
     '404.html': notFoundPage(),
   };
-  for (const a of reg.apis) out[`service/${a.id}/index.html`] = servicePage(a);
+  for (const a of reg.apis) out[`service/${a.id}/index.html`] = servicePage(a, options[a.id] || []);
   Object.assign(out, calendarPages(full));
   Object.assign(out, migratePages(reg));
   const g = graveyardOf(reg);

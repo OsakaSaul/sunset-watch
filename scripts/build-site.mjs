@@ -72,7 +72,7 @@ export function build() {
   const table = replacementTable(registry, JSON.parse(read('data', 'replacements.json')), JSON.parse(read('data', 'foxapis-links.json')));
   write('public/scan/replacements.json', JSON.stringify(table, null, 1) + '\n');
   write('src/generated/effort.js', generatedEffortModule(table));
-  for (const [file, html] of Object.entries(buildPages(browser))) write(`public/${file}`, html);
+  for (const [file, html] of Object.entries(buildPages(browser, table.apis))) write(`public/${file}`, html);
   for (const [file, text] of Object.entries(calendarAssets(browser))) write(`public/${file}`, text);
   const g = graveyardOf(apiOnly(browser));
   write('public/sunset-calendar.ics', g.files['sunset-calendar.ics']);

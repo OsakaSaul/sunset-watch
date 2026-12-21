@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QnA Maker: status and dates | Scriptsold</title>
-<meta name="description" content="QnA Maker: ends 2025-10-31, from its own notice."><link rel="canonical" href="https://watch.scriptsold.com/service/azure-qna-maker/">
+<meta name="description" content="QnA Maker: ended 2025-10-31, from its own notice."><link rel="canonical" href="https://watch.scriptsold.com/service/azure-qna-maker/">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -21,16 +21,22 @@
 </header>
 <main id="main-content">
 <h1>QnA Maker</h1>
-<p class="status-line"><span class="dot scheduled" aria-hidden="true"></span><span class="st scheduled">ends</span> <time class="d" datetime="2025-10-31">2025-10-31</time></p>
-<p>Still live. The source below announces that it ends on 2025-10-31.</p>
+<p class="status-line"><span class="dot ended" aria-hidden="true"></span><span class="st ended">ended</span> <time class="d" datetime="2025-10-31">2025-10-31</time></p>
+<p>The source below says it ended on 2025-10-31.</p>
 <h2>What the source says</h2>
-<p>Microsoft set 31 October 2025 as the date QnA Maker is retired. Its successor is custom question answering in Azure AI Language.</p>
+<p>Microsoft retired QnA Maker on 31 October 2025. Its notice names custom question answering in Azure Language as the migration target.</p>
 <blockquote>The QnA Maker service is being retired on the October 31, 2025</blockquote>
-<p><a href="https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/qnamaker/overview/overview" rel="noopener" title="The source we read for QnA Maker, on 2026-12-20" aria-label="Source: The source we read for QnA Maker, on 2026-12-20">Source</a> (read on <time class="d" datetime="2026-12-20">2026-12-20</time>).</p>
+<p><a href="https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/qnamaker/overview/overview" rel="noopener" title="The source we read for QnA Maker, on 2026-12-21" aria-label="Source: The source we read for QnA Maker, on 2026-12-21">Source</a> (read on <time class="d" datetime="2026-12-21">2026-12-21</time>).</p>
 <p id="recheck" data-id="azure-qna-maker">Source re-checked: no result yet.</p>
 <h2>A replacement</h2>
 <p>No FoxAPIs equivalent is known.</p>
-<p class="actions"><a href="/#watch=azure-qna-maker" class="btn" title="Choose QnA Maker on the home page and get an email when its notice changes" aria-label="Watch this service: Choose QnA Maker on the home page and get an email when its notice changes">Watch this service</a> <a href="/calendar/azure-qna-maker/" title="The shutdown date, what breaks and the migration steps for QnA Maker" aria-label="What to do before the shutdown: The shutdown date, what breaks and the migration steps for QnA Maker">What to do before the shutdown</a></p>
+<h3>Replace it with</h3>
+<ul class="replace-with">
+<li><span class="badge" title="The replacement the vendor's own notice names">Official successor</span> <strong><a href="https://learn.microsoft.com/en-us/azure/ai-services/language-service/question-answering/overview" rel="noopener" title="custom question answering (Azure Language): its docs" aria-label="custom question answering (Azure Language): custom question answering (Azure Language): its docs">custom question answering (Azure Language)</a></strong> <span class="muted" title="export each knowledge base and import it; the runtime call moves to a new endpoint">Effort M (medium: days)</span><br>The migration target the QnA Maker notice names: import each exported knowledge base. Read on 2026-12-21.<br><strong>Watch out:</strong> Microsoft retires custom question answering itself from Azure Language on 31 March 2029 and sends new projects to Microsoft Foundry (read on 2026-12-21).<br><a href="https://learn.microsoft.com/en-us/azure/ai-services/language-service/reference/migrate" rel="noopener" title="How to move to custom question answering (Azure Language)" aria-label="Migration guide: How to move to custom question answering (Azure Language)">Migration guide</a> · <a href="https://azure.microsoft.com/en-us/pricing/details/cognitive-services/language-service/" rel="noopener" title="custom question answering (Azure Language) pricing, on its own site" aria-label="Pricing: custom question answering (Azure Language) pricing, on its own site">Pricing</a></li>
+<li><span class="badge" title="Open source (Apache-2.0 licence): no licence fee; you pay only for your own hosting. Release v3.6.0 on 2026-12-10.">Lowest cost</span> <strong><a href="https://github.com/deepset-ai/haystack" rel="noopener" title="Haystack: its docs" aria-label="Haystack: Haystack: its docs">Haystack</a></strong> <span class="muted" title="you build and host the question answering pipeline yourself">Effort L (large: weeks)</span><br>An open-source framework for question answering over your own documents and FAQ pairs; you host it. <span class="muted">Open source (Apache-2.0 licence): no licence fee; you pay only for your own hosting. Release v3.6.0 on 2026-12-10.</span></li>
+<li><span class="badge" title="Where Microsoft sends custom question answering and conversational language understanding projects before they retire on 31 March 2029; no retirement of Foundry announced as of 2026-12-21.">Most likely to last</span> <strong><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview" rel="noopener" title="Microsoft Foundry models: its docs" aria-label="Microsoft Foundry models: Microsoft Foundry models: its docs">Microsoft Foundry models</a></strong> <span class="muted" title="a model and a prompt replace the trained knowledge base or intent model">Effort L (large: weeks)</span><br>Microsoft's model platform; you answer questions or read intents with a deployed model and a prompt over your own data. <span class="muted">Where Microsoft sends custom question answering and conversational language understanding projects before they retire on 31 March 2029; no retirement of Foundry announced as of 2026-12-21.</span><br><a href="https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/transitioning-from-azure-language-features-to-foundry-models/4524092" rel="noopener" title="How to move to Microsoft Foundry models" aria-label="Migration guide: How to move to Microsoft Foundry models">Migration guide</a> · <a href="https://azure.microsoft.com/en-us/pricing/details/ai-foundry/" rel="noopener" title="Microsoft Foundry models pricing, on its own site" aria-label="Pricing: Microsoft Foundry models pricing, on its own site">Pricing</a></li>
+</ul>
+<p class="actions"><a href="/#watch=azure-qna-maker" class="btn" title="Choose QnA Maker on the home page and get an email when its notice changes" aria-label="Watch this service: Choose QnA Maker on the home page and get an email when its notice changes">Watch this service</a></p>
 </main>
 <footer>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>

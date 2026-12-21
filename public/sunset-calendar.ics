@@ -220,6 +220,18 @@ URL:https://watch.scriptsold.com/graveyard/aws-iot-greengrass-v1/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:graveyard-azure-anomaly-detector@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20261001
+DTEND;VALUE=DATE:20261002
+SUMMARY:Azure AI Anomaly Detector: shut down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
+ sions/azure/ai-services/anomaly-detector/overview\nDetails: https://watch.
+ scriptsold.com/graveyard/azure-anomaly-detector/
+URL:https://watch.scriptsold.com/graveyard/azure-anomaly-detector/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:graveyard-facebook-graph-api-v20-and-older@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20260924
@@ -291,6 +303,18 @@ DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/lifecycle/en
  d-of-support/end-of-support-2026\nDetails: https://watch.scriptsold.com/gr
  aveyard/azure-form-recognizer-v2-0/
 URL:https://watch.scriptsold.com/graveyard/azure-form-recognizer-v2-0/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-azure-personalizer@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20260825
+DTEND;VALUE=DATE:20260826
+SUMMARY:Azure AI Personalizer: shut down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
+ sions/azure/ai-services/personalizer/what-is-personalizer\nDetails: https:
+ //watch.scriptsold.com/graveyard/azure-personalizer/
+URL:https://watch.scriptsold.com/graveyard/azure-personalizer/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -366,6 +390,18 @@ URL:https://watch.scriptsold.com/graveyard/app-insights-query-api-keys/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:graveyard-azure-luis@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20260331
+DTEND;VALUE=DATE:20260401
+SUMMARY:Language Understanding (LUIS): shut down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
+ sions/azure/ai-services/luis/what-is-luis\nDetails: https://watch.scriptso
+ ld.com/graveyard/azure-luis/
+URL:https://watch.scriptsold.com/graveyard/azure-luis/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:graveyard-azure-speech-to-text-v3-0@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20260313
@@ -435,6 +471,18 @@ DESCRIPTION:Official notice: https://docs.slack.dev/changelog/2024-04-a-bet
  ter-way-to-upload-files-is-here-to-stay/\nDetails: https://watch.scriptsol
  d.com/graveyard/slack-files-upload/
 URL:https://watch.scriptsold.com/graveyard/slack-files-upload/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:graveyard-azure-qna-maker@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20251031
+DTEND;VALUE=DATE:20251101
+SUMMARY:QnA Maker: shut down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/previous-ver
+ sions/azure/ai-services/qnamaker/overview/overview\nDetails: https://watch
+ .scriptsold.com/graveyard/azure-qna-maker/
+URL:https://watch.scriptsold.com/graveyard/azure-qna-maker/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT

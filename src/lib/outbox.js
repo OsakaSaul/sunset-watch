@@ -11,6 +11,7 @@ import { webhookPausedEmail } from '../emails/webhook.js';
 import { alertWebhook } from './webhook.js';
 import { BLOCKS_EVERYTHING, suppressionKey } from './email-address.js';
 import { sendEmail } from './ses.js';
+import { replacementOptions } from './vendor-risk.js';
 import { mintToken } from './tokens.js';
 import { isoDate, minusHours, nowIso, plusMinutes } from './time.js';
 
@@ -132,7 +133,7 @@ export async function renderRow(ctx, row) {
     const services = await loadServices(ctx, [...new Set(ev.results.map((e) => e.service_id))]);
     const byId = new Map(services.map((s) => [s.id, s]));
     const items = ev.results.map((e) => ({ service: byId.get(e.service_id), event: { id: e.id, kind: e.kind, old: e.old_json ? JSON.parse(e.old_json) : null, new: JSON.parse(e.new_json) } }));
-    const mail = alertEmail({ origin, today, items, unsubUrl, stopUrl: stopUrlFor(origin, unsubToken) });
+    const mail = alertEmail({ origin, today, items, unsubUrl, stopUrl: stopUrlFor(origin, unsubToken), options: await replacementOptions(ctx) });
     // Row 6006: the items go with the mail so that, once SES accepted it, the same changes are POSTed to the webhook
     return { ...mail, webhookItems: items, headers: { 'List-Unsubscribe': `<${unsubUrl}>, <mailto:hello@scriptsold.com?subject=unsubscribe>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
   }

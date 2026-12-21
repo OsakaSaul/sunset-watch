@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure AI Anomaly Detector: shut down 2026-10-01, and what replaces it | Graveyard</title>
+<meta name="description" content="Azure AI Anomaly Detector shut down on October 1, 2026. The official notice, what stops working, and replacement options with code."><link rel="canonical" href="https://watch.scriptsold.com/graveyard/azure-anomaly-detector/">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/" title="Scriptsold home page" aria-label="Scriptsold: Scriptsold home page">Scriptsold</a> <span class="section">Sunset Watch</span></p>
+<nav aria-label="Main"><ul><li><a href="/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a></li></ul></nav>
+<div class="account">
+<span id="acct-out"><a href="/signin" id="open-signin" class="btn-quiet" title="Get a link by email that opens your list" aria-label="Sign in: Get a link by email that opens your list">Sign in</a> <a href="/signin" id="open-signup" class="btn" title="Get API shutdown alerts by email" aria-label="Sign up: Get API shutdown alerts by email">Sign up</a></span>
+<span id="acct-in" hidden><a href="/manage" id="acct-email" class="acct-email" title="See and change the APIs you watch" aria-label="Your list: See and change the APIs you watch">Your list</a> <button type="button" id="sign-out" class="btn-quiet" title="End this sign-in on this device" aria-label="Sign out: End this sign-in on this device">Sign out</button></span>
+</div>
+</div>
+</header>
+<main id="main-content">
+<h1>Azure AI Anomaly Detector</h1>
+<p class="status-line"><span class="st ended">Ended October 1, 2026</span> · <time class="d" datetime="2026-10-01">2026-10-01</time></p>
+<h2>What happened</h2>
+<p>Microsoft retired the Anomaly Detector service on 1 October 2026. Its notice names Microsoft Fabric and the open-source anomaly-detector project as the ways forward.</p>
+<blockquote>The Anomaly Detector service is being retired 1 October 2026.</blockquote>
+<p><a href="https://learn.microsoft.com/en-us/previous-versions/azure/ai-services/anomaly-detector/overview" rel="noopener" title="Azure AI Anomaly Detector's own notice" aria-label="Read the official notice: Azure AI Anomaly Detector's own notice">Read the official notice</a> <span class="muted">(the link answered on 2026-12-20)</span></p>
+<h2>What stops working</h2>
+<ul class="compact"><li>Azure AI Anomaly Detector REST <code>POST /anomalydetector/...</code></li></ul>
+
+<p>Detection calls under /anomalydetector/ stop working once the service is retired.</p>
+<h2>Replacement options</h2>
+<h3>Official successor, named in the notice: Microsoft Fabric anomaly detection</h3>
+<p>The Anomaly Detector notice recommends Microsoft Fabric. The open-source microsoft/anomaly-detector repository it also names is archived (read on 2026-12-21). <a href="https://learn.microsoft.com/en-us/fabric/real-time-intelligence/anomaly-detection" rel="noopener" title="The replacement Azure AI Anomaly Detector's own notice names" aria-label="Microsoft Fabric anomaly detection: The replacement Azure AI Anomaly Detector's own notice names">Microsoft Fabric anomaly detection</a> <span class="muted">Effort L, weeks.</span><br><strong>Watch out:</strong> Not a safe target: Microsoft is retiring Fabric Anomaly Detector too. No new detectors from 1 December 2026, and detection stops after 1 January 2027 (read on 2026-12-21).<br><a href="https://azure.microsoft.com/en-us/pricing/details/microsoft-fabric/" rel="noopener" title="Microsoft Fabric anomaly detection pricing, on its own site" aria-label="Pricing: Microsoft Fabric anomaly detection pricing, on its own site">Pricing</a></p>
+<h3>Other options</h3>
+<ul>
+<li><span class="badge" title="Open source (BSD-2-Clause licence): no licence fee and no vendor product to retire. Active: release v3.6.10 on 2026-12-17, about 10,000 GitHub stars on 2026-12-21.">Lowest cost, Most likely to last</span> <strong><a href="https://github.com/yzhao062/pyod" rel="noopener" title="PyOD: its docs" aria-label="PyOD: PyOD: its docs">PyOD</a></strong> <span class="muted">(Open source, rewrite, effort L, weeks)</span><br>An open-source Python library for anomaly detection across tabular and time series data; it runs inside your own code. You send: your series as arrays, in your own Python code. <span class="muted">Read on 2026-12-21.</span> <span class="muted">Open source (BSD-2-Clause licence): no licence fee and no vendor product to retire. Active: release v3.6.10 on 2026-12-17, about 10,000 GitHub stars on 2026-12-21.</span></li>
+</ul>
+
+<p class="actions"><a href="https://scriptsold.com/scan/" class="btn" title="Paste code or a dependency file and find calls to Azure AI Anomaly Detector" aria-label="Scan your code for Azure AI Anomaly Detector: Paste code or a dependency file and find calls to Azure AI Anomaly Detector">Scan your code for Azure AI Anomaly Detector</a> <a href="/#watch=azure-anomaly-detector" class="btn-quiet" title="Get an email when Azure AI Anomaly Detector's notice or date changes" aria-label="Watch: Get an email when Azure AI Anomaly Detector's notice or date changes">Watch</a></p>
+<p class="muted"><a href="/graveyard/" title="The graveyard hub" aria-label="All dead and dying APIs: The graveyard hub">All dead and dying APIs</a> · <a href="/vendor/microsoft/" title="Microsoft: retired and retiring APIs" aria-label="Every retired Microsoft API: Microsoft: retired and retiring APIs">Every retired Microsoft API</a></p>
+</main>
+<footer>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+<p><a href="/privacy" title="What Scriptsold stores and for how long" aria-label="Privacy: What Scriptsold stores and for how long">Privacy</a> · <a href="/about" title="How Sunset Watch works and where its facts come from" aria-label="About: How Sunset Watch works and where its facts come from">About</a> · <a href="https://scriptsold.com/aftergame" title="Where did this online game go? Shut-down online games, each fact with its source" aria-label="Aftergame: Where did this online game go? Shut-down online games, each fact with its source">Aftergame</a> · <a href="https://scriptsold.com/how-to-escape-a-dead-api" title="A prison break in four steps, for your code: find what is locked in a dying API and where to move" aria-label="How to Escape a Dead API: A prison break in four steps, for your code: find what is locked in a dying API and where to move">How to Escape a Dead API</a> · <a href="/calendar.ics" title="Subscribe to every announced API shutdown date in your calendar app (iCal)" aria-label="Add to calendar: Subscribe to every announced API shutdown date in your calendar app (iCal)">Add to calendar</a> · <a href="mailto:hello@scriptsold.com" title="Write to the person who runs Scriptsold" aria-label="hello@scriptsold.com: Write to the person who runs Scriptsold">hello@scriptsold.com</a> · <a href="https://glama.ai/mcp/connectors/io.github.OsakaSaul/scriptsold" title="The Scriptsold MCP server on Glama, the directory of MCP servers" aria-label="Listed on Glama: The Scriptsold MCP server on Glama, the directory of MCP servers">Listed on Glama</a></p>
+</footer>
+<dialog id="dlg-signup" class="dlg" aria-labelledby="dlg-signup-h">
+<form id="signup-form" class="dlg-form" novalidate>
+<h2 id="dlg-signup-h">Sign up</h2>
+<p class="muted" id="signup-intro">We email you a link. Open it to confirm, then choose the APIs to watch. No password.</p>
+<div class="field"><label for="signup-email">Email address</label>
+<input type="email" id="signup-email" name="signup-email" autocomplete="email" inputmode="email" required title="Where we send the confirmation link and the alerts" aria-label="Email address: Where we send the confirmation link and the alerts" aria-describedby="signup-error">
+<p class="error" id="signup-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signup-send" class="btn" title="Where we send the confirmation link and the alerts" aria-label="Send me a link: Where we send the confirmation link and the alerts">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signup" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signup-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<dialog id="dlg-signin" class="dlg" aria-labelledby="dlg-signin-h">
+<form id="signin-form" class="dlg-form" novalidate>
+<h2 id="dlg-signin-h">Sign in</h2>
+<p class="muted" id="signin-intro">We email you a link that opens your list. No password. No account yet? The link signs you up.</p>
+<div class="field"><label for="signin-email">Email address</label>
+<input type="email" id="signin-email" name="signin-email" autocomplete="email" inputmode="email" required title="The address you signed up with" aria-label="Email address: The address you signed up with" aria-describedby="signin-error">
+<p class="error" id="signin-error" role="alert" hidden></p></div>
+<p class="dlg-actions"><button type="submit" id="signin-send" class="btn" title="The address you signed up with" aria-label="Send me a link: The address you signed up with">Send me a link</button> <button type="button" class="btn-quiet" data-close="dlg-signin" title="Close this dialog without sending anything" aria-label="Close: Close this dialog without sending anything">Close</button></p>
+<p id="signin-result" class="dlg-result" aria-live="polite" tabindex="-1"></p>
+</form>
+</dialog>
+<script type="module" src="/header.js"></script>
+</body>
+</html>

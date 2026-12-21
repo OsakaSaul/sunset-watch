@@ -5,6 +5,9 @@ import { cleanupJob } from '../src/jobs/cleanup.js';
 import { dailyCheckJob, maintainerLines, STALE_DAYS } from '../src/jobs/daily-check.js';
 import { spyConsole } from './helpers/console-spy.js';
 import { makeTestCtx, addSubscriber, toNextUtc } from './helpers/ctx.js';
+import { createFakePages } from './helpers/fake-pages.js';
+// Row 6136: a maintainer line is a string or a list of parts (text and { href, label } links).
+const lineText = (l) => (Array.isArray(l) ? l.map((p) => (typeof p === 'string' ? p : `${p.label} <${p.href}>`)).join('') : l);
 
 const jobRow = (t, name) => t.db.row('SELECT * FROM jobs WHERE name = ?', name);
 const setJob = (t, name, fields) => {
@@ -58,11 +61,11 @@ test('daily check lists failed mail, waiting mail, a passed date and a stale sou
   await t.db.prepare("INSERT INTO jobs (name, state_json) VALUES ('sync', ?)").bind(JSON.stringify({ first_at: new Date(t.clock.now() - (STALE_DAYS + 1) * 86400000).toISOString() })).run();
   const rows = t.db.rows('SELECT name, state_json FROM jobs');
   const lines = await maintainerLines(t.ctx, rows);
-  const text = lines.join('\n');
+  const text = lines.map(lineText).join('\n');
   assert.match(text, /refused the credential/);
   assert.match(text, /daily send cap/);
   assert.match(text, /credentials are not set/);
-  assert.match(text, /proxycurl.*2026-11-01.*status was not changed/s);
+  assert.match(text, /proxycurl.*2026-11-01.*not marked ended: .*Read its notice <https:\/\//s, 'the notice is a link, and the reason is given');
   assert.match(text, /not been re-checked for 45 days/);
   await dailyCheckJob.run(t.ctx);
   const queued = t.db.rows("SELECT to_email, kind FROM outbox WHERE kind = 'maintainer'");
@@ -148,7 +151,38 @@ test('a scheduled date that has passed is reported daily, unless the entry carri
   const lusha = reg.apis.find((a) => a.id === 'lusha-person-v2');
   assert.equal(lusha.status_note, 'retirement date 2026-11-30 passed; no shutdown confirmed by vendor');
   const t = await makeTestCtx({ registry: reg });
-  assert.ok(!(await maintainerLines(t.ctx, [])).some((l) => l.includes('Lusha')), 'noted: not nagged about');
+  assert.ok(!(await maintainerLines(t.ctx, [])).map(lineText).some((l) => l.includes('Lusha')), 'noted: not nagged about');
   delete lusha.status_note;
-  assert.ok((await maintainerLines(t.ctx, [])).some((l) => l.includes('Lusha') && l.includes('has passed')), 'without the note it is reported');
+  assert.ok((await maintainerLines(t.ctx, [])).map(lineText).some((l) => l.includes('Lusha') && l.includes('has passed')), 'without the note it is reported');
+});
+
+test('row 6136: a passed date whose notice still says so is marked ended, with an event for watchers and a linked line', async () => {
+  const t = await makeTestCtx();
+  await t.db.prepare("UPDATE services SET status = 'scheduled', date = '2026-01-05', quote = 'The service is retired on 5 January 2026.' WHERE id = 'proxycurl'").run();
+  const svc = t.db.row("SELECT id, source_url, quote FROM services WHERE id = 'proxycurl'");
+  const pages = createFakePages({ [svc.source_url]: { status: 200, body: `<html><body><p>Notice. ${svc.quote} More text.</p></body></html>` } });
+  t.ctx.fetch = pages.fetch;
+  const lines = (await maintainerLines(t.ctx, [])).map(lineText);
+  const line = lines.find((l) => l.includes(svc.id));
+  assert.match(line, /marked ended automatically/);
+  assert.ok(line.includes(`<${svc.source_url}>`), 'the notice is linked');
+  assert.equal(t.db.row('SELECT status FROM services WHERE id = ?', svc.id).status, 'ended');
+  const ev = t.db.rows(`SELECT kind, old_json, new_json FROM service_events WHERE service_id = '${svc.id}'`);
+  assert.equal(ev.length, 1);
+  assert.equal(JSON.parse(ev[0].new_json).status, 'ended');
+  assert.equal(JSON.parse(ev[0].old_json).status, 'scheduled');
+  // the next run neither repeats it nor changes anything
+  const again = (await maintainerLines(t.ctx, [])).map(lineText);
+  assert.ok(!again.some((l) => l.includes(svc.id)));
+});
+
+test('row 6136: a passed date whose notice no longer carries the quote is left as it is', async () => {
+  const t = await makeTestCtx();
+  await t.db.prepare("UPDATE services SET status = 'scheduled', date = '2026-01-05', quote = 'The service is retired on 5 January 2026.' WHERE id = 'proxycurl'").run();
+  const svc = t.db.row("SELECT id, source_url, quote FROM services WHERE id = 'proxycurl'");
+  t.ctx.fetch = createFakePages({ [svc.source_url]: { status: 200, body: '<html><body><p>Something else entirely.</p></body></html>' } }).fetch;
+  const line = (await maintainerLines(t.ctx, [])).map(lineText).find((l) => l.includes(svc.id));
+  assert.match(line, /not marked ended: the recorded quote is no longer in the notice/);
+  assert.equal(t.db.rows(`SELECT status FROM services WHERE id = '${svc.id}'`)[0].status, 'scheduled');
+  assert.equal(t.db.rows(`SELECT count(*) AS n FROM service_events WHERE service_id = '${svc.id}'`)[0].n, 0);
 });

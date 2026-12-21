@@ -177,3 +177,6 @@ pre { overflow-x: auto; }
   .facts, .defs, #more-body dl { grid-template-columns: 1fr; gap: 0; }
   .facts dd, .defs dd, #more-body dd { margin-bottom: 6px; }
 }
+/* Row 6136: the label on a replacement option (Official successor, Lowest cost, Most likely to last). */
+.badge { display: inline-block; font-size: 0.75rem; font-weight: 600; border: 1px solid var(--line); border-radius: 999px; padding: 0 0.45rem; white-space: nowrap; }
+.replace-with li { margin-bottom: 0.6rem; }

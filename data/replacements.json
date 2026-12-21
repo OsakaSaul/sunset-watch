@@ -468,6 +468,144 @@
     "checked": "2026-12-19",
     "evidence": "docs.searxng.org/dev/search_api.html; GitHub not archived, last commit 2026-12-18"
    }
+  ],
+  "azure-qna-maker": [
+   {
+    "kind": "vendor",
+    "name": "Microsoft Foundry models",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview",
+    "covers": "Microsoft's model platform; you answer questions or read intents with a deployed model and a prompt over your own data.",
+    "input": "a prompt with your question or utterance",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "a model and a prompt replace the trained knowledge base or intent model",
+    "size": "L",
+    "pricing_url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry/",
+    "migration_url": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/transitioning-from-azure-language-features-to-foundry-models/4524092",
+    "roles": [
+     "lasting"
+    ],
+    "role_why": "Where Microsoft sends custom question answering and conversational language understanding projects before they retire on 31 March 2029; no retirement of Foundry announced as of 2026-12-21.",
+    "checked": "2026-12-21",
+    "evidence": "CQA and CLU overview pages, Important box, link to Microsoft Foundry and the transition post"
+   },
+   {
+    "kind": "open-source",
+    "name": "Haystack",
+    "url": "https://github.com/deepset-ai/haystack",
+    "covers": "An open-source framework for question answering over your own documents and FAQ pairs; you host it.",
+    "input": "your questions and documents, on your own server",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "you build and host the question answering pipeline yourself",
+    "size": "L",
+    "roles": [
+     "lowest_cost"
+    ],
+    "role_why": "Open source (Apache-2.0 licence): no licence fee; you pay only for your own hosting. Release v3.6.0 on 2026-12-10.",
+    "checked": "2026-12-21",
+    "evidence": "GitHub: not archived, licence Apache-2.0, latest release v3.6.0 2026-12-10"
+   }
+  ],
+  "azure-luis": [
+   {
+    "kind": "vendor",
+    "name": "Microsoft Foundry models",
+    "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview",
+    "covers": "Microsoft's model platform; you answer questions or read intents with a deployed model and a prompt over your own data.",
+    "input": "a prompt with your question or utterance",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "a model and a prompt replace the trained knowledge base or intent model",
+    "size": "L",
+    "pricing_url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry/",
+    "migration_url": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/transitioning-from-azure-language-features-to-foundry-models/4524092",
+    "roles": [
+     "lasting"
+    ],
+    "role_why": "Where Microsoft sends custom question answering and conversational language understanding projects before they retire on 31 March 2029; no retirement of Foundry announced as of 2026-12-21.",
+    "checked": "2026-12-21",
+    "evidence": "CQA and CLU overview pages, Important box, link to Microsoft Foundry and the transition post"
+   },
+   {
+    "kind": "open-source",
+    "name": "Rasa Open Source",
+    "url": "https://rasa.com/docs/rasa/",
+    "covers": "An open-source framework for intents and entities in chat and voice assistants; you train and host it.",
+    "input": "your intents and example utterances, on your own server",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "intents and entities are rewritten in Rasa's training data format and served from your own server",
+    "size": "L",
+    "pricing_url": "https://rasa.com/pricing/",
+    "roles": [
+     "lowest_cost"
+    ],
+    "role_why": "Open source (Apache-2.0 licence): no licence fee; you pay only for your own hosting. Its last open-source release was 3.6.21 on 2025-01-14.",
+    "checked": "2026-12-21",
+    "evidence": "GitHub RasaHQ/rasa: not archived, Apache-2.0, latest release 3.6.21 2025-01-14"
+   }
+  ],
+  "azure-anomaly-detector": [
+   {
+    "kind": "open-source",
+    "name": "PyOD",
+    "url": "https://github.com/yzhao062/pyod",
+    "covers": "An open-source Python library for anomaly detection across tabular and time series data; it runs inside your own code.",
+    "input": "your series as arrays, in your own Python code",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "detection runs in your code instead of an API call; you choose and tune the model",
+    "size": "L",
+    "migration_url": null,
+    "roles": [
+     "lowest_cost",
+     "lasting"
+    ],
+    "role_why": "Open source (BSD-2-Clause licence): no licence fee and no vendor product to retire. Active: release v3.6.10 on 2026-12-17, about 10,000 GitHub stars on 2026-12-21.",
+    "checked": "2026-12-21",
+    "evidence": "GitHub yzhao062/pyod: not archived, BSD-2-Clause, latest release v3.6.10 2026-12-17"
+   }
+  ],
+  "azure-personalizer": [
+   {
+    "kind": "open-source",
+    "name": "Vowpal Wabbit",
+    "url": "https://vowpalwabbit.org/",
+    "covers": "An open-source machine learning system whose contextual bandit mode picks one action from a list and learns from the reward, the job Rank and Reward did.",
+    "input": "your context and actions, in your own code or service",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "you run the learner yourself and log rewards to it",
+    "size": "L",
+    "roles": [
+     "lasting"
+    ],
+    "role_why": "Open source with a long record and wide use: about 8,700 GitHub stars and release 9.11.9 on 2026-09-27 (read on 2026-12-21); not tied to one vendor's product plans.",
+    "checked": "2026-12-21",
+    "evidence": "GitHub VowpalWabbit/vowpal_wabbit: not archived, latest release 9.11.9 2026-09-27"
+   },
+   {
+    "kind": "vendor",
+    "name": "Amazon Personalize",
+    "url": "https://docs.aws.amazon.com/personalize/latest/dg/what-is-personalize.html",
+    "covers": "A managed recommendation and personalization service from AWS.",
+    "input": "your item, user and interaction data",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "a different kind of service: you import data and train recommenders instead of calling Rank and Reward",
+    "size": "L",
+    "pricing_url": "https://aws.amazon.com/personalize/pricing/",
+    "checked": "2026-12-21",
+    "evidence": "AWS docs what-is-personalize, pricing page answers 200"
+   }
   ]
  }
 }

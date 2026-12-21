@@ -107,12 +107,16 @@ export async function diffRegistry(existingRows, registry, { seed = false, nowIs
   const baselineIds = registry.copied ? registry.copied.baseline_ids : [];
   const rows = [];
   const events = [];
-  for (const entry of registry.apis) {
+  for (const raw of registry.apis) {
+    const old = byId.get(raw.id);
+    // Row 6136: the daily check marks a scheduled service ended once its date has passed and its notice still says so.
+    // Until the registry file says ended too, a sync keeps it ended instead of turning it back (and emailing about it).
+    const autoEnded = old && old.status === 'ended' && raw.status === 'scheduled' && raw.date && nowIso && raw.date < String(nowIso).slice(0, 10);
+    const entry = autoEnded ? { ...raw, status: 'ended' } : raw;
     const row = toServiceRow(entry, rev, nowIso, baselineIds);
     rows.push(row);
     if (seed) continue;
     const next = stateOf(entry);
-    const old = byId.get(entry.id);
     let kind = null;
     let before = null;
     if (!old) {

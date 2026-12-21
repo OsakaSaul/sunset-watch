@@ -8,34 +8,6 @@
     <lastBuildDate>Sun, 20 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://watch.scriptsold.com/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>QnA Maker shuts down on October 31, 2025</title>
-      <link>https://watch.scriptsold.com/calendar/azure-qna-maker/</link>
-      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/azure-qna-maker/</guid>
-      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Microsoft set 31 October 2025 as the date QnA Maker is retired. Its successor is custom question answering in Azure AI Language.</description>
-    </item>
-    <item>
-      <title>Language Understanding (LUIS) shuts down on March 31, 2026</title>
-      <link>https://watch.scriptsold.com/calendar/azure-luis/</link>
-      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/azure-luis/</guid>
-      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Microsoft announced that Language Understanding (LUIS) is fully retired on 31 March 2026, and asks owners of LUIS apps to move them to conversational language understanding.</description>
-    </item>
-    <item>
-      <title>Azure AI Personalizer shuts down on August 25, 2026</title>
-      <link>https://watch.scriptsold.com/calendar/azure-personalizer/</link>
-      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/azure-personalizer/</guid>
-      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Microsoft announced that the Personalizer service retires on 25 August 2026.</description>
-    </item>
-    <item>
-      <title>Azure AI Anomaly Detector shuts down on October 1, 2026</title>
-      <link>https://watch.scriptsold.com/calendar/azure-anomaly-detector/</link>
-      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/azure-anomaly-detector/</guid>
-      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Microsoft announced the retirement of the Anomaly Detector service on 1 October 2026.</description>
-    </item>
-    <item>
       <title>Lusha Person API v2 shuts down on November 30, 2026</title>
       <link>https://watch.scriptsold.com/calendar/lusha-person-v2/</link>
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/lusha-person-v2/</guid>
