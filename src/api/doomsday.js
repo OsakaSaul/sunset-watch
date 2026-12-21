@@ -157,7 +157,7 @@ export function partLine(d, part) {
   const st = d.parts[part];
   const c = d.doom.checked;
   if (part === 'apis') return { state: 'done', line: c[2].result };
-  if (st === 'queued') return { state: 'queued', line: 'Today\'s free record lookups are used up. Yours is queued for our next records run, every 30 minutes; this page shows it when it is done.' };
+  if (st === 'queued') return { state: 'queued', line: 'Today\'s free record lookups are used up. Yours is queued for our next records run, every 10 minutes; this page shows it when it is done.' };
   if (st === 'todo') return { state: 'todo', line: part === 'pages' ? 'reading' : 'checking' };
   if (part === 'records') return { state: 'done', line: c[0].result };
   if (part === 'status') return { state: 'done', line: c[1].result };
@@ -190,7 +190,7 @@ export async function runPart(ctx, request, domain, part) {
   } catch (e) {
     console.log('doomsday_part_error', part, String(e?.message || e).slice(0, 120));
     if (part === 'records') await queueRecords(ctx, domain).catch(() => {});
-    return { state: 'failed', line: part === 'records' ? 'Did not finish. Queued for our next records run, every 30 minutes.' : 'Did not finish this time. We read it again within a day.' };
+    return { state: 'failed', line: part === 'records' ? 'Did not finish. Queued for our next records run, every 10 minutes.' : 'Did not finish this time. We read it again within a day.' };
   }
   const d = await doomOf(ctx, domain);
   const r = partLine(d, part);
@@ -218,10 +218,11 @@ const MEANING = {
   unknown: () => 'We tried all four places and none had anything we could read about this company. That is not a clean bill of health: the table below says why each place came up empty.',
 };
 // Row 6151: the places that had nothing readable, named in the verdict so "Healthy" never hides them.
+const SHORT_WHAT = { 'Layoff notices, company filings, funding filings and top departures': 'company records', 'Its public status page': 'its public status page', 'Its own pricing, docs, changelog and status pages': 'its own pages' };
 const unreadNote = (doom) => {
   const un = doom.checked.filter((c) => c.read === false);
   if (!un.length || doom.tier === 'unknown') return '';
-  return ` Not readable this time: ${un.map((c) => c.what.split(',')[0].toLowerCase()).join('; ')} (why, below).`;
+  return ` Not readable this time: ${un.map((c) => SHORT_WHAT[c.what] || c.what.toLowerCase()).join('; ')} (why, below).`;
 };
 // Row 6146 (v1.1): "12.18.26 is doomsday. When is your API's?" A countdown (days and hours) to every known end date.
 // The page prints it; /doomsday/countdown.js keeps it ticking (the CSP allows scripts from this site only).
@@ -433,7 +434,7 @@ ${notice ? `<p class="err" role="alert">${esc(notice)}</p>` : ''}${live}
 <h2>Check another company</h2>${boxHtml()}`;
   }
   const unfinished = (d.parts.unfinished || []).map((p) => PART_NAMES[p].toLowerCase());
-  const queuedNote = (unfinished.length ? `<p class="muted small">Did not finish this time: ${esc(unfinished.join('; '))}. We read ${unfinished.length === 1 ? 'it' : 'them'} again within a day; the verdict covers the rest.</p>` : '') + (d.parts.records === 'queued' ? `<p class="muted small">The records part is queued for our next records run (every 30 minutes). The verdict above covers the other three places until then.</p>` : '');
+  const queuedNote = (unfinished.length ? `<p class="muted small">Did not finish this time: ${esc(unfinished.join('; '))}. We read ${unfinished.length === 1 ? 'it' : 'them'} again within a day; the verdict covers the rest.</p>` : '') + (d.parts.records === 'queued' ? `<p class="muted small">The records part is queued for our next records run (every 10 minutes). The verdict above covers the other three places until then.</p>` : '');
   const finds = doom.findings.length
     ? `<h2>Evidence</h2><ul class="finds">${doom.findings.map(findingLi).join('')}</ul>`
     : `<h2>Evidence</h2><p>${t === 'unknown' ? `Nothing we could read about ${esc(d.name)} in the four places below.` : `Nothing. We checked the places below and found no warning sign for ${esc(d.name)}.`}</p>`;

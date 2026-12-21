@@ -159,7 +159,7 @@ export function doomFrom({ domain, name, row, status, pages, registry, today, co
   const recCount = h.signals.filter((s) => s.kind !== 'page_change' && s.kind !== 'domain_expiry').length;
   const checked = [
     { what: 'Layoff notices, company filings, funding filings and top departures',
-      result: !row ? 'not checked yet' : row.error === 'queued' ? 'waiting for our next records run (every 30 minutes)'
+      result: !row ? 'not checked yet' : row.error === 'queued' ? 'waiting for our next records run (every 10 minutes)'
         : row.error && row.warning_signs == null ? (row.error === 'company not identified' ? 'we could not tell which company runs this website, so there were no company records to read' : 'the last check did not finish')
         : row.warning_signs == null || row.checks_run === 0 ? 'no company records found for this website' : recCount ? `${plural(recCount, 'record')} found` : 'none found', found: recCount > 0 },
     { what: 'Its public status page',

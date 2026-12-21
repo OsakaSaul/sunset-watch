@@ -171,7 +171,7 @@ test('doomsday: a GET never spends; the box never spends; the records part spend
   assert.equal((await (await part(t, 'linear.app', 'records')).json()).state, 'done');
   const capped = await (await part(t, 'figma.com', 'records')).json();
   assert.equal(capped.state, 'queued');
-  assert.match(capped.line, /queued for our next records run, every 30 minutes/);
+  assert.match(capped.line, /queued for our next records run, every 10 minutes/);
   assert.equal(calls.length, 2);
   assert.equal(t.db.rows("SELECT error FROM vendor_risk WHERE domain = 'figma.com'")[0].error, 'queued');
   const fig = await (await get(t, '/doomsday/figma.com')).text();
@@ -317,4 +317,15 @@ test('doomsday (row 6151): a finished check with nothing readable says so, never
   assert.match(html, /we could not tell which company runs this website/);
   assert.match(html, /We could not read enough about ritekit\.com to say/);
   assert.doesNotMatch(html, /Not checked|No answer yet|looks fine|We have not checked/);
+});
+
+test('doomsday (row 6151): Healthy names the places that had nothing readable, in plain words', async () => {
+  const t = await makeTestCtx();
+  await t.db.prepare("INSERT INTO vendor_risk (domain, name, checked_at, error) VALUES ('small.example', 'small.example', ?, 'company not identified')").bind(t.clock.iso()).run();
+  await t.db.prepare("INSERT INTO vendor_sites (domain, name, source, seen_at, discovered_at, discover_status) VALUES ('small.example', 'small.example', 'doomsday', ?, ?, 'ok')").bind(t.clock.iso(), t.clock.iso()).run();
+  await t.db.prepare("INSERT INTO vendor_pages (domain, url, kind, found_via, added_at, checked_at, status) VALUES ('small.example', 'https://small.example/pricing', 'pricing', 'home page link', ?, ?, 'baseline')").bind(t.clock.iso(), t.clock.iso()).run();
+  const html = await (await get(t, '/doomsday/small.example')).text();
+  assert.match(html, /Threat level: Healthy/);
+  assert.match(html, /Not readable this time: company records/);
+  assert.doesNotMatch(html, /Not readable this time: layoff notices/);
 });

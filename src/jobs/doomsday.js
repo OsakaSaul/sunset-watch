@@ -1,6 +1,6 @@
 // Row 6064: the weekly refresh behind the Doomsday Check. The well-known vendors (src/lib/doomsday-domains.js) are looked
 // up in turn, the stalest first, so their result pages are ready (and indexable when they carry a sourced sign) before
-// anyone asks. One lookup a run, at most every 30 minutes, inside DOOMSDAY_WEEKLY_MAX lookups in any 7 days (its own
+// anyone asks. Row 6151: up to PER_RUN companies a run, every 10 minutes, inside DOOMSDAY_WEEKLY_MAX lookups in any 7 days (its own
 // budget, apart from the projects' VENDOR_RISK_WEEKLY_MAX). 0 turns it off.
 // Row 6151: queued lookups first (a live check that hit the free daily cap), then the EXAMPLES (the first 40 of the status
 // seed, shown as "Closest to midnight") until each has all four parts answered: records, status page and its own pages.
