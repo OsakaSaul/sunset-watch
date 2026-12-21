@@ -7,7 +7,7 @@
 import { scanSite, fetchText, robotsAllows } from '../api/site-scan.js';
 import { VENDOR_PACKAGES, cleanVendorDomain } from './vendor-risk.js';
 
-export const AUDIT_VERSION = '0.1.1';   // 0.1.1: no Cloudflare from the CF-Ray header (a Worker's own fetch carries one)
+export const AUDIT_VERSION = '0.1.2';   // 0.1.2: never Cloudflare from headers (a Worker's own fetch carries CF-Ray and Server: cloudflare)
 export const AUDIT_DAYS = 7;           // a stored audit is used for a week
 const DAY = 86400000;
 const UA = 'scriptsold-doomsday/0.1 (+https://scriptsold.com/doomsday)';
@@ -435,8 +435,9 @@ export async function auditSite(ctx, domain) {
   // tools
   const seen = detectTools(html, assets);
   const mail = mailTools(mx, txt);
-  // Read from a Worker, every answer carries a CF-Ray header of our own fetch: only the Server header names Cloudflare.
-  const hosting = (scan && !scan.refused ? scan.cdn || [] : []).filter((c) => !(c.name === 'Cloudflare' && /CF-Ray/i.test(c.evidence) && !/cloudflare/i.test(page.headers?.get?.('server') || ''))).map((c) => ({ id: `cdn-${c.name}`, name: c.name, cat: 'hosting', dom: '', evidence: c.evidence }));
+  // Read from a Worker, every answer carries CF-Ray and Server: cloudflare from our own fetch, so Cloudflare is never
+  // named from headers (row 6194: stripe.com and ritekit.com showed it falsely).
+  const hosting = (scan && !scan.refused ? scan.cdn || [] : []).filter((c) => c.name !== 'Cloudflare').map((c) => ({ id: `cdn-${c.name}`, name: c.name, cat: 'hosting', dom: '', evidence: c.evidence }));
   const tools = [...seen, ...mail, ...hosting].map((t) => ({
     id: t.id, name: t.name, cat: t.cat, category: CATS[t.cat]?.label || t.cat, effort: CATS[t.cat]?.effort || 'M', dom: t.dom || '', evidence: t.evidence || '',
     flags: t.flag ? [t.flag] : [], alternatives: alternativesFor(t),
