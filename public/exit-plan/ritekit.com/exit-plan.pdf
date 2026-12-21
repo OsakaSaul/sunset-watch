@@ -572,7 +572,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 89 0 R /Annots [16 0 R 17 0 R 18 0 R 19 0 R 20 0 R 21 0 R 22 0 R 23 0 R 24 0 R 25 0 R 26 0 R 27 0 R 28 0 R 29 0 R 30 0 R 31 0 R] >>
 endobj
 89 0 obj
-<< /Length 8150 >>
+<< /Length 8157 >>
 stream
 q 0.043 0.078 0.094 rg 50.0 775.0 495.0 17.0 re f Q
 q 1.000 1.000 1.000 rg BT /F2 8.5 Tf 54.0 781.0 Td (Item) Tj ET Q
@@ -626,10 +626,10 @@ BT /F2 8.5 Tf 54.0 522.0 Td (Changelog and) Tj ET
 BT /F2 8.5 Tf 54.0 511.0 Td (announcements) Tj ET
 q 0.000 0.435 0.486 rg BT /F2 8.5 Tf 153.0 533.0 Td (Upgrade) Tj ET Q
 q 0.000 0.435 0.486 rg BT /F1 8.5 Tf 202.5 533.0 Td (> GetFoxChat) Tj ET Q
-BT /F1 8.5 Tf 301.5 533.0 Td (The GetFoxChat switch recommended for the chat widget) Tj ET
-BT /F1 8.5 Tf 301.5 522.0 Td (above includes announcements and a changelog at no) Tj ET
-BT /F1 8.5 Tf 301.5 511.0 Td (extra cost, shown to all, new or returning visitors on) Tj ET
-BT /F1 8.5 Tf 301.5 500.0 Td (the pages you choose, so this tool can go too.) Tj ET
+BT /F1 8.5 Tf 301.5 533.0 Td (The GetFoxChat switch recommended for its chat widget) Tj ET
+BT /F1 8.5 Tf 301.5 522.0 Td (in this list includes announcements and a changelog at) Tj ET
+BT /F1 8.5 Tf 301.5 511.0 Td (no extra cost, shown to all, new or returning visitors) Tj ET
+BT /F1 8.5 Tf 301.5 500.0 Td (on the pages you choose, so this tool can go too.) Tj ET
 q 0.788 0.839 0.851 RG 0.4 w 50.0 494.0 m 545.0 494.0 l S Q
 BT /F2 8.5 Tf 54.0 483.0 Td (Crisp) Tj ET
 BT /F2 8.5 Tf 54.0 472.0 Td (Chat or support) Tj ET
@@ -1071,7 +1071,7 @@ q 0.357 0.392 0.439 rg BT /F1 9 Tf 64.0 582.0 Td (SHA-256 of the other files in 
 q 0.357 0.392 0.439 rg BT /F1 9 Tf 64.0 570.0 Td (README.txt says how to check them.) Tj ET Q
 q 0.788 0.839 0.851 RG 0.6 w 50.0 560.0 m 545.0 560.0 l S Q
 BT /F1 7.5 Tf 50 542 Td (register.csv b1f790876eabd2ac2bc8d33a77022950d83fb405d6f4a7a4242af30aa443059f) Tj ET
-BT /F1 7.5 Tf 50 531 Td (register.json d2942b88b5c4b02fca4f1862957fffc7fd4b6d841da0d11b41b5a9701ac8971f) Tj ET
+BT /F1 7.5 Tf 50 531 Td (register.json c504c1dfaf5c432f8264301a3a2b1568d9c1401a602fe2de55dcee07c68a4862) Tj ET
 BT /F1 7.5 Tf 50 520 Td (neglect-signs.csv 573c7a51de757fb2bd84791420451de63b10699a63752dc203ee7206b5366425) Tj ET
 BT /F1 7.5 Tf 50 509 Td (tool-stack.csv efc1233e93114aabeca955843155f4d966f8feab36048d648e10d6ce7f44bc44) Tj ET
 BT /F1 6 Tf 50 500 Td () Tj ET
@@ -1177,20 +1177,20 @@ xref
 0000024451 00000 n 
 0000034350 00000 n 
 0000034610 00000 n 
-0000042813 00000 n 
-0000043003 00000 n 
-0000047858 00000 n 
-0000048069 00000 n 
-0000053387 00000 n 
-0000053549 00000 n 
-0000062644 00000 n 
-0000062782 00000 n 
-0000064126 00000 n 
-0000064456 00000 n 
-0000070084 00000 n 
-0000070283 00000 n 
+0000042820 00000 n 
+0000043010 00000 n 
+0000047865 00000 n 
+0000048076 00000 n 
+0000053394 00000 n 
+0000053556 00000 n 
+0000062651 00000 n 
+0000062789 00000 n 
+0000064133 00000 n 
+0000064463 00000 n 
+0000070091 00000 n 
+0000070290 00000 n 
 trailer
 << /Size 102 /Root 1 0 R /Info 5 0 R >>
 startxref
-73558
+73565
 %%EOF

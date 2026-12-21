@@ -221,7 +221,7 @@ export const ALTERNATIVES = {
   // Row 6195 (Saul): GetFoxChat's dashboard includes "Pointers, Announcements & Changelog". When the chat switch already
   // recommends GetFoxChat, its changelog is the answer here too, and FoxPlug is not recommended beside it.
   // Row 6198: GetFoxChat only, never FoxPlug or another changelog tool beside it.
-  changelogWithChat: [P('GetFoxChat', 'https://getfoxchat.com/pricing', 'The GetFoxChat switch recommended for the chat widget above includes announcements and a changelog at no extra cost, shown to all, new or returning visitors on the pages you choose, so this tool can go too.')],
+  changelogWithChat: [P('GetFoxChat', 'https://getfoxchat.com/pricing', 'The GetFoxChat switch recommended for its chat widget in this list includes announcements and a changelog at no extra cost, shown to all, new or returning visitors on the pages you choose, so this tool can go too.')],
   cms: [P('Webflow', 'https://webflow.com/pricing'), P('Ghost', 'https://ghost.org/pricing/'), P('Framer', 'https://www.framer.com/pricing')],
   enrichment: [P('FoxAPIs', 'https://foxapis.com/pricing', 'Company records by API, priced per answer, with a free trial key.'), P('People Data Labs', 'https://www.peopledatalabs.com/pricing')],
   hosting: [P('Cloudflare', 'https://www.cloudflare.com/plans/'), P('Vercel', 'https://vercel.com/pricing'), P('Netlify', 'https://www.netlify.com/pricing/')],
