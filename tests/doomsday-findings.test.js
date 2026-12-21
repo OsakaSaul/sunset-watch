@@ -104,7 +104,7 @@ test('row 6135: Closest to midnight lists the most warning signs first and at mo
   assert.match(html, /Closest to midnight/);
   // the result page leads with the findings, the layoff count kept, each with its link
   const page = await (await get(t, '/doomsday/dropbox.com')).text();
-  assert.match(page, /What we found[\s\S]*Layoff notice filed 2026-11-01, covering 57 employees[\s\S]*records\.example\/dropbox\.com\/0/);
+  assert.match(page, /Evidence[\s\S]*Layoff notice filed 2026-11-01, covering 57 employees[\s\S]*records\.example\/dropbox\.com\/0/);
   assert.doesNotMatch(page, /SEC|WARN|Form D|signals/);
   const fly = await (await get(t, '/doomsday/fly.io')).text();
   assert.match(fly, /At risk[\s\S]*3 warning signs[\s\S]*Status page shows 12 incidents in the last 30 days, 5 of them major or critical/);

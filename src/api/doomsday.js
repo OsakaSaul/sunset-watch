@@ -148,6 +148,30 @@ const MEANING = {
   healthy: () => 'Healthy means no warning sign in the four places we checked.',
   unknown: () => 'Not checked yet.',
 };
+// Row 6146 (v1.1): "12.18.26 is doomsday. When is your API's?" A countdown (days and hours) to every known end date.
+// The page prints it; /doomsday/countdown.js keeps it ticking (the CSP allows scripts from this site only).
+export function untilText(endIso, nowMs) {
+  const ms = Date.parse(`${endIso}T00:00:00Z`) - nowMs;
+  if (!(ms > 0)) return null;
+  const h = Math.floor(ms / 3600000);
+  const d = Math.floor(h / 24);
+  return `${d} day${d === 1 ? '' : 's'}, ${h % 24} hour${h % 24 === 1 ? '' : 's'}`;
+}
+const countdown = (endIso, nowMs, what) => {
+  const t = untilText(endIso, nowMs);
+  return t ? `<span class="cd" data-end="${esc(endIso)}T00:00:00Z" title="Time left until ${esc(what)} ends on ${esc(endIso)} (days, hours)">${esc(t)}</span>` : '';
+};
+// The nearest end date still ahead among a company's APIs on our list, or null.
+export function nextDoom(graveyard, today) {
+  return graveyard.filter((a) => a.status === 'scheduled' && a.date && a.date > today).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
+}
+// The APIs on our list whose end is still ahead, soonest first, with the company each belongs to.
+function endingNext(registry, today, max = 6) {
+  return (registry?.apis || []).filter((a) => a.status === 'scheduled' && a.date && a.date > today && (a.hosts || []).length)
+    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, max)
+    .map((a) => ({ id: a.id, name: a.name, date: a.date, domain: cleanVendorDomain(a.hosts[0]) }));
+}
+const NO_DATE = 'No date yet. The signs are already here.';
 const STYLE = `
 :root{color-scheme:dark;--bg:#0d0b0a;--fg:#f4ece0;--mut:#b3a796;--card:#17130f;--line:#352b22;--link:#ffb35c;--acc:#ff9a1f;--red:#e0442e}
 *{box-sizing:border-box}html{background:#0d0b0a}body{margin:0;font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse 120% 900px at top,#2a1710,#0d0b0a) no-repeat;color:var(--fg)}
@@ -187,6 +211,9 @@ table.checked{width:100%;border-collapse:collapse;font-size:.95rem}table.checked
 .mid a{display:block;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--fg)}
 .mid b{font-size:1.05rem}.mid .l{float:right;font-weight:800;color:var(--c);font-size:.9rem}.mid p{margin:4px 0 0;color:var(--mut);font-size:.9rem}
 .villain{display:grid;grid-template-columns:1fr 300px;gap:22px;align-items:center}@media(max-width:700px){.villain{grid-template-columns:1fr}}
+.film{font-size:clamp(1.3rem,3.2vw,1.9rem);font-weight:900;line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}.device{display:inline-block;border:2px solid var(--red);color:var(--red);font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:6px;margin:0 0 14px}
+.cd{font-variant-numeric:tabular-nums;font-weight:800;color:var(--red);white-space:nowrap}.when{font-weight:700;margin:6px 0 0}
+ul.ending{list-style:none;padding:0;margin:0;display:grid;gap:8px}ul.ending li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 .ph{background:#2a1a12;border:1px solid #da552f;border-radius:10px;padding:10px 14px;margin:14px 0 0;font-weight:600}
 footer{margin-top:50px;color:var(--mut);font-size:.9rem;border-top:1px solid var(--line);padding-top:18px}
 `;
@@ -241,12 +268,12 @@ function page({ title, desc, canonical, index, card, body, status = 200, cache =
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${SITE}${BASE}/og/${card}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}${BASE}/og/${card}.png">
-<style>${STYLE}</style><script src="/scan/ph.js" defer></script></head><body><main${phResult ? ` data-ph-result="${esc(phResult)}"` : ''}>
+<style>${STYLE}</style><script src="/scan/ph.js" defer></script><script src="${BASE}/countdown.js" defer></script></head><body><main${phResult ? ` data-ph-result="${esc(phResult)}"` : ''}>
 <p class="top"><a href="${BASE}" title="Check another company">Doomsday Check</a><a href="${SITE}/" title="Scriptsold home page">by Scriptsold</a></p>
 ${ph ? PH_BANNER : ''}${body}
 <footer><p>Doomsday Check looks for warning signs in four places: public records, the company's status page, our list of APIs being retired, and the company's own pricing, docs and changelog pages. It never says a company is closing. Healthy companies show a sign now and then. Records are looked up at most once a week, status pages once a day.</p>
 <p><a href="${SITE}/scan/" title="Find every API and package your code depends on">Scan your code</a> · <a href="${SITE}/projects/" title="Your projects and watched companies">Projects</a> · <a href="https://watch.scriptsold.com/privacy" title="What we keep and what we do not">Privacy</a></p>
-<p class="small">Not affiliated with, endorsed by or sponsored by the companies named here.</p></footer>
+<p class="small">Not affiliated with, endorsed by or sponsored by the companies named here. Not affiliated with Marvel or Disney.</p></footer>
 </main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': cache, ...SEC, ...(index ? {} : { 'x-robots-tag': 'noindex, follow' }) } });
 }
@@ -261,12 +288,18 @@ const HOW = [
   ['plug', 'APIs being retired', 'Any of its APIs on our list of APIs being shut down, with the date.'],
   ['page', 'Its own pages', 'Pricing, docs and changelog, read weekly for words like deprecate or retire.'],
 ];
-const midCard = (x) => `<a href="${BASE}/${esc(x.domain)}" style="--c:${COLORS[x.doom.tier]}" title="Open ${esc(x.name)}'s result: ${esc(x.doom.label)}, ${x.doom.n} warning ${x.doom.n === 1 ? 'sign' : 'signs'}"><span class="l">${esc(x.doom.label)}</span><b>${esc(x.name)}</b>${x.name !== x.domain ? ` <span class="muted small">${esc(x.domain)}</span>` : ''}<p>${x.doom.findings[0] ? esc(x.doom.findings[0].text) : 'Nothing worrying in the four places we checked'}</p></a>`;
+const midCard = (x, nowMs) => `<a href="${BASE}/${esc(x.domain)}" style="--c:${COLORS[x.doom.tier]}" title="Open ${esc(x.name)}'s threat dossier: ${esc(x.doom.label)}, ${x.doom.n} warning ${x.doom.n === 1 ? 'sign' : 'signs'}"><span class="l">${esc(x.doom.label)}</span><b>${esc(x.name)}</b>${x.name !== x.domain ? ` <span class="muted small">${esc(x.domain)}</span>` : ''}<p>${x.doom.findings[0] ? esc(x.doom.findings[0].text) : 'Nothing worrying in the four places we checked'}</p>${x.next ? `<p>Doomsday for ${esc(x.next.name)}: ${esc(x.next.date)}, in ${countdown(x.next.date, nowMs, x.next.name)}</p>` : x.doom.n > 0 ? `<p>${NO_DATE}</p>` : ''}</a>`;
 
 async function landing(ctx, { q = '', error = null, status = 200, ph = false } = {}) {
   const mid = await closestToMidnight(ctx);
   const tries = mid.filter((x) => x.doom.n > 0).slice(0, 3);
+  const nowMs = ctx.now();
+  const today = isoDate(ctx);
+  for (const x of mid) x.next = nextDoom(graveyardOf(x.domain, ctx.registry, null), today);
+  const ending = endingNext(ctx.registry, today);
   const body = `<section class="hero"><div>
+<p class="film">Avengers: Doomsday is in theaters. Your stack's doomsday comes with less warning.</p>
+<p class="device" title="The film opened on 18 December 2026. Most APIs give less notice than a film release.">12.18.26 is doomsday. When is your API's?</p>
 <p class="kicker">Doomsday Check</p>
 <h1>Is the end coming for a part of your stack?</h1>
 <p class="lead">Type a company your product depends on. We look in four places for warning signs and show you each one, with its date and a link. Free. No sign-up.</p>
@@ -277,10 +310,11 @@ ${tries.length ? `<p class="ex">Try: ${tries.map((x) => `<a href="${BASE}/${esc(
 <h2>What the check does</h2>
 <p class="muted">You type a company. We look in these four places and list every warning sign we find, each with its date and a link to where we found it.</p>
 <div class="how">${HOW.map(([k, t, p]) => `<div title="${esc(p)}">${icon(k)}<b>${esc(t)}</b><p>${esc(p)}</p></div>`).join('')}</div>
-${mid.length ? `<h2>Closest to midnight</h2><p class="muted">Companies we checked lately, the most warning signs first.</p><div class="mid">${mid.map(midCard).join('')}</div>` : ''}
+${ending.length ? `<h2>Doomsday dates already set</h2><p class="muted">APIs on our list with an announced end date, soonest first. The clock runs down live.</p><ul class="ending">${ending.map((a) => `<li><b>${esc(a.name)}</b> ends ${esc(a.date)}: ${countdown(a.date, nowMs, a.name)} left. <a href="${WATCH}/graveyard/${esc(a.id)}/" title="How to move off ${esc(a.name)}">Your exit</a> · <a href="${BASE}/${esc(a.domain)}" title="Open the threat dossier for ${esc(a.domain)}">Threat dossier</a></li>`).join('')}</ul>` : ''}
+${mid.length ? `<h2>Closest to midnight</h2><p class="muted">Companies we checked lately, the most warning signs first.</p><div class="mid">${mid.map((x) => midCard(x, nowMs)).join('')}</div>` : ''}
 <section class="villain"><div><h2>The villain you didn't see coming</h2>
 <p>It is rarely one big outage. It is a quiet layoff notice, a changelog that stopped, a retirement date tucked into the docs. By the time the email arrives, it is nearly midnight.</p>
-<p>Check the companies you depend on now. Watch the ones that worry you and we email you when their count goes up.</p>
+<p>Every hero needs an exit. Check the companies you depend on now, then assemble your exit plan. Watch the ones that worry you and we email you when their count goes up.</p>
 <p class="next"><a class="btn" href="#q" title="Go to the box and type a company">Check a company</a></p></div>
 <figure><div class="art-ph" role="img" aria-label="Picture to come" title="Picture to come">Picture to come</div></figure></section>`;
   return page({ title: 'Doomsday Check: is the end coming for a part of your stack?', desc: 'Type a company your product depends on. See every warning sign we find in four places, each dated and linked: layoffs, status page incidents, APIs being retired, changes in its docs. Free, no sign-up.', canonical: `${SITE}${BASE}`, index: !q && !error, card: 'unknown-0', body, status, ph, cache: q || error ? 'no-store' : 'public, max-age=300' });
@@ -293,24 +327,29 @@ ${f.sub && f.sub.length ? `<ul class="sub">${f.sub.map((s) => `<li>${s.url ? `<a
 ${f.url ? `<br><a href="${esc(f.url)}" rel="noopener nofollow" target="_blank" title="Open the page this finding comes from">Where we found it</a>` : ''}${f.url2 ? ` · <a href="${esc(f.url2)}" rel="noopener nofollow" target="_blank" title="Open the company filing">The company filing</a>` : ''}</div></li>`;
 }
 
-function resultBody(d, notice = null) {
+function resultBody(d, notice = null, nowMs = Date.now(), today = new Date(nowMs).toISOString().slice(0, 10)) {
   const { doom } = d;
   const t = doom.tier;
+  const next = nextDoom(d.graveyard, today);
+  const ended = d.graveyard.filter((a) => a.status === 'ended' && a.date).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const when = next ? `<p class="when">When: ${esc(next.name)} ends ${esc(next.date)}, in ${countdown(next.date, nowMs, next.name)}.</p>`
+    : ended ? `<p class="when">When: ${esc(ended.name)} already ended on ${esc(ended.date)}.</p>`
+    : t === 'at_risk' || t === 'watch' ? `<p class="when">When: ${NO_DATE}</p>` : '';
   const checkedOn = [d.row?.checked_at, d.status?.checked_at].filter(Boolean).map((x) => String(x).slice(0, 10)).sort().pop();
   const checkBtn = !d.fresh ? `<form method="post" action="${BASE}/${esc(d.domain)}" style="margin:18px 0 0"><button type="submit" title="Look this company up now (free, a few a day per network)">${d.row ? 'Check it again now' : 'Check it now'}</button></form>` : '';
   const finds = doom.findings.length
-    ? `<h2>What we found</h2><ul class="finds">${doom.findings.map(findingLi).join('')}</ul>`
-    : `<h2>What we found</h2><p>${t === 'unknown' ? `We have not checked ${esc(d.name)} yet.` : `Nothing. We checked the four places below and found no warning sign for ${esc(d.name)}.`}</p>`;
+    ? `<h2>Evidence</h2><ul class="finds">${doom.findings.map(findingLi).join('')}</ul>`
+    : `<h2>Evidence</h2><p>${t === 'unknown' ? `We have not checked ${esc(d.name)} yet.` : `Nothing. We checked the four places below and found no warning sign for ${esc(d.name)}.`}</p>`;
   const checked = `<h3>What we checked${checkedOn ? ` <span class="muted small">(last on ${esc(checkedOn)})</span>` : ''}</h3><table class="checked">${doom.checked.map((c) => `<tr><td>${icon(c.found ? 'pulse' : 'check')} ${esc(c.what)}</td><td>${esc(c.result)}</td></tr>`).join('')}</table>`;
   const withOptions = d.graveyard.filter((a) => a.options.length);
-  const grave = d.graveyard.length ? `<h2 id="replacements">APIs of ${esc(d.name)} that are ending or ended</h2><ul class="finds">${d.graveyard.map((a) => `<li>${icon('plug')}<div><span class="t">${esc(a.name)}</span> <span class="d">${esc(a.status === 'scheduled' ? 'ending' : a.status)}${a.date ? ` ${esc(a.date)}` : ''}</span>${a.url ? `<br><a href="${esc(a.url)}" rel="noopener nofollow" target="_blank" title="The company's own notice">The notice</a>` : ''} · <a href="${WATCH}/graveyard/${esc(a.id)}/" title="How to move off ${esc(a.name)}">How to move off it</a>${a.options.length ? `<br>Replace it with: ${a.options.map((o) => `${(o.labels || []).length ? `${esc(o.labels.join(', '))}: ` : ''}<a href="${esc(o.url)}" rel="noopener nofollow" target="_blank" title="Open ${esc(o.name)}">${esc(o.name)}</a>${o.size ? ` (effort ${esc(o.size)})` : ''}${o.migration_url ? ` <a href="${esc(o.migration_url)}" rel="noopener nofollow" target="_blank" title="How to move to ${esc(o.name)}">guide</a>` : ''}${o.pricing_url ? ` <a href="${esc(o.pricing_url)}" rel="noopener nofollow" target="_blank" title="${esc(o.name)} pricing, on its own site">pricing</a>` : ''}${o.warning ? ` <span class="muted">Watch out: ${esc(o.warning)}</span>` : ''}`).join('; ')}` : ' <span class="muted">No good replacement is recorded yet.</span>'}</div></li>`).join('')}</ul>` : '';
-  return `<p class="kicker">Doomsday clock</p>
+  const grave = d.graveyard.length ? `<h2 id="replacements">What's coming, and when: APIs of ${esc(d.name)} that are ending or ended</h2><ul class="finds">${d.graveyard.map((a) => `<li>${icon('plug')}<div><span class="t">${esc(a.name)}</span> <span class="d">${esc(a.status === 'scheduled' ? 'ending' : a.status)}${a.date ? ` ${esc(a.date)}` : ''}</span>${a.status === 'scheduled' && a.date ? ` ${countdown(a.date, nowMs, a.name)}` : ''}${a.url ? `<br><a href="${esc(a.url)}" rel="noopener nofollow" target="_blank" title="The company's own notice">The notice</a>` : ''} · <a href="${WATCH}/graveyard/${esc(a.id)}/" title="How to move off ${esc(a.name)}">How to move off it</a>${a.options.length ? `<br>Your exit: ${a.options.map((o) => `${(o.labels || []).length ? `${esc(o.labels.join(', '))}: ` : ''}<a href="${esc(o.url)}" rel="noopener nofollow" target="_blank" title="Open ${esc(o.name)}">${esc(o.name)}</a>${o.size ? ` (effort ${esc(o.size)})` : ''}${o.migration_url ? ` <a href="${esc(o.migration_url)}" rel="noopener nofollow" target="_blank" title="How to move to ${esc(o.name)}">guide</a>` : ''}${o.pricing_url ? ` <a href="${esc(o.pricing_url)}" rel="noopener nofollow" target="_blank" title="${esc(o.name)} pricing, on its own site">pricing</a>` : ''}${o.warning ? ` <span class="muted">Watch out: ${esc(o.warning)}</span>` : ''}`).join('; ')}` : ' <span class="muted">No good replacement is recorded yet.</span>'}</div></li>`).join('')}</ul>` : '';
+  return `<p class="kicker">Threat dossier</p>
 <h1>${esc(d.name)}${d.name !== d.domain ? ` <span class="muted" style="font-size:.5em">${esc(d.domain)}</span>` : ''}</h1>
 ${notice ? `<p class="err" role="alert">${esc(notice)}</p>` : ''}
 <div class="card"><div class="verdict"><div>${gauge(t, doom.label)}</div><div>
-<p class="tier" style="color:${COLORS[t]}">${esc(doom.label)}</p>
+<p class="tier" style="color:${COLORS[t]}" title="Threat level: how many warning signs we found at once">Threat level: ${esc(doom.label)}</p>
 <p class="count">${t === 'unknown' ? 'No answer yet' : `${doom.n} warning ${doom.n === 1 ? 'sign' : 'signs'}`}</p>
-<p class="meaning">${esc(MEANING[t](doom.n))}</p></div></div>
+<p class="meaning">${esc(MEANING[t](doom.n))}</p>${when}</div></div>
 ${finds}
 ${checked}
 ${checkBtn}
@@ -318,7 +357,7 @@ ${checkBtn}
 ${grave}
 <section class="card plan"><figure><div class="art-ph" role="img" aria-label="Picture to come" title="Picture to come">Picture to come</div></figure><div>
 <h2 style="margin-top:0">Assemble your exit plan</h2>
-<p>${t === 'at_risk' || t === 'watch' ? `Know your way out before you need it. Watch ${esc(d.name)} and we email you when its count goes up.` : `${esc(d.name)} looks fine today. Watch it and we email you if that changes.`}</p>
+<p>Every hero needs an exit. ${t === 'at_risk' || t === 'watch' ? `Know your way out before you need it. Watch ${esc(d.name)} and we email you when its count goes up.` : `${esc(d.name)} looks fine today. Watch it and we email you if that changes.`}</p>
 <p class="next"><a class="btn" href="${SITE}/projects/?watch_company=${encodeURIComponent(d.domain)}" title="Get one email when ${esc(d.domain)}'s warning signs go up (free account, email sign-in)">Watch ${esc(d.name)}</a>
 ${withOptions.length ? `<a class="btn quiet" href="#replacements" title="Replacement options for its APIs that are ending">See replacements</a>` : ''}
 <a class="btn quiet" href="${SITE}/scan/" title="Find every API, SDK and package your code depends on, and which are ending">Check the APIs your code calls</a></p></div></section>
@@ -332,7 +371,7 @@ async function result(ctx, domain, { notice = null, status = 200, ph = false } =
   const title = t === 'unknown' ? `Doomsday Check: ${d.domain}` : `${d.name} on the doomsday clock: ${d.doom.label}, ${d.n} warning ${d.n === 1 ? 'sign' : 'signs'}`;
   const top = d.doom.findings.slice(0, 2).map((f) => f.text).join('. ');
   const desc = t === 'unknown' ? `Is the end coming for ${d.domain}? See every warning sign we find, dated and linked. Free, no sign-up.` : `${d.name}: ${d.doom.label.toLowerCase()}, ${d.n} warning ${d.n === 1 ? 'sign' : 'signs'}.${top ? ` ${top}.` : ' Nothing worrying in the four places we checked.'}`;
-  return page({ title, desc, canonical: `${SITE}${BASE}/${d.domain}`, index: idx, card: cardOf(d), body: resultBody(d, notice), status, ph, phResult: notice ? 'notice' : t, cache: t === 'unknown' || notice ? 'no-store' : 'public, max-age=300' });
+  return page({ title, desc, canonical: `${SITE}${BASE}/${d.domain}`, index: idx, card: cardOf(d), body: resultBody(d, notice, ctx.now(), isoDate(ctx)), status, ph, phResult: notice ? 'notice' : t, cache: t === 'unknown' || notice ? 'no-store' : 'public, max-age=300' });
 }
 
 async function sitemap(ctx) {
@@ -367,7 +406,7 @@ const withTags = (path, request) => { const t = carryTags(request); if (![...t.k
 /** Everything under /doomsday. */
 export async function doomsday(ctx, request, path) {
   const m = request.method;
-  if (path.startsWith(`${BASE}/og/`) || path.startsWith(`${BASE}/art/`)) return ctx.env.ASSETS ? ctx.env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
+  if (path.startsWith(`${BASE}/og/`) || path.startsWith(`${BASE}/art/`) || path === `${BASE}/countdown.js`) return ctx.env.ASSETS ? ctx.env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
   if (path === BASE || path === `${BASE}/`) {
     if (m !== 'GET' && m !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     const q = new URL(request.url).searchParams.get('q');

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { handle } from '../src/worker.js';
-import { resolveCompany, doomsdayLimits, carryTags } from '../src/api/doomsday.js';
+import { resolveCompany, doomsdayLimits, carryTags, untilText, nextDoom } from '../src/api/doomsday.js';
 import { doomsdayJob, nextDomain } from '../src/jobs/doomsday.js';
 import { WELL_KNOWN, WELL_KNOWN_LIST } from '../src/lib/doomsday-domains.js';
 import { VENDOR_API, vendorsOfResult } from '../src/lib/vendor-risk.js';
@@ -58,7 +58,9 @@ test('doomsday: the landing page has the one box, tooltips, no data-source names
   assert.match(html, /<form class="box" method="post" action="\/doomsday\/check"/);
   assert.match(html, /<meta name="robots" content="index, follow">/);
   assert.match(html, /og:image" content="https:\/\/scriptsold\.com\/doomsday\/og\/unknown-0\.png"/);
-  assert.doesNotMatch(html, /Signals, not an announcement|signals|landscape|seamless|Avengers|Marvel/i);
+  assert.doesNotMatch(html, /Signals, not an announcement|signals|landscape|seamless/i);
+  // Row 6146: the film title may be named (Saul); Marvel only in the not-affiliated line; no studio or character names.
+  assert.doesNotMatch(html.replace('Not affiliated with Marvel or Disney.', ''), /Marvel|Disney|Iron Man|Captain America|Doctor Doom/);
   assert.doesNotMatch(html, /Healthy means|At risk means/, 'no verdict explainer before a check');
   for (const tag of html.match(/<(button|input|a)\b[^>]*>/g)) if (!/type="hidden"|rel="canonical"/.test(tag)) assert.match(tag, /title="/, `no tooltip: ${tag}`);
   assert.doesNotMatch(html, /FoxAPIs|OpenAI|Anthropic|Crunchbase|SEC EDGAR|WARN Act|\$\s?\d|per month|our pricing|pricing plans?\b/i);
@@ -78,7 +80,7 @@ test('doomsday: a result shows the meter, each sign with its record, the share c
   const r = await get(t, '/doomsday/stripe.com');
   assert.equal(r.status, 200);
   const html = await r.text();
-  assert.match(html, /<p class="tier"[^>]*>Watch<\/p>/);
+  assert.match(html, /<p class="tier"[^>]*>Threat level: Watch<\/p>/);
   assert.match(html, /1 warning sign</);
   assert.match(html, /Watch means one warning sign/);
   assert.match(html, /<span class="t">Layoff notice filed 2026-11-01<\/span>[\s\S]*?<a href="https:\/\/records\.example\/stripe\.com\/0"[^>]*>Where we found it<\/a>/);
@@ -243,4 +245,33 @@ test('row 6131: the box keeps only short ref and utm_* tags on its way to the re
   const t = carryTags(new Request('https://scriptsold.com/doomsday/check?ref=producthunt&utm_source=cc&utm_medium=a%20b&q=stripe&evil=1'));
   assert.equal(t.toString(), 'ref=producthunt&utm_source=cc');
   assert.equal(carryTags(new Request('https://scriptsold.com/doomsday/check')).toString(), '');
+});
+
+// Row 6146 (v1.1): the film named outright, "12.18.26 is doomsday", countdowns to every known end date, dossier wording.
+test('doomsday v1.1: countdowns in days and hours, the nearest end date ahead, nothing for a date passed', () => {
+  const now = Date.parse('2026-12-21T03:00:00Z');
+  assert.equal(untilText('2026-12-22', now), '0 days, 21 hours');
+  assert.equal(untilText('2027-03-31', now), '99 days, 21 hours');
+  assert.equal(untilText('2026-12-01', now), null);
+  const g = [{ name: 'Old', status: 'ended', date: '2025-01-01' }, { name: 'Late', status: 'scheduled', date: '2028-01-01' }, { name: 'Soon', status: 'scheduled', date: '2027-02-01' }, { name: 'Past', status: 'scheduled', date: '2026-12-01' }];
+  assert.equal(nextDoom(g, '2026-12-21').name, 'Soon');
+  assert.equal(nextDoom([g[0]], '2026-12-21'), null);
+});
+
+test('doomsday v1.1: the landing page names the film, runs the device and lists the dates already set; a dossier says when or "no date yet"', async () => {
+  const t = await makeTestCtx();
+  await stored(t, 'dropbox.com', 3);
+  const html = await (await get(t, '/doomsday')).text();
+  assert.match(html, /Avengers: Doomsday is in theaters\. Your stack's doomsday comes with less warning\./);
+  assert.match(html, /12\.18\.26 is doomsday\. When is your API's\?/);
+  assert.match(html, /Not affiliated with Marvel or Disney\./);
+  assert.match(html, /<script src="\/doomsday\/countdown\.js" defer><\/script>/);
+  assert.match(html, /Every hero needs an exit/);
+  assert.doesNotMatch(html, /Iron Man|Captain America|Thor|Doctor Doom|Marvel Studios/);
+  const drop = await (await get(t, '/doomsday/dropbox.com')).text();
+  assert.match(drop, /Threat dossier/);
+  assert.match(drop, /Threat level: At risk/);
+  assert.match(drop, /<h2>Evidence<\/h2>/);
+  assert.match(drop, /When: (No date yet\. The signs are already here\.|.* ends \d{4}-\d\d-\d\d, in <span class="cd" data-end="\d{4}-\d\d-\d\dT00:00:00Z"|.* already ended on )/);
+  assert.ok(existsSync('public/doomsday/countdown.js'));
 });
