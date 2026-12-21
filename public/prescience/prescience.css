@@ -41,3 +41,5 @@ body.prescience{background:#0b0f19;color:#e5e7eb}
 .how h2,.more h2{color:#f8fafc}
 .bt li{margin:.5em 0;color:#cbd5e1}
 .prescience .foot{max-width:1040px;margin:0 auto;padding:0 18px 30px}
+/* row 6138: the lane timeline beside the lead, and the folded method */
+.pv{margin:1rem 0 1.2rem;max-width:640px}.pv svg{width:100%;height:auto;display:block}#method-d summary{cursor:pointer;list-style:none}#method-d summary h2{display:inline}#method-d summary::after{content:" +";color:#5b6475}#method-d[open] summary::after{content:" \2212"}

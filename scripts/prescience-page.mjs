@@ -52,6 +52,15 @@ export function prescienceHtml(b) {
 <p class="eyebrow">Prescience</p>
 <h1>What in your code dies first?</h1>
 <p class="tagline">The API must flow.</p>
+<figure class="pv" aria-label="How a result is laid out: what ends inside 6, 12 and 24 months">
+<svg viewBox="0 0 640 150" role="img" aria-labelledby="pv-t"><title id="pv-t">A result sorts everything into three lanes on a 24-month line: dies for sure, likely, safe for now</title>
+<line x1="20" y1="120" x2="620" y2="120" stroke="#9aa3b5" stroke-width="2"/>
+<g font-size="13" fill="#5b6475" text-anchor="middle"><text x="20" y="142">Today</text><text x="170" y="142">6 months</text><text x="320" y="142">12 months</text><text x="620" y="142" text-anchor="end">24 months</text></g>
+<g stroke="#9aa3b5"><line x1="170" y1="114" x2="170" y2="126"/><line x1="320" y1="114" x2="320" y2="126"/><line x1="618" y1="114" x2="618" y2="126"/></g>
+<rect x="20" y="18" width="200" height="24" rx="6" fill="#c0392b"/><text x="30" y="35" font-size="13" fill="#fff">Dies for sure: an end date is set</text>
+<rect x="20" y="50" width="420" height="24" rx="6" fill="#e67e22"/><text x="30" y="67" font-size="13" fill="#fff">Likely: no date yet, strong signs</text>
+<rect x="20" y="82" width="600" height="24" rx="6" fill="#7f8c8d"/><text x="30" y="99" font-size="13" fill="#fff">Safe for now: a sign, but not much</text>
+</svg></figure>
 <p class="lead">Paste a dependency file, an SBOM or a public repository address. Every API, runtime and package gets its chance of breaking within 6, 12 and 24 months, sorted by what breaks first, with the dated source behind each one. Free, no sign-up.</p>
 <form id="pf" class="pf" data-ph-box="prescience" novalidate>
 <label for="repo" class="field-label">Public repository address</label>
@@ -60,7 +69,7 @@ export function prescienceHtml(b) {
 <label for="deps" class="field-label">A dependency file or an SBOM</label>
 <textarea id="deps" rows="9" spellcheck="false" autocomplete="off" placeholder="Paste a package.json, requirements.txt, pyproject.toml, go.mod, Gemfile.lock, composer.json, pom.xml, Dockerfile, or a CycloneDX or SPDX JSON SBOM..." title="Paste a dependency file or an SBOM. It is read in this page; only package names and versions are looked up."></textarea>
 <div class="row">
-<button type="submit" id="go" class="go" title="Work out what dies first">See the futures</button>
+<button type="submit" id="go" class="go" title="Work out what dies first">See what dies first</button>
 <button type="button" id="sample" class="ghost" title="Fill in a sample package.json and run it">Try the sample</button>
 </div>
 <p class="muted small" id="pf-note">Code never leaves this page. Only package names and versions are looked up, the same as the Scan page.</p>
@@ -82,7 +91,7 @@ export function prescienceHtml(b) {
 </section>
 
 <section class="how" id="method">
-<h2>How it works</h2>
+<details id="method-d"><summary title="The rules behind every chance, and how they did on things that really died"><h2>How the chances are worked out</h2></summary>
 <p>${esc(METHOD)}</p>
 <p>Three lanes. <strong>Dies for sure</strong>: a published end date inside 24 months, or it already ended. <strong>Likely</strong>: no date yet, but the signs put the 24-month chance at ${esc(pct(WEIGHTS.lanes.likely))} or more. <strong>Safe for now</strong>: some sign, but not much. Things with no sign at all are counted, not listed.</p>
 <h3>How it did on things that really died</h3>
@@ -91,6 +100,7 @@ export function prescienceHtml(b) {
 ${lines}
 </ul>
 <p class="muted small">A chance is not a promise. It says how often things with the same signs went away in that time. Vendors move dates, and some never announce.</p>
+</details>
 </section>
 
 <section class="more">

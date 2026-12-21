@@ -1913,7 +1913,7 @@
   },
   {
    "slug": "dead-by-daylight",
-   "name": "Dead by Daylight",
+   "name": "Dead by Daylight Mobile",
    "status": "shut_down",
    "shutdown": {
     "date": "2025",
@@ -3993,16 +3993,16 @@
    "name": "Google Stadia",
    "status": "shut_down",
    "shutdown": {
-    "date": "2025",
-    "precision": "year",
+    "date": "2023-01-18",
+    "precision": "day",
     "source": "https://en.wikipedia.org/wiki/Google_Stadia",
-    "source_archive": "https://web.archive.org/web/20190327185533/https://highlytechno.com/googles-stadia-gaming-platform-price-specifications/",
-    "confirmed_by": "year_category"
+    "source_archive": null,
+    "confirmed_by": "cited_page"
    },
    "publisher": null,
    "developer": "Google",
    "official_site": "https://web.archive.org/web/20220207213417/https://stadia.google.com/",
-   "publisher_domain": "web.archive.org",
+   "publisher_domain": null,
    "last_snapshot": null,
    "fan_servers": null,
    "preservation": null,
@@ -8129,7 +8129,7 @@
   },
   {
    "slug": "rust",
-   "name": "Rust",
+   "name": "Rust (old PS4 and Xbox One versions)",
    "status": "shut_down",
    "shutdown": {
     "date": "2025-10",
@@ -8142,10 +8142,7 @@
    "developer": null,
    "official_site": "https://rust.facepunch.com/",
    "publisher_domain": "rust.facepunch.com",
-   "last_snapshot": {
-    "url": "https://web.archive.org/web/20251002083324/https://rust.facepunch.com/",
-    "date": "2025-10-02"
-   },
+   "last_snapshot": null,
    "fan_servers": null,
    "preservation": null,
    "reference": "https://en.wikipedia.org/wiki/Rust_(video_game)"
@@ -10701,6 +10698,13 @@
    "fan_servers": null,
    "preservation": null,
    "reference": "https://en.wikipedia.org/wiki/ZooMumba"
+  }
+ ],
+ "corrections": [
+  {
+   "on": "2026-12-21",
+   "row": 6138,
+   "note": "dead-by-daylight is the mobile version (the main game runs); rust is the old PS4/Xbox One versions, no site snapshot (the site runs); google-stadia closed 18 January 2023"
   }
  ]
 }

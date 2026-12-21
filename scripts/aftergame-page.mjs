@@ -122,7 +122,23 @@ export function hubPage(doc) {
   for (const g of games.filter((x) => x.status !== 'announced')) { const y = String(g.shutdown.date).slice(0, 4); if (!byYear.has(y)) byYear.set(y, []); byYear.get(y).push(g); }
   const years = [...byYear.keys()].sort().reverse();
   const item = (g) => { const st = statusWords(g); return `<li>${hasPage(g) ? `<a href="${BASE}/${esc(g.slug)}" title="${esc(g.name)}: every fact we hold, with sources">${esc(g.name)}</a>` : `${esc(g.name)} <a class="small" href="${esc(g.shutdown.source)}" rel="noopener nofollow" title="The source for this shutdown">source</a>`} <span class="muted small">${esc(st.line)}</span></li>`; };
-  const yearBlocks = years.map((y) => `<details><summary title="Show the ${byYear.get(y).length} games whose servers closed in ${y}${y === String(doc.built_on).slice(0, 4) ? ' or close before the year ends' : ''}">${y} <span class="muted small">(${byYear.get(y).length})</span></summary><ul class="list">${byYear.get(y).map(item).join('')}</ul></details>`).join('\n');
+  // Row 6138: inside a year the year is not repeated on every line. A line shows its day or month only when one is
+  // known; games with an exact date and their own page come first; one note says how many have only the year.
+  const when = (g) => { const d = dateWords(g.shutdown); return g.shutdown.precision === 'year' ? '' : ` <span class="muted small">${esc(d.text.replace(/ \d{4}$/, ''))}</span>`; };
+  const yItem = (g) => `<li>${hasPage(g) ? `<a href="${BASE}/${esc(g.slug)}" title="${esc(g.name)}: every fact we hold, with sources">${esc(g.name)}</a>` : `${esc(g.name)} <a class="small" href="${esc(g.shutdown.source)}" rel="noopener nofollow" title="The source for this shutdown">source</a>`}${when(g)}</li>`;
+  const rank = (g) => (g.shutdown.precision === 'year' ? 2 : 0) + (hasPage(g) ? 0 : 1);
+  const yearBlocks = years.map((y) => {
+    const list = [...byYear.get(y)].sort((a, b) => rank(a) - rank(b) || String(b.shutdown.date).localeCompare(String(a.shutdown.date)) || a.name.localeCompare(b.name));
+    const yearOnly = list.filter((g) => g.shutdown.precision === 'year').length;
+    const thisYear = y === String(doc.built_on).slice(0, 4);
+    return `<details><summary title="Show the ${list.length} games whose servers closed in ${y}${thisYear ? ' or close before the year ends' : ''}">${y} <span class="muted small">(${list.length})</span></summary>${yearOnly ? `<p class="muted small">${yearOnly === list.length ? 'For these' : `For the ${yearOnly} without a date`}, only the year is confirmed${thisYear ? ', so some may still be running until the year ends' : ''}.</p>` : ''}<ul class="list">${list.map(yItem).join('')}</ul></details>`;
+  }).join('\n');
+  // Row 6138: a chart of shutdowns per year from the same records (no art; drawn from the counts).
+  const span = years.slice(0, 16).reverse();
+  const maxN = Math.max(1, ...span.map((y) => byYear.get(y).length));
+  const bw = Math.floor(600 / Math.max(1, span.length));
+  const bars = span.map((y, i) => { const n = byYear.get(y).length; const h = Math.round((n / maxN) * 110); const x = 20 + i * bw; return `<g><title>${y}: ${n} shutdown${n === 1 ? '' : 's'}</title><rect x="${x + 3}" y="${130 - h}" width="${bw - 6}" height="${h}" rx="3" fill="#c0392b"/><text x="${x + bw / 2}" y="${126 - h}" font-size="11" text-anchor="middle" fill="#5b6475">${n}</text><text x="${x + bw / 2}" y="146" font-size="11" text-anchor="middle" fill="#5b6475">${String(y).slice(2)}</text></g>`; }).join('');
+  const chart = span.length > 2 ? `<figure class="ag-chart"><svg viewBox="0 0 640 152" role="img" aria-labelledby="ag-ct"><title id="ag-ct">Online games and worlds whose servers closed, per year, ${span[0]} to ${span[span.length - 1]}</title><line x1="20" y1="130" x2="620" y2="130" stroke="#9aa3b5"/>${bars}</svg><figcaption class="muted small">Servers closed per year, ${span[0]} to ${span[span.length - 1]}, from the records below.${soon.length ? ` ${soon.length} more have a closing date announced.` : ''}</figcaption></figure>` : '';
   const exact = games.filter((g) => g.shutdown.precision !== 'year').length;
   // Row 6117: the hub alone loads /scan/ph.js (launch-week PostHog funnel); public/_headers /aftergame allows its hosts.
   const html = `${head({ title: 'Aftergame: where did this online game go? | Scriptsold', desc: `Search ${games.length} online games and worlds whose servers closed or are about to: the date, the notice, the last archived copy of the site and any fan-run servers, each with its source. Watch a game to get warned before its servers close.`, url: `${SITE}${BASE}`, image: `${SITE}${BASE}/og/aftergame.png` })}
@@ -151,6 +167,7 @@ ${soon.length ? `<h2 id="soon" title="Games whose publisher has announced the en
 <p class="muted small">You see the watch before you sign in; signing in keeps it. One email per announcement, nothing else.</p>
 </form>
 <h2 id="all" title="Every game we hold, by the year its servers closed">Every shutdown we hold, by year</h2>
+${chart}
 ${yearBlocks}
 <h2 id="how" title="How this list was made">How we know</h2>
 <ul class="small method">

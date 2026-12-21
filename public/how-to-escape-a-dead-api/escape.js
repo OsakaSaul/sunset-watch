@@ -51,7 +51,7 @@ export function init(doc, win) {
         ul.append(li);
       }
       box.append(ul);
-    } else if (sure || likely) box.append(el(doc, 'p', { class: 'muted' }, 'No successor is named yet for these. The futures below link each one to its source.'));
+    } else if (sure || likely) box.append(el(doc, 'p', { class: 'muted' }, 'No successor is named yet for these. Each one below links to its source.'));
     $('lanes').replaceChildren(renderFutures(lanesOf(f), { heading: 'Everything we found', level: 'h3', moreHref: '/prescience#method' }));
     const next = $('next');
     next.replaceChildren(

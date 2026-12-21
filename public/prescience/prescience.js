@@ -40,8 +40,7 @@ export function init(doc, win) {
     const first = firstToBreak(f);
     big.append(el(doc, 'p', { class: `big-n ${sure ? 'bad' : 'good'}`, title: 'Things with a published end date inside 24 months, or already ended' }, sure ? `${sure} ${sure === 1 ? 'thing dies' : 'things die'} for sure` : 'Nothing dies for sure'));
     big.append(el(doc, 'p', { class: 'big-sub' }, `${likely} likely, ${f.lanes.safe.length} safe for now${f.quiet ? `, ${f.quiet} with no sign` : ''}.${first ? ` ${first[0].toUpperCase()}${first.slice(1)}.` : ''}`));
-    big.append(el(doc, 'p', { class: 'tagline' }, 'The API must flow.'));
-    $('lanes').replaceChildren(renderFutures(lanesOf(f), { heading: 'The futures', level: 'h2', moreHref: '#method' }));
+    $('lanes').replaceChildren(renderFutures(lanesOf(f), { heading: 'What dies first, and when', level: 'h2', moreHref: '#method' }));
     const q = new URLSearchParams();
     if (target) q.set('repo', target);
     q.set('s', String(sure));
@@ -89,6 +88,10 @@ export function init(doc, win) {
   }
 
   $('pf').addEventListener('submit', run);
+  // Row 6138: the method sits folded until someone asks for it ("How it works" under a result opens it).
+  const openMethod = () => { const d = $('method-d'); if (d) d.open = true; };
+  doc.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href="#method"]'); if (a) openMethod(); });
+  if (win.location.hash === '#method') openMethod();
   $('copy').addEventListener('click', async () => { try { await win.navigator.clipboard.writeText(shareLink); $('copy').textContent = 'Link copied'; } catch { $('copy').textContent = shareLink; } });
   $('sample').addEventListener('click', () => { $('repo').value = ''; $('deps').value = SAMPLE; run(); });
   const q = new URLSearchParams(win.location.search);

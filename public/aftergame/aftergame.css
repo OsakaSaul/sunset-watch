@@ -33,3 +33,5 @@ body.aftergame{background:#0d0f17;color:#e5e7eb}
 .aftergame .method li{margin:.35em 0}
 .aftergame .ag-foot{max-width:980px;margin:0 auto;padding:10px 18px 40px;color:#94a3b8;font-size:.9rem}
 .aftergame .facts{display:table}.aftergame .facts thead{display:table-header-group}.aftergame .facts tbody{display:table-row-group}.aftergame .facts tr{display:table-row}.aftergame .facts th,.aftergame .facts td{display:table-cell}
+/* row 6138: shutdowns per year */
+.ag-chart{margin:.6rem 0 1rem;max-width:640px}.ag-chart svg{width:100%;height:auto;display:block}
