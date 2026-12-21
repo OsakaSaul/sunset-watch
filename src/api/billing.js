@@ -14,6 +14,8 @@ import { esc } from '../emails/common.js';
 
 export const SITE = 'https://scriptsold.com';
 const APP = 'scriptsold';
+// Created 2026-12-21 for row 6169 on the live account (metadata app=scriptsold).
+const PORTAL_CONFIG = 'bpc_1Uoz0IGtJvMqFsfxxU7Zmv6j';
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 
 async function signedIn(ctx, request) {
@@ -66,7 +68,8 @@ export async function openPortal(ctx, request) {
   const s = await signedIn(ctx, request);
   if (s.response) return s.response;
   if (!s.sub.stripe_customer_id) return apiError(400, 'There is no paid plan on this account.');
-  const r = await stripeCall(ctx, 'POST', '/billing_portal/sessions', { customer: s.sub.stripe_customer_id, return_url: `${SITE}/projects/` });
+  // The Scriptsold portal configuration (switch between the Pro and Team prices, cancel at the end of the period).
+  const r = await stripeCall(ctx, 'POST', '/billing_portal/sessions', { customer: s.sub.stripe_customer_id, return_url: `${SITE}/projects/`, configuration: ctx.env.STRIPE_PORTAL_CONFIG || PORTAL_CONFIG });
   if (r.status !== 200 || !r.data?.url) return apiError(502, 'The billing page could not be opened. Try again in a minute.');
   return json({ url: r.data.url });
 }

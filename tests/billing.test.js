@@ -182,6 +182,7 @@ test('plans: Checkout needs a session and opens a subscription for the chosen pr
   const portal = await handle(t.ctx, siteReq('/projects/api/billing/portal', { body: {}, cookie }));
   assert.equal((await portal.json()).url, 'https://billing.stripe.com/p/session/test');
   assert.equal(s.calls.at(-1).body.get('customer'), 'cus_test_1');
+  assert.equal(s.calls.at(-1).body.get('configuration'), 'bpc_1Uoz0IGtJvMqFsfxxU7Zmv6j');
   // updated to Team, then deleted -> Free
   await signedEvent(t, { id: 'evt_2', type: 'customer.subscription.updated', data: { object: subscription('sub_1', subId(t), PRICE_IDS.team_monthly) } });
   assert.equal(t.db.row('SELECT plan FROM subscribers WHERE id = ?', subId(t)).plan, 'team');
