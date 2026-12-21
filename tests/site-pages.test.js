@@ -203,7 +203,8 @@ test('public scripts: no inline handlers; fetch is called in one file; only past
     // Projects page links to them. Row 6041: breaking.js builds links to each runtime's own release notes (never fetched). Row 6046: repo.js reads public Azure DevOps
     // repositories (dev.azure.com, its API) and links to Bitbucket and Azure DevOps lines; Bitbucket itself is read by our Worker.
     // No other file names another site.
-    const allowed = { 'scan/repo.js': /^https:\/\/(api\.github\.com|raw\.githubusercontent\.com|github\.com|gitlab\.com|bitbucket\.org|dev\.azure\.com)\b/, 'scan/vulns-ui.js': /^https:\/\/(www\.cisa\.gov)\b/, 'scan/scan.js': /^https:\/\/(github\.com|gitlab\.com|bitbucket\.org|dev\.azure\.com|scriptsold\.com)\b/, 'scan/card-extra.js': /^https:\/\/api\.foxapis\.com\b/, 'projects/projects.js': /^https:\/\/(github\.com|gitlab\.com|bitbucket\.org|dev\.azure\.com)\//, 'scan/breaking.js': /^https:\/\/(nodejs\.org|docs\.python\.org|go\.dev|www\.php\.net|docs\.djangoproject\.com)\// }[name];
+    // Row 6117: scan/ph.js (launch-week funnel) names the two PostHog hosts and nothing else.
+    const allowed = { 'scan/ph.js': /^https:\/\/(us\.i\.posthog\.com|us-assets\.i\.posthog\.com)\b/, 'scan/repo.js': /^https:\/\/(api\.github\.com|raw\.githubusercontent\.com|github\.com|gitlab\.com|bitbucket\.org|dev\.azure\.com)\b/, 'scan/vulns-ui.js': /^https:\/\/(www\.cisa\.gov)\b/, 'scan/scan.js': /^https:\/\/(github\.com|gitlab\.com|bitbucket\.org|dev\.azure\.com|scriptsold\.com)\b/, 'scan/card-extra.js': /^https:\/\/api\.foxapis\.com\b/, 'projects/projects.js': /^https:\/\/(github\.com|gitlab\.com|bitbucket\.org|dev\.azure\.com)\//, 'scan/breaking.js': /^https:\/\/(nodejs\.org|docs\.python\.org|go\.dev|www\.php\.net|docs\.djangoproject\.com)\// }[name];
     const urls = text.replace(/\/\/ .*/g, '').match(/https?:\/\/[^\s'"`)]*/g) || [];
     assert.ok(urls.every((u) => allowed && allowed.test(u)), `${name}: names another site`);
   }

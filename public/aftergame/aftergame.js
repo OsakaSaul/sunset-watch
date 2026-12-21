@@ -29,6 +29,7 @@ async function search(text) {
   if (!q.length) return;
   const all = await load();
   const hits = all.map((g) => [score(g, q), g]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0] || a[1].n.localeCompare(b[1].n)).slice(0, 8).map(([, g]) => g);
+  try { window.scriptsoldTrack && window.scriptsoldTrack('try_box_result', { outcome: hits.length ? 'found' : 'none', shown: hits.length }); } catch {}
   if (!hits.length) {
     out.append(el('p', {}, `We hold no shutdown record for "${text.trim().slice(0, 80)}". That is not proof it is running: we list only shutdowns a source confirms.`));
     const p = el('p', {});
