@@ -275,9 +275,9 @@ const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const a = (url, text, tip) => (url ? `<a href="${esc(url)}" rel="noopener nofollow" target="_blank" title="${esc(tip)}">${text}</a>` : text);
 export function reportHtml(m, { zip, dir }) {
-  const risks = m.risks.map((r, i) => `<tr><td class="n">${i + 1}</td><td><b>${esc(r.text)}</b></td><td>${esc(r.why)}</td><td>${esc(r.date)}<br>${a(r.url, esc(host(r.url) || 'source'), 'Open the evidence for this risk')}</td></tr>`).join('');
-  const crit = m.critical.map((x) => `<tr><td><b>${esc(x.title)}</b></td><td>${esc(x.what)}</td><td class="${/^Passed|^Now/.test(x.deadline) ? 'bad' : ''}"><b>${esc(x.deadline)}</b></td><td>${esc(x.fix)}<br><span class="meta">Effort ${esc(x.effort)}, ${esc(x.owner)}</span></td></tr>`).join('');
-  const tools = m.tools.map((t) => `<tr><td><b>${esc(t.tool)}</b><br><span class="meta">${esc(t.kind)}</span></td><td class="${t.verdict === 'Replace' ? 'bad' : t.verdict === 'Upgrade' ? 'up' : ''}"><b>${esc(t.verdict)}</b></td><td>${t.switchTo.map((s) => a(s.url, s.recommended ? `<b>${esc(s.name)}</b>` : esc(s.name), `${s.name}: opens its own page in a new tab`)).join('<br>') || '-'}</td><td>${esc(t.why)}</td></tr>`).join('');
+  const risks = m.risks.map((r, i) => `<tr><td class="n" data-l="#">${i + 1}</td><td data-l="Risk"><b>${esc(r.text)}</b></td><td data-l="Why it matters">${esc(r.why)}</td><td data-l="Evidence">${esc(r.date)}<br>${a(r.url, esc(host(r.url) || 'source'), 'Open the evidence for this risk')}</td></tr>`).join('');
+  const crit = m.critical.map((x) => `<tr><td data-l="Item"><b>${esc(x.title)}</b></td><td data-l="What happened">${esc(x.what)}</td><td data-l="Deadline" class="${/^Passed|^Now/.test(x.deadline) ? 'bad' : ''}"><b>${esc(x.deadline)}</b></td><td data-l="Fix">${esc(x.fix)}<br><span class="meta">Effort ${esc(x.effort)}, ${esc(x.owner)}</span></td></tr>`).join('');
+  const tools = m.tools.map((t) => `<tr><td data-l="Tool"><b>${esc(t.tool)}</b><br><span class="meta">${esc(t.kind)}</span></td><td data-l="Verdict" class="${t.verdict === 'Replace' ? 'bad' : t.verdict === 'Upgrade' ? 'up' : ''}"><b>${esc(t.verdict)}</b></td><td data-l="Switch to">${t.switchTo.map((s) => a(s.url, s.recommended ? `<b>${esc(s.name)}</b>` : esc(s.name), `${s.name}: opens its own page in a new tab`)).join('<br>') || '-'}</td><td data-l="Why">${esc(t.why)}</td></tr>`).join('');
   const found = m.checked.filter((x) => x.found).length;
   const top = Math.max(1, ...m.categories.map((x) => x.value));
   const bars = m.categories.map((c) => `<div class="bar"><span>${esc(c.label)}</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="10" rx="3" fill="#1c3138"/><rect width="${Math.round((100 * c.value) / top)}" height="10" rx="3" fill="${c.color}"/></svg><b>${c.value}</b></div>`).join('');
@@ -303,7 +303,7 @@ export const REPORT_CSS = `.exitplan .report{background:#0b1418;color:#e6edf0;bo
 .exitplan .report a{color:#7ff3ff}.exitplan .report .kicker{color:#00e5ff;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.85rem;margin:0}
 .exitplan .report h2.company{color:#00e5ff;font-size:clamp(2.1rem,6vw,3.2rem);line-height:1.08;margin:.3rem 0 .6rem;font-weight:900}
 .exitplan .report h3{color:#fff;font-size:1.35rem;margin:1.8rem 0 .6rem;border-left:6px solid #00e5ff;padding-left:10px}
-.exitplan .report .sub{font-size:1.08rem;line-height:1.5}
+.exitplan .report p,.exitplan .report td{color:#e6edf0}.exitplan .report .sub{font-size:1.08rem;line-height:1.5}
 .exitplan .report .meter{display:block;width:100%;height:22px;margin:14px 0 6px}
 .exitplan .report .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
 .exitplan .report .stats div{background:#13252b;border-left:3px solid #00e5ff;padding:10px 12px;border-radius:8px;color:#c7d4d8}.exitplan .report .stats b{display:block;font-size:1.9rem;color:#00e5ff}
@@ -314,6 +314,7 @@ export const REPORT_CSS = `.exitplan .report{background:#0b1418;color:#e6edf0;bo
 .exitplan .report table.rt th{background:#00e5ff;color:#04161b;text-align:left;padding:7px 8px}.exitplan .report table.rt td{border-bottom:1px solid #1f3a42;padding:8px;vertical-align:top;line-height:1.45}
 .exitplan .report td.n{font-weight:900;color:#00e5ff}.exitplan .report td.bad{color:#ff6b6b}.exitplan .report td.up{color:#00e5ff}.exitplan .report .meta{color:#9fb3b9;font-size:.85rem}
 .exitplan .report .more{color:#c7d4d8;margin-top:1.2rem}
+@media(max-width:640px){.exitplan .report{padding:22px 14px;margin:1.5rem -0.25rem}.exitplan .report table.rt{min-width:0}.exitplan .report table.rt thead{display:none}.exitplan .report table.rt tr{display:block;border-bottom:2px solid #1f3a42;padding:6px 0}.exitplan .report table.rt td{display:grid;grid-template-columns:7.5rem 1fr;gap:8px;border:0;padding:4px 2px}.exitplan .report table.rt td::before{content:attr(data-l);color:#00e5ff;font-weight:800;font-size:.8rem}.exitplan .report .bar{grid-template-columns:minmax(0,1.3fr) 1fr 1.6rem}}
 .exitplan .report a.buy{display:inline-block;background:#00e5ff;color:#04161b;font-weight:900;padding:.75rem 1.2rem;border-radius:12px;text-decoration:none;margin-right:.6rem;box-shadow:0 0 22px rgba(0,229,255,.45)}
 .exitplan .report a.buy:hover,.exitplan .report a.buy:focus-visible{background:#5cf0ff;outline:3px solid #fff;outline-offset:2px}
 `;
