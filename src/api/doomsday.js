@@ -276,6 +276,7 @@ figcaption{color:var(--mut);font-size:.85rem;margin-top:6px}
 .kicker{letter-spacing:.25em;text-transform:uppercase;color:var(--acc);font-weight:800;font-size:.8rem;margin:0 0 8px}
 h1{font-size:clamp(2.1rem,5.4vw,3.5rem);line-height:1.04;margin:0 0 14px;font-weight:900}
 h2{font-size:1.5rem;margin:40px 0 10px}
+h2.ark{font-size:clamp(2rem,6vw,3.4rem);line-height:1.08;font-weight:900;letter-spacing:-.01em;color:#fff;text-align:center;margin:56px 0 22px;padding:18px 16px;background:rgba(10,8,6,.82);border-top:3px solid var(--acc);border-bottom:3px solid var(--acc);border-radius:10px;text-shadow:0 2px 12px #000}
 .lead{font-size:1.15rem;color:#e6dccd;margin:0 0 22px}
 form.box{display:flex;gap:10px;flex-wrap:wrap}form.box input{flex:1 1 240px;font:inherit;font-size:1.15rem;padding:15px 17px;border-radius:12px;border:2px solid var(--line);background:#120f0c;color:var(--fg)}
 form.box input:focus{outline:none;border-color:var(--acc)}
@@ -391,13 +392,13 @@ async function landing(ctx, { q = '', error = null, status = 200, ph = false } =
 <p class="device" title="The film opened on 18 December 2026. Most APIs give less notice than a film release.">12.18.26 is doomsday. When is your API's?</p>
 <p class="kicker">Doomsday Check</p>
 <h1>Avengers: Doomsday is in theaters; your stack is in trouble.</h1>
-<p class="lead">Type a company your product depends on. We look in four places for warning signs and show you each one, with its date and a link. Free. No sign-up.</p>
+<p class="lead">Type a company your product depends on. We show you every warning sign we find, each with its date and a link. Free. No sign-up.</p>
 ${boxHtml(q, true)}
 ${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
 ${tries.length ? `<p class="ex">Try: ${tries.map((x) => `<a href="${BASE}/${esc(x.domain)}" title="Open ${esc(x.name)}'s result">${esc(x.domain)}</a>`).join('')}</p>` : ''}
 </div></section>
-<h2>What the check does</h2>
-<p class="muted">You type a company. We look in these four places and list every warning sign we find, each with its date and a link to where we found it.</p>
+<h2>(Most of) what the check does</h2>
+<p class="muted">You type a company. We list every warning sign we find, each with its date and a link to where we found it.</p>
 <div class="how">${HOW.map(([k, t, p]) => `<div title="${esc(p)}">${icon(k)}<b>${esc(t)}</b><p>${esc(p)}</p></div>`).join('')}</div>
 ${ending.length ? `<h2>Doomsday dates already set</h2><p class="muted">APIs on our list with an announced end date, soonest first. The clock runs down live.</p><ul class="ending">${ending.map((a) => `<li><b>${esc(a.name)}</b> ends ${esc(a.date)}: ${countdown(a.date, nowMs, a.name)} left. <a href="${WATCH}/graveyard/${esc(a.id)}/" title="How to move off ${esc(a.name)}">Your exit</a> · <a href="${BASE}/${esc(a.domain)}" title="Open the threat dossier for ${esc(a.domain)}">Threat dossier</a></li>`).join('')}</ul>` : ''}
 ${mid.length ? `<h2>Closest to midnight</h2><p class="muted">Companies we checked lately, the most warning signs first.</p><div class="mid">${mid.map((x) => midCard(x, nowMs)).join('')}</div>` : ''}
@@ -463,6 +464,7 @@ ${checked}
 ${queuedNote}${checkBtn}
 </div>
 ${grave}
+<h2 class="ark">We are the flood, but we are also the ark</h2>
 <section class="card plan"><figure><img src="/doomsday/art/exit-plan.jpg" width="720" height="720" loading="lazy" alt="The fox crew at a lamp-lit table tracing an orange escape route on a map" title="Assemble your exit plan"></figure><div>
 <h2 style="margin-top:0">Assemble your exit plan</h2>
 <p>Every hero needs an exit. ${t === 'at_risk' || t === 'watch' ? `Know your way out before you need it. Watch ${esc(d.name)} and we email you when its count goes up.` : t === 'healthy' ? `${esc(d.name)} shows no warning sign today. Watch it and we email you if that changes.` : `We could not read enough about ${esc(d.name)} to say. Watch it and we email you if a warning sign shows up.`}</p>

@@ -53,7 +53,8 @@ test('doomsday: the landing page has the one box, tooltips, no data-source names
   assert.equal(r.status, 200);
   const html = await r.text();
   assert.match(html, /<h1>Avengers: Doomsday is in theaters; your stack is in trouble\.<\/h1>/);
-  assert.match(html, /What the check does/);
+  assert.match(html, /\(Most of\) what the check does/);
+  assert.doesNotMatch(html, /look in (these )?four places/);
   // Row 6151: our fox-crew art: the clock over the city behind the hero (darkened), the villain panel; no placeholders.
   assert.match(html, /class="hero clock"/);
   assert.match(html, /url\(\/doomsday\/art\/bg-wide\.webp\)/); // row 6168: full-page background
@@ -94,6 +95,7 @@ test('doomsday: a result shows the meter, each sign with its record, the share c
   assert.match(html, /og:image" content="https:\/\/scriptsold\.com\/doomsday\/og\/watch-1\.png"/);
   assert.match(html, /<title>Stripe on the doomsday clock: Watch, 1 warning sign<\/title>/);
   assert.match(html, /Assemble your exit plan/);
+  assert.match(html, /<h2 class="ark">We are the flood, but we are also the ark<\/h2>\n<section class="card plan">/);
   assert.match(html, /href="https:\/\/scriptsold\.com\/projects\/\?watch_company=stripe\.com"[^>]*>Watch Stripe</);
   // Row 6177: Watch works in place (watch.js); without scripts the link opens Projects in a new tab, never this one.
   assert.match(html, /watch_company=stripe\.com" target="_blank" rel="noopener" data-watch="stripe\.com" data-name="Stripe"/);
