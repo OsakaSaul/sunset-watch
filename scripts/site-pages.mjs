@@ -264,6 +264,7 @@ export const STORED = [
 function privacyPage() {
   const rows = STORED.map(([name, text]) => `<li><code>${esc(name)}</code>: ${esc(text)}</li>`).join('\n');
   const body = `<p>This page says what Scriptsold stores about you and what it does not. It is the same list as the database tables, one line each.</p>
+<p><strong>Updated 21 December 2026:</strong> scriptsold.com now counts page visits and a few steps on its pages with PostHog. See <a href="#analytics" title="What the visit counts record and how to turn them off" aria-label="Visit counts: What the visit counts record and how to turn them off">Visit counts</a>.</p>
 <h2>What is stored</h2>
 <ul class="compact" id="stored">
 ${rows}
@@ -272,14 +273,19 @@ ${rows}
 <ul class="compact">
 <li>The code or files you paste. The check runs in your browser and the text is never sent.</li>
 <li>The code of a repository you scan by address. GitHub, GitLab and Azure DevOps repositories are read by your browser straight from them. A public Bitbucket repository is read by our server from Bitbucket's archive, in memory, and its files are sent to your browser only; nothing of it is kept or logged. A saved project's weekly check reads the same way and keeps only the results.</li>
-<li>IP addresses and browser details. The limit on how often a form can be used counts requests in short-lived memory and writes no log of addresses; the website scan limit keeps only the hash described above.</li>
+<li>IP addresses and browser details, by Scriptsold itself (PostHog receives them with each visit count: see <a href="#analytics" title="What the visit counts record" aria-label="Visit counts: What the visit counts record">Visit counts</a>). The limit on how often a form can be used counts requests in short-lived memory and writes no log of addresses; the website scan limit keeps only the hash described above.</li>
 <li>Passwords. There are none.</li>
 </ul>
 <h2 id="extension">The Scriptsold Chrome extension</h2>
 <p>The extension ("Is this site running dead code?") does nothing until you click its button. Then it reads the open page in your browser: the addresses of the scripts and stylesheets the page loads, version comments in the page's own files, and the version numbers the libraries report about themselves. It needs only two Chrome permissions, "active tab" and "scripting", which apply to the one tab you clicked on and only at that moment. It cannot read your browsing history or other tabs, and it runs nowhere by itself.</p>
 <p>To check what it found, it sends only the library names and version numbers (for example "jquery 1.12.4") to scriptsold.com. It does not send the page's address, its content, or anything about you. That check keeps no record of who asked; the answer for each library and version is kept for a day, so the same question is not asked of the registries again. The extension stores nothing on your computer. "Scan this site in full" opens scriptsold.com in a new tab, and that full scan works as described above.</p>
+<h2 id="analytics">Visit counts (added 21 December 2026)</h2>
+<p>We count visits to learn which pages help people. The main scriptsold.com pages and the Doomsday Check, Prescience, Aftergame and How to Escape a Dead API pages send PostHog (an analytics service in the United States, posthog.com) a record of each page visit and of a few steps on the page: that a check box was used and whether it found something, and that a sign-up or watch link was pressed. Each record carries the page address without its search terms, the site that sent you and a campaign tag such as ref=producthunt, your browser and device type, and the country and city PostHog works out from your IP address. PostHog receives your IP address with each record and keeps it with the record.</p>
+<p>Never in a record: your email address, what you type or paste into a box, and the code, files or repositories you check. The counts set no cookie and store nothing in your browser, so each visit is counted on its own and visits are not joined into a profile. Pages on watch.scriptsold.com (your list, sign-in, alerts) send no counts.</p>
+<p>The scriptsold.com home page and the other main pages (not the Doomsday Check, Prescience, Aftergame and How to Escape a Dead API pages) also load Microsoft Clarity, which records how a page is used, such as clicks and scrolling, and sets its own cookies.</p>
+<p>To opt out: with Global Privacy Control or Do Not Track turned on in your browser, no PostHog record is sent. Opening any scriptsold.com page once with <code>?clarity_optout=1</code> at the end of its address stops both PostHog and Clarity in that browser (<code>?clarity_optout=0</code> undoes it).</p>
 <h2>Cookies, scripts and other sites</h2>
-<p>One cookie is set, only when you sign in: it keeps you signed in for 30 days and cannot be read by scripts. There is no analytics script, and no page asks another site for anything.</p>
+<p>Scriptsold sets one cookie, only when you sign in: it keeps you signed in for 30 days and cannot be read by scripts. Clarity's own cookies are described above. Apart from the visit counts above, no page asks another site for anything.</p>
 <h2>Who handles your email address</h2>
 <p>The site is hosted by Cloudflare. Emails are sent through Amazon SES in the US East (Ohio) region. Both handle your address only to do that work.</p>
 <h2>Leaving</h2>
