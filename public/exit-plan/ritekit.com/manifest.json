@@ -1,0 +1,48 @@
+{
+  "schema": "scriptsold-exit-pack/1",
+  "version": "0.1.1",
+  "project": "ritekit.com (sample)",
+  "generated_at": "2026-12-21T08:00:59.935Z",
+  "previous_pack": null,
+  "algorithm": "SHA-256",
+  "genesis": "aa0b0b6c53c42eec8d7b7c3d8bca19c5c8a322455b459fa1483a2e48235f29f9",
+  "files": [
+    {
+      "name": "register.csv",
+      "bytes": 430,
+      "sha256": "532afde73e4eb2f3117b83cc528728976177a51f6d2518fd68b0fba85e91d7fc",
+      "chain": "931782cbe69dc2360670c39fdb8478c0dafa74cb465f1363362ec9b793cc3e8a"
+    },
+    {
+      "name": "register.json",
+      "bytes": 8703,
+      "sha256": "dd6c5a06e8a8cacdf7cc05983d3227f8e92b42befc904321eb48be00f5ffcf0b",
+      "chain": "9a0ac4f169e8470d5b61738879325865ea70bbb74b3e21e93c37db6913dc0ed1"
+    },
+    {
+      "name": "neglect-signs.csv",
+      "bytes": 1468,
+      "sha256": "451a657188fcbec8cd2f7e854505d04d31f2a16b322bb4bd57d78376b3b8e25c",
+      "chain": "6849ae683b264c2652a6b4a45152ecb7f1e6fb27b7fc57d8a411816481abe20a"
+    },
+    {
+      "name": "tool-stack.csv",
+      "bytes": 1370,
+      "sha256": "0151b0537622145d2cccb58856272a05f2a76dddd9a109935695b28af218f18a",
+      "chain": "18a72b378f00e03395dbf27ac1fddda87b7c13e42bd740ac0f87dc7b8a6faf92"
+    },
+    {
+      "name": "exit-plan.pdf",
+      "bytes": 11572,
+      "sha256": "a566ce14e7bf8dcb54042a1262c05d8c238934905d159be9907836ef8ca639cf",
+      "chain": "856eb92c21d2bc2d37d831487add55b2636ee2c65f4b3c339f97e5b1362c1e08"
+    },
+    {
+      "name": "README.txt",
+      "bytes": 2019,
+      "sha256": "f8a2f7c9e4280d3cd2ed04b13fa46a156c10e00bbfd9ef8c386b5cab28f57e83",
+      "chain": "b0b34e1bae5df186f748189240c24678e749bb09dc002138acf22fa4d7a2a217"
+    }
+  ],
+  "pack_hash": "b0b34e1bae5df186f748189240c24678e749bb09dc002138acf22fa4d7a2a217"
+}

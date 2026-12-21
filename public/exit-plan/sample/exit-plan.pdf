@@ -443,7 +443,7 @@ BT /F1 9 Tf 50 442 Td (5. Test the plan, record the result, and set the next rev
 BT /F1 9 Tf 50 429 Td (Owner: ____________ Contract ref: ____________ Last tested: ________ Next review: ________) Tj ET
 BT /F2 13 Tf 50 403 Td (Integrity) Tj ET
 BT /F1 8 Tf 50 388 Td (SHA-256 register.csv 85571e6fdeac43f4195dc0085bb91f72bc9e216521939c5ac04ab5d0829acf20) Tj ET
-BT /F1 8 Tf 50 376 Td (SHA-256 register.json 896fe4645cae199646990ce94248d8534ead20a9ba2228dc0a1fbba8f0974f52) Tj ET
+BT /F1 8 Tf 50 376 Td (SHA-256 register.json d7ab5c25de8db90d077194d6463fa5ef9ec60bdee146d6d8b04030a9e08c2921) Tj ET
 BT /F1 8 Tf 50 364 Td (This PDF's own SHA-256 and the pack hash \(the end of the hash chain over every file\) are in manifest.json; README.txt) Tj ET
 BT /F1 8 Tf 50 353 Td (says how to check them.) Tj ET
 BT /F1 8 Tf 50 336 Td (Statuses come from vendor notices, package registries, endoflife.date and OSV.dev, as linked. Scriptsold,) Tj ET

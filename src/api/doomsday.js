@@ -7,7 +7,7 @@
 //
 //   GET  /doomsday                 the page with the box (?q= resolves and redirects to the result page)
 //   POST /doomsday/check           q = company or domain: resolve, 303 to the result page, which checks it live (row 6151)
-//   POST /doomsday/<domain>/part/<records|status|pages>   one part of the live check, JSON (row 6151)
+//   POST /doomsday/<domain>/part/<records|status|pages|stack>   one part of the live check, JSON (row 6151; stack: row 6194)
 //   GET  /doomsday/<domain>        the result page (shareable; its own share card)
 //   POST /doomsday/<domain>        "Check now" for a company not looked up this week
 //   GET  /doomsday/sitemap.xml     the indexable results
@@ -21,6 +21,7 @@ import { WELL_KNOWN, WELL_KNOWN_LIST } from '../lib/doomsday-domains.js';
 import { hmacHex } from '../lib/crypto.js';
 import { packCheckout, packPage } from './billing.js';   // row 6169
 import { isoDate, minusHours, nowIso } from '../lib/time.js';
+import { storedAudit, auditFresh, runAudit } from '../lib/site-audit.js';   // row 6194: neglect signs and tool stack
 
 const SITE = 'https://scriptsold.com';
 // Row 6135 fix: the graveyard pages live on watch.scriptsold.com (scriptsold.com/graveyard/<id>/ answers 404).
@@ -88,6 +89,8 @@ export function partsOf(ctx, { row, status, site }) {
   const pages = !pageReadsOn(ctx.env) || (site && site.discovered_at && site.discovered_at >= minusHours(ctx, PAGE_DAYS * 24) && site.discover_status !== 'reading') ? 'done' : 'todo';
   return { records, status: statusPart, apis: 'done', pages, complete: records !== 'todo' && statusPart === 'done' && pages === 'done' };
 }
+// Row 6194: the site audit (neglect signs, tool stack) is its own part. It never holds back the verdict.
+const stackPart = (ctx, audit) => (auditFresh(audit, ctx.now()) ? 'done' : 'todo');
 export async function doomOf(ctx, domain, { tried = false } = {}) {
   const lim = vendorRiskLimits(ctx.env);
   const row = await ctx.db.prepare('SELECT * FROM vendor_risk WHERE domain = ?').bind(domain).first();
@@ -98,11 +101,13 @@ export async function doomOf(ctx, domain, { tried = false } = {}) {
   const info = (await vendorPageInfo(ctx, [domain])).get(domain) || null;
   const pages = info || site ? { ...(info || { checked: 0, checked_on: null, sign: null }), discover_status: site?.discover_status || null } : null;
   const parts = partsOf(ctx, { row, status, site });
+  const audit = await storedAudit(ctx, domain);
+  parts.stack = stackPart(ctx, audit);
   // Row 6151: after a live check ran (?tried=1), a part that did not finish is named instead of shown as still checking.
   if (tried && !parts.complete) { parts.unfinished = ['records', 'status', 'pages'].filter((p) => parts[p] === 'todo'); parts.complete = true; }
   const doom = doomFrom({ domain, name, row, status, pages, registry: ctx.registry, today: isoDate(ctx), complete: parts.complete });
   const sourced = doom.findings.filter((f) => f.sign && f.url).length;
-  return { domain, name, row, status, site, parts, fresh, doom, n: doom.n, sourced, graveyard: graveyardOf(domain, ctx.registry, await replacementOptions(ctx)) };
+  return { domain, name, row, status, site, parts, fresh, doom, n: doom.n, sourced, audit, graveyard: graveyardOf(domain, ctx.registry, await replacementOptions(ctx)) };
 }
 // Indexed only when it says something sourced about a company people search for.
 export const indexable = (d) => WELL_KNOWN.has(d.domain) && d.n >= 1 && d.sourced >= 1;
@@ -151,13 +156,21 @@ async function spend(ctx, request, domain) {
 
 // ── The live check (row 6151) ────────────────────────────────────────────────────────────────────────────────────────
 // A typed domain is checked right then: the page runs the parts below in parallel and shows each line as it finishes.
-export const PART_NAMES = { records: 'Layoff and filing records', status: 'Status page', apis: 'APIs being retired', pages: 'Its pricing, docs and changelog pages' };
+export const PART_NAMES = { records: 'Layoff and filing records', status: 'Status page', apis: 'APIs being retired', pages: 'Its pricing, docs and changelog pages', stack: 'Its website: old code, upkeep and tools' };
+// Row 6194: one line for the site audit.
+export function auditLine(a) {
+  if (!a) return 'reading';
+  if (!a.read) return `Could not read the site: ${a.why || 'no answer'}`;
+  const signs = (a.neglect || []).filter((n) => n.sign).length;
+  return `${plural(signs, 'neglect sign')}, ${plural((a.tools || []).length, 'tool')} found`;
+}
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 // One line per part, from what is stored now. -> { state: done | queued | todo, line }
 export function partLine(d, part) {
   const st = d.parts[part];
   const c = d.doom.checked;
   if (part === 'apis') return { state: 'done', line: c[2].result };
+  if (part === 'stack') return st === 'done' ? { state: 'done', line: auditLine(d.audit) } : { state: 'todo', line: 'reading' };
   if (st === 'queued') return { state: 'queued', line: 'Today\'s free record lookups are used up. Yours is queued for our next records run, every 10 minutes; this page shows it when it is done.' };
   if (st === 'todo') return { state: 'todo', line: part === 'pages' ? 'reading' : 'checking' };
   if (part === 'records') return { state: 'done', line: c[0].result };
@@ -177,6 +190,8 @@ export async function runPart(ctx, request, domain, part) {
       if (statusReadsOn(ctx.env)) await storeStatus(ctx, await readStatus(ctx, domain), nowIso(ctx));
     } else if (part === 'pages') {
       if (pageReadsOn(ctx.env)) await readPagesNow(ctx, domain);
+    } else if (part === 'stack') {
+      if (!auditFresh(await storedAudit(ctx, domain), ctx.now())) await runAudit(ctx, domain);
     } else if (part === 'records') {
       const before = await doomOf(ctx, domain);
       if (before.parts.records === 'todo') {
@@ -286,7 +301,7 @@ button,.btn{font:inherit;font-weight:800;font-size:1.05rem;padding:15px 22px;bor
 button.packbuy{background:#00e5ff;color:#04161b;font-weight:900;font-size:1.12rem;box-shadow:0 0 0 3px rgba(0,229,255,.25),0 0 22px rgba(0,229,255,.55)}button.packbuy:hover,button.packbuy:focus-visible{background:#5cf0ff;outline:3px solid #fff;outline-offset:2px}
 .pack .sample{margin-left:6px;font-weight:700}.pack .answers{display:block;margin:12px 0 4px;font-size:1.05rem}
 .ex{color:var(--mut);margin:12px 0 0;font-size:.95rem}.ex a{margin-right:12px}
-.how{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}@media(max-width:760px){.how{grid-template-columns:1fr 1fr}}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:14px 0}@media(max-width:760px){.how{grid-template-columns:1fr 1fr}}
 .how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.how b{display:block;margin:6px 0 4px}.how p{margin:0;color:var(--mut);font-size:.93rem}
 .ico{width:26px;height:26px;stroke:var(--acc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin:24px 0}
@@ -297,7 +312,7 @@ ul.finds{list-style:none;padding:0;margin:8px 0 0}ul.finds>li{display:flex;gap:1
 ul.finds .t{font-weight:700}ul.finds .d{color:var(--mut);font-size:.9rem}ul.finds .q{color:var(--mut);font-size:.9rem;font-style:italic}
 ul.finds .sign{color:var(--red);font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-left:6px}
 ul.sub{margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:.92rem}
-table.checked{width:100%;border-collapse:collapse;font-size:.95rem}table.checked td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}table.checked td:last-child{color:var(--mut)}
+table.checked{width:100%;border-collapse:collapse;font-size:.95rem}table.stack th{text-align:left;font-size:.8rem;color:var(--mut);padding:6px}table.checked td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}table.checked td:last-child{color:var(--mut)}
 .muted{color:var(--mut)}.small{font-size:.9rem}.err{color:#ffb4a6;font-weight:600}
 .next{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 0}
 .plan{display:grid;grid-template-columns:280px 1fr;gap:22px;align-items:center}@media(max-width:700px){.plan{grid-template-columns:1fr}}
@@ -365,7 +380,7 @@ function page({ title, desc, canonical, index, card, body, status = 200, cache =
 <style>${STYLE}</style><script src="/scan/ph.js" defer></script><script src="${BASE}/countdown.js" defer></script><script type="module" src="${BASE}/live.js"></script><script type="module" src="${BASE}/watch.js"></script></head><body><main${phResult ? ` data-ph-result="${esc(phResult)}"` : ''}>
 <p class="top"><a href="${BASE}" title="Check another company">Doomsday Check</a><a href="${SITE}/" title="Scriptsold home page">by Scriptsold</a></p>
 ${ph ? PH_BANNER : ''}${body}
-<footer><p>Doomsday Check looks for warning signs in four places: public records, the company's status page, our list of APIs being retired, and the company's own pricing, docs and changelog pages. It never says a company is closing. Healthy companies show a sign now and then. Records are looked up at most once a week, status pages once a day.</p>
+<footer><p>Doomsday Check looks for warning signs in four places: public records, the company's status page, our list of APIs being retired, and the company's own pricing, docs and changelog pages. Separately, it reads the company's own website for neglect signs (code past its end of life, no sign of updates) and the outside tools it runs on. It never says a company is closing. Healthy companies show a sign now and then. Records are looked up at most once a week, status pages once a day.</p>
 <p><a href="${SITE}/scan/" title="Find every API and package your code depends on">Scan your code</a> · <a href="${SITE}/projects/" title="Your projects and watched companies">Projects</a> · <a href="https://watch.scriptsold.com/privacy" title="What we keep and what we do not">Privacy</a></p>
 <p class="small">Not affiliated with, endorsed by or sponsored by the companies named here. Not affiliated with Marvel or Disney.</p></footer>
 </main></body></html>`;
@@ -381,6 +396,7 @@ const HOW = [
   ['pulse', 'Its status page', 'How many incidents it posted in the last 30 days, and how bad.'],
   ['plug', 'APIs being retired', 'Any of its APIs on our list of APIs being shut down, with the date.'],
   ['page', 'Its own pages', 'Pricing, docs and changelog, read weekly for words like deprecate or retire.'],
+  ['clock', 'Neglect and its tools', 'Code past its end of life, no sign of updates, and the tools its site runs on, with what to switch to.'],   // row 6194
 ];
 const midCard = (x, nowMs) => `<a href="${BASE}/${esc(x.domain)}" style="--c:${COLORS[x.doom.tier]}" title="Open ${esc(x.name)}'s threat dossier: ${esc(x.doom.label)}, ${x.doom.n} warning ${x.doom.n === 1 ? 'sign' : 'signs'}"><span class="l">${esc(x.doom.label)}</span><b>${esc(x.name)}</b>${x.name !== x.domain ? ` <span class="muted small">${esc(x.domain)}</span>` : ''}<p>${x.doom.findings[0] ? esc(x.doom.findings[0].text) : 'Nothing worrying in the four places we checked'}</p>${x.next ? `<p>Doomsday for ${esc(x.next.name)}: ${esc(x.next.date)}, in ${countdown(x.next.date, nowMs, x.next.name)}</p>` : x.doom.n > 0 ? `<p>${NO_DATE}</p>` : ''}</a>`;
 
@@ -408,9 +424,9 @@ ${mid.length ? `<h2>Closest to midnight</h2><p class="muted">Companies we checke
 <section class="villain"><div><h2>The villain you didn't see coming</h2>
 <p>Your stack is not a team; it is a time bomb. It is rarely one big outage. It is a quiet layoff notice, a changelog that stopped, a retirement date tucked into the docs. By the time the email arrives, it is nearly midnight.</p>
 <p>Every hero needs an exit. Team up and stand together: check the companies you depend on now, then assemble your exit plan. Watch the ones that worry you and we email you when their count goes up.</p>
-<p class="next"><a class="btn" href="#q" title="Go to the box and type a company">Check a company</a></p></div>
+<p class="next"><a class="btn" href="#q" title="Go to the box and type a company">Check a company</a> <a class="btn quiet" href="${SITE}/exit-plan#company-sample" target="_blank" rel="noopener" title="Opens the free sample exit-plan pack for ritekit.com in a new tab: report PDF, neglect signs, tool stack">See a sample pack</a></p></div>
 <figure><img src="/doomsday/art/villain.jpg" width="720" height="720" loading="lazy" alt="A giant shadow falls over a crumbling building while a small fox notices it" title="The villain you didn't see coming"></figure></section>`;
-  return page({ title: 'Doomsday Check: is the end coming for a part of your stack?', desc: 'Type a company your product depends on. See every warning sign we find in four places, each dated and linked: layoffs, status page incidents, APIs being retired, changes in its docs. Free, no sign-up.', canonical: `${SITE}${BASE}`, index: !q && !error, card: 'unknown-0', body, status, ph, cache: q || error ? 'no-store' : 'public, max-age=300' });
+  return page({ title: 'Doomsday Check: is the end coming for a part of your stack?', desc: 'Type a company your product depends on. See every warning sign we find, each dated and linked: layoffs, status page incidents, APIs being retired, changes in its docs, old code and neglect on its own site, and the tools it runs on. Free, no sign-up.', canonical: `${SITE}${BASE}`, index: !q && !error, card: 'unknown-0', body, status, ph, cache: q || error ? 'no-store' : 'public, max-age=300' });
 }
 
 function findingLi(f) {
@@ -433,13 +449,13 @@ function resultBody(d, notice = null, nowMs = Date.now(), today = new Date(nowMs
   // Row 6151: until every part has answered, the card is the live progress list (public/doomsday/live.js runs the parts
   // and reloads the page when they are done); never "Not checked" beside a finding.
   if (!d.parts.complete) {
-    const rows = ['records', 'status', 'apis', 'pages'].map((p) => {
+    const rows = ['records', 'status', 'apis', 'pages', 'stack'].map((p) => {
       const r = partLine(d, p);
       const txt = r.state === 'todo' ? (p === 'pages' ? 'reading…' : 'checking…') : r.line;
       return `<li data-part="${p}" data-state="${r.state}">${icon(r.state === 'done' ? 'check' : r.state === 'queued' ? 'clock' : 'pulse')}<div><span class="t">${esc(PART_NAMES[p])}</span> <span class="pl">${esc(txt)}</span></div></li>`;
     }).join('');
     const live = `<div class="card" id="live" data-domain="${esc(d.domain)}"><p class="kicker" style="margin-bottom:4px">Checking ${esc(d.name)} now</p>
-<p class="count" id="live-head">Looking in four places. Each line fills in as it finishes, usually within 30 seconds. This page updates by itself.</p>
+<p class="count" id="live-head">Looking in five places. Each line fills in as it finishes, usually within 30 seconds. This page updates by itself.</p>
 <ul class="finds live">${rows}</ul>
 <noscript><form method="post" action="${BASE}/${esc(d.domain)}" style="margin:18px 0 0"><button type="submit" title="Run the check now (free, a few a day per network)">Check it now</button></form></noscript></div>`;
     return `<p class="kicker">Threat dossier</p>
@@ -467,6 +483,7 @@ ${checked}
 ${queuedNote}${checkBtn}
 </div>
 ${grave}
+${auditHtml(d)}
 <h2 class="ark">We are the flood, but we are also the ark</h2>
 <section class="card plan"><figure><img src="/doomsday/art/exit-plan.jpg" width="720" height="720" loading="lazy" alt="The fox crew at a lamp-lit table tracing an orange escape route on a map" title="Assemble your exit plan"></figure><div>
 <h2 style="margin-top:0">Assemble your exit plan</h2>
@@ -476,8 +493,34 @@ ${grave}
 ${withOptions.length ? `<a class="btn quiet" href="#replacements" title="Replacement options for its APIs that are ending">See replacements</a>` : ''}
 <a class="btn quiet" href="${SITE}/scan/" title="Find every API, SDK and package your code depends on, and which are ending">Check the APIs your code calls</a></p>
 <div id="watch-box" class="watch-box" aria-live="polite" hidden></div>
-<form method="post" action="${BASE}/${esc(d.domain)}/pack" class="pack"><p><button class="btn packbuy" type="submit" title="A one-off zip for ${esc(d.domain)}: register (CSV and JSON), exit plan (PDF), SHA-256 manifest.">Buy the exit-plan pack for ${esc(d.name)}</button> <a class="sample" href="${SITE}/exit-plan" target="_blank" rel="noopener" title="Opens the free sample pack on scriptsold.com/exit-plan in a new tab">See a sample pack</a> ${t === 'at_risk' ? '<b class="answers">Your vendor answers to no one. Your exit plan answers to you.</b> ' : ''}<span style="font-size:.85em">One-off, no account needed: <a href="${SITE}/pricing" title="Prices and what each plan includes">see pricing</a>. Pro and Team include packs for every project.</span></p></form></div></section>
+<form method="post" action="${BASE}/${esc(d.domain)}/pack" class="pack" id="pack"><p><button class="btn packbuy" type="submit" title="A one-off zip for ${esc(d.domain)}: a PDF report (top risks, neglect signs, tool stack with a switch plan, exit plans), the same as CSV and JSON, and a SHA-256 manifest.">Buy the exit-plan pack for ${esc(d.name)}</button> <a class="sample" href="${SITE}/exit-plan#company-sample" target="_blank" rel="noopener" title="Opens the free sample pack for ritekit.com on scriptsold.com/exit-plan in a new tab: report PDF, neglect signs, tool stack">See a sample pack</a> ${t === 'at_risk' ? '<b class="answers">Your vendor answers to no one. Your exit plan answers to you.</b> ' : ''}<span style="font-size:.85em">One-off, no account needed: <a href="${SITE}/pricing" title="Prices and what each plan includes">see pricing</a>. Pro and Team include packs for every project.</span></p></form></div></section>
 <h2>Check another company</h2>${boxHtml()}`;
+}
+
+// Row 6194: neglect signs and the tool stack on the dossier (a summary; the pack has every line). When the site has not
+// been read this week, a one-line live card reads it now (public/doomsday/live.js) and the page reloads.
+const AUDIT_MAX = 8;
+function auditHtml(d) {
+  const a = d.audit;
+  const liveCard = d.parts.stack === 'todo' ? `<div class="card" id="live-stack" data-domain="${esc(d.domain)}"><ul class="finds live"><li data-part="stack" data-state="todo">${icon('pulse')}<div><span class="t">${esc(PART_NAMES.stack)}</span> <span class="pl">reading…</span></div></li></ul></div>` : '';
+  if (!a) {
+    return `<div class="card" id="live-stack" data-domain="${esc(d.domain)}"><ul class="finds live"><li data-part="stack" data-state="todo">${icon('pulse')}<div><span class="t">${esc(PART_NAMES.stack)}</span> <span class="pl">reading…</span></div></li></ul></div>`;
+  }
+  if (!a.read) return liveCard + `<h2 id="neglect">Neglect signs</h2><p class="muted">We could not read ${esc(d.domain)} this time: ${esc(a.why || 'no answer')}.</p>`;
+  const neglect = [...a.neglect].sort((x, y) => Number(y.sign) - Number(x.sign));
+  const shown = neglect.slice(0, AUDIT_MAX);
+  const signs = neglect.filter((n) => n.sign).length;
+  const li = (n) => `<li>${icon(n.kind === 'updates' || n.kind === 'cert' ? 'clock' : n.kind === 'sdk' ? 'plug' : 'page')}<div><span class="t">${esc(n.text)}</span>${n.sign ? '<span class="sign" title="Counts as a neglect sign">neglect sign</span>' : ''}${n.url ? `<br><a href="${esc(n.url)}" rel="noopener nofollow" target="_blank" title="Open the page this comes from">Where we found it</a>` : ''}${n.url2 ? ` · <a href="${esc(n.url2)}" rel="noopener nofollow" target="_blank" title="The newest archived copy">Newest copy</a>` : ''}</div></li>`;
+  const neglectHtml = `<h2 id="neglect">Neglect signs: ${signs ? `${signs} found` : 'none found'}</h2>
+<p class="muted small">Separate from the business signs above: is anyone looking after ${esc(d.name)}'s own site and code? Old libraries, no updates, packages and code left alone. Read ${esc(String(a.checked_at).slice(0, 10))}.</p>
+${shown.length ? `<ul class="finds">${shown.map(li).join('')}</ul>` : '<p>Nothing dated we could read.</p>'}${neglect.length > shown.length ? `<p class="muted small">${neglect.length - shown.length} more in the exit-plan pack.</p>` : ''}${(a.unread || []).length ? `<p class="muted small">Not readable this time: ${esc(a.unread.join('; '))}.</p>` : ''}`;
+  const tools = a.tools || [];
+  const alt = (t) => (t.alternatives || []).map((x) => `<a href="${esc(x.url)}" rel="noopener nofollow" target="_blank" title="${esc(x.name)}${x.recommended ? ': compared with ' + esc(t.name) : ', on its own site'}">${x.recommended ? `<b>${esc(x.name)}</b>` : esc(x.name)}</a>`).join(', ');
+  const why = tools.find((t) => t.cat === 'chat')?.alternatives?.find((x) => x.recommended)?.why;
+  const stackHtml = `<h2 id="stack">Tool stack: ${plural(tools.length, 'tool')} we can see${tools.length ? ', and what to switch to' : ''}</h2>
+${tools.length ? `<table class="checked stack"><tr><th scope="col">Kind</th><th scope="col">Tool</th><th scope="col">Flags</th><th scope="col">Switch to (effort ${'S/M/L'})</th></tr>${tools.map((t) => `<tr><td>${esc(t.category)}</td><td><b>${esc(t.name)}</b></td><td>${t.flags.length ? t.flags.map((f) => (f.url ? `<a href="${esc(f.url)}" rel="noopener nofollow" target="_blank" title="The notice">${esc(f.text)}</a>` : esc(f.text))).join('<br>') : 'None'}</td><td>${alt(t) || '-'} <span class="muted">(${esc(t.effort)})</span></td></tr>`).join('')}</table>${why ? `<p class="small"><b>Why GetFoxChat:</b> ${esc(why)}</p>` : ''}` : `<p>No outside tool shows on its home page or in its email records.</p>`}
+<p class="muted small">Seen in the page, its scripts and its email records. The pack has the switch plan for each: what to replace, with what, effort and links.</p>`;
+  return liveCard + neglectHtml + stackHtml;
 }
 
 async function result(ctx, domain, { notice = null, status = 200, ph = false, tried = false } = {}) {
@@ -546,7 +589,7 @@ export async function doomsday(ctx, request, path) {
     if (!sameSite(request)) return new Response('Forbidden', { status: 403 });
     return packCheckout(ctx, request, decodeURIComponent(pb[1]));
   }
-  const pm = /^\/doomsday\/([^/]+)\/part\/(records|status|pages)$/.exec(path);
+  const pm = /^\/doomsday\/([^/]+)\/part\/(records|status|pages|stack)$/.exec(path);
   if (pm) {
     if (m !== 'POST') return json({ error: 'POST only' }, 405);
     if (!sameSite(request)) return json({ error: 'forbidden' }, 403);
@@ -565,6 +608,6 @@ export async function doomsday(ctx, request, path) {
 
 // The "Check it now" button without JavaScript: every part runs here, then the result page.
 async function checkAndShow(ctx, request, domain) {
-  await Promise.all(['status', 'pages', 'records'].map((p) => runPart(ctx, request, domain, p)));
+  await Promise.all(['status', 'pages', 'records', 'stack'].map((p) => runPart(ctx, request, domain, p)));
   return see(withTags(`${BASE}/${domain}`, request));
 }

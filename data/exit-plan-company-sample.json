@@ -1,0 +1,298 @@
+{
+ "about": "Row 6194: the stored check behind the free company sample pack on scriptsold.com/exit-plan, made by scripts/company-sample.mjs from ritekit.com's live dossier (Saul OK'd ritekit.com as the sample).",
+ "domain": "ritekit.com",
+ "name": "ritekit.com",
+ "checked_at": "2026-12-21T08:00:59.935Z",
+ "doom": {
+  "tier": "healthy",
+  "label": "Healthy",
+  "n": 0,
+  "findings": []
+ },
+ "graveyard": [],
+ "items": [
+  {
+   "key": "vendor:ritekit.com",
+   "kind": "vendor",
+   "name": "ritekit.com",
+   "domain": "ritekit.com",
+   "version": "",
+   "status": "ok",
+   "date": "",
+   "note": "Healthy",
+   "url": "https://scriptsold.com/doomsday/ritekit.com"
+  }
+ ],
+ "api_options": {},
+ "audit": {
+  "version": "0.1.0",
+  "domain": "ritekit.com",
+  "url": "https://ritekit.com/",
+  "checked_at": "2026-12-21T08:00:59.935Z",
+  "read": true,
+  "neglect": [
+   {
+    "kind": "library",
+    "icon": "code",
+    "text": "jQuery 1.11.2 is past its end of life: no more fixes, security ones included.",
+    "date": "",
+    "url": "https://endoflife.date/jquery",
+    "sign": true,
+    "status": "ended",
+    "item": "jQuery",
+    "version": "1.11.2",
+    "fix": "3.5.0"
+   },
+   {
+    "kind": "library",
+    "icon": "code",
+    "text": "Bootstrap 3.3.7 is past its end of life (2019-07-24): no more fixes, security ones included.",
+    "date": "2019-07-24",
+    "url": "https://endoflife.date/bootstrap",
+    "sign": true,
+    "status": "ended",
+    "item": "Bootstrap",
+    "version": "3.3.7",
+    "fix": "3.4.1"
+   },
+   {
+    "kind": "library",
+    "icon": "code",
+    "text": "nginx 1.18.0 is past its end of life (2021-04-20): no more fixes, security ones included.",
+    "date": "2021-04-20",
+    "url": "https://endoflife.date/nginx",
+    "sign": true,
+    "status": "ended",
+    "item": "nginx",
+    "version": "1.18.0",
+    "fix": "1.31.11"
+   },
+   {
+    "kind": "updates",
+    "icon": "clock",
+    "text": "Its sitemap says the newest page change was 2017-07-24, 9 years ago.",
+    "date": "2017-07-24",
+    "url": "https://ritekit.com/sitemap.xml",
+    "sign": true
+   },
+   {
+    "kind": "updates",
+    "icon": "clock",
+    "text": "The newest dated post on its blog is from 2022-01-20, 4 years ago.",
+    "date": "2022-01-20",
+    "url": "https://blog.ritekit.com/",
+    "sign": true
+   },
+   {
+    "kind": "updates",
+    "icon": "clock",
+    "text": "Archived copies show its home page last changed on 2026-10-11.",
+    "date": "2026-10-11",
+    "url": "https://web.archive.org/web/20261011070815/https://ritekit.com/",
+    "url2": "",
+    "sign": false
+   },
+   {
+    "kind": "cert",
+    "icon": "lock",
+    "text": "Its security certificate is valid until 2027-01-25.",
+    "date": "2027-01-25",
+    "url": "https://crt.sh/?q=ritekit.com",
+    "sign": false
+   }
+  ],
+  "libraries": [
+   {
+    "kind": "library",
+    "icon": "code",
+    "text": "jQuery 1.11.2 is past its end of life: no more fixes, security ones included.",
+    "date": "",
+    "url": "https://endoflife.date/jquery",
+    "sign": true,
+    "status": "ended",
+    "item": "jQuery",
+    "version": "1.11.2",
+    "fix": "3.5.0"
+   },
+   {
+    "kind": "library",
+    "icon": "code",
+    "text": "Bootstrap 3.3.7 is past its end of life (2019-07-24): no more fixes, security ones included.",
+    "date": "2019-07-24",
+    "url": "https://endoflife.date/bootstrap",
+    "sign": true,
+    "status": "ended",
+    "item": "Bootstrap",
+    "version": "3.3.7",
+    "fix": "3.4.1"
+   },
+   {
+    "kind": "library",
+    "icon": "code",
+    "text": "nginx 1.18.0 is past its end of life (2021-04-20): no more fixes, security ones included.",
+    "date": "2021-04-20",
+    "url": "https://endoflife.date/nginx",
+    "sign": true,
+    "status": "ended",
+    "item": "nginx",
+    "version": "1.18.0",
+    "fix": "1.31.11"
+   }
+  ],
+  "tools": [
+   {
+    "id": "gtm",
+    "name": "Google Tag Manager",
+    "cat": "tags",
+    "category": "Tag manager",
+    "effort": "M",
+    "dom": "google.com",
+    "evidence": "googletagmanager.com/gtm.js",
+    "flags": [],
+    "alternatives": [
+     {
+      "name": "Segment",
+      "url": "https://segment.com/pricing/",
+      "why": ""
+     },
+     {
+      "name": "Tealium",
+      "url": "https://tealium.com/",
+      "why": ""
+     }
+    ]
+   },
+   {
+    "id": "headway",
+    "name": "Headway",
+    "cat": "changelog",
+    "category": "Changelog and announcements",
+    "effort": "S",
+    "dom": "headwayapp.co",
+    "evidence": "cdn.headwayapp.co",
+    "flags": [],
+    "alternatives": [
+     {
+      "name": "FoxPlug",
+      "url": "https://foxplug.com/",
+      "why": "Writes your changelog and release notes from the work you ship, so the page never goes stale."
+     },
+     {
+      "name": "Beamer",
+      "url": "https://www.getbeamer.com/pricing",
+      "why": ""
+     }
+    ]
+   },
+   {
+    "id": "mx-Hetzner mail hosting",
+    "name": "Hetzner mail hosting",
+    "cat": "email",
+    "category": "Email (mailboxes)",
+    "effort": "L",
+    "dom": "hetzner.com",
+    "evidence": "MX www789.your-server.de",
+    "flags": [],
+    "alternatives": [
+     {
+      "name": "Google Workspace",
+      "url": "https://workspace.google.com/pricing",
+      "why": ""
+     },
+     {
+      "name": "Microsoft 365",
+      "url": "https://www.microsoft.com/en-us/microsoft-365/business/compare-all-microsoft-365-business-products",
+      "why": ""
+     },
+     {
+      "name": "Fastmail",
+      "url": "https://www.fastmail.com/pricing/",
+      "why": ""
+     }
+    ]
+   },
+   {
+    "id": "spf-SparkPost",
+    "name": "SparkPost",
+    "cat": "sending",
+    "category": "Email sending",
+    "effort": "M",
+    "dom": "sparkpost.com",
+    "evidence": "Named in its SPF record",
+    "flags": [],
+    "alternatives": [
+     {
+      "name": "Postmark",
+      "url": "https://postmarkapp.com/pricing",
+      "why": ""
+     },
+     {
+      "name": "Amazon SES",
+      "url": "https://aws.amazon.com/ses/pricing/",
+      "why": ""
+     },
+     {
+      "name": "Resend",
+      "url": "https://resend.com/pricing",
+      "why": ""
+     }
+    ]
+   },
+   {
+    "id": "spf-Brevo",
+    "name": "Brevo",
+    "cat": "sending",
+    "category": "Email sending",
+    "effort": "M",
+    "dom": "brevo.com",
+    "evidence": "Named in its SPF record",
+    "flags": [],
+    "alternatives": [
+     {
+      "name": "Postmark",
+      "url": "https://postmarkapp.com/pricing",
+      "why": ""
+     },
+     {
+      "name": "Amazon SES",
+      "url": "https://aws.amazon.com/ses/pricing/",
+      "why": ""
+     },
+     {
+      "name": "Resend",
+      "url": "https://resend.com/pricing",
+      "why": ""
+     }
+    ]
+   }
+  ],
+  "unread": []
+ },
+ "risks": [
+  {
+   "w": 85,
+   "text": "jQuery 1.11.2 is past its end of life: no more fixes, security ones included.",
+   "url": "https://endoflife.date/jquery"
+  },
+  {
+   "w": 85,
+   "text": "Bootstrap 3.3.7 is past its end of life (2019-07-24): no more fixes, security ones included.",
+   "url": "https://endoflife.date/bootstrap"
+  },
+  {
+   "w": 85,
+   "text": "nginx 1.18.0 is past its end of life (2021-04-20): no more fixes, security ones included.",
+   "url": "https://endoflife.date/nginx"
+  },
+  {
+   "w": 50,
+   "text": "Its sitemap says the newest page change was 2017-07-24, 9 years ago.",
+   "url": "https://ritekit.com/sitemap.xml"
+  },
+  {
+   "w": 50,
+   "text": "The newest dated post on its blog is from 2022-01-20, 4 years ago.",
+   "url": "https://blog.ritekit.com/"
+  }
+ ]
+}

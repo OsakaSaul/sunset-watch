@@ -71,7 +71,7 @@ export function robotsAllows(text, path) {
 }
 
 // ---- fetching ----
-async function fetchText(ctx, url, limit) {
+export async function fetchText(ctx, url, limit) {
   let current = url;
   for (let hop = 0; hop < 4; hop += 1) {
     let r;
@@ -102,6 +102,8 @@ export const LIBRARIES = [
   { id: 'bootstrap', name: 'Bootstrap', npm: 'bootstrap', eol: 'bootstrap', url: [re('/bootstrap@VER'), re('/bootstrap/VER/'), re('bootstrap[.-]VER(?:\\.bundle)?(?:\\.min)?\\.(?:js|css)')], body: [re('Bootstrap vVER')] },
   { id: 'react', name: 'React', npm: 'react', eol: 'react', url: [re('/react(?:-dom)?@VER'), re('/react(?:-dom)?/VER/')], body: [re('version:"VER",rendererPackageName:"react-dom"'), re('rendererPackageName:"react-dom",version:"VER"'), re('React vVER')] },
   { id: 'vue', name: 'Vue', npm: 'vue', eol: 'vue', url: [re('/vue@VER'), re('/vue/VER/')], body: [re('Vue\\.js vVER')] },
+  // Row 6194: Vuetify (its stylesheet carries a version comment).
+  { id: 'vuetify', name: 'Vuetify', npm: 'vuetify', eol: null, url: [re('/vuetify@VER'), re('/vuetify/VER/')], body: [re('Vuetify vVER')] },
   { id: 'angularjs', name: 'AngularJS', npm: 'angular', eol: 'angularjs', url: [re('/angularjs/VER/'), re('/angular@(1\\.\\d+\\.\\d+)')], body: [re('AngularJS v(1\\.\\d+\\.\\d+)')] },
   { id: 'moment', name: 'Moment.js', npm: 'moment', eol: null, url: [re('/moment@VER'), re('/moment\\.js/VER/')], body: [re('//! version : VER')] },
   { id: 'lodash', name: 'Lodash', npm: 'lodash', eol: null, url: [re('/lodash@VER'), re('/lodash\\.js/VER/')], body: [re('@license\\s+(?:lodash|Lodash) VER')] },

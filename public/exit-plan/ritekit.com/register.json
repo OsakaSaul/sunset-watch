@@ -1,0 +1,284 @@
+{
+  "schema": "scriptsold-exit-pack/1",
+  "version": "0.1.1",
+  "project": "ritekit.com (sample)",
+  "source": "",
+  "checked_at": "2026-12-21T08:00:59.935Z",
+  "generated_at": "2026-12-21T08:00:59.935Z",
+  "audit": true,
+  "disclaimer": "Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.",
+  "top_risks": [
+    {
+      "w": 85,
+      "text": "jQuery 1.11.2 is past its end of life: no more fixes, security ones included.",
+      "url": "https://endoflife.date/jquery"
+    },
+    {
+      "w": 85,
+      "text": "Bootstrap 3.3.7 is past its end of life (2019-07-24): no more fixes, security ones included.",
+      "url": "https://endoflife.date/bootstrap"
+    },
+    {
+      "w": 85,
+      "text": "nginx 1.18.0 is past its end of life (2021-04-20): no more fixes, security ones included.",
+      "url": "https://endoflife.date/nginx"
+    },
+    {
+      "w": 50,
+      "text": "Its sitemap says the newest page change was 2017-07-24, 9 years ago.",
+      "url": "https://ritekit.com/sitemap.xml"
+    },
+    {
+      "w": 50,
+      "text": "The newest dated post on its blog is from 2022-01-20, 4 years ago.",
+      "url": "https://blog.ritekit.com/"
+    }
+  ],
+  "neglect_signs": [
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "jQuery 1.11.2 is past its end of life: no more fixes, security ones included.",
+      "date": "",
+      "url": "https://endoflife.date/jquery",
+      "sign": true,
+      "status": "ended",
+      "item": "jQuery",
+      "version": "1.11.2",
+      "fix": "3.5.0"
+    },
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "Bootstrap 3.3.7 is past its end of life (2019-07-24): no more fixes, security ones included.",
+      "date": "2019-07-24",
+      "url": "https://endoflife.date/bootstrap",
+      "sign": true,
+      "status": "ended",
+      "item": "Bootstrap",
+      "version": "3.3.7",
+      "fix": "3.4.1"
+    },
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "nginx 1.18.0 is past its end of life (2021-04-20): no more fixes, security ones included.",
+      "date": "2021-04-20",
+      "url": "https://endoflife.date/nginx",
+      "sign": true,
+      "status": "ended",
+      "item": "nginx",
+      "version": "1.18.0",
+      "fix": "1.31.11"
+    },
+    {
+      "kind": "updates",
+      "icon": "clock",
+      "text": "Its sitemap says the newest page change was 2017-07-24, 9 years ago.",
+      "date": "2017-07-24",
+      "url": "https://ritekit.com/sitemap.xml",
+      "sign": true
+    },
+    {
+      "kind": "updates",
+      "icon": "clock",
+      "text": "The newest dated post on its blog is from 2022-01-20, 4 years ago.",
+      "date": "2022-01-20",
+      "url": "https://blog.ritekit.com/",
+      "sign": true
+    },
+    {
+      "kind": "updates",
+      "icon": "clock",
+      "text": "Archived copies show its home page last changed on 2026-10-11.",
+      "date": "2026-10-11",
+      "url": "https://web.archive.org/web/20261011070815/https://ritekit.com/",
+      "url2": "",
+      "sign": false
+    },
+    {
+      "kind": "cert",
+      "icon": "lock",
+      "text": "Its security certificate is valid until 2027-01-25.",
+      "date": "2027-01-25",
+      "url": "https://crt.sh/?q=ritekit.com",
+      "sign": false
+    }
+  ],
+  "not_readable": [],
+  "tool_stack": [
+    {
+      "ref": "TOOL-001",
+      "kind": "Tag manager",
+      "tool": "Google Tag Manager",
+      "seen_as": "googletagmanager.com/gtm.js",
+      "flags": [],
+      "effort": "M",
+      "replace_with": [
+        {
+          "name": "Segment",
+          "url": "https://segment.com/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Tealium",
+          "url": "https://tealium.com/",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-002",
+      "kind": "Changelog and announcements",
+      "tool": "Headway",
+      "seen_as": "cdn.headwayapp.co",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "FoxPlug",
+          "url": "https://foxplug.com/",
+          "why": "Writes your changelog and release notes from the work you ship, so the page never goes stale.",
+          "recommended": false
+        },
+        {
+          "name": "Beamer",
+          "url": "https://www.getbeamer.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-003",
+      "kind": "Email (mailboxes)",
+      "tool": "Hetzner mail hosting",
+      "seen_as": "MX www789.your-server.de",
+      "flags": [],
+      "effort": "L",
+      "replace_with": [
+        {
+          "name": "Google Workspace",
+          "url": "https://workspace.google.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Microsoft 365",
+          "url": "https://www.microsoft.com/en-us/microsoft-365/business/compare-all-microsoft-365-business-products",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Fastmail",
+          "url": "https://www.fastmail.com/pricing/",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-004",
+      "kind": "Email sending",
+      "tool": "SparkPost",
+      "seen_as": "Named in its SPF record",
+      "flags": [],
+      "effort": "M",
+      "replace_with": [
+        {
+          "name": "Postmark",
+          "url": "https://postmarkapp.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Amazon SES",
+          "url": "https://aws.amazon.com/ses/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Resend",
+          "url": "https://resend.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-005",
+      "kind": "Email sending",
+      "tool": "Brevo",
+      "seen_as": "Named in its SPF record",
+      "flags": [],
+      "effort": "M",
+      "replace_with": [
+        {
+          "name": "Postmark",
+          "url": "https://postmarkapp.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Amazon SES",
+          "url": "https://aws.amazon.com/ses/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Resend",
+          "url": "https://resend.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    }
+  ],
+  "register": [
+    {
+      "item": "ritekit.com",
+      "type": "Company",
+      "version": "",
+      "ecosystem_or_provider": "ritekit.com",
+      "status": "No warning found",
+      "status_code": "ok",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://scriptsold.com/doomsday/ritekit.com",
+      "detail": "Healthy",
+      "suggested_criticality": "high",
+      "criticality_reason": "An outside service the code calls: if it stops, the feature that uses it stops.",
+      "replacements": [],
+      "where_used": ""
+    }
+  ],
+  "exit_plans": [
+    {
+      "ref": "EXIT-001",
+      "item": "ritekit.com",
+      "type": "Company",
+      "trigger": "Provider failure, a big drop in quality, a security event or the end of the contract (the risks the exit plan has to cover).",
+      "notice_url": "https://scriptsold.com/doomsday/ritekit.com",
+      "where_used": "",
+      "replacement_candidates": [],
+      "steps": [
+        "List every place that uses ritekit.com and the business function it supports.",
+        "Check the contract: notice period, termination rights, and how your data is returned or deleted at exit.",
+        "No replacement is named on record: list candidates, or plan to bring it in-house.",
+        "Write the switch-over and the way back (rollback), and who approves each.",
+        "Test the plan, record the result, and set the next review date."
+      ],
+      "owner": "",
+      "contract_reference": "",
+      "last_tested": "",
+      "next_review": ""
+    }
+  ]
+}

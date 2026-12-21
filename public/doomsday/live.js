@@ -3,14 +3,16 @@
 // every part has answered. Same-site POSTs only, through lib/api.js (the one file that calls fetch).
 import { callApi } from '/scan/lib/api.js';   // routed on scriptsold.com (alias of /lib/api.js)
 (function () {
-  var box = document.getElementById('live');
+  // Row 6194: also the one-line card that reads the site (neglect signs, tool stack) on a finished dossier.
+  var box = document.getElementById('live') || document.getElementById('live-stack');
   if (!box) return;
   var domain = box.getAttribute('data-domain');
   var head = document.getElementById('live-head');
   var SLOW = {
     records: 'Still looking up its records: about 1 more minute. This page updates by itself.',
     status: 'Its status page is slow to answer: about 30 more seconds.',
-    pages: 'Reading its pricing, docs and changelog pages: about 1 minute. This page updates by itself.'
+    pages: 'Reading its pricing, docs and changelog pages: about 1 minute. This page updates by itself.',
+    stack: 'Reading its website, code and email records: about 1 minute. This page updates by itself.'
   };
   var rows = Array.prototype.slice.call(box.querySelectorAll('li[data-part]'));
   var pending = rows.filter(function (li) { return li.getAttribute('data-state') === 'todo'; });

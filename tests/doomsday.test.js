@@ -339,3 +339,33 @@ test('doomsday (row 6151): Healthy names the places that had nothing readable, i
   assert.match(html, /Not readable this time: company records/);
   assert.doesNotMatch(html, /Not readable this time: layoff notices/);
 });
+
+test('doomsday (row 6194): the site audit is its own part; a stored one shows neglect signs and the tool stack with GetFoxChat for the chat widget', async () => {
+  const t = await makeTestCtx();
+  await stored(t, 'stripe.com', 1, { name: 'Stripe' });
+  // not read yet: a one-line live card reads it, and the verdict is not held back
+  const before = await (await get(t, '/doomsday/stripe.com')).text();
+  assert.match(before, /Threat level: Watch/);
+  assert.match(before, /id="live-stack" data-domain="stripe\.com"[\s\S]*data-part="stack" data-state="todo"/);
+  // the part answers in JSON from our own pages only (a site that does not answer is said plainly)
+  t.ctx.fetch = async () => { throw new Error('offline'); };
+  const forbidden = await handle(t.ctx, new Request(`${SITE}/doomsday/stripe.com/part/stack`, { method: 'POST', headers: { origin: 'https://evil.example' } }));
+  assert.equal(forbidden.status, 403);
+  const r = await (await handle(t.ctx, new Request(`${SITE}/doomsday/stripe.com/part/stack`, { method: 'POST', headers: { origin: SITE } }))).json();
+  assert.equal(r.state, 'done');
+  assert.match(r.line, /^Could not read the site/);
+  // a stored audit: neglect signs, tools, switch advice
+  const audit = { domain: 'stripe.com', checked_at: new Date(t.ctx.now()).toISOString(), read: true, unread: [], libraries: [],
+    neglect: [{ kind: 'updates', text: 'Its sitemap says the newest page change was 2017-07-24, 9 years ago.', date: '2017-07-24', url: 'https://stripe.com/sitemap.xml', sign: true }],
+    tools: [{ id: 'intercom', name: 'Intercom', cat: 'chat', category: 'Chat or support widget', effort: 'S', flags: [], alternatives: [{ name: 'GetFoxChat', url: 'https://getfoxchat.com/compare/vs-intercom', why: 'Price is one factor, but the big one is that nothing near GetFoxChat\'s price point does total customer care.', recommended: true }, { name: 'Crisp', url: 'https://crisp.chat/en/pricing/' }] }] };
+  await t.db.prepare('INSERT OR REPLACE INTO doomsday_audit (domain, checked_at, result_json) VALUES (?, ?, ?)').bind('stripe.com', audit.checked_at, JSON.stringify(audit)).run();
+  const html = await (await get(t, '/doomsday/stripe.com')).text();
+  assert.doesNotMatch(html, /id="live-stack"/);
+  assert.match(html, /<h2 id="neglect">Neglect signs: 1 found<\/h2>/);
+  assert.match(html, /Its sitemap says the newest page change was 2017-07-24[\s\S]*?neglect sign/);
+  assert.match(html, /<h2 id="stack">Tool stack: 1 tool we can see, and what to switch to<\/h2>/);
+  assert.match(html, /<a href="https:\/\/getfoxchat\.com\/compare\/vs-intercom"[^>]*title="[^"]+"><b>GetFoxChat<\/b><\/a>/);
+  assert.match(html, /Why GetFoxChat:/);
+  assert.match(html, /href="https:\/\/scriptsold\.com\/exit-plan#company-sample"[^>]*>See a sample pack<\/a>/);
+  assert.match(html, /Threat level: Watch/, 'the meter counts business signs only');
+});

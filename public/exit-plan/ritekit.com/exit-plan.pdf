@@ -1,0 +1,180 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Title (Exit-plan pack: ritekit.com \(sample\)) /Producer (Scriptsold) /Author (Scriptsold) >>
+endobj
+6 0 obj
+<< /Type /Annot /Subtype /Link /Rect [475.0 24 545.0 36] /Border [0 0 0] /A << /S /URI /URI (https://scriptsold.com) >> >>
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R /Annots [6 0 R] >>
+endobj
+8 0 obj
+<< /Length 851 >>
+stream
+q 0.910 0.349 0.047 rg 0 824 595 18 re f Q
+BT /F2 22 Tf 50 730 Td (Scriptsold) Tj ET
+q 0.910 0.349 0.047 rg BT /F2 26 Tf 50 666 Td (Exit-plan pack) Tj ET Q
+BT /F1 12 Tf 50 630 Td (ritekit.com \(sample\)) Tj ET
+BT /F1 12 Tf 50 612 Td (Checked 2026-12-21.) Tj ET
+BT /F1 12 Tf 50 594 Td (Top risk: jQuery 1.11.2 is past its end of life: no more fixes, security ones) Tj ET
+BT /F1 12 Tf 50 576 Td (included.) Tj ET
+BT /F1 12 Tf 50 558 Td (5 neglect signs, 5 tools with a switch plan, 1 item in the register, 1 exit) Tj ET
+BT /F1 12 Tf 50 540 Td (plan.) Tj ET
+BT /F1 12 Tf 50 522 Td (Every finding is dated and linked to where it comes from.) Tj ET
+q 0.910 0.349 0.047 rg 0 0 595 10 re f Q
+BT /F1 8 Tf 50 28 Td (Scriptsold - Exit-plan pack: ritekit.com \(sample\) - page 1 of 3) Tj ET
+q 0.4 0.4 0.4 rg BT /F1 7 Tf 475.0 28 Td (Made with Scriptsold) Tj ET Q
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R /Annots [6 0 R] >>
+endobj
+10 0 obj
+<< /Length 4691 >>
+stream
+q 0.910 0.349 0.047 rg BT /F2 15 Tf 50 772 Td (Summary: the top risks) Tj ET Q
+BT /F2 11 Tf 50 753 Td (1. jQuery 1.11.2 is past its end of life: no more fixes, security ones included.) Tj ET
+BT /F1 8 Tf 50 741 Td (Source: https://endoflife.date/jquery) Tj ET
+BT /F2 11 Tf 50 721 Td (2. Bootstrap 3.3.7 is past its end of life \(2019-07-24\): no more fixes, security ones) Tj ET
+BT /F2 11 Tf 50 706 Td (included.) Tj ET
+BT /F1 8 Tf 50 694 Td (Source: https://endoflife.date/bootstrap) Tj ET
+BT /F2 11 Tf 50 674 Td (3. nginx 1.18.0 is past its end of life \(2021-04-20\): no more fixes, security ones) Tj ET
+BT /F2 11 Tf 50 659 Td (included.) Tj ET
+BT /F1 8 Tf 50 647 Td (Source: https://endoflife.date/nginx) Tj ET
+BT /F2 11 Tf 50 627 Td (4. Its sitemap says the newest page change was 2017-07-24, 9 years ago.) Tj ET
+BT /F1 8 Tf 50 615 Td (Source: https://ritekit.com/sitemap.xml) Tj ET
+BT /F2 11 Tf 50 595 Td (5. The newest dated post on its blog is from 2022-01-20, 4 years ago.) Tj ET
+BT /F1 8 Tf 50 583 Td (Source: https://blog.ritekit.com/) Tj ET
+BT /F1 6 Tf 50 570 Td () Tj ET
+q 0.910 0.349 0.047 rg BT /F2 14 Tf 50 547 Td (Neglect signs \(5 of 7 findings\)) Tj ET Q
+BT /F1 9 Tf 50 532 Td (Is anyone looking after ritekit.com's own site and code? Read 2026-12-21 from what anyone can see: its) Tj ET
+BT /F1 9 Tf 50 520 Td (home page and scripts, its sitemap, archived copies of its home page, its packages, its public code and) Tj ET
+BT /F1 9 Tf 50 508 Td (its certificate records.) Tj ET
+BT /F2 9 Tf 50 491 Td ([SIGN] Code on the site: jQuery 1.11.2 is past its end of life: no more fixes, security ones included.) Tj ET
+BT /F1 7 Tf 50 481 Td (Source: https://endoflife.date/jquery) Tj ET
+BT /F2 9 Tf 50 465 Td ([SIGN] Code on the site: Bootstrap 3.3.7 is past its end of life \(2019-07-24\): no more fixes, security) Tj ET
+BT /F2 9 Tf 50 453 Td (ones included.) Tj ET
+BT /F1 7 Tf 50 443 Td (Source: https://endoflife.date/bootstrap) Tj ET
+BT /F2 9 Tf 50 427 Td ([SIGN] Code on the site: nginx 1.18.0 is past its end of life \(2021-04-20\): no more fixes, security ones) Tj ET
+BT /F2 9 Tf 50 415 Td (included.) Tj ET
+BT /F1 7 Tf 50 405 Td (Source: https://endoflife.date/nginx) Tj ET
+BT /F2 9 Tf 50 389 Td ([SIGN] No sign of updates: Its sitemap says the newest page change was 2017-07-24, 9 years ago.) Tj ET
+BT /F1 7 Tf 50 379 Td (Source: https://ritekit.com/sitemap.xml) Tj ET
+BT /F2 9 Tf 50 363 Td ([SIGN] No sign of updates: The newest dated post on its blog is from 2022-01-20, 4 years ago.) Tj ET
+BT /F1 7 Tf 50 353 Td (Source: https://blog.ritekit.com/) Tj ET
+BT /F1 9 Tf 50 337 Td (No sign of updates: Archived copies show its home page last changed on 2026-10-11.) Tj ET
+BT /F1 7 Tf 50 327 Td (Source: https://web.archive.org/web/20261011070815/https://ritekit.com/) Tj ET
+BT /F1 9 Tf 50 311 Td (Certificate: Its security certificate is valid until 2027-01-25.) Tj ET
+BT /F1 7 Tf 50 301 Td (Source: https://crt.sh/?q=ritekit.com) Tj ET
+q 0.910 0.349 0.047 rg BT /F2 14 Tf 50 278 Td (Tool stack and switch plan \(5 tools\)) Tj ET Q
+BT /F2 11 Tf 50 260 Td (TOOL-001 Tag manager: Google Tag Manager) Tj ET
+BT /F1 9 Tf 50 247 Td (Action: Keep, or switch when the contract allows. Effort: M \(days: settings, data or templates to move\).) Tj ET
+BT /F1 8 Tf 50 235 Td (Option: Segment https://segment.com/pricing/) Tj ET
+BT /F1 8 Tf 50 223 Td (Option: Tealium https://tealium.com/) Tj ET
+BT /F1 4 Tf 50 217 Td () Tj ET
+BT /F2 11 Tf 50 199 Td (TOOL-002 Changelog and announcements: Headway) Tj ET
+BT /F1 9 Tf 50 186 Td (Action: Keep, or switch when the contract allows. Effort: S \(hours: swap a snippet\).) Tj ET
+BT /F1 8 Tf 50 174 Td (Option: FoxPlug https://foxplug.com/. Writes your changelog and release notes from the work you ship, so the page) Tj ET
+BT /F1 8 Tf 50 163 Td (never goes stale.) Tj ET
+BT /F1 8 Tf 50 151 Td (Option: Beamer https://www.getbeamer.com/pricing) Tj ET
+BT /F1 4 Tf 50 145 Td () Tj ET
+BT /F2 11 Tf 50 127 Td (TOOL-003 Email \(mailboxes\): Hetzner mail hosting) Tj ET
+BT /F1 9 Tf 50 114 Td (Action: Keep, or switch when the contract allows. Effort: L \(weeks: data, accounts and people to move\).) Tj ET
+BT /F1 8 Tf 50 102 Td (Option: Google Workspace https://workspace.google.com/pricing) Tj ET
+BT /F1 8 Tf 50 90 Td (Option: Microsoft 365) Tj ET
+BT /F1 8 Tf 50 79 Td (https://www.microsoft.com/en-us/microsoft-365/business/compare-all-microsoft-365-business-products) Tj ET
+BT /F1 8 Tf 50 67 Td (Option: Fastmail https://www.fastmail.com/pricing/) Tj ET
+BT /F1 4 Tf 50 61 Td () Tj ET
+BT /F1 8 Tf 50 28 Td (Scriptsold - Exit-plan pack: ritekit.com \(sample\) - page 2 of 3) Tj ET
+q 0.4 0.4 0.4 rg BT /F1 7 Tf 475.0 28 Td (Made with Scriptsold) Tj ET Q
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R /Annots [6 0 R] >>
+endobj
+12 0 obj
+<< /Length 4491 >>
+stream
+BT /F2 11 Tf 50 777 Td (TOOL-004 Email sending: SparkPost) Tj ET
+BT /F1 9 Tf 50 764 Td (Action: Keep, or switch when the contract allows. Effort: M \(days: settings, data or templates to move\).) Tj ET
+BT /F1 8 Tf 50 752 Td (Option: Postmark https://postmarkapp.com/pricing) Tj ET
+BT /F1 8 Tf 50 740 Td (Option: Amazon SES https://aws.amazon.com/ses/pricing/) Tj ET
+BT /F1 8 Tf 50 728 Td (Option: Resend https://resend.com/pricing) Tj ET
+BT /F1 4 Tf 50 722 Td () Tj ET
+BT /F2 11 Tf 50 704 Td (TOOL-005 Email sending: Brevo) Tj ET
+BT /F1 9 Tf 50 691 Td (Action: Keep, or switch when the contract allows. Effort: M \(days: settings, data or templates to move\).) Tj ET
+BT /F1 8 Tf 50 679 Td (Option: Postmark https://postmarkapp.com/pricing) Tj ET
+BT /F1 8 Tf 50 667 Td (Option: Amazon SES https://aws.amazon.com/ses/pricing/) Tj ET
+BT /F1 8 Tf 50 655 Td (Option: Resend https://resend.com/pricing) Tj ET
+BT /F1 4 Tf 50 649 Td () Tj ET
+BT /F1 8 Tf 50 635 Td (Alternatives link to each vendor's own pricing page; we quote no prices. Effort is a rough size: S hours, M days, L) Tj ET
+BT /F1 8 Tf 50 624 Td (weeks.) Tj ET
+BT /F2 16 Tf 50 592 Td (Exit-plan evidence pack: ritekit.com \(sample\)) Tj ET
+BT /F1 10 Tf 50 572 Td (Dependencies checked 2026-12-21 08:00 UTC. Pack generated 2026-12-21 08:00:59 UTC.) Tj ET
+BT /F1 9 Tf 50 554 Td (Evidence to support your own register of third-party providers and your exit planning \(for example DORA) Tj ET
+BT /F1 9 Tf 50 542 Td (Article 28\(3\) and 28\(8\), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23\). It is not a) Tj ET
+BT /F1 9 Tf 50 530 Td (statement that you comply with any of them. Criticality is a suggestion: confirm it against your own) Tj ET
+BT /F1 9 Tf 50 518 Td (critical or important functions. Owner, contract and test fields are left for you to fill in.) Tj ET
+BT /F2 11 Tf 50 495 Td (Register: 1 third-party \(suggested criticality: 1 high, 0 medium, 0 low\). Full) Tj ET
+BT /F2 11 Tf 50 480 Td (register in register.csv.) Tj ET
+BT /F2 9 Tf 50 464 Td ([high] ritekit.com: No warning found) Tj ET
+BT /F1 8 Tf 50 452 Td (Company An outside service the code calls: if it stops, the feature that uses it stops. Notice:) Tj ET
+BT /F1 8 Tf 50 441 Td (https://scriptsold.com/doomsday/ritekit.com) Tj ET
+BT /F2 13 Tf 50 419 Td (Exit plans \(1\)) Tj ET
+BT /F2 11 Tf 50 400 Td (EXIT-001 ritekit.com \(Company\)) Tj ET
+BT /F1 9 Tf 50 386 Td (When: Provider failure, a big drop in quality, a security event or the end of the contract \(the risks the) Tj ET
+BT /F1 9 Tf 50 374 Td (exit plan has to cover\). Notice: https://scriptsold.com/doomsday/ritekit.com) Tj ET
+BT /F1 9 Tf 50 360 Td (Replacement candidates: none on record) Tj ET
+BT /F1 9 Tf 50 346 Td (1. List every place that uses ritekit.com and the business function it supports.) Tj ET
+BT /F1 9 Tf 50 333 Td (2. Check the contract: notice period, termination rights, and how your data is returned or deleted at) Tj ET
+BT /F1 9 Tf 50 321 Td (exit.) Tj ET
+BT /F1 9 Tf 50 308 Td (3. No replacement is named on record: list candidates, or plan to bring it in-house.) Tj ET
+BT /F1 9 Tf 50 295 Td (4. Write the switch-over and the way back \(rollback\), and who approves each.) Tj ET
+BT /F1 9 Tf 50 282 Td (5. Test the plan, record the result, and set the next review date.) Tj ET
+BT /F1 9 Tf 50 269 Td (Owner: ____________ Contract ref: ____________ Last tested: ________ Next review: ________) Tj ET
+BT /F2 13 Tf 50 243 Td (Integrity) Tj ET
+BT /F1 8 Tf 50 228 Td (SHA-256 register.csv 532afde73e4eb2f3117b83cc528728976177a51f6d2518fd68b0fba85e91d7fc) Tj ET
+BT /F1 8 Tf 50 216 Td (SHA-256 register.json dd6c5a06e8a8cacdf7cc05983d3227f8e92b42befc904321eb48be00f5ffcf0b) Tj ET
+BT /F1 8 Tf 50 204 Td (SHA-256 neglect-signs.csv 451a657188fcbec8cd2f7e854505d04d31f2a16b322bb4bd57d78376b3b8e25c) Tj ET
+BT /F1 8 Tf 50 192 Td (SHA-256 tool-stack.csv 0151b0537622145d2cccb58856272a05f2a76dddd9a109935695b28af218f18a) Tj ET
+BT /F1 8 Tf 50 180 Td (This PDF's own SHA-256 and the pack hash \(the end of the hash chain over every file\) are in manifest.json; README.txt) Tj ET
+BT /F1 8 Tf 50 169 Td (says how to check them.) Tj ET
+BT /F1 8 Tf 50 152 Td (Statuses come from vendor notices, package registries, endoflife.date and OSV.dev, as linked. Scriptsold,) Tj ET
+BT /F1 8 Tf 50 141 Td (hello@scriptsold.com.) Tj ET
+BT /F1 8 Tf 50 28 Td (Scriptsold - Exit-plan pack: ritekit.com \(sample\) - page 3 of 3) Tj ET
+q 0.4 0.4 0.4 rg BT /F1 7 Tf 475.0 28 Td (Made with Scriptsold) Tj ET Q
+endstream
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000134 00000 n 
+0000000231 00000 n 
+0000000333 00000 n 
+0000000446 00000 n 
+0000000584 00000 n 
+0000000736 00000 n 
+0000001638 00000 n 
+0000001791 00000 n 
+0000006535 00000 n 
+0000006689 00000 n 
+trailer
+<< /Size 13 /Root 1 0 R /Info 5 0 R >>
+startxref
+11233
+%%EOF

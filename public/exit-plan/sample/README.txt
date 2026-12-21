@@ -1,4 +1,4 @@
-Scriptsold exit-plan evidence pack (scriptsold-exit-pack/1, version 0.1.0)
+Scriptsold exit-plan evidence pack (scriptsold-exit-pack/1, version 0.1.1)
 Project: claudiajs/claudia (sample) (https://github.com/claudiajs/claudia)
 Dependencies checked: 2026-12-21T02:16:11.813Z
 Pack generated: 2026-12-21T02:16:11.813Z

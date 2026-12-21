@@ -24,6 +24,15 @@ export function apiOptions() {
   const t = JSON.parse(readFileSync(join(root, 'public', 'scan', 'replacements.json'), 'utf8'));
   return Object.fromEntries(Object.entries(t.apis || {}).map(([id, opts]) => [id, opts.map((o) => ({ name: o.name, url: o.url || '' }))]));
 }
+// Row 6194: the company sample (ritekit.com, Saul OK'd): data/exit-plan-company-sample.json, made by scripts/company-sample.mjs.
+export function companySampleInput() {
+  return JSON.parse(readFileSync(join(root, 'data', 'exit-plan-company-sample.json'), 'utf8'));
+}
+export const companyZip = (c) => `${DIR}/sample-${c.domain.replace(/[^a-z0-9.-]/g, '-')}.zip`;
+export const companyDir = (c) => `${DIR}/${c.domain.replace(/[^a-z0-9.-]/g, '-')}`;
+export async function companyPack(c) {
+  return buildExitPack({ kind: 'vendor', name: `${c.domain} (sample)`, target: c.domain }, { checked_at: c.checked_at, items: c.items }, { generatedAt: c.checked_at, apiOptions: c.api_options || {}, audit: c.audit, risks: c.risks });
+}
 const sampleName = (s) => s.project.target.split('/').pop();
 export const sampleZip = (s) => `${DIR}/sample-${sampleName(s)}.zip`;
 
@@ -33,7 +42,11 @@ export async function exitPlanSample() {
   const pack = await buildExitPack({ ...s.project, name: `${s.project.target} (sample)` }, s.result, { generatedAt: s.result.checked_at, apiOptions: apiOptions(), packageReplacements: PACKAGE_REPLACEMENTS });
   const out = { [sampleZip(s)]: pack.zip };
   for (const f of pack.files) out[`${DIR}/sample/${f.name}`] = f.data;
-  return { files: out, pack };
+  const c = companySampleInput();
+  const cp = await companyPack(c);
+  out[companyZip(c)] = cp.zip;
+  for (const f of cp.files) out[`${companyDir(c)}/${f.name}`] = f.data;
+  return { files: out, pack, companyPack: cp };
 }
 
 export function exitPlanHtml() {
@@ -47,6 +60,18 @@ export function exitPlanHtml() {
   const top = rows.filter((r) => r.suggested_criticality === 'high').slice(0, 6).map((r) => `<tr><td>${esc(r.item)}${r.version ? ` ${esc(r.version)}` : ''}</td><td>${esc(r.status)}${r.end_date ? ` ${esc(r.end_date)}` : ''}</td><td>${esc(r.replacements.map((x) => x.name).join(', ') || 'none on record')}</td></tr>`).join('\n');
   const checked = s.result.checked_at.slice(0, 10);
   const zip = sampleZip(s);
+  const c = companySampleInput();
+  const cz = companyZip(c);
+  const cd = companyDir(c);
+  const csigns = (c.audit.neglect || []).filter((x) => x.sign).length;
+  const companySection = `<section id="company-sample">
+<h2>The company sample: ${esc(c.domain)}</h2>
+<p>A pack for one company, as you get it from its <a href="/doomsday/${esc(c.domain)}" title="${esc(c.domain)} on the Doomsday Check">Doomsday page</a>. Checked ${esc(c.checked_at.slice(0, 10))}: business warning signs (${esc(c.doom.label)}, ${c.doom.n}), ${csigns} neglect sign${csigns === 1 ? '' : 's'}, ${c.audit.tools.length} outside tool${c.audit.tools.length === 1 ? '' : 's'} with a switch plan. The report opens with the top risks:</p>
+<table class="sample"><caption>Top risks in the ${esc(c.domain)} sample</caption><thead><tr><th scope="col">#</th><th scope="col">Risk</th><th scope="col">Source</th></tr></thead><tbody>
+${c.risks.map((r, k) => `<tr><td>${k + 1}</td><td>${esc(r.text)}</td><td>${r.url ? `<a href="${esc(r.url)}" rel="noopener nofollow" title="Where this comes from">link</a>` : ''}</td></tr>`).join('\n')}
+</tbody></table>
+<p><a class="go" href="/${cz}" download title="Download the free company sample pack (zip): report PDF, neglect signs, tool stack, register, hashes">Download the ${esc(c.domain)} sample pack</a> <a href="/${cd}/exit-plan.pdf" title="Open the sample report (PDF)">exit-plan.pdf</a> · <a href="/${cd}/neglect-signs.csv" title="Open the sample neglect signs (CSV)">neglect-signs.csv</a> · <a href="/${cd}/tool-stack.csv" title="Open the sample tool stack and switch plan (CSV)">tool-stack.csv</a> · <a href="/${cd}/manifest.json" title="Open the sample manifest with the SHA-256 hashes">manifest.json</a></p>
+</section>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -90,8 +115,9 @@ export function exitPlanHtml() {
 </ul>
 <p class="note">Your code shows what you depend on. It cannot show your contracts, your business functions or your other suppliers; those stay yours to add.</p>
 </section>
+${companySection}
 <section>
-<h2>The sample: ${esc(s.project.target)}</h2>
+<h2>The sample for code: ${esc(s.project.target)}</h2>
 <p>Built from the public repository <a href="${repoUrl}" title="The public repository the sample pack was built from">${esc(s.project.target)}</a>, checked ${checked}: ${rows.length} items, suggested criticality ${n.high} high, ${n.medium} medium and ${n.low} low, and ${plans.length} exit plan${plans.length === 1 ? '' : 's'}.</p>
 <table class="sample"><caption>Critical items in the sample</caption><thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Replacements on record</th></tr></thead><tbody>
 ${top}
