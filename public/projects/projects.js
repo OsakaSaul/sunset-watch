@@ -383,8 +383,8 @@ function forgetRepo() {
 }
 function repoOffer(signedIn) {
   const r = repoWish();
+  if (!r) return;   // row 6177: a saved answer stays on screen after the reload
   $('repo-offer')?.remove();
-  if (!r) return;
   const box = el('section', { class: 'panel', id: 'repo-offer', 'aria-labelledby': 'repo-h' });
   box.append(el('h2', { id: 'repo-h' }, `Watch ${r}`));
   if (!signedIn) {
@@ -402,6 +402,7 @@ function repoOffer(signedIn) {
     const res = await callApi(window, 'POST', `${API}/projects`, { kind: 'repo', target: r, watch: true });
     if (!res.ok && res.status !== 409) { say(st, res); yes.disabled = false; return; }
     forgetRepo();
+    box.querySelector('.actions')?.remove();
     st.textContent = res.status === 409 ? `${r} is already one of your projects.` : `Saved ${res.data.project.name}.${res.data.watch_note ? ` ${res.data.watch_note}` : ' Watching it.'}`;
     noteUpgrade(st, res);
     load();
@@ -410,11 +411,12 @@ function repoOffer(signedIn) {
   box.append(el('p', { class: 'actions' }), st);
   box.querySelector('.actions').append(yes, document.createTextNode(' '), no);
   $('account').prepend(box);
+  yes.click();   // row 6177: saved on arrival, as asked before sign-in
 }
 function companyOffer(signedIn) {
   const d = companyWish();
+  if (!d) return;   // row 6177: a saved answer stays on screen after the reload
   $('company-offer')?.remove();
-  if (!d) return;
   const box = el('section', { class: 'panel', id: 'company-offer', 'aria-labelledby': 'company-h' });
   box.append(el('h2', { id: 'company-h' }, `Watch ${d}`));
   if (!signedIn) {
@@ -432,6 +434,7 @@ function companyOffer(signedIn) {
     const r = await callApi(window, 'POST', `${API}/projects`, { kind: 'vendor', target: d, watch: true });
     if (!r.ok && r.status !== 409) { say(st, r); yes.disabled = false; return; }
     forgetCompany();
+    box.querySelector('.actions')?.remove();
     st.textContent = r.status === 409 ? `${d} is already one of your projects.` : `Added ${d}.${r.data.watch_note ? ` ${r.data.watch_note}` : ' Watching it.'}`;
     noteUpgrade(st, r);
     load();
@@ -440,6 +443,8 @@ function companyOffer(signedIn) {
   box.append(el('p', { class: 'actions' }), st);
   box.querySelector('.actions').append(yes, document.createTextNode(' '), no);
   $('account').prepend(box);
+  // Row 6177: they pressed Watch before signing in, so save it on arrival: the company is on the page, with its findings.
+  yes.click();
 }
 
 // Row 6169: the plan line (plan, renewal, Manage billing), Team seats and the shared board.

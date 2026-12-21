@@ -85,7 +85,7 @@ export function prescienceHtml(b) {
 <div class="row">
 <button type="button" id="copy" class="ghost" title="Copy a link to this result">Copy the link</button>
 <a id="card" class="ghost" href="/prescience/og/plain.png" download title="Download the share card picture">Download the card</a>
-<a class="go" href="/projects/" title="Save it as a project: checked every week, one email when something changes">Watch it every week</a>
+<a class="go" href="/projects/" target="_blank" rel="noopener" title="Save it as a project: checked every week, one email when something changes (opens Projects in a new tab)">Watch it every week</a>
 </div>
 </div>
 </section>

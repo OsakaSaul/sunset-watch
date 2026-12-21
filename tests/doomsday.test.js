@@ -95,6 +95,10 @@ test('doomsday: a result shows the meter, each sign with its record, the share c
   assert.match(html, /<title>Stripe on the doomsday clock: Watch, 1 warning sign<\/title>/);
   assert.match(html, /Assemble your exit plan/);
   assert.match(html, /href="https:\/\/scriptsold\.com\/projects\/\?watch_company=stripe\.com"[^>]*>Watch Stripe</);
+  // Row 6177: Watch works in place (watch.js); without scripts the link opens Projects in a new tab, never this one.
+  assert.match(html, /watch_company=stripe\.com" target="_blank" rel="noopener" data-watch="stripe\.com" data-name="Stripe"/);
+  assert.match(html, /<div id="watch-box"[^>]*hidden><\/div>/);
+  assert.match(html, /<script type="module" src="\/doomsday\/watch\.js"><\/script>/);
   assert.match(html, /href="https:\/\/scriptsold\.com\/scan\/"[^>]*>Check the APIs your code calls</);
   assert.match(html, /content="index, follow"/, 'well known, with a sourced sign');
   assert.doesNotMatch(html, /Check it now/, 'a fresh answer needs no button');

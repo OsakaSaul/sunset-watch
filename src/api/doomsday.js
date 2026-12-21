@@ -358,7 +358,7 @@ function page({ title, desc, canonical, index, card, body, status = 200, cache =
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${SITE}${BASE}/og/${card}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}${BASE}/og/${card}.png">
-<style>${STYLE}</style><script src="/scan/ph.js" defer></script><script src="${BASE}/countdown.js" defer></script><script type="module" src="${BASE}/live.js"></script></head><body><main${phResult ? ` data-ph-result="${esc(phResult)}"` : ''}>
+<style>${STYLE}</style><script src="/scan/ph.js" defer></script><script src="${BASE}/countdown.js" defer></script><script type="module" src="${BASE}/live.js"></script><script type="module" src="${BASE}/watch.js"></script></head><body><main${phResult ? ` data-ph-result="${esc(phResult)}"` : ''}>
 <p class="top"><a href="${BASE}" title="Check another company">Doomsday Check</a><a href="${SITE}/" title="Scriptsold home page">by Scriptsold</a></p>
 ${ph ? PH_BANNER : ''}${body}
 <footer><p>Doomsday Check looks for warning signs in four places: public records, the company's status page, our list of APIs being retired, and the company's own pricing, docs and changelog pages. It never says a company is closing. Healthy companies show a sign now and then. Records are looked up at most once a week, status pages once a day.</p>
@@ -466,9 +466,10 @@ ${grave}
 <section class="card plan"><figure><img src="/doomsday/art/exit-plan.jpg" width="720" height="720" loading="lazy" alt="The fox crew at a lamp-lit table tracing an orange escape route on a map" title="Assemble your exit plan"></figure><div>
 <h2 style="margin-top:0">Assemble your exit plan</h2>
 <p>Every hero needs an exit. ${t === 'at_risk' || t === 'watch' ? `Know your way out before you need it. Watch ${esc(d.name)} and we email you when its count goes up.` : t === 'healthy' ? `${esc(d.name)} shows no warning sign today. Watch it and we email you if that changes.` : `We could not read enough about ${esc(d.name)} to say. Watch it and we email you if a warning sign shows up.`}</p>
-<p class="next"><a class="btn" href="${SITE}/projects/?watch_company=${encodeURIComponent(d.domain)}" title="Get one email when ${esc(d.domain)}'s warning signs go up (free account, email sign-in)">Watch ${esc(d.name)}</a>
+<p class="next"><a class="btn" href="${SITE}/projects/?watch_company=${encodeURIComponent(d.domain)}" target="_blank" rel="noopener" data-watch="${esc(d.domain)}" data-name="${esc(d.name)}" title="Get one email when ${esc(d.domain)}'s warning signs go up (free account, email sign-in, stays on this page)">Watch ${esc(d.name)}</a>
 ${withOptions.length ? `<a class="btn quiet" href="#replacements" title="Replacement options for its APIs that are ending">See replacements</a>` : ''}
 <a class="btn quiet" href="${SITE}/scan/" title="Find every API, SDK and package your code depends on, and which are ending">Check the APIs your code calls</a></p>
+<div id="watch-box" class="watch-box" aria-live="polite" hidden></div>
 <form method="post" action="${BASE}/${esc(d.domain)}/pack" class="pack"><p><button class="btn quiet" type="submit" title="A one-off zip for ${esc(d.domain)}: register (CSV and JSON), exit plan (PDF), SHA-256 manifest. Opens the Stripe payment page.">Buy the exit-plan pack for ${esc(d.name)}</button> <span style="font-size:.85em">One-off, no account needed: <a href="${SITE}/pricing" title="Prices and what each plan includes">see pricing</a>. Pro and Team include packs for every project.</span></p></form></div></section>
 <h2>Check another company</h2>${boxHtml()}`;
 }
@@ -515,7 +516,7 @@ const withTags = (path, request) => { const t = carryTags(request); if (![...t.k
 /** Everything under /doomsday. */
 export async function doomsday(ctx, request, path) {
   const m = request.method;
-  if (path.startsWith(`${BASE}/og/`) || path.startsWith(`${BASE}/art/`) || path === `${BASE}/countdown.js` || path === `${BASE}/live.js`) return ctx.env.ASSETS ? ctx.env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
+  if (path.startsWith(`${BASE}/og/`) || path.startsWith(`${BASE}/art/`) || path === `${BASE}/countdown.js` || path === `${BASE}/live.js` || path === `${BASE}/watch.js`) return ctx.env.ASSETS ? ctx.env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
   if (path === BASE || path === `${BASE}/`) {
     if (m !== 'GET' && m !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     const q = new URL(request.url).searchParams.get('q');

@@ -70,7 +70,7 @@ export function exitPlanHtml() {
 <section class="hero">
 <h1>Exit-plan evidence pack</h1>
 <p class="lede">Regulated teams have to keep a register of the outside technology they depend on and an exit plan for the critical parts. Scriptsold already reads your code and knows which APIs, SDKs, packages and runtimes are ending. The pack turns that into evidence you can hand to an auditor.</p>
-<p><a class="go" href="/${zip}" download title="Download the free sample pack (zip): register, exit plans, hashes">Download the free sample pack</a> <a class="go quiet" href="/projects/" title="Save your repository as a project, then download its pack from Projects">Make one for my code</a></p>
+<p><a class="go" href="/${zip}" download title="Download the free sample pack (zip): register, exit plans, hashes">Download the free sample pack</a> <a class="go quiet" href="/projects/" title="Save your repository as a project, then download its pack from Projects (Pro and Team)">Make one for my code</a></p>
 <p class="note">Evidence to support your own register and exit planning. It is not a statement that you comply with any rule.</p>
 </section>
 <section>
@@ -101,7 +101,7 @@ ${top}
 </section>
 <section>
 <h2>Make one for your code</h2>
-<p>Save a repository, a website or a dependency file in <a href="/projects/" title="Your saved projects">Projects</a>, then press <em>Exit-plan pack</em> on it. Every new pack is built from the latest check.</p>
+<p>Save a repository, a website or a dependency file in <a href="/projects/" title="Your saved projects">Projects</a>, then press <em>Exit-plan pack</em> on it. Every new pack is built from the latest check. Packs for your own projects come with Pro and Team (<a href="/pricing" title="Prices and what each plan includes">see pricing</a>); the sample above is free, and a pack for one company is a one-off buy on its <a href="/doomsday" title="Check any company your stack depends on">Doomsday page</a>.</p>
 </section>
 </main>
 <footer class="foot"><p><a href="/privacy" title="What Scriptsold collects and why">Privacy</a> · <a href="mailto:hello@scriptsold.com" title="Write to Scriptsold">hello@scriptsold.com</a></p></footer>
