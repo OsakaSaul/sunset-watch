@@ -10,7 +10,10 @@
   try {
     if (window.self !== window.top || window.__foxPhLaunch) return;
     if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
-    if (window['local' + 'Storage'].getItem('mf_clarity_optout') === '1') return; // the opt-out key the analytics Worker reads too
+    // ?clarity_optout=1 turns off PostHog and Clarity in this browser, the same key the analytics Worker (scriptsold-analytics) uses
+    var oq = new URLSearchParams(location.search).get('clarity_optout');
+    if (oq === '1') localStorage.setItem('mf_clarity_optout', '1'); else if (oq === '0') localStorage.removeItem('mf_clarity_optout');
+    if (localStorage.getItem('mf_clarity_optout') === '1') return;
   } catch (_) { return; }
   window.__foxPhLaunch = 1;
   var q = window.mfTrackQ = window.mfTrackQ || [];
@@ -23,6 +26,10 @@
     var rh = ''; try { rh = new URL(document.referrer).hostname.toLowerCase(); } catch (_) {}
     fromPH = ref === 'producthunt' || src === 'producthunt' || rh === 'producthunt.com' || /\.producthunt\.com$/.test(rh);
   } catch (_) {}
+  // the address sent keeps only ref and utm_* (a box's search terms, a sign-in link's token or #hash never leave the page)
+  function cleanUrl(u) {
+    try { var x = new URL(u); if (x.hostname.slice(-14) !== 'scriptsold.com') return x.origin + x.pathname; var k = new URLSearchParams(); x.searchParams.forEach(function (v, n) { if (n === 'ref' || /^utm_[a-z]+$/.test(n)) k.set(n, v.slice(0, 60)); }); var s = k.toString(); return x.origin + x.pathname + (s ? '?' + s : ''); } catch (_) { return ''; }
+  }
   function track(name, props) { try { var p = props || {}; p.page = p.page || page; q.push([name, p]); } catch (_) {} }
   window.scriptsoldTrack = track;
   document.addEventListener('submit', function (e) {
@@ -48,7 +55,7 @@
         window.posthog.init('phc_zb0z3nUuGf7AcrLw4hFUutNJon8qjiXlBdZ9Z4taJUQ', {
           api_host: 'https://us.i.posthog.com', persistence: 'memory', person_profiles: 'identified_only',
           disable_session_recording: true, disable_surveys: true, capture_pageview: true, autocapture: true,
-          before_send: function (ev) { try { if (ev && ev.properties && !ev.properties.site) ev.properties.site = 'scriptsold.com'; } catch (_) {} return ev; },
+          before_send: function (ev) { try { if (ev && ev.properties) { if (!ev.properties.site) ev.properties.site = 'scriptsold.com'; ['$current_url', '$referrer', '$initial_current_url'].forEach(function (k) { if (typeof ev.properties[k] === 'string') ev.properties[k] = cleanUrl(ev.properties[k]); }); } } catch (_) {} return ev; },
           loaded: function (ph) {
             try { var reg = { site: 'scriptsold.com', from_producthunt: fromPH, launch_page: page }; if (ref && /^[a-z0-9._-]{1,40}$/.test(ref)) reg.first_ref = ref; ph.register(reg); } catch (_) {}
             try {
