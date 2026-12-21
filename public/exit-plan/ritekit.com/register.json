@@ -3,8 +3,8 @@
   "version": "0.3.0",
   "project": "ritekit.com (sample)",
   "source": "",
-  "checked_at": "2026-12-21T08:57:18.449Z",
-  "generated_at": "2026-12-21T08:57:18.449Z",
+  "checked_at": "2026-12-21T09:36:41.901Z",
+  "generated_at": "2026-12-21T09:36:41.901Z",
   "audit": true,
   "disclaimer": "Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.",
   "top_risks": [
@@ -27,16 +27,16 @@
       "url": "https://endoflife.date/jquery"
     },
     {
+      "text": "Universal Analytics (old Google Analytics): Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+      "why": "A tool the site depends on has a problem of its own.",
+      "date": "2023-07-01",
+      "url": "https://support.google.com/analytics/answer/11583528"
+    },
+    {
       "text": "Its site links an iPhone app (App Store id 1221148688) that the App Store no longer lists.",
       "why": "The site still sends visitors to a store page that no longer exists: lost sign-ups and a broken first impression.",
       "date": "2026-12-21",
       "url": "https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8"
-    },
-    {
-      "text": "Its site links an iPhone app (App Store id 1151267309) that the App Store no longer lists.",
-      "why": "The site still sends visitors to a store page that no longer exists: lost sign-ups and a broken first impression.",
-      "date": "2026-12-21",
-      "url": "https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8"
     }
   ],
   "neglect_signs": [
@@ -200,15 +200,9 @@
       "effort": "S",
       "replace_with": [
         {
-          "name": "FoxPlug",
-          "url": "https://foxplug.com/",
-          "why": "Writes your changelog and release notes from the work you ship, so the page never goes stale.",
-          "recommended": false
-        },
-        {
-          "name": "Beamer",
-          "url": "https://www.getbeamer.com/pricing",
-          "why": "",
+          "name": "GetFoxChat",
+          "url": "https://getfoxchat.com/pricing",
+          "why": "The GetFoxChat switch recommended for the chat widget above includes announcements and a changelog at no extra cost, shown to all, new or returning visitors on the pages you choose, so this tool can go too.",
           "recommended": false
         }
       ],
@@ -216,6 +210,58 @@
     },
     {
       "ref": "TOOL-003",
+      "kind": "Chat or support widget",
+      "tool": "Crisp",
+      "seen_as": "$crisp (added by its Google Tag Manager container GTM-KWJKBC)",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "GetFoxChat",
+          "url": "https://getfoxchat.com/compare/vs-crisp",
+          "why": "Price is one factor, but the big one is that nothing near GetFoxChat's price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for. Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.",
+          "recommended": true
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-004",
+      "kind": "Analytics",
+      "tool": "Universal Analytics (old Google Analytics)",
+      "seen_as": "\"UA-18806456-18\" (added by its Google Tag Manager container GTM-KWJKBC)",
+      "flags": [
+        {
+          "text": "Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+          "date": "2023-07-01",
+          "url": "https://support.google.com/analytics/answer/11583528"
+        }
+      ],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "Google Analytics 4",
+          "url": "https://support.google.com/analytics/answer/10089681",
+          "why": "The current version; the old tag collects nothing.",
+          "recommended": false
+        },
+        {
+          "name": "Plausible",
+          "url": "https://plausible.io/#pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Fathom",
+          "url": "https://usefathom.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Replace: it carries a flag."
+    },
+    {
+      "ref": "TOOL-005",
       "kind": "Email (mailboxes)",
       "tool": "Hetzner mail hosting",
       "seen_as": "MX www789.your-server.de",
@@ -244,7 +290,7 @@
       "action": "Keep, or switch when the contract allows."
     },
     {
-      "ref": "TOOL-004",
+      "ref": "TOOL-006",
       "kind": "Email sending",
       "tool": "SparkPost",
       "seen_as": "Named in its SPF record",
@@ -273,7 +319,7 @@
       "action": "Keep, or switch when the contract allows."
     },
     {
-      "ref": "TOOL-005",
+      "ref": "TOOL-007",
       "kind": "Email sending",
       "tool": "Brevo",
       "seen_as": "Named in its SPF record",
@@ -302,7 +348,7 @@
       "action": "Keep, or switch when the contract allows."
     }
   ],
-  "risk_score": 68,
+  "risk_score": 72,
   "risk_word": "High",
   "critical_items": [
     {
@@ -369,6 +415,28 @@
         "Install a supported nginx release from your system packages or nginx.org; the configuration usually carries over.",
         "Upgrade on a copy of the site, click through the key pages and forms, then release.",
         "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    },
+    {
+      "id": "tool:ua:Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+      "kind": "tool",
+      "title": "Universal Analytics (old Google Analytics)",
+      "what": "Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+      "deadline": "Passed (2023-07-01)",
+      "date": "2023-07-01",
+      "fix": "Replace with Google Analytics 4 or Plausible or Fathom.",
+      "effort": "S",
+      "owner": "Developer who owns the site",
+      "links": [
+        "https://support.google.com/analytics/answer/11583528",
+        "https://support.google.com/analytics/answer/10089681",
+        "https://plausible.io/#pricing",
+        "https://usefathom.com/pricing"
+      ],
+      "steps": [
+        "Find where Universal Analytics (old Google Analytics) is loaded (\"UA-18806456-18\" (added by its Google Tag Manager container GTM-KWJKBC)).",
+        "Set up Google Analytics 4 and check it records what you need.",
+        "Remove Universal Analytics (old Google Analytics) from the page."
       ]
     },
     {
@@ -502,21 +570,71 @@
       "verdict": "Upgrade",
       "switchTo": [
         {
-          "name": "FoxPlug",
-          "url": "https://foxplug.com/",
-          "why": "Writes your changelog and release notes from the work you ship, so the page never goes stale.",
+          "name": "GetFoxChat",
+          "url": "https://getfoxchat.com/pricing",
+          "why": "The GetFoxChat switch recommended for the chat widget above includes announcements and a changelog at no extra cost, shown to all, new or returning visitors on the pages you choose, so this tool can go too.",
+          "recommended": true
+        }
+      ],
+      "why": "The GetFoxChat switch recommended for the chat widget above includes announcements and a changelog at no extra cost, shown to all, new or returning visitors on the pages you choose, so this tool can go too.",
+      "effort": "S",
+      "links": []
+    },
+    {
+      "kind": "Chat or support widget",
+      "tool": "Crisp",
+      "seen": "$crisp (added by its Google Tag Manager container GTM-KWJKBC)",
+      "flags": [],
+      "verdict": "Upgrade",
+      "switchTo": [
+        {
+          "name": "GetFoxChat",
+          "url": "https://getfoxchat.com/compare/vs-crisp",
+          "why": "Price is one factor, but the big one is that nothing near GetFoxChat's price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for. Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.",
+          "recommended": true
+        }
+      ],
+      "why": "Price is one factor, but the big one is that nothing near GetFoxChat's price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for. Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.",
+      "effort": "S",
+      "links": []
+    },
+    {
+      "kind": "Analytics",
+      "tool": "Universal Analytics (old Google Analytics)",
+      "seen": "\"UA-18806456-18\" (added by its Google Tag Manager container GTM-KWJKBC)",
+      "flags": [
+        {
+          "text": "Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+          "date": "2023-07-01",
+          "url": "https://support.google.com/analytics/answer/11583528"
+        }
+      ],
+      "verdict": "Replace",
+      "switchTo": [
+        {
+          "name": "Google Analytics 4",
+          "url": "https://support.google.com/analytics/answer/10089681",
+          "why": "The current version; the old tag collects nothing.",
           "recommended": true
         },
         {
-          "name": "Beamer",
-          "url": "https://www.getbeamer.com/pricing",
+          "name": "Plausible",
+          "url": "https://plausible.io/#pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Fathom",
+          "url": "https://usefathom.com/pricing",
           "why": "",
           "recommended": false
         }
       ],
-      "why": "Writes your changelog and release notes from the work you ship, so the page never goes stale.",
+      "why": "The current version; the old tag collects nothing.",
       "effort": "S",
-      "links": []
+      "links": [
+        "https://support.google.com/analytics/answer/11583528"
+      ]
     },
     {
       "kind": "Email (mailboxes)",
@@ -724,8 +842,8 @@
     },
     {
       "what": "Outside tools in its page and scripts",
-      "result": "Google Tag Manager, Headway",
-      "found": false,
+      "result": "Google Tag Manager, Headway, Crisp, Universal Analytics (old Google Analytics)",
+      "found": true,
       "group": "Site and code"
     },
     {
@@ -749,12 +867,12 @@
       "label": "jQuery 1.11.2 is past its end of life: no more fixes, security ones included."
     },
     {
-      "url": "https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8",
-      "label": "Its site links an iPhone app (App Store id 1221148688) that the App Store no longer lists."
+      "url": "https://support.google.com/analytics/answer/11583528",
+      "label": "Universal Analytics (old Google Analytics): Universal Analytics stopped processing data on 2023-07-01. This code collects nothing."
     },
     {
-      "url": "https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8",
-      "label": "Its site links an iPhone app (App Store id 1151267309) that the App Store no longer lists."
+      "url": "https://itunes.apple.com/us/app/rite-ly-link-shortening-with-cta/id1221148688?l=cs&ls=1&mt=8",
+      "label": "Its site links an iPhone app (App Store id 1221148688) that the App Store no longer lists."
     },
     {
       "url": "https://jquery.com/upgrade-guide/3.0/",
@@ -767,6 +885,22 @@
     {
       "url": "https://nginx.org/en/download.html",
       "label": "nginx 1.18.0"
+    },
+    {
+      "url": "https://support.google.com/analytics/answer/10089681",
+      "label": "Universal Analytics (old Google Analytics)"
+    },
+    {
+      "url": "https://plausible.io/#pricing",
+      "label": "Universal Analytics (old Google Analytics)"
+    },
+    {
+      "url": "https://usefathom.com/pricing",
+      "label": "Universal Analytics (old Google Analytics)"
+    },
+    {
+      "url": "https://itunes.apple.com/cz/app/ritetag/id1151267309?mt=8",
+      "label": "iPhone app (App Store id 1151267309)"
     },
     {
       "url": "https://play.google.com/store/apps/details?id=com.ritekit.riteforge",
@@ -817,12 +951,12 @@
       "label": "Tealium (for Google Tag Manager)"
     },
     {
-      "url": "https://foxplug.com/",
-      "label": "FoxPlug (for Headway)"
+      "url": "https://getfoxchat.com/pricing",
+      "label": "GetFoxChat (for Headway)"
     },
     {
-      "url": "https://www.getbeamer.com/pricing",
-      "label": "Beamer (for Headway)"
+      "url": "https://getfoxchat.com/compare/vs-crisp",
+      "label": "GetFoxChat (for Crisp)"
     },
     {
       "url": "https://workspace.google.com/pricing",

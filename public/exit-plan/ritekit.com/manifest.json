@@ -2,47 +2,47 @@
   "schema": "scriptsold-exit-pack/1",
   "version": "0.3.0",
   "project": "ritekit.com (sample)",
-  "generated_at": "2026-12-21T08:57:18.449Z",
+  "generated_at": "2026-12-21T09:36:41.901Z",
   "previous_pack": null,
   "algorithm": "SHA-256",
-  "genesis": "337c288148b1f70e67ca53b905330918612795c7d147630733dbbcaa2a67afc9",
+  "genesis": "842ea6a136de0098906085d77cb4b7a1d7268dec3443735777f31fd62af01697",
   "files": [
     {
       "name": "register.csv",
       "bytes": 430,
-      "sha256": "b9be7c89f806d0df41321bf866822753edd873caa967498389e44debda1b7e56",
-      "chain": "c5e91f0fa8bb974ea1c4c9d1fb17852d0a50def24336263ee47a9cc19427cc76"
+      "sha256": "b1f790876eabd2ac2bc8d33a77022950d83fb405d6f4a7a4242af30aa443059f",
+      "chain": "f1c0ff2e7a959d9e6351863bf8adfac26e39ee6d14194004f360459e5cf50485"
     },
     {
       "name": "register.json",
-      "bytes": 31385,
-      "sha256": "cce81e8da7e259a76862c65be4d0b019771491797ee330b3d4da91b45e6ae7f8",
-      "chain": "e6b7374e7ab73a8d8fb35ff0836525bbe89706ac56bf198ef6447ff14c182d16"
+      "bytes": 37832,
+      "sha256": "d2942b88b5c4b02fca4f1862957fffc7fd4b6d841da0d11b41b5a9701ac8971f",
+      "chain": "482dbb57ef205d32cb1b150ad1c88c1c97e799370fb287b485902272f970cb7b"
     },
     {
       "name": "neglect-signs.csv",
       "bytes": 3172,
-      "sha256": "9ecee7951890b30383a6f75b237fc14b6e51d99e7f6e8e9e928e6f55c972a118",
-      "chain": "f4f2388066fa402ce1091f65fdfa0e65ac8cb2ef1f935eabfb8de60ae8858206"
+      "sha256": "573c7a51de757fb2bd84791420451de63b10699a63752dc203ee7206b5366425",
+      "chain": "9c17bb0466bad7ce0bc14532bd5e1e76ef066a957923b2b4519c03a8ae4d1729"
     },
     {
       "name": "tool-stack.csv",
-      "bytes": 1370,
-      "sha256": "e884c7c7609d173917e793b44424b72b75e620ae4e4526c11fd1bfbfeccb4182",
-      "chain": "6061a94a65a5e1fc144047d14fb4202945abd5dbc952596e972102c11cfbe04a"
+      "bytes": 2050,
+      "sha256": "efc1233e93114aabeca955843155f4d966f8feab36048d648e10d6ce7f44bc44",
+      "chain": "710e2bb2c3eb3c04a684145d9d37295a64e0237cb8c8c298ae27722e00268d3b"
     },
     {
       "name": "exit-plan.pdf",
-      "bytes": 68213,
-      "sha256": "8160a60e9f21867b3b19c52152396becda9d48436bef8edff60136d42103b544",
-      "chain": "e8bb6173c7da5d0a7ab49f77cac49fb58a2fb6df102bc854ebc38d21f3fe50ac"
+      "bytes": 75679,
+      "sha256": "fc82c61b99cba972927005062d94218ba82247cdfef3ef4c88ec4b1b0ebda9fe",
+      "chain": "0ca1f9a66086f9e582840975d3ef02f5211de54915de27413123011393cff297"
     },
     {
       "name": "README.txt",
       "bytes": 2126,
-      "sha256": "4475fc1ad8e654f767b2fc6529af3f507209728b0bcfc4c1aeb2f13edf400a51",
-      "chain": "9552536da2f8ed25e889dbed940d0fb13ab7b8ac8d6b78f989a91c647415ddbe"
+      "sha256": "73777c48ad5feae5310911528e7d25696468423d358afdeaae26d11367a0f4bb",
+      "chain": "be87c4fa22099ba1ead54eaac5042d2993218d3e18eeeff02a60b60b0ccfde68"
     }
   ],
-  "pack_hash": "9552536da2f8ed25e889dbed940d0fb13ab7b8ac8d6b78f989a91c647415ddbe"
+  "pack_hash": "be87c4fa22099ba1ead54eaac5042d2993218d3e18eeeff02a60b60b0ccfde68"
 }

@@ -86,7 +86,7 @@ const R = (s) => new RegExp(s, 'i');
 export const TOOLS = [
   // chat and support widgets
   { id: 'intercom', name: 'Intercom', cat: 'chat', dom: 'intercom.com', fox: 'vs-intercom', re: R('widget\\.intercom\\.io|js\\.intercomcdn\\.com|intercomSettings') },
-  { id: 'crisp', name: 'Crisp', cat: 'chat', dom: 'crisp.chat', fox: 'vs-crisp', re: R('client\\.crisp\\.chat|CRISP_WEBSITE_ID') },
+  { id: 'crisp', name: 'Crisp', cat: 'chat', dom: 'crisp.chat', fox: 'vs-crisp', re: R('client\\.crisp\\.chat|CRISP_WEBSITE_ID|\\$crisp\\b') },
   { id: 'helpscout', name: 'Help Scout Beacon', cat: 'chat', dom: 'helpscout.com', fox: 'vs-helpscout', re: R('beacon-v2\\.helpscout\\.net|Beacon\\(\\s*["\']init') },
   { id: 'zendesk', name: 'Zendesk', cat: 'chat', dom: 'zendesk.com', fox: 'vs-zendesk', re: R('static\\.zdassets\\.com|ze-snippet|zopim') },
   { id: 'tawk', name: 'Tawk.to', cat: 'chat', dom: 'tawk.to', fox: 'vs-tawk', re: R('embed\\.tawk\\.to') },
@@ -201,6 +201,10 @@ export const SPF_TOOLS = [
 // ── alternatives: names and their own pricing pages, nothing else (no prices quoted) ─────────────────────────────────
 const P = (name, url, why = '') => ({ name, url, why });
 const FOX_CHAT_WHY = 'Price is one factor, but the big one is that nothing near GetFoxChat\'s price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for.';
+// Row 6198 (Saul): with a chat widget found, GetFoxChat is the one recommendation (no FoxPlug, Beamer or Headway beside it).
+// Its announcements and changelog come at no extra cost; who sees them is all, new or returning visitors on the pages
+// you choose (that is what the product does today: no plan-tier targeting, so the line does not claim it).
+const FOX_CHANGELOG_NOTE = 'Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.';
 export const ALTERNATIVES = {
   chat: [P('Crisp', 'https://crisp.chat/en/pricing/'), P('Tawk.to', 'https://www.tawk.to/pricing/')],
   email: [P('Google Workspace', 'https://workspace.google.com/pricing'), P('Microsoft 365', 'https://www.microsoft.com/en-us/microsoft-365/business/compare-all-microsoft-365-business-products'), P('Fastmail', 'https://www.fastmail.com/pricing/')],
@@ -216,7 +220,8 @@ export const ALTERNATIVES = {
   changelog: [P('FoxPlug', 'https://foxplug.com/', 'Writes your changelog and release notes from the work you ship, so the page never goes stale.'), P('Beamer', 'https://www.getbeamer.com/pricing'), P('Headway', 'https://headwayapp.co/')],
   // Row 6195 (Saul): GetFoxChat's dashboard includes "Pointers, Announcements & Changelog". When the chat switch already
   // recommends GetFoxChat, its changelog is the answer here too, and FoxPlug is not recommended beside it.
-  changelogWithChat: [P('GetFoxChat', 'https://getfoxchat.com/pricing', 'The GetFoxChat switch recommended for the chat widget above includes announcements and a changelog in the same dashboard, so this tool can go too.'), P('Beamer', 'https://www.getbeamer.com/pricing'), P('Headway', 'https://headwayapp.co/')],
+  // Row 6198: GetFoxChat only, never FoxPlug or another changelog tool beside it.
+  changelogWithChat: [P('GetFoxChat', 'https://getfoxchat.com/pricing', 'The GetFoxChat switch recommended for the chat widget above includes announcements and a changelog at no extra cost, shown to all, new or returning visitors on the pages you choose, so this tool can go too.')],
   cms: [P('Webflow', 'https://webflow.com/pricing'), P('Ghost', 'https://ghost.org/pricing/'), P('Framer', 'https://www.framer.com/pricing')],
   enrichment: [P('FoxAPIs', 'https://foxapis.com/pricing', 'Company records by API, priced per answer, with a free trial key.'), P('People Data Labs', 'https://www.peopledatalabs.com/pricing')],
   hosting: [P('Cloudflare', 'https://www.cloudflare.com/plans/'), P('Vercel', 'https://vercel.com/pricing'), P('Netlify', 'https://www.netlify.com/pricing/')],
@@ -225,8 +230,8 @@ export function alternativesFor(tool, { chat = false } = {}) {
   const same = (a) => a.name.toLowerCase().split(/\s/)[0] === tool.name.toLowerCase().split(/\s/)[0];
   if (tool.cat === 'changelog' && chat) return ALTERNATIVES.changelogWithChat.filter((a) => !same(a)).slice(0, 3);
   if (tool.cat === 'chat') {
-    const fox = { name: 'GetFoxChat', url: tool.fox ? `https://getfoxchat.com/compare/${tool.fox}` : 'https://getfoxchat.com/pricing', why: FOX_CHAT_WHY, recommended: true };
-    return [fox, ...ALTERNATIVES.chat.filter((a) => !same(a))].slice(0, 3);
+    const fox = { name: 'GetFoxChat', url: tool.fox ? `https://getfoxchat.com/compare/${tool.fox}` : 'https://getfoxchat.com/pricing', why: `${FOX_CHAT_WHY} ${FOX_CHANGELOG_NOTE}`, recommended: true };
+    return [fox];   // row 6198: GetFoxChat only
   }
   if (tool.id === 'ua') return [P('Google Analytics 4', 'https://support.google.com/analytics/answer/10089681', 'The current version; the old tag collects nothing.'), ...ALTERNATIVES.analytics.slice(0, 2)];
   return (ALTERNATIVES[tool.cat] || []).filter((a) => !same(a)).slice(0, 3);
@@ -669,6 +674,16 @@ export async function auditSite(ctx, domain, opts = {}) {
 
   // tools
   const seen = detectTools(html, assets);
+  // Row 6198: a widget added through the site's Google Tag Manager container is not in the page itself (ritekit.com
+  // loads Crisp that way). Read up to two containers the page names and detect tools in them too (not tag managers).
+  const gtmIds = [...new Set([...html.matchAll(/\bGTM-[A-Z0-9]{4,9}\b/g)].map((m) => m[0]))].slice(0, 2);
+  for (const id of gtmIds) {
+    const c = await fetchText(ctx, `https://www.googletagmanager.com/gtm.js?id=${id}`, 2_000_000).catch(() => null);
+    if (!c || c.status !== 200 || !c.text) { unread.push(`its Google Tag Manager container ${id}`); continue; }
+    for (const t of detectTools(c.text)) {
+      if (t.cat !== 'tags' && !seen.some((x) => x.id === t.id)) seen.push({ ...t, evidence: `${t.evidence} (added by its Google Tag Manager container ${id})` });
+    }
+  }
   const mail = mailTools(mx, txt);
   // Read from a Worker, every answer carries CF-Ray and Server: cloudflare from our own fetch, so Cloudflare is never
   // named from headers (row 6194: stripe.com and ritekit.com showed it falsely).

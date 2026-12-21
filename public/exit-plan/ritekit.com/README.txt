@@ -1,7 +1,7 @@
 Scriptsold exit-plan evidence pack (scriptsold-exit-pack/1, version 0.3.0)
 Project: ritekit.com (sample)
-Dependencies checked: 2026-12-21T08:57:18.449Z
-Pack generated: 2026-12-21T08:57:18.449Z
+Dependencies checked: 2026-12-21T09:36:41.901Z
+Pack generated: 2026-12-21T09:36:41.901Z
 
 Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.
 

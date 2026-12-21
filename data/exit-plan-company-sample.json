@@ -2,7 +2,7 @@
  "about": "Row 6194: the stored check behind the free company sample pack on scriptsold.com/exit-plan, made by scripts/company-sample.mjs from ritekit.com's live dossier (Saul OK'd ritekit.com as the sample).",
  "domain": "ritekit.com",
  "name": "ritekit.com",
- "checked_at": "2026-12-21T08:57:18.449Z",
+ "checked_at": "2026-12-21T09:36:41.901Z",
  "doom": {
   "tier": "healthy",
   "label": "Healthy",
@@ -54,7 +54,7 @@
   "version": "0.3.0",
   "domain": "ritekit.com",
   "url": "https://ritekit.com/",
-  "checked_at": "2026-12-21T08:57:18.449Z",
+  "checked_at": "2026-12-21T09:36:41.901Z",
   "read": true,
   "neglect": [
    {
@@ -255,13 +255,59 @@
     "flags": [],
     "alternatives": [
      {
-      "name": "FoxPlug",
-      "url": "https://foxplug.com/",
-      "why": "Writes your changelog and release notes from the work you ship, so the page never goes stale."
+      "name": "GetFoxChat",
+      "url": "https://getfoxchat.com/pricing",
+      "why": "The GetFoxChat switch recommended for the chat widget above includes announcements and a changelog at no extra cost, shown to all, new or returning visitors on the pages you choose, so this tool can go too."
+     }
+    ]
+   },
+   {
+    "id": "crisp",
+    "name": "Crisp",
+    "cat": "chat",
+    "category": "Chat or support widget",
+    "effort": "S",
+    "dom": "crisp.chat",
+    "evidence": "$crisp (added by its Google Tag Manager container GTM-KWJKBC)",
+    "flags": [],
+    "alternatives": [
+     {
+      "name": "GetFoxChat",
+      "url": "https://getfoxchat.com/compare/vs-crisp",
+      "why": "Price is one factor, but the big one is that nothing near GetFoxChat's price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for. Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.",
+      "recommended": true
+     }
+    ]
+   },
+   {
+    "id": "ua",
+    "name": "Universal Analytics (old Google Analytics)",
+    "cat": "analytics",
+    "category": "Analytics",
+    "effort": "S",
+    "dom": "google.com",
+    "evidence": "\"UA-18806456-18\" (added by its Google Tag Manager container GTM-KWJKBC)",
+    "flags": [
+     {
+      "text": "Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+      "date": "2023-07-01",
+      "url": "https://support.google.com/analytics/answer/11583528"
+     }
+    ],
+    "alternatives": [
+     {
+      "name": "Google Analytics 4",
+      "url": "https://support.google.com/analytics/answer/10089681",
+      "why": "The current version; the old tag collects nothing."
      },
      {
-      "name": "Beamer",
-      "url": "https://www.getbeamer.com/pricing",
+      "name": "Plausible",
+      "url": "https://plausible.io/#pricing",
+      "why": ""
+     },
+     {
+      "name": "Fathom",
+      "url": "https://usefathom.com/pricing",
       "why": ""
      }
     ]
@@ -423,8 +469,8 @@
    },
    {
     "what": "Outside tools in its page and scripts",
-    "found": false,
-    "result": "Google Tag Manager, Headway"
+    "found": true,
+    "result": "Google Tag Manager, Headway, Crisp, Universal Analytics (old Google Analytics)"
    },
    {
     "what": "Email records (MX and SPF)",
@@ -450,14 +496,14 @@
    "url": "https://endoflife.date/nginx"
   },
   {
-   "w": 50,
-   "text": "Its sitemap says the newest page change was 2017-07-24, 9 years ago.",
-   "url": "https://ritekit.com/sitemap.xml"
+   "w": 65,
+   "text": "Universal Analytics (old Google Analytics) (Analytics): Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+   "url": "https://support.google.com/analytics/answer/11583528"
   },
   {
    "w": 50,
-   "text": "The newest dated post on its blog is from 2022-01-20, 4 years ago.",
-   "url": "https://blog.ritekit.com/"
+   "text": "Its sitemap says the newest page change was 2017-07-24, 9 years ago.",
+   "url": "https://ritekit.com/sitemap.xml"
   }
  ]
 }

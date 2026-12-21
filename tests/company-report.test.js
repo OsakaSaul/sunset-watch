@@ -30,7 +30,10 @@ test('row 6197: top risks are ranked with why and evidence; critical items have 
   for (const t of m.tools) { assert.ok(t.why.length > 20, t.tool); assert.ok(['Replace', 'Upgrade', 'Review'].includes(t.verdict)); }
   const headway = m.tools.find((t) => t.tool === 'Headway');
   assert.equal(headway.verdict, 'Upgrade');
-  assert.equal(headway.switchTo[0].name, 'FoxPlug');
+  // row 6198: ritekit.com runs Crisp (through its tag manager), so GetFoxChat is recommended and its changelog replaces
+  // Headway: GetFoxChat alone, never FoxPlug or Beamer beside it.
+  assert.deepEqual(headway.switchTo.map((a) => a.name), ['GetFoxChat']);
+  assert.deepEqual(m.tools.find((t) => t.tool === 'Crisp').switchTo.map((a) => a.name), ['GetFoxChat']);
   assert.ok(m.sources.length >= 10);
   assert.ok(m.timeline.some((x) => x.kind === 'end'));
 });

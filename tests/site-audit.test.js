@@ -24,14 +24,15 @@ test('site audit: mail servers and senders come from MX and SPF, an unknown serv
   assert.deepEqual(mailTools([], []), []);
 });
 
-test('site audit: a chat widget is pointed at GetFoxChat first, on its comparison page, with the plain reason', () => {
+test('site audit: a chat widget is pointed at GetFoxChat ONLY (row 6198), on its comparison page, with the plain reason and its changelog', () => {
   for (const t of TOOLS.filter((x) => x.cat === 'chat')) {
     const alts = alternativesFor(t);
     assert.equal(alts[0].name, 'GetFoxChat', t.id);
     assert.equal(alts[0].url, `https://getfoxchat.com/compare/${t.fox}`, t.id);
     assert.match(alts[0].why, /shows the visitor exactly what to click, including multi-step solutions/);
-    assert.ok(alts.length >= 2 && alts.length <= 3);
-    assert.ok(!alts.slice(1).some((a) => a.name.toLowerCase().startsWith(t.name.toLowerCase().split(' ')[0])), `${t.id}: never itself`);
+    assert.equal(alts.length, 1, `${t.id}: GetFoxChat only`);
+    assert.match(alts[0].why, /announcements and a changelog/);
+    assert.doesNotMatch(alts[0].why, /plan tier|tiers/, 'no claim the product does not make');
   }
   // our other products only where they fit
   assert.equal(alternativesFor({ id: 'headway', name: 'Headway', cat: 'changelog' })[0].name, 'FoxPlug');
@@ -183,6 +184,17 @@ test('row 6195 (Saul 17:06 JST): with GetFoxChat recommended for chat, the chang
   assert.equal(alternativesFor(head)[0].name, 'FoxPlug', 'no chat widget: FoxPlug stays');
   const beamer = alternativesFor({ id: 'beamer', name: 'Beamer', cat: 'changelog' }, { chat: true });
   assert.ok(!beamer.some((a) => a.name === 'Beamer'), 'never itself');
+  // row 6198: GetFoxChat alone, no FoxPlug, Beamer or Headway beside it
+  assert.deepEqual(withChat.map((a) => a.name), ['GetFoxChat']);
+  assert.deepEqual(beamer.map((a) => a.name), ['GetFoxChat']);
+});
+
+test('row 6198: Crisp is found by its loader, its global or its website id, the way a tag manager container carries it', () => {
+  const crisp = (h) => detectTools(h).some((t) => t.id === 'crisp');
+  assert.ok(crisp('<script src="https://client.crisp.chat/l.js" async></script>'));
+  assert.ok(crisp('window.$crisp=[];window.CRISP_WEBSITE_ID="x";'));
+  assert.ok(crisp('"vtp_html":"\\x3cscript\\x3ewindow.$crisp=[];"'));
+  assert.ok(!crisp('<p>crisp bacon</p>'));
 });
 
 test('row 6195: the pack carries the community section and the new neglect kinds', async () => {
