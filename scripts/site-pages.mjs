@@ -231,7 +231,7 @@ ${serviceTable(reg, { idPrefix: 'm', caption: 'Every watched API. Ticked ones ar
 // The table of what is stored. tests/privacy.test.js compares it with migrations/*.sql, so a new table cannot be
 // added without the privacy page saying what it holds.
 export const STORED = [
-  ['subscribers', 'Your email address, when you asked to join, when you confirmed, and whether you are pending, confirmed or have left. Kept until you delete your account. If you unsubscribe, the row and your list are deleted after 24 hours (the time you have to press Undo). A sign-up you never confirm is deleted after 7 days.'],
+  ['subscribers', 'Your email address, when you asked to join, when you confirmed, and whether you are pending, confirmed or have left. Kept until you delete your account. If you unsubscribe, the row and your list are deleted after 24 hours (the time you have to press Undo). A sign-up you never confirm is deleted after 7 days. With a paid plan: the plan, monthly or yearly, the date it renews or ends, and the payment service\'s customer and subscription numbers (never your card); an account with a running paid plan is not deleted after unsubscribing until the plan ends.'],
   ['watches', 'The services you chose to watch and the date you chose them. Deleted with your account.'],
   ['tokens', 'A row for each confirmation or sign-in link: which account it belongs to, when it expires and whether it was used. The link itself is not stored. Deleted when it has expired, or with your account.'],
   ['sessions', 'When you sign in, one random value is placed in your browser, and only a one-way hash of it is stored here, with its expiry. It lasts 30 days.'],
@@ -264,6 +264,9 @@ export const STORED = [
   ['brands', 'If you set up the Fleet report under your own name: the company name, the accent colour, the size of the logo and, while you share it, the random part of the Fleet report link. The logo itself is kept as a PNG and a JPEG made in your browser, in a separate store, under your account number. Shown on your PDFs and on the shared Fleet page only. Deleted when you remove the logo, or with your account.'],
   ['webhooks', 'If you add a webhook on your list page: its address (which may hold a secret, as a Slack webhook address does), when you saved it, and how the last deliveries went (the HTTP status and a short fixed error text, never what the other side answered). Shown only to you. Deleted when you remove it or delete your account.'],
   ['jobs', 'When the scheduled work last ran. Nothing about you.'],
+  ['team_members', 'If a Team plan owner adds you to their team: your email address, which team, and when. Deleted when the owner removes you or deletes their account.'],
+  ['pack_purchases', 'If you buy a one-off exit-plan pack: the company it is for, the email address the payment service gives us for the payment, its payment number, when it was paid, and a one-way hash of the download link (the link itself is not kept).'],
+  ['stripe_events', 'The numbers of payment notices already handled, so none is handled twice. Nothing about you.'],
 ];
 function privacyPage() {
   const rows = STORED.map(([name, text]) => `<li><code>${esc(name)}</code>: ${esc(text)}</li>`).join('\n');
@@ -288,6 +291,8 @@ ${rows}
 <p>Never in a record: your email address, what you type or paste into a box, and the code, files or repositories you check. The counts set no cookie and store nothing in your browser, so each visit is counted on its own and visits are not joined into a profile. Pages on watch.scriptsold.com (your list, sign-in, alerts) send no counts.</p>
 <p>The scriptsold.com home page and the other main pages (not the Doomsday Check, Prescience, Aftergame and How to Escape a Dead API pages) also load Microsoft Clarity, which records how a page is used, such as clicks and scrolling, and sets its own cookies.</p>
 <p>To opt out: with Global Privacy Control or Do Not Track turned on in your browser, no PostHog record is sent. Opening any scriptsold.com page once with <code>?clarity_optout=1</code> at the end of its address stops both PostHog and Clarity in that browser (<code>?clarity_optout=0</code> undoes it).</p>
+<h2 id="payments">Paid plans and the exit-plan pack (added 21 December 2026)</h2>
+<p>Payments are taken by Stripe (stripe.com) on its own payment page. Scriptsold never sees or stores your card. What we keep is listed above under <code>subscribers</code>, <code>team_members</code> and <code>pack_purchases</code>. You can cancel a plan at any time from Manage billing on your Projects page; it then runs to the end of the period you paid for.</p>
 <h2>Cookies, scripts and other sites</h2>
 <p>Scriptsold sets one cookie, only when you sign in: it keeps you signed in for 30 days and cannot be read by scripts. Clarity's own cookies are described above. Apart from the visit counts above, no page asks another site for anything.</p>
 <h2>Who handles your email address</h2>

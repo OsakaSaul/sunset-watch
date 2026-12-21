@@ -10,7 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 test('the migration applies to an empty database and creates every table of the design', () => {
   const db = createD1();
   const tables = db.rows("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").map((r) => r.name);
-  assert.deepEqual(tables, ['aftergame_games', 'brands', 'delivered_events', 'doomsday_status', 'fixit_prs', 'github_app', 'graveyard_proposals', 'jobs', 'outbox', 'project_changes', 'projects', 'runtime_candidates', 'runtime_signals', 'scan_quota', 'scan_starts', 'service_events', 'service_requests', 'services', 'sessions', 'site_scans', 'source_checks', 'subscribers', 'suppressions', 'tokens', 'vendor_page_changes', 'vendor_pages', 'vendor_risk', 'vendor_risk_calls', 'vendor_robots', 'vendor_sites', 'watches', 'webhooks']);
+  assert.deepEqual(tables, ['aftergame_games', 'brands', 'delivered_events', 'doomsday_status', 'fixit_prs', 'github_app', 'graveyard_proposals', 'jobs', 'outbox', 'pack_purchases', 'project_changes', 'projects', 'runtime_candidates', 'runtime_signals', 'scan_quota', 'scan_starts', 'service_events', 'service_requests', 'services', 'sessions', 'site_scans', 'source_checks', 'stripe_events', 'subscribers', 'suppressions', 'team_members', 'tokens', 'vendor_page_changes', 'vendor_pages', 'vendor_risk', 'vendor_risk_calls', 'vendor_robots', 'vendor_sites', 'watches', 'webhooks']);
 });
 
 test('migration files are numbered, in order, and hold no transaction statements (D1 wraps them itself)', () => {

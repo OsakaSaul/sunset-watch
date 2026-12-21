@@ -21,11 +21,13 @@ function ctxWith(hookStatus = 200) {
   return makeTestCtx({ sesScript: (r, n) => (isSes(r) ? { status: 200, body: { MessageId: `m-${n}` } } : (status === 'network' ? 'network' : { status, body: {} })) }).then((t) => Object.assign(t, { setHook: (s) => { status = s; } }));
 }
 
-async function signedIn(t, email = 'dev@example.com') {
+async function signedIn(t, email = 'dev@example.com', plan = 'pro') {
   await handle(t.ctx, req('/api/subscribe', { body: { email, services: ['google-custom-search'] } }));
   await t.flush();
   const token = tokenFromText(mails(t).at(-1).body.Content.Simple.Body.Text.Data, '/confirm');
-  return cookieFrom(await handle(t.ctx, req('/api/confirm', { body: { token } })));
+  const cookie = cookieFrom(await handle(t.ctx, req('/api/confirm', { body: { token } })));
+  if (plan) await t.db.prepare('UPDATE subscribers SET plan = ? WHERE email = ?').bind(plan, email).run();   // row 6169: webhooks are Pro and Team
+  return cookie;
 }
 
 async function queueAlert(t, sub, serviceId = 'google-custom-search') {
@@ -34,7 +36,10 @@ async function queueAlert(t, sub, serviceId = 'google-custom-search') {
   await t.db.prepare("INSERT INTO outbox (subscriber_id, to_email, kind, payload_json, status, attempts, next_attempt_at, created_at) VALUES (?, ?, 'alert', ?, 'queued', 0, ?, ?)").bind(sub, email, JSON.stringify({ eventIds: [ev] }), t.clock.iso(), t.clock.iso()).run();
   return ev;
 }
-const addHook = (t, sub, url = HOOK) => t.db.prepare('INSERT INTO webhooks (subscriber_id, url, created_at) VALUES (?, ?, ?)').bind(sub, url, t.clock.iso()).run();
+const addHook = async (t, sub, url = HOOK, plan = 'pro') => {
+  await t.db.prepare('UPDATE subscribers SET plan = ? WHERE id = ?').bind(plan, sub).run();
+  return t.db.prepare('INSERT INTO webhooks (subscriber_id, url, created_at) VALUES (?, ?, ?)').bind(sub, url, t.clock.iso()).run();
+};
 
 test('addresses: https on 443 to a public host only; private, loopback, link-local and local names are refused', () => {
   for (const ok of [HOOK, SLACK, 'https://example.com:443/x', 'https://93.184.216.34/hook', 'https://[2606:4700::1111]/x']) assert.ok(checkWebhookUrl(ok).url, ok);
@@ -197,4 +202,20 @@ test('one real POST over the network to a local receiver this test runs: the rec
   } finally {
     server.close();
   }
+});
+
+// Row 6169: Slack and webhook alerts come with Pro and Team.
+test('plans: Free cannot save a webhook (403 with an upgrade), and an old one on a Free account is not posted to', async () => {
+  const t = await ctxWith(200);
+  const cookie = await signedIn(t, 'free@example.com', null);
+  const r = await handle(t.ctx, req('/api/webhook', { body: { url: HOOK }, cookie }));
+  assert.equal(r.status, 403);
+  const body = await r.json();
+  assert.match(body.error, /Pro and Team/);
+  assert.equal(body.upgrade.plan, 'pro');
+  const sub = await addSubscriber(t, 'lapsed@example.com', { services: ['google-custom-search'] });
+  await addHook(t, sub, HOOK, 'free');
+  await queueAlert(t, sub);
+  await drainOutbox(t.ctx);
+  assert.equal(posts(t).length, 0, 'nothing was POSTed to the webhook');
 });

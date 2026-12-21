@@ -6,6 +6,8 @@ import { createSession, destroySession, sessionSubscriber } from '../lib/session
 import { unsuppress } from '../lib/email-address.js';
 import { parseToken, verifyToken } from '../lib/tokens.js';
 import { minusHours, nowIso } from '../lib/time.js';
+import { limitsOf, planOf, upgradeError } from '../lib/plan.js';
+import { stripeCall } from '../lib/stripe.js';
 import { checkWebhookUrl, postWebhook, signingSecret, TEST_GAP_SECONDS } from '../lib/webhook.js';
 
 const BAD_LINK = 'This link has expired or was already used. Ask for a new one.';
@@ -109,7 +111,13 @@ export async function deleteAccount(ctx, request) {
   if (body.response) return body.response;
   if (body.value.confirm !== true) return apiError(400, 'Confirm that you want to delete the account and everything stored with it.');
   const id = s.sub.id;
+  // Row 6169: a paid plan is cancelled at Stripe first, so a deleted account is never charged again.
+  if (s.sub.stripe_subscription_id) {
+    const c = await stripeCall(ctx, 'DELETE', `/subscriptions/${encodeURIComponent(s.sub.stripe_subscription_id)}`);
+    if (c.status !== 200 && !(c.status === 404 || c.data?.error?.code === 'resource_missing')) return apiError(502, 'Your paid plan could not be cancelled just now, so the account was not deleted. Try again in a minute.');
+  }
   await ctx.db.batch([
+    ctx.db.prepare('DELETE FROM team_members WHERE owner_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM sessions WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM tokens WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM watches WHERE subscriber_id = ?').bind(id),
@@ -149,6 +157,7 @@ export async function saveWebhook(ctx, request) {
   }
   const c = checkWebhookUrl(raw);
   if (c.error) return apiError(400, c.error);
+  if (!limitsOf(await planOf(ctx, s.sub)).webhook) return json(upgradeError('Slack and webhook alerts come with Pro and Team. Email alerts stay free.', 'pro'), 403);
   await ctx.db.prepare('INSERT INTO webhooks (subscriber_id, url, created_at, failures) VALUES (?, ?, ?, 0) ON CONFLICT (subscriber_id) DO UPDATE SET url = excluded.url, created_at = excluded.created_at, failures = 0, paused_at = NULL, last_at = NULL, last_status = NULL, last_error = NULL')
     .bind(s.sub.id, c.url, nowIso(ctx)).run();
   return json({ ok: true, webhook: await webhookView(ctx, s.sub.id) });

@@ -10,14 +10,15 @@ export const cleanupJob = {
     const iso = nowIso(ctx);
     const dayAgo = minusHours(ctx, 24);
     const pending = "SELECT id FROM subscribers WHERE status = 'pending' AND pending_until < ?";
-    const gone = "SELECT id FROM subscribers WHERE status IN ('unsubscribed', 'bounced', 'complained') AND unsubscribed_at < ?";
+    // Row 6169: an account with a running paid plan is never swept (it stays until the plan ends).
+    const gone = "SELECT id FROM subscribers WHERE status IN ('unsubscribed', 'bounced', 'complained') AND unsubscribed_at < ? AND stripe_subscription_id IS NULL";
     const sweep = (table, col, sub, p) => ctx.db.prepare(`DELETE FROM ${table} WHERE ${col} IN (${sub})`).bind(p);
     const results = await ctx.db.batch([
       ctx.db.prepare('DELETE FROM tokens WHERE expires_at < ?').bind(dayAgo),
       ctx.db.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(iso),
-      ...[['watches', 'subscriber_id'], ['projects', 'subscriber_id'], ['project_changes', 'subscriber_id'], ['tokens', 'subscriber_id'], ['outbox', 'subscriber_id'], ['delivered_events', 'subscriber_id'], ['sessions', 'subscriber_id'], ['webhooks', 'subscriber_id']].flatMap(([t, c]) => [sweep(t, c, pending, iso), sweep(t, c, gone, dayAgo)]),
+      ...[['watches', 'subscriber_id'], ['projects', 'subscriber_id'], ['project_changes', 'subscriber_id'], ['tokens', 'subscriber_id'], ['outbox', 'subscriber_id'], ['delivered_events', 'subscriber_id'], ['sessions', 'subscriber_id'], ['webhooks', 'subscriber_id'], ['team_members', 'owner_id']].flatMap(([t, c]) => [sweep(t, c, pending, iso), sweep(t, c, gone, dayAgo)]),
       ctx.db.prepare("DELETE FROM subscribers WHERE status = 'pending' AND pending_until < ?").bind(iso),
-      ctx.db.prepare("DELETE FROM subscribers WHERE status IN ('unsubscribed', 'bounced', 'complained') AND unsubscribed_at < ?").bind(dayAgo),
+      ctx.db.prepare("DELETE FROM subscribers WHERE status IN ('unsubscribed', 'bounced', 'complained') AND unsubscribed_at < ? AND stripe_subscription_id IS NULL").bind(dayAgo),
     ]);
     return { deleted: results.reduce((n, r) => n + (r.meta.changes || 0), 0) };
   },

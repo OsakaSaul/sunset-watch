@@ -5,6 +5,7 @@
 import { callApi } from '/scan/lib/api.js';
 import { parseManifest } from '/scan/manifests.js';
 import { renderFutures } from '/scan/futures-ui.js';   // row 6067: Prescience
+import { sayResult, startCheckout, upgradeLine } from '/projects/upgrade.js';   // row 6169: plans
 
 const $ = (id) => document.getElementById(id);
 const API = '/projects/api';
@@ -20,7 +21,9 @@ function el(tag, attrs = {}, text) {
 }
 const when = (iso) => (iso ? `${iso.slice(0, 16).replace('T', ' ')} UTC` : 'not yet');
 const clearHash = () => history.replaceState(null, '', location.pathname + location.search);
-let limits = { projects: 25, watched: 1 };
+let limits = { projects: 25, watched: 1, companies: 3, exit_pack: false, webhook: false };
+let plan = 'free';
+const say = (node, r) => sayResult(window, node, r);
 
 function linkStep(kind, token) {
   $('link-box').hidden = false;
@@ -180,7 +183,7 @@ function card(p) {
   const act = async (path, body, busy) => {
     status.textContent = busy;
     const r = await callApi(window, 'POST', `${API}/projects/${p.id}/${path}`, body);
-    if (!r.ok && !r.data?.project) { status.textContent = r.error; return; }
+    if (!r.ok && !r.data?.project) { say(status, r); return; }
     box.replaceWith(card(r.data.project));
     if (r.data.error) document.querySelector(`.project[data-id="${p.id}"] .error`)?.focus();
   };
@@ -195,10 +198,17 @@ function card(p) {
     re.addEventListener('click', () => act('rescan', {}, 'Checking...'));
     tools.append(re);
   }
-  const w = el('button', { type: 'button', class: 'btn-quiet', 'aria-pressed': String(p.watched), title: p.watched ? 'Stop the emails for this project' : `Email me when something in this project changes (the free plan watches ${limits.watched} project${limits.watched === 1 ? '' : 's'})`, 'aria-label': p.watched ? `Stop watching ${p.name}` : `Watch ${p.name}` }, p.watched ? 'Stop watching' : 'Watch');
+  const w = el('button', { type: 'button', class: 'btn-quiet', 'aria-pressed': String(p.watched), title: p.watched ? 'Stop the emails for this project' : (p.kind === 'vendor' || p.kind === 'game') ? `Email me when something about this changes (your plan watches ${limits.companies} companies)` : `Email me when something in this project changes (your plan watches ${limits.watched} project${limits.watched === 1 ? '' : 's'})`, 'aria-label': p.watched ? `Stop watching ${p.name}` : `Watch ${p.name}` }, p.watched ? 'Stop watching' : 'Watch');
   w.addEventListener('click', () => act('watch', { on: !p.watched }, 'Saving...'));
   tools.append(w);
   for (const [f, label, tip] of [['pdf', 'PDF', 'Download a PDF report'], ['csv', 'CSV', 'Download every item as CSV'], ['cdx.json', 'SBOM', 'Download a CycloneDX 1.5 SBOM (JSON)'], ['exit-pack.zip', 'Exit-plan pack', 'Download the exit-plan evidence pack (zip): register, exit plans for critical items, SHA-256 hashes']]) {
+    if (f === 'exit-pack.zip' && !limits.exit_pack) {
+      // Row 6169: the pack comes with Pro and Team; on Free the button explains that in place.
+      const xb = el('button', { type: 'button', class: 'btn-quiet', title: `${tip} (Pro and Team)`, 'aria-label': `${tip} for ${p.name}` }, label);
+      xb.addEventListener('click', () => { status.textContent = ''; status.append(upgradeLine(window, 'The exit-plan evidence pack comes with Pro and Team.', { plan: 'pro' })); });
+      tools.append(xb);
+      continue;
+    }
     tools.append(el('a', { class: 'btn-quiet', href: `${API}/projects/${p.id}/export.${f}`, download: '', title: tip, 'aria-label': `${tip} for ${p.name}` }, label));
   }
   // Row 5965: Fix-it pull requests, shown only while Fix-it is turned on for the site (p.fixit is absent otherwise).
@@ -207,7 +217,7 @@ function card(p) {
     fx.addEventListener('click', async () => {
       status.textContent = 'Saving...';
       const r = await callApi(window, 'POST', `${API}/projects/${p.id}/fixit`, { on: !p.fixit.on });
-      if (!r.ok) { status.textContent = r.error; return; }
+      if (!r.ok) { say(status, r); return; }
       if (r.data.install_url) window.open(r.data.install_url, '_blank', 'noopener');
       box.replaceWith(card(r.data.project));
     });
@@ -248,11 +258,15 @@ function card(p) {
 
 function render(data) {
   limits = data.limits;
+  plan = data.plan || 'free';
   $('account').hidden = false;
   $('signin-box').hidden = true;
   $('whoami').textContent = `Signed in as ${data.email}.`;
   const watched = data.projects.filter((p) => p.watched).length;
-  $('limits').textContent = `${data.projects.length} of ${limits.projects} projects. Watching ${watched} of ${limits.watched} on the free plan.`;
+  const companies = data.projects.filter((p) => p.watched && (p.kind === 'vendor' || p.kind === 'game')).length;
+  $('limits').textContent = `${data.projects.length} of ${limits.projects} projects. Watching ${watched - companies} of ${limits.watched} projects and ${companies} of ${limits.companies} companies on ${data.plan_name || 'Free'}.`;
+  planLine(data);
+  teamBoard(data.team_projects);
   overview(data.projects);
   const list = $('list');
   list.replaceChildren();
@@ -345,9 +359,10 @@ function gameOffer(signedIn) {
     st.textContent = 'Saving...';
     const body = w.slug ? { kind: 'game', target: w.slug, watch: true } : { kind: 'game', name: w.name, site: w.site, watch: true };
     const r = await callApi(window, 'POST', `${API}/projects`, body);
-    if (!r.ok && r.status !== 409) { st.textContent = r.error; yes.disabled = false; return; }
+    if (!r.ok && r.status !== 409) { say(st, r); yes.disabled = false; return; }
     forgetGame();
     st.textContent = r.status === 409 ? `You already watch ${w.label}.` : `Saved.${r.data.watch_note ? ` ${r.data.watch_note}` : ` Watching ${w.label}.`}`;
+    noteUpgrade(st, r);
     load();
   });
   no.addEventListener('click', () => { forgetGame(); box.remove(); });
@@ -385,9 +400,10 @@ function repoOffer(signedIn) {
     yes.disabled = true;
     st.textContent = 'Saving and checking... this can take up to a minute.';
     const res = await callApi(window, 'POST', `${API}/projects`, { kind: 'repo', target: r, watch: true });
-    if (!res.ok && res.status !== 409) { st.textContent = res.error; yes.disabled = false; return; }
+    if (!res.ok && res.status !== 409) { say(st, res); yes.disabled = false; return; }
     forgetRepo();
     st.textContent = res.status === 409 ? `${r} is already one of your projects.` : `Saved ${res.data.project.name}.${res.data.watch_note ? ` ${res.data.watch_note}` : ' Watching it.'}`;
+    noteUpgrade(st, res);
     load();
   });
   no.addEventListener('click', () => { forgetRepo(); box.remove(); });
@@ -414,9 +430,10 @@ function companyOffer(signedIn) {
     yes.disabled = true;
     st.textContent = 'Adding...';
     const r = await callApi(window, 'POST', `${API}/projects`, { kind: 'vendor', target: d, watch: true });
-    if (!r.ok && r.status !== 409) { st.textContent = r.error; yes.disabled = false; return; }
+    if (!r.ok && r.status !== 409) { say(st, r); yes.disabled = false; return; }
     forgetCompany();
     st.textContent = r.status === 409 ? `${d} is already one of your projects.` : `Added ${d}.${r.data.watch_note ? ` ${r.data.watch_note}` : ' Watching it.'}`;
+    noteUpgrade(st, r);
     load();
   });
   no.addEventListener('click', () => { forgetCompany(); box.remove(); });
@@ -425,14 +442,123 @@ function companyOffer(signedIn) {
   $('account').prepend(box);
 }
 
+// Row 6169: the plan line (plan, renewal, Manage billing), Team seats and the shared board.
+function noteUpgrade(node, r) {
+  if (r && r.ok && r.data && r.data.upgrade) node.append(' ', upgradeLine(window, '', r.data.upgrade));
+}
+function planLine(data) {
+  const line = $('plan-line');
+  line.replaceChildren();
+  api('GET', '/billing').then((b) => {
+    if (!b.ok) return;
+    const d = b.data;
+    line.append(`Plan: ${d.name}${d.own && d.cycle ? `, billed ${d.cycle === 'annual' ? 'yearly' : 'monthly'}` : ''}${d.own && d.until ? `, renews or ends ${d.until.slice(0, 10)}` : ''}${!d.own && d.plan === 'team' ? ' (a seat on a team)' : ''}. `);
+    if (d.manage) {
+      const mb = el('button', { type: 'button', class: 'btn-quiet', title: 'Change the card, switch plans or cancel on the Stripe billing page (new tab)' }, 'Manage billing');
+      mb.addEventListener('click', async () => {
+        const tab = window.open('', '_blank');
+        const r = await callApi(window, 'POST', `${API}/billing/portal`, {});
+        if (r.ok && r.data.url) { tab.opener = null; tab.location.href = r.data.url; } else { tab?.close(); line.append(` ${r.error}`); }
+      });
+      line.append(mb);
+    } else if (d.plan === 'free') line.append(el('a', { href: '/pricing', target: '_blank', rel: 'noopener', title: 'What Free, Pro and Team include (opens in a new tab)' }, 'Compare plans'));
+    $('team-box').hidden = !(d.own && d.plan === 'team');
+    if (d.own && d.plan === 'team') teamList(d.members);
+  });
+}
+const api = (method, path, body) => callApi(window, method, `${API}${path}`, body);
+function teamList(members) {
+  const ul = $('team-list');
+  ul.replaceChildren();
+  for (const m of members) {
+    const li = el('li', {}, `${m} `);
+    const rm = el('button', { type: 'button', class: 'btn-quiet', title: `Remove ${m} from the team`, 'aria-label': `Remove ${m}` }, 'Remove');
+    rm.addEventListener('click', async () => { const r = await api('POST', '/billing/team', { email: m, remove: true }); if (r.ok) teamList(r.data.members); else say($('team-result'), r); });
+    li.append(rm);
+    ul.append(li);
+  }
+}
+$('team-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const r = await api('POST', '/billing/team', { email: $('team-email').value.trim() });
+  if (r.ok) { $('team-email').value = ''; $('team-result').textContent = 'Added. They sign in on this page with that address.'; teamList(r.data.members); } else say($('team-result'), r);
+});
+function teamBoard(projects) {
+  const box = $('team-board');
+  box.hidden = !(projects && projects.length);
+  if (box.hidden) return;
+  const list = $('board-list');
+  list.replaceChildren();
+  const t = el('table', { class: 'overview' });
+  const head = el('tr');
+  for (const h of ['Project', 'Owner', 'Last check', 'Watched']) head.append(el('th', { scope: 'col' }, h));
+  t.append(head);
+  for (const p of projects) {
+    const tr = el('tr');
+    tr.append(el('td', {}, p.name), el('td', {}, p.owner), el('td', {}, when(p.checked_at)), el('td', {}, p.watched ? 'Yes' : 'No'));
+    t.append(tr);
+  }
+  list.append(t);
+}
+
+// Row 6169: "Upgrade" on /pricing for someone not signed in links here with ?plan=pro_monthly (or team_annual ...).
+// The address and the sign-in email keep the wish; once signed in, a box offers the payment page (in a new tab).
+const PLAN_RE = /^(pro|team)_(monthly|annual)$/;
+function planWish() {
+  const v = new URLSearchParams(location.search).get('plan') || '';
+  return PLAN_RE.test(v) ? v : null;
+}
+function forgetPlan() {
+  const q = new URLSearchParams(location.search);
+  q.delete('plan');
+  history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash);
+}
+function planOffer(signedIn) {
+  const w = planWish();
+  $('plan-offer')?.remove();
+  if (!w) return;
+  const [p, cycle] = w.split('_');
+  const name = p === 'team' ? 'Team' : 'Pro';
+  const box = el('section', { class: 'panel', id: 'plan-offer', 'aria-labelledby': 'plan-h' });
+  box.append(el('h2', { id: 'plan-h' }, `Upgrade to ${name}`));
+  if (!signedIn) {
+    box.append(el('p', {}, `Sign in below with your email. Then you can pay for ${name} (${cycle === 'annual' ? 'yearly' : 'monthly'}) on this page.`));
+    $('signin-box').before(box);
+    return;
+  }
+  if (plan === p || (plan === 'team' && p === 'pro')) { forgetPlan(); return; }
+  box.append(el('p', {}, `Pay for ${name}, billed ${cycle === 'annual' ? 'yearly' : 'monthly'}. The Stripe payment page opens in a new tab; your plan changes here as soon as it is paid.`));
+  const yes = el('button', { type: 'button', class: 'btn', title: `Open the ${name} payment page in a new tab (Stripe)` }, `Continue to payment`);
+  const no = el('button', { type: 'button', class: 'btn-quiet', title: 'Stay on the current plan' }, 'Not now');
+  const st = el('p', { role: 'status', class: 'small' });
+  yes.addEventListener('click', async () => {
+    yes.disabled = true;
+    st.textContent = 'Opening the payment page...';
+    const r = await startCheckout(window, p, cycle);
+    yes.disabled = false;
+    if (r.ok) { st.textContent = 'The payment page is open in a new tab. Reload this page after paying.'; forgetPlan(); } else say(st, r);
+  });
+  no.addEventListener('click', () => { forgetPlan(); box.remove(); });
+  box.append(el('p', { class: 'actions' }), st);
+  box.querySelector('.actions').append(yes, document.createTextNode(' '), no);
+  $('account').prepend(box);
+}
+if (new URLSearchParams(location.search).get('billing') === 'done') {
+  const q = new URLSearchParams(location.search);
+  q.delete('billing');
+  history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash);
+  setTimeout(() => { const n = $('plan-line'); if (n) n.prepend('Thank you: your payment went through. The new plan shows here within a minute. '); }, 1500);
+}
+
 async function load() {
   const r = await callApi(window, 'GET', `${API}/me`);
-  if (r.status === 401) { $('account').hidden = true; $('signin-box').hidden = false; companyOffer(false); gameOffer(false); repoOffer(false); return; }
+  if (r.status === 401) { $('account').hidden = true; $('signin-box').hidden = false; companyOffer(false); gameOffer(false); repoOffer(false); planOffer(false); return; }
   if (!r.ok) { $('list').textContent = r.error; $('account').hidden = false; return; }
   render(r.data);
   companyOffer(true);
   gameOffer(true);
   repoOffer(true);
+  planOffer(true);
   focusFromHash();
 }
 
@@ -467,7 +593,7 @@ $('signin-form').addEventListener('submit', async (ev) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('signin-result').textContent = 'Enter a valid email address, for example name@example.com.'; return; }
   $('signin-result').textContent = 'Sending...';
   // Row 6043: "Start free" on /for-agencies: the link in the email opens the Fleet report after sign-up.
-  const next = new URLSearchParams(location.search).get('open') === 'fleet' ? 'fleet' : companyWish() ? `company:${companyWish()}` : gameWish() ? gameNext(gameWish()) : repoWish() ? `repo:${repoWish()}` : undefined;
+  const next = new URLSearchParams(location.search).get('open') === 'fleet' ? 'fleet' : companyWish() ? `company:${companyWish()}` : gameWish() ? gameNext(gameWish()) : repoWish() ? `repo:${repoWish()}` : planWish() ? `plan:${planWish()}` : undefined;
   const r = await callApi(window, 'POST', `${API}/signin`, next ? { email, next } : { email });
   $('signin-result').textContent = r.ok ? r.data.message : r.error;
 });
@@ -482,7 +608,8 @@ $('add-form').addEventListener('submit', async (ev) => {
   $('add-result').textContent = 'Saving and checking... this can take up to a minute.';
   const r = await callApi(window, 'POST', `${API}/projects`, body);
   $('add-btn').disabled = false;
-  $('add-result').textContent = r.ok ? `Saved ${r.data.project.name}.${r.data.watch_note ? ` ${r.data.watch_note}` : r.data.project.watched ? ' Watching it: an email only when something new appears.' : ''}` : r.error;
+  if (!r.ok) say($('add-result'), r);
+  else { $('add-result').textContent = `Saved ${r.data.project.name}.${r.data.watch_note ? ` ${r.data.watch_note}` : r.data.project.watched ? ' Watching it: an email only when something new appears.' : ''}`; noteUpgrade($('add-result'), r); }
   if (r.ok) { $('target').value = ''; $('files').value = ''; load(); }
 });
 $('signout-btn').addEventListener('click', async () => { await callApi(window, 'POST', `${API}/logout`, {}); location.reload(); });

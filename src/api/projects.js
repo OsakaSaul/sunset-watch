@@ -34,6 +34,12 @@ import { setRuntimeKey, signalsByProject } from './runtime.js';
 import { projectRisk, openFindings } from '../lib/project-risk.js';
 import { projectFutures, futuresHtml } from '../lib/project-futures.js';   // row 6067
 import { routeFleet, brandForPdf } from './fleet.js';
+import { billingStatus, changeTeam, openPortal, startCheckout, stripeWebhook } from './billing.js';
+import { registerRows, registerCsv } from '../lib/exit-pack.js';
+import { PLAN_NAMES, isCompanyKind, limitsOf, planOf, planOfId, upgradeError, watchLimit } from '../lib/plan.js';   // row 6169
+
+const upgrade = (message, need) => json(upgradeError(message, need), 403);
+const kindSql = (kind) => (isCompanyKind(kind) ? "kind IN ('vendor', 'game')" : "kind NOT IN ('vendor', 'game')");
 
 export const SHARE_ORIGIN = 'https://scriptsold.com';
 // Checks that reach other sites (GitHub, registries, a website) per person per hour, per Worker instance.
@@ -103,11 +109,36 @@ const listProjects = async (ctx, subId) => (await ctx.db.prepare('SELECT * FROM 
 export async function projectsMe(ctx, request) {
   const s = await signedIn(ctx, request);
   if (s.response) return s.response;
-  const limits = projectLimits(ctx.env);
+  const plan = await planOf(ctx, s.sub);
+  const pl = limitsOf(plan);
   const sig = await signalsByProject(ctx, s.sub.id);
   const list = await listProjects(ctx, s.sub.id);
   const vh = await vendorHealthFor(ctx, list, isoDate(ctx));
-  return json({ email: s.sub.email, limits: { projects: limits.maxProjects, watched: limits.freeWatched }, projects: list.map((p) => summary(p, { fixit: fixitConfigured(ctx.env), signals: sig[p.id] || [], vendors: vh[p.id] || [] })) });
+  return json({ email: s.sub.email, plan, plan_name: PLAN_NAMES[plan], limits: { projects: pl.savedProjects, watched: pl.watchedProjects, companies: pl.watchedCompanies, exit_pack: pl.exitPack, webhook: pl.webhook }, projects: list.map((p) => summary(p, { fixit: fixitConfigured(ctx.env), signals: sig[p.id] || [], vendors: vh[p.id] || [] })), ...(plan === 'team' ? { team_projects: await teamProjects(ctx, s.sub) } : {}) });
+}
+
+// Row 6169: a Team member sees the owner's projects (the shared board), read only.
+async function teamProjects(ctx, sub) {
+  const owners = (await ctx.db.prepare("SELECT o.id, o.email FROM team_members m JOIN subscribers o ON o.id = m.owner_id AND o.plan = 'team' WHERE m.email = ?").bind(sub.email).all()).results;
+  const out = [];
+  for (const o of owners) for (const p of await listProjects(ctx, o.id)) out.push({ ...summary(p), owner: o.email });
+  return out;
+}
+
+// GET /projects/api/register.csv (Team): one register of every outside API, company, package and runtime across the
+// account's projects (and, for a member, the team owner's), for audits and register-of-information work.
+export async function registerExport(ctx, request) {
+  const s = await signedIn(ctx, request);
+  if (s.response) return s.response;
+  if (await planOf(ctx, s.sub) !== 'team') return upgrade('The register export across all projects comes with Team.', 'team');
+  const owners = (await ctx.db.prepare("SELECT o.id FROM team_members m JOIN subscribers o ON o.id = m.owner_id AND o.plan = 'team' WHERE m.email = ?").bind(s.sub.email).all()).results.map((r) => r.id);
+  const rows = [];
+  for (const id of [s.sub.id, ...owners]) for (const p of await listProjects(ctx, id)) {
+    const r = p.result_json ? JSON.parse(p.result_json) : { items: [] };
+    for (const row of registerRows(r, { apiOptions: REPLACEMENT_OPTIONS, packageReplacements: PACKAGE_REPLACEMENTS })) rows.push({ ...row, where_used: [p.name, row.where_used].filter(Boolean).join(': ') });
+  }
+  const csv = registerCsv(rows, { project: 'All projects', source: '', checked_at: '', generated_at: nowIso(ctx) });
+  return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="scriptsold-register-${isoDate(ctx)}.csv"`, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' } });
 }
 
 function readManifestInputs(v) {
@@ -133,9 +164,10 @@ export async function createProject(ctx, request) {
   const body = await readJson(request, 60000);
   if (body.response) return body.response;
   const v = body.value;
-  const limits = projectLimits(ctx.env);
+  const plan = await planOf(ctx, s.sub);
+  const saved = limitsOf(plan).savedProjects;
   const have = Number(await ctx.db.prepare('SELECT count(*) AS n FROM projects WHERE subscriber_id = ?').bind(s.sub.id).first('n'));
-  if (have >= limits.maxProjects) return apiError(403, `An account keeps up to ${limits.maxProjects} projects. Delete one to add another.`);
+  if (have >= saved) return plan === 'team' ? apiError(403, `An account keeps up to ${saved} projects. Delete one to add another.`) : upgrade(`${PLAN_NAMES[plan]} keeps up to ${saved} projects. Delete one, or upgrade to keep more.`, plan === 'pro' ? 'team' : 'pro');
   let kind = v.kind;
   let name;
   let target;
@@ -177,13 +209,14 @@ export async function createProject(ctx, request) {
   // Row 6042: "Watch this website" (or repository) when saving: the same free-plan limit as the Watch button.
   let watchNote;
   if (v.watch === true) {
-    const others = Number(await ctx.db.prepare('SELECT count(*) AS n FROM projects WHERE subscriber_id = ? AND watched = 1').bind(s.sub.id).first('n'));
-    if (others >= limits.freeWatched) watchNote = `Saved, but not watched: the free plan watches ${limits.freeWatched} project${limits.freeWatched === 1 ? '' : 's'} at a time. Turn Watch off on another project first.`;
+    const w = watchLimit(plan, kind);
+    const others = Number(await ctx.db.prepare(`SELECT count(*) AS n FROM projects WHERE subscriber_id = ? AND watched = 1 AND ${kindSql(kind)}`).bind(s.sub.id).first('n'));
+    if (others >= w.max) watchNote = `Saved, but not watched: ${PLAN_NAMES[plan]} has ${w.what}. Turn Watch off on another one first${plan === 'team' ? '' : ', or upgrade'}.`;
     else { await ctx.db.prepare('UPDATE projects SET watched = 1 WHERE id = ?').bind(project.id).run(); project.watched = 1; }
   }
   await recheckAndRecord(ctx, project);
   const fresh = await ctx.db.prepare('SELECT * FROM projects WHERE id = ?').bind(project.id).first();
-  return json({ ok: true, project: summary(fresh), ...(watchNote ? { watch_note: watchNote } : {}) }, 201);
+  return json({ ok: true, project: summary(fresh), ...(watchNote ? { watch_note: watchNote, ...(plan === 'team' ? {} : { upgrade: upgradeError('', watchLimit(plan, kind).need).upgrade }) } : {}) }, 201);
 }
 
 async function ownProject(ctx, request, id, { write = true } = {}) {
@@ -212,9 +245,13 @@ export async function watchProject(ctx, request, id) {
   if (body.response) return body.response;
   const on = body.value.on === true;
   if (on && !o.p.watched) {
-    const limits = projectLimits(ctx.env);
-    const others = (await ctx.db.prepare('SELECT name FROM projects WHERE subscriber_id = ? AND watched = 1 AND id != ?').bind(o.sub.id, o.p.id).all()).results;
-    if (others.length >= limits.freeWatched) return apiError(403, `The free plan watches ${limits.freeWatched} project${limits.freeWatched === 1 ? '' : 's'} at a time. Turn Watch off on ${others.map((x) => x.name).join(', ')} first.`);
+    const plan = await planOf(ctx, o.sub);
+    const w = watchLimit(plan, o.p.kind);
+    const others = (await ctx.db.prepare(`SELECT name FROM projects WHERE subscriber_id = ? AND watched = 1 AND id != ? AND ${kindSql(o.p.kind)}`).bind(o.sub.id, o.p.id).all()).results;
+    if (others.length >= w.max) {
+      const msg = `${PLAN_NAMES[plan]} has ${w.what}. Turn Watch off on ${others.slice(0, 5).map((x) => x.name).join(', ')}${others.length > 5 ? ' or another' : ''} first${plan === 'team' ? '' : ', or upgrade'}.`;
+      return plan === 'team' ? apiError(403, msg) : upgrade(msg, w.need);
+    }
   }
   await ctx.db.prepare('UPDATE projects SET watched = ?, updated_at = ? WHERE id = ?').bind(on ? 1 : 0, nowIso(ctx), o.p.id).run();
   return json({ ok: true, project: summary({ ...o.p, watched: on ? 1 : 0 }) });
@@ -282,6 +319,7 @@ async function exitPackResponse(p, r, base, common) {
 export async function exportProject(ctx, request, id, format) {
   const o = await ownProject(ctx, request, id, { write: false });
   if (o.response) return o.response;
+  if (format === 'exit-pack.zip' && !limitsOf(await planOf(ctx, o.sub)).exitPack) return upgrade('The exit-plan evidence pack comes with Pro and Team.', 'pro');
   // Row 6043: the PDF carries the account's white-label settings when it has any.
   return exportResponse(o.p, format, format === 'pdf' ? await brandForPdf(ctx, o.sub.id) : null, format === 'pdf' ? (await vendorHealthFor(ctx, [o.p], isoDate(ctx)))[o.p.id] : null);
 }
@@ -322,6 +360,7 @@ export async function sharedProject(ctx, request, token, format) {
   const p = await ctx.db.prepare('SELECT * FROM projects WHERE share_token = ?').bind(token).first();
   if (!p) return htmlResponse('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not shared</title></head><body><p>This link is not shared any more, or never was.</p></body></html>', 404, { 'x-robots-tag': 'noindex' });
   const vendors = !format || format === 'pdf' ? (await vendorHealthFor(ctx, [p], isoDate(ctx)))[p.id] : null;
+  if (format === 'exit-pack.zip' && !limitsOf(await planOfId(ctx, p.subscriber_id)).exitPack) return new Response('The exit-plan evidence pack comes with Pro and Team.', { status: 403, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
   return format ? exportResponse(p, format, format === 'pdf' ? await brandForPdf(ctx, p.subscriber_id) : null, vendors) : renderSharePage(p, token, vendors);
 }
 
@@ -334,6 +373,13 @@ export async function routeProjects(ctx, request, path, account) {
   if (path === '/projects/api/confirm' && m === 'POST') return account.confirm(ctx, request);
   if (path === '/projects/api/logout' && m === 'POST') return account.logout(ctx, request);
   if (path === '/projects/api/projects' && m === 'POST') return createProject(ctx, request);
+  // Row 6169: plans and billing (src/api/billing.js), and Team's register export across every project.
+  if (path === '/projects/api/billing' && m === 'GET') return billingStatus(ctx, request);
+  if (path === '/projects/api/billing/checkout' && m === 'POST') return startCheckout(ctx, request);
+  if (path === '/projects/api/billing/portal' && m === 'POST') return openPortal(ctx, request);
+  if (path === '/projects/api/billing/team' && m === 'POST') return changeTeam(ctx, request);
+  if (path === '/projects/api/billing/stripe-webhook' && m === 'POST') return stripeWebhook(ctx, request);
+  if (path === '/projects/api/register.csv' && m === 'GET') return registerExport(ctx, request);
   let x = /^\/projects\/api\/projects\/(\d{1,12})(?:\/(rescan|watch|share|fixit|runtime-key|export\.csv|export\.pdf|export\.cdx\.json|export\.exit-pack\.zip))?$/.exec(path);
   if (x) {
     const [, id, action] = x;

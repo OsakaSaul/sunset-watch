@@ -64,7 +64,8 @@ test('projects: sign-up and sign-in on scriptsold.com use links back to /project
   const cookie = await signUp(t);
   const me = await (await handle(t.ctx, siteReq('/projects/api/me', { method: 'GET', cookie }))).json();
   assert.equal(me.email, EMAIL);
-  assert.deepEqual(me.limits, { projects: 25, watched: 1 });
+  assert.deepEqual(me.limits, { projects: 25, watched: 1, companies: 3, exit_pack: false, webhook: false });
+  assert.equal(me.plan, 'free');
   // A later sign-in: a 15-minute link to scriptsold.com/projects/#signin=
   t.clock.hours(1);
   await handle(t.ctx, siteReq('/projects/api/signin', { body: { email: EMAIL } }));
@@ -104,7 +105,7 @@ test('projects: the free plan watches one project; another account cannot touch 
   assert.equal((await handle(t.ctx, siteReq(`/projects/api/projects/${a.id}/watch`, { body: { on: true }, cookie }))).status, 200);
   const no = await handle(t.ctx, siteReq(`/projects/api/projects/${b.id}/watch`, { body: { on: true }, cookie }));
   assert.equal(no.status, 403);
-  assert.match((await no.json()).error, /free plan watches 1 project at a time/);
+  assert.match((await no.json()).error, /Free has 1 watched project/);
   const other = await signUp(t, 'other@example.com');
   assert.equal((await handle(t.ctx, siteReq(`/projects/api/projects/${a.id}/watch`, { body: { on: false }, cookie: other }))).status, 404);
   assert.equal((await handle(t.ctx, siteReq(`/projects/api/projects/${a.id}/export.csv`, { method: 'GET', cookie: other }))).status, 404);
@@ -115,6 +116,7 @@ test('projects: a watched project that changes gets one digest email, then at mo
   const state = { deprecate: false };
   stubRegistries(t, state);
   const cookie = await signUp(t);
+  await t.db.prepare("UPDATE subscribers SET plan = 'pro'").run();   // row 6169: daily re-checks are Pro and Team
   const p = (await (await handle(t.ctx, siteReq('/projects/api/projects', { body: manifestBody, cookie }))).json()).project;
   await handle(t.ctx, siteReq(`/projects/api/projects/${p.id}/watch`, { body: { on: true }, cookie }));
   await t.flush();
@@ -213,7 +215,7 @@ test('projects: watch when saving uses the free-plan watch limit; the summary ha
   const r2 = await (await handle(t.ctx, siteReq('/projects/api/projects', { body: { ...manifestBody, files: ['requirements.txt'], watch: true }, cookie }))).json();
   assert.equal(r2.ok, true, 'still saved');
   assert.equal(r2.project.watched, false);
-  assert.match(r2.watch_note, /free plan watches 1 project at a time/);
+  assert.match(r2.watch_note, /Free has 1 watched project/);
   const me = await (await handle(t.ctx, siteReq('/projects/api/me', { method: 'GET', cookie }))).json();
   assert.equal(me.projects.filter((x) => x.watched).length, 1);
   assert.ok(me.projects.every((x) => 'risk_score' in x && 'open_findings' in x));

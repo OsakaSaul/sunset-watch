@@ -46,6 +46,9 @@
 
 <section id="account" hidden>
 <p id="whoami" class="muted"></p>
+<p id="plan-line" class="muted small" role="status"></p>
+<section id="team-box" class="panel" hidden aria-labelledby="team-h"><h2 id="team-h">Team seats</h2><p class="small">Add up to 4 more email addresses. Each one signs in with its own email and gets the Team plan, and sees the projects on this account.</p><ul id="team-list"></ul><form id="team-form"><label for="team-email">Email address</label> <input id="team-email" type="email" autocomplete="off" required maxlength="254"> <button class="btn" id="team-add">Add seat</button></form><p id="team-result" class="small" role="status"></p><p class="small"><a id="register-csv" href="/projects/api/register.csv" download title="One register of every outside API, company, package and runtime across all your projects (CSV)">Download the register of all projects (CSV)</a></p></section>
+<section id="team-board" class="panel" hidden aria-labelledby="board-h"><h2 id="board-h">Your team's projects</h2><div id="board-list"></div></section>
 <section class="panel" aria-labelledby="add-h">
 <h2 id="add-h">Add a project</h2>
 <form id="add-form" novalidate>

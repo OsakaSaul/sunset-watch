@@ -19,6 +19,7 @@ import { readPagesNow } from '../jobs/doomsday.js';
 import { lookupAndStore } from '../jobs/vendor-risk.js';
 import { WELL_KNOWN, WELL_KNOWN_LIST } from '../lib/doomsday-domains.js';
 import { hmacHex } from '../lib/crypto.js';
+import { packCheckout, packPage } from './billing.js';   // row 6169
 import { isoDate, minusHours, nowIso } from '../lib/time.js';
 
 const SITE = 'https://scriptsold.com';
@@ -333,7 +334,7 @@ ${off ? '' : `<g transform="rotate(${a} 110 115)"><path d="M106 115 L110 38 L114
 }
 const SEC = {
   // Row 6117: /scan/ph.js (launch-week PostHog funnel, cookieless) and the PostHog hosts it loads from and sends to.
-  'content-security-policy': "default-src 'none'; script-src 'self' https://us-assets.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  'content-security-policy': "default-src 'none'; script-src 'self' https://us-assets.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com; style-src 'unsafe-inline'; img-src 'self'; form-action 'self' https://checkout.stripe.com; base-uri 'none'; frame-ancestors 'none'",   // row 6169: the pack form redirects to Stripe Checkout
   'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY',
 };
 // Row 6100: a welcome line for visitors who come from the Product Hunt launch (?ref=producthunt or a
@@ -467,7 +468,8 @@ ${grave}
 <p>Every hero needs an exit. ${t === 'at_risk' || t === 'watch' ? `Know your way out before you need it. Watch ${esc(d.name)} and we email you when its count goes up.` : t === 'healthy' ? `${esc(d.name)} shows no warning sign today. Watch it and we email you if that changes.` : `We could not read enough about ${esc(d.name)} to say. Watch it and we email you if a warning sign shows up.`}</p>
 <p class="next"><a class="btn" href="${SITE}/projects/?watch_company=${encodeURIComponent(d.domain)}" title="Get one email when ${esc(d.domain)}'s warning signs go up (free account, email sign-in)">Watch ${esc(d.name)}</a>
 ${withOptions.length ? `<a class="btn quiet" href="#replacements" title="Replacement options for its APIs that are ending">See replacements</a>` : ''}
-<a class="btn quiet" href="${SITE}/scan/" title="Find every API, SDK and package your code depends on, and which are ending">Check the APIs your code calls</a></p></div></section>
+<a class="btn quiet" href="${SITE}/scan/" title="Find every API, SDK and package your code depends on, and which are ending">Check the APIs your code calls</a></p>
+<form method="post" action="${BASE}/${esc(d.domain)}/pack" class="pack"><p><button class="btn quiet" type="submit" title="A one-off zip for ${esc(d.domain)}: register (CSV and JSON), exit plan (PDF), SHA-256 manifest. Opens the Stripe payment page.">Buy the exit-plan pack for ${esc(d.name)}</button> <span style="font-size:.85em">One-off, no account needed: <a href="${SITE}/pricing" title="Prices and what each plan includes">see pricing</a>. Pro and Team include packs for every project.</span></p></form></div></section>
 <h2>Check another company</h2>${boxHtml()}`;
 }
 
@@ -527,6 +529,15 @@ export async function doomsday(ctx, request, path) {
     const r = resolveCompany(q, ctx.registry);
     if (!r.domain) return landing(ctx, { q, error: r.error, status: 400 });
     return see(withTags(`${BASE}/${r.domain}`, request));   // row 6151: the result page checks it live
+  }
+  // Row 6169: the one-off exit-plan pack: POST /doomsday/<domain>/pack -> Stripe Checkout; /doomsday/pack/<token> after paying.
+  const pk = /^\/doomsday\/pack\/([A-Za-z0-9_-]{43})(\/download)?$/.exec(path);
+  if (pk) return (m === 'GET' || m === 'HEAD') ? packPage(ctx, request, pk[1], { download: Boolean(pk[2]), doomOf }) : new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
+  const pb = /^\/doomsday\/([^/]+)\/pack$/.exec(path);
+  if (pb) {
+    if (m !== 'POST') return see(`${BASE}/${encodeURIComponent(decodeURIComponent(pb[1]))}`);
+    if (!sameSite(request)) return new Response('Forbidden', { status: 403 });
+    return packCheckout(ctx, request, decodeURIComponent(pb[1]));
   }
   const pm = /^\/doomsday\/([^/]+)\/part\/(records|status|pages)$/.exec(path);
   if (pm) {

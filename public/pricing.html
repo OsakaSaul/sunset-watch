@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing: Free, Pro and Team | Scriptsold</title>
+<meta name="description" content="Every Scriptsold check page and scan is free. Pro and Team add more watched projects and companies, daily checks, Slack and webhook alerts, the exit-plan evidence pack and Fix-it on private repositories.">
+<link rel="canonical" href="https://scriptsold.com/pricing">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Scriptsold pricing">
+<meta property="og:description" content="Free for every check page and scan. Pro and Team for watching more, daily.">
+<meta property="og:url" content="https://scriptsold.com/pricing">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/pricing/pricing.css">
+<script type="module" src="/pricing/pricing.js"></script>
+</head>
+<body class="pricing">
+<a class="skip" href="#main-content" title="Skip to the page content">Skip to the page content</a>
+<header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/prescience" title="What in your code dies first, and when">Prescience</a></li><li><a href="/projects/" title="Your saved projects">Projects</a></li></ul></nav></div></header>
+<main id="main-content">
+<h1>Pricing</h1>
+<p class="lede">Every check page and every scan stays free. Pay when you want Scriptsold to watch more of your code and your vendors for you.</p>
+<p class="cycle" role="group" aria-label="Billing period"><button type="button" class="seg" data-cycle="monthly" aria-pressed="true" title="Show monthly prices">Monthly</button><button type="button" class="seg" data-cycle="annual" aria-pressed="false" title="Show yearly prices (two months free)">Yearly</button></p>
+<div class="plans">
+<section class="plan" aria-labelledby="free-h">
+<h2 id="free-h">Free</h2>
+<p class="price"><strong>$0</strong></p>
+<ul>
+<li>Every check page: Doomsday, Prescience, Aftergame and the dead API guides</li>
+<li>Scans of code, dependency files, repositories and websites</li>
+<li>1 watched project, checked weekly</li>
+<li>3 watched companies</li>
+<li>Email alerts</li>
+</ul>
+<p><a class="go quiet" href="/projects/" title="Sign in with your email: no card, no password">Start free</a></p>
+</section>
+<section class="plan best" aria-labelledby="pro-h">
+<h2 id="pro-h">Pro</h2>
+<p class="price"><strong data-monthly="$9" data-annual="$90">$9</strong> <span data-monthly="a month" data-annual="a year">a month</span></p>
+<ul>
+<li>10 watched projects, checked daily</li>
+<li>50 watched companies</li>
+<li>Weekly company records</li>
+<li>Email, Slack and webhook alerts</li>
+<li>The exit-plan evidence pack (register, exit plans as PDF, SHA-256 manifest) for every project</li>
+<li>Fix-it pull requests on private GitHub repositories</li>
+</ul>
+<p><button type="button" class="go buy" data-plan="pro" title="Pay for Pro on the Stripe payment page">Get Pro</button></p>
+</section>
+<section class="plan" aria-labelledby="team-h">
+<h2 id="team-h">Team</h2>
+<p class="price"><strong data-monthly="$49" data-annual="$490">$49</strong> <span data-monthly="a month" data-annual="a year">a month</span></p>
+<ul>
+<li>Everything in Pro</li>
+<li>5 seats: each person signs in with their own email</li>
+<li>50 watched projects and 200 watched companies</li>
+<li>A shared board: every seat sees the team's projects</li>
+<li>One register export (CSV) across all projects, for audits and register-of-information work</li>
+</ul>
+<p><button type="button" class="go buy" data-plan="team" title="Pay for Team on the Stripe payment page">Get Team</button></p>
+</section>
+</div>
+<p id="buy-status" class="note" role="status"></p>
+<section class="oneoff" aria-labelledby="pack-h">
+<h2 id="pack-h">One company's exit-plan pack: $19</h2>
+<p>No subscription and no account: on any <a href="/doomsday" title="Doomsday Check: how close a company is to shutting down">Doomsday Check</a> result, press <em>Buy the exit-plan pack</em>. You get a zip for that company: a register (CSV and JSON), an exit plan as a PDF, and a manifest with the SHA-256 of every file. <a href="/exit-plan" title="What is in an exit-plan pack, with a free sample">See a free sample</a>.</p>
+</section>
+<section aria-labelledby="faq-h">
+<h2 id="faq-h">Questions</h2>
+<dl>
+<dt>How do I pay?</dt><dd>By card on Stripe's payment page. Prices are in US dollars; tax is added where it applies.</dd>
+<dt>Can I cancel?</dt><dd>Yes, any time, from <em>Manage billing</em> on your Projects page. The plan stays until the end of the period you paid for, then the account goes back to Free. Your projects are kept.</dd>
+<dt>What do you keep about my payment?</dt><dd>Stripe handles the card; we never see it. We keep your plan, its renewal date and Stripe's customer and subscription numbers. See <a href="/privacy#payments" title="What Scriptsold stores">Privacy</a>.</dd>
+<dt>What happens at a free limit?</dt><dd>Nothing is deleted. A project you cannot watch on your plan is still saved and can be checked by hand.</dd>
+</dl>
+</section>
+</main>
+<footer class="foot"><p><a href="/privacy" title="What Scriptsold collects and why">Privacy</a> · <a href="mailto:hello@scriptsold.com" title="Write to Scriptsold">hello@scriptsold.com</a></p></footer>
+</body>
+</html>

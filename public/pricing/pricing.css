@@ -1,0 +1,20 @@
+.pricing main{max-width:1000px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.pricing h1{font-size:2rem;margin:.5rem 0}
+.pricing .lede{font-size:1.1rem;line-height:1.55}
+.pricing .note{color:#555;font-size:.92rem}
+.pricing .cycle{margin:1rem 0}
+.pricing .seg{border:1px solid #d1d5db;background:#fff;color:#111;padding:.4rem .9rem;cursor:pointer;font:inherit}
+.pricing .seg[aria-pressed="true"]{background:#111;color:#fff;border-color:#111}
+.pricing .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.pricing .plan{border:1px solid #d1d5db;border-radius:8px;padding:1rem 1.2rem}
+.pricing .plan.best{border:2px solid #1d4ed8}
+.pricing .plan h2{margin:.2rem 0}
+.pricing .price strong{font-size:2rem}
+.pricing .plan li{margin:.4rem 0;line-height:1.45}
+.pricing .go{display:inline-block;background:#1d4ed8;color:#fff;padding:.55rem 1rem;border-radius:6px;text-decoration:none;border:0;font:inherit;cursor:pointer}
+.pricing .go.quiet{background:#e5e7eb;color:#111}
+.pricing .go[disabled]{opacity:.6;cursor:wait}
+.pricing .oneoff{margin-top:2rem}
+.pricing dt{font-weight:600;margin-top:.8rem}
+.pricing dd{margin:.2rem 0 0}
+.pricing .foot{text-align:center;padding:1rem;color:#555}

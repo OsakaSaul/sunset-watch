@@ -7,6 +7,7 @@ import { checkProject, diffItems, projectLimits } from '../lib/project-check.js'
 import { suppressionKey } from '../lib/email-address.js';
 import { queueStatement } from '../lib/outbox.js';
 import { minusHours, nowIso, plusHours } from '../lib/time.js';
+import { PAID_SQL, PLAN_LIMITS } from '../lib/plan.js';
 
 export const DIGEST_DAYS = 7;
 export const DIGEST_PAGE = 5;
@@ -27,12 +28,13 @@ export async function recheckAndRecord(ctx, project) {
   return { result: got.result, changes };
 }
 
+// Row 6169: on the free plan a watched repository or dependency file is re-checked weekly; Pro and Team daily.
 // Row 5930: site-owner mode. A site project is re-scanned every PROJECT_SITE_RECHECK_HOURS (a week), the same site scan as /scan
 // (robots.txt and the owner's removal respected); repositories and dependency files keep PROJECT_RECHECK_HOURS.
 const staleQuery = (ctx) => {
   const l = projectLimits(ctx.env);
-  return ctx.db.prepare("SELECT p.* FROM projects p JOIN subscribers s ON s.id = p.subscriber_id AND s.status = 'confirmed' WHERE p.watched = 1 AND (p.checked_at IS NULL OR (p.kind = 'site' AND p.checked_at < ?) OR (p.kind <> 'site' AND p.checked_at < ?)) ORDER BY p.checked_at LIMIT 1")
-    .bind(minusHours(ctx, l.siteRecheckHours), minusHours(ctx, l.recheckHours));
+  return ctx.db.prepare(`SELECT p.* FROM projects p JOIN subscribers s ON s.id = p.subscriber_id AND s.status = 'confirmed' WHERE p.watched = 1 AND (p.checked_at IS NULL OR (p.kind = 'site' AND p.checked_at < ?) OR (p.kind <> 'site' AND p.checked_at < CASE WHEN ${PAID_SQL} THEN ? ELSE ? END)) ORDER BY p.checked_at LIMIT 1`)
+    .bind(minusHours(ctx, l.siteRecheckHours), minusHours(ctx, l.recheckHours), minusHours(ctx, Math.max(l.recheckHours, PLAN_LIMITS.free.recheckHours)));
 };
 
 export const projectWatchJob = {

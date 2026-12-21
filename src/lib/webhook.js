@@ -11,6 +11,7 @@ import { hmacHex } from './crypto.js';
 import { headline } from '../emails/alert.js';
 import { queueStatement } from './outbox.js';
 import { nowIso } from './time.js';
+import { limitsOf, planOfId } from './plan.js';
 
 export const PAUSE_AFTER = 5;
 export const TIMEOUT_MS = 5000;
@@ -114,6 +115,8 @@ export async function postWebhook(ctx, hook, message) {
 export async function alertWebhook(ctx, row, items) {
   const hook = await ctx.db.prepare('SELECT * FROM webhooks WHERE subscriber_id = ? AND paused_at IS NULL').bind(row.subscriber_id).first();
   if (!hook) return { skipped: true };
+  // Row 6169: Slack and webhook alerts come with Pro and Team; a plan that ended keeps the email only.
+  if (!limitsOf(await planOfId(ctx, row.subscriber_id)).webhook) return { skipped: true, plan: 'free' };
   const r = await postWebhook(ctx, hook, { type: 'alert', sent_at: nowIso(ctx), items: items.map(alertItem) });
   const iso = nowIso(ctx);
   if (r.ok) {

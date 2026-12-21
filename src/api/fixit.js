@@ -15,6 +15,7 @@ import { apiError, json } from '../lib/http.js';
 import { planFix, prText } from '../lib/fixit.js';
 import { fixitConfigured, fixitToken, guardWrite, onPrClosed, openFixPr } from '../lib/fixit-github.js';
 import { BRANCH_PREFIX } from '../lib/fixit.js';
+import { limitsOf, planOfId } from '../lib/plan.js';
 import { findPins, lineOf, planPackageUpgrade, planRunnerUpgrade, planRuntimeUpgrade, upgradePrText, candidates, pickPackageTarget, LOCK_FILES, withoutWorkflowFiles } from '../lib/fixit-upgrade.js';
 import { repairStep } from '../lib/fixit-repair.js';
 import { cycleFor, notesLink, runtimeStatus } from './scan-check.js';
@@ -41,6 +42,11 @@ export function fixitJobFor(event, b) {
   const full = String(b.repository.full_name || '');
   const installation = Number(b.installation.id);
   if (!REPO_RE.test(full) || !Number.isFinite(installation)) return null;
+  const job = fixitJobKind(event, b, full, installation);
+  return job && b.repository.private === true ? { ...job, private: true } : job;
+}
+
+function fixitJobKind(event, b, full, installation) {
   if (event === 'pull_request' && b.action === 'closed' && b.pull_request) return { kind: 'closed', full, installation, pr: b.pull_request };
   // Row 6041: the checks of a Fix-it branch finished: one step of the repair loop.
   if (event === 'check_suite' && b.action === 'completed' && b.check_suite) {
@@ -76,11 +82,20 @@ export async function fixitWebhook(ctx, request) {
   return json({ ok: true, queued: true }, 202);
 }
 
+/** Does any account that turned Fix-it on for this repository have a plan with Fix-it on private repositories? */
+export async function privateAllowed(ctx, full) {
+  const owners = (await ctx.db.prepare("SELECT DISTINCT subscriber_id FROM projects WHERE kind = 'repo' AND fixit_enabled = 1 AND lower(target) = lower(?)").bind(full).all()).results;
+  for (const o of owners) if (limitsOf(await planOfId(ctx, o.subscriber_id)).privateFixit) return true;
+  return false;
+}
+
 /** One webhook job. Never throws; returns what happened (for tests and the dry run). */
 export async function runFixit(ctx, job) {
   if (!fixitConfigured(ctx.env)) return { ok: false, why: 'off' };
   // A closed pull request is cleaned up even after the owner turned Fix-it off.
   if (job.kind !== 'closed' && !(await repoEnabled(ctx.db, job.full))) return { ok: false, why: 'not enabled for this repository' };
+  // Row 6169: Fix-it pull requests on a private repository come with Pro and Team (an owner who turned it on has one).
+  if (job.kind !== 'closed' && job.private && !(await privateAllowed(ctx, job.full))) return { ok: false, why: 'private repository needs Pro or Team' };
   const gh = githubClient(ctx, { max: 90 });   // row 6041: upgrade plans read a few more files
   const token = await fixitToken(ctx, gh, job.installation);
   if (!token) return { ok: false, why: 'no write token' };
