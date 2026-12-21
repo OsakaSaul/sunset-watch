@@ -7,7 +7,7 @@
 import { scanSite, fetchText, robotsAllows } from '../api/site-scan.js';
 import { VENDOR_PACKAGES, cleanVendorDomain } from './vendor-risk.js';
 
-export const AUDIT_VERSION = '0.2.0';   // row 6195: API version, mobile apps, job posts, browser extensions, Discord community
+export const AUDIT_VERSION = '0.2.1';   // 0.2.1: Discord no-answer vs dead invite. 0.2.0 row 6195: API version, mobile apps, job posts, browser extensions, Discord community
 // 0.1.2   // 0.1.2: never Cloudflare from headers (a Worker's own fetch carries CF-Ray and Server: cloudflare)
 export const AUDIT_DAYS = 7;           // a stored audit is used for a week
 const DAY = 86400000;
