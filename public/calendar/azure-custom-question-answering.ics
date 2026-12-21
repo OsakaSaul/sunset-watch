@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Custom question answering (Azure Language) shutdown
+BEGIN:VEVENT
+UID:azure-custom-question-answering@watch.scriptsold.com
+DTSTAMP:20261221T000000Z
+DTSTART;VALUE=DATE:20290331
+DTEND;VALUE=DATE:20290401
+SUMMARY:Custom question answering (Azure Language) shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/azure/ai-ser
+ vices/language-service/question-answering/overview (read 2026-12-21)\nRepl
+ acement: Microsoft Foundry models\, https://learn.microsoft.com/en-us/azur
+ e/foundry/concepts/foundry-models-overview\nDetails: https://watch.scripts
+ old.com/calendar/azure-custom-question-answering/
+URL:https://watch.scriptsold.com/calendar/azure-custom-question-answering/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Custom question answering (Azure Language) shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

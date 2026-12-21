@@ -5,7 +5,7 @@
     <link>https://watch.scriptsold.com/calendar/</link>
     <description>Announced API shutdown dates, soonest first, sourced from official notices.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 20 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://watch.scriptsold.com/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>Lusha Person API v2 shuts down on November 30, 2026</title>
@@ -405,6 +405,20 @@
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/bing-maps-enterprise/</guid>
       <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
       <description>Microsoft has deprecated Bing Maps for Enterprise and already retired it for free (Basic) accounts; Enterprise accounts can use it until 30 June 2028 and must move to Azure Maps by then.</description>
+    </item>
+    <item>
+      <title>Conversational language understanding (CLU) shuts down on March 31, 2029</title>
+      <link>https://watch.scriptsold.com/calendar/azure-conversational-language-understanding/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/azure-conversational-language-understanding/</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Microsoft retires conversational language understanding from Azure Language on 31 March 2029 and asks owners to move existing workloads, and all new projects, to Microsoft Foundry.</description>
+    </item>
+    <item>
+      <title>Custom question answering (Azure Language) shuts down on March 31, 2029</title>
+      <link>https://watch.scriptsold.com/calendar/azure-custom-question-answering/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/azure-custom-question-answering/</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Microsoft retires custom question answering from Azure Language on 31 March 2029 and asks owners to move existing workloads, and all new projects, to Microsoft Foundry.</description>
     </item>
   </channel>
 </rss>

@@ -1140,7 +1140,9 @@ export const REGISTRY = {
       "successor": {
         "name": "Vertex AI Search",
         "url": "https://cloud.google.com/use-cases/site-search",
-        "note": "Named in the notice for searching up to 50 domains."
+        "note": "Named in the notice for searching up to 50 domains.",
+        "pricing_url": "https://cloud.google.com/generative-ai-app-builder/pricing",
+        "checked": "2026-12-21"
       },
       "aliases": [
         "customsearch/v1"
@@ -2509,7 +2511,16 @@ export const REGISTRY = {
       "successor": {
         "name": "App Links and Universal Links",
         "url": "https://firebase.google.com/support/dynamic-links-faq?hl=en",
-        "note": "The Firebase FAQ links a guide to migrate to App Links and Universal Links. Read on 2026-12-20."
+        "note": "The Firebase FAQ links a guide to migrate to App Links and Universal Links. Read on 2026-12-20.",
+        "migration_url": "https://firebase.google.com/support/dynamic-links-faq#how_should_i_migrate_from_the_service",
+        "effort": "small change",
+        "size": "M",
+        "roles": [
+          "lowest_cost",
+          "lasting"
+        ],
+        "role_why": "Built into Android (App Links) and iOS (Universal Links): no outside service and no fee, and an operating-system feature rather than one vendor's hosted product (read on 2026-12-21).",
+        "checked": "2026-12-21"
       },
       "hosts": [
         "firebasedynamiclinks.googleapis.com",
@@ -2846,8 +2857,13 @@ export const REGISTRY = {
       "quote": "Azure Content Moderator is deprecated as of February 2024 and will be retired on March 15, 2027.",
       "successor": {
         "name": "Azure AI Content Safety",
-        "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-moderator/overview",
-        "note": "Microsoft says Content Safety replaces Content Moderator. Read on 2026-12-20."
+        "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview",
+        "note": "Microsoft says Content Safety replaces Content Moderator. Read on 2026-12-20.",
+        "pricing_url": "https://azure.microsoft.com/en-us/pricing/details/cognitive-services/content-safety/",
+        "effort": "small change",
+        "size": "M",
+        "warning": "Some Content Safety preview capabilities retire on 30 April 2027 (Analyze Multimodal, rapid custom categories, Content Safety containers, the embedded SDK, groundedness detection); its text and image moderation are not on that list (read on 2026-12-21).",
+        "checked": "2026-12-21"
       },
       "hosts": [
         "cognitiveservices.azure.com",
@@ -4230,7 +4246,12 @@ export const REGISTRY = {
       "successor": {
         "name": "Batch synthesis API",
         "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/migrate-to-batch-synthesis",
-        "note": "Microsoft's guide moves Long Audio API users to batch synthesis. Read on 2026-12-20."
+        "note": "Microsoft's guide moves Long Audio API users to batch synthesis. Read on 2026-12-20.",
+        "migration_url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/migrate-to-batch-synthesis",
+        "pricing_url": "https://azure.microsoft.com/en-us/pricing/details/cognitive-services/speech-services/",
+        "effort": "small change",
+        "size": "M",
+        "checked": "2026-12-21"
       },
       "breaks": [
         "Long audio synthesis calls on customvoice.api.speech.microsoft.com stop working after the retirement date."
@@ -4629,7 +4650,12 @@ export const REGISTRY = {
       "successor": {
         "name": "Azure Maps",
         "url": "https://learn.microsoft.com/en-us/azure/azure-maps/",
-        "note": "Microsoft's notice tells Bing Maps for Enterprise customers to update to Azure Maps. Read on 2026-12-20."
+        "note": "Microsoft's notice tells Bing Maps for Enterprise customers to update to Azure Maps. Read on 2026-12-20.",
+        "migration_url": "https://learn.microsoft.com/en-us/azure/azure-maps/migrate-bing-maps-overview",
+        "pricing_url": "https://azure.microsoft.com/en-us/pricing/details/azure-maps/",
+        "effort": "rewrite",
+        "size": "L",
+        "checked": "2026-12-21"
       },
       "hosts": [
         "dev.virtualearth.net",
@@ -4842,7 +4868,112 @@ export const REGISTRY = {
         "GMSPlacePicker\\b"
       ],
       "endpoints": []
+    },
+    {
+      "id": "azure-custom-question-answering",
+      "name": "Custom question answering (Azure Language)",
+      "status": "scheduled",
+      "date": "2029-03-31",
+      "summary": "Microsoft retires custom question answering from Azure Language on 31 March 2029 and asks owners to move existing workloads, and all new projects, to Microsoft Foundry.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/question-answering/overview",
+        "read_on": "2026-12-21",
+        "official": true
+      },
+      "quote": "Custom question answering (CQA) retires from Azure Language on March 31, 2029",
+      "breaks": [
+        "Calls to /language/:query-knowledgebases stop being answered once custom question answering is retired."
+      ],
+      "steps": [
+        "Export each project's question and answer pairs.",
+        "Answer questions with a Microsoft Foundry model over those pairs, or another question answering service.",
+        "Point your bot or app at the new endpoint and compare answers before switching."
+      ],
+      "successor": {
+        "name": "Microsoft Foundry models",
+        "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview",
+        "note": "The notice sends existing workloads and new projects to Microsoft Foundry. Read on 2026-12-21.",
+        "migration_url": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/transitioning-from-azure-language-features-to-foundry-models/4524092",
+        "pricing_url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry/",
+        "effort": "rewrite",
+        "effort_why": "a deployed model and a prompt over your question and answer pairs replace the knowledge base",
+        "size": "L",
+        "checked": "2026-12-21"
+      },
+      "hosts": [
+        "cognitiveservices.azure.com",
+        "api.cognitive.microsoft.com"
+      ],
+      "requirePath": true,
+      "endpoints": [
+        {
+          "id": "query-knowledgebases",
+          "name": "Custom question answering runtime",
+          "method": "POST",
+          "oldPath": "/language/:query-knowledgebases",
+          "pathPattern": "^/language/:query-knowledgebases$",
+          "mapping": null,
+          "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
+        }
+      ]
+    },
+    {
+      "id": "azure-conversational-language-understanding",
+      "name": "Conversational language understanding (CLU)",
+      "status": "scheduled",
+      "date": "2029-03-31",
+      "summary": "Microsoft retires conversational language understanding from Azure Language on 31 March 2029 and asks owners to move existing workloads, and all new projects, to Microsoft Foundry.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/conversational-language-understanding/overview",
+        "read_on": "2026-12-21",
+        "official": true
+      },
+      "quote": "Conversational Language Understanding (CLU) retires from Azure Language on March 31, 2029",
+      "breaks": [
+        "Prediction and authoring calls under /language/ for conversational language understanding stop once it is retired."
+      ],
+      "steps": [
+        "Export each CLU project.",
+        "Read intents and entities with a Microsoft Foundry model and a prompt, or move to another intent service.",
+        "Switch your prediction calls and compare results on your own utterances."
+      ],
+      "successor": {
+        "name": "Microsoft Foundry models",
+        "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview",
+        "note": "The CLU notice tells owners to take existing workloads, and start new projects, in Microsoft Foundry. Read on 2026-12-21.",
+        "migration_url": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/transitioning-from-azure-language-features-to-foundry-models/4524092",
+        "pricing_url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry/",
+        "effort": "rewrite",
+        "effort_why": "a deployed model and a prompt replace the trained intent and entity model",
+        "size": "L",
+        "checked": "2026-12-21"
+      },
+      "hosts": [
+        "cognitiveservices.azure.com",
+        "api.cognitive.microsoft.com"
+      ],
+      "requirePath": true,
+      "endpoints": [
+        {
+          "id": "analyze-conversations",
+          "name": "CLU prediction",
+          "method": "POST",
+          "oldPath": "/language/:analyze-conversations",
+          "pathPattern": "^/language/:analyze-conversations$",
+          "mapping": null,
+          "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
+        },
+        {
+          "id": "authoring-analyze-conversations",
+          "name": "CLU authoring",
+          "method": "POST",
+          "oldPath": "/language/authoring/analyze-conversations/...",
+          "pathPattern": "^/language/authoring/analyze-conversations(/|$)",
+          "mapping": null,
+          "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
+        }
+      ]
     }
   ]
 };
-export const REGISTRY_REV = "7a80759a54b984883f6fdcad05c38ae51c19b0359739d4bd94c67394ef4e4b72";
+export const REGISTRY_REV = "35f3f4c00a6f8855b9098ed2c9400a703f104121b462271189d545f481cead62";

@@ -527,6 +527,12 @@ export const EFFORT = {
       "effort": "small change",
       "effort_why": "the vendor's own next version; its guide maps the old calls",
       "missing": []
+    },
+    {
+      "name": "Amazon Rekognition content moderation",
+      "effort": "rewrite",
+      "effort_why": "a different service, labels and auth; text moderation needs another service",
+      "missing": []
     }
   ],
   "azure-anomaly-detector": [
@@ -834,6 +840,18 @@ export const EFFORT = {
       "effort": "small change",
       "effort_why": "the vendor's own next version; its guide maps the old calls",
       "missing": []
+    },
+    {
+      "name": "Piper",
+      "effort": "rewrite",
+      "effort_why": "you run the voices yourself; the voice set differs from Azure",
+      "missing": []
+    },
+    {
+      "name": "Amazon Polly (long audio)",
+      "effort": "rewrite",
+      "effort_why": "a different service, voices and auth; the submit-then-fetch pattern stays",
+      "missing": []
     }
   ],
   "azure-ml-studio-classic": [
@@ -900,8 +918,20 @@ export const EFFORT = {
   "bing-maps-enterprise": [
     {
       "name": "Azure Maps",
-      "effort": "small change",
+      "effort": "rewrite",
       "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    },
+    {
+      "name": "MapLibre GL JS with OpenStreetMap data",
+      "effort": "rewrite",
+      "effort_why": "map display, geocoding and routing come from separate open parts you choose and host",
+      "missing": []
+    },
+    {
+      "name": "Google Maps Platform",
+      "effort": "rewrite",
+      "effort_why": "different APIs, map controls and key; a rewrite of the map layer",
       "missing": []
     }
   ],
@@ -958,6 +988,34 @@ export const EFFORT = {
       "name": "Places SDK for Android and Places SDK for iOS (current)",
       "effort": "small change",
       "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "azure-custom-question-answering": [
+    {
+      "name": "Microsoft Foundry models",
+      "effort": "rewrite",
+      "effort_why": "a deployed model and a prompt over your question and answer pairs replace the knowledge base",
+      "missing": []
+    },
+    {
+      "name": "Haystack",
+      "effort": "rewrite",
+      "effort_why": "you build and host the question answering pipeline yourself",
+      "missing": []
+    }
+  ],
+  "azure-conversational-language-understanding": [
+    {
+      "name": "Microsoft Foundry models",
+      "effort": "rewrite",
+      "effort_why": "a deployed model and a prompt replace the trained intent and entity model",
+      "missing": []
+    },
+    {
+      "name": "Rasa Open Source",
+      "effort": "rewrite",
+      "effort_why": "intents and entities are rewritten in Rasa's training data format and served from your own server",
       "missing": []
     }
   ]

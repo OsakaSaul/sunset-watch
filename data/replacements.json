@@ -206,7 +206,13 @@
     "effort": "small change",
     "effort_why": "same input (a query); a different host, auth and field names (the old link and snippet fields become url and description); search engine settings do not carry over",
     "checked": "2026-12-19",
-    "evidence": "Brave get-started page"
+    "evidence": "Brave get-started page",
+    "roles": [
+     "lasting"
+    ],
+    "role_why": "Runs its own web index rather than reselling Google or Bing results, generally available, no retirement announced as of 2026-12-21.",
+    "pricing_url": "https://brave.com/search/api/",
+    "size": "M"
    },
    {
     "kind": "open-source",
@@ -219,7 +225,12 @@
     "effort": "rewrite",
     "effort_why": "you run your own instance and turn on the json format",
     "checked": "2026-12-19",
-    "evidence": "docs.searxng.org; GitHub not archived"
+    "evidence": "docs.searxng.org; GitHub not archived",
+    "roles": [
+     "lowest_cost"
+    ],
+    "role_why": "Open source (AGPL-3.0 licence): no fee; you run your own instance. Active: about 40,000 GitHub stars, last commit 2026-12-20 (read on 2026-12-21).",
+    "size": "L"
    }
   ],
   "x-v11-search": [
@@ -605,6 +616,143 @@
     "pricing_url": "https://aws.amazon.com/personalize/pricing/",
     "checked": "2026-12-21",
     "evidence": "AWS docs what-is-personalize, pricing page answers 200"
+   }
+  ],
+  "azure-content-moderator": [
+   {
+    "kind": "vendor",
+    "name": "Amazon Rekognition content moderation",
+    "url": "https://docs.aws.amazon.com/rekognition/latest/dg/moderation.html",
+    "covers": "Flags unsafe content in images and videos. It does not moderate text.",
+    "input": "an image or a video",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "a different service, labels and auth; text moderation needs another service",
+    "size": "L",
+    "pricing_url": "https://aws.amazon.com/rekognition/pricing/",
+    "checked": "2026-12-21",
+    "evidence": "AWS docs page Moderating content and pricing page answer 200"
+   }
+  ],
+  "azure-tts-long-audio-api": [
+   {
+    "kind": "open-source",
+    "name": "Piper",
+    "url": "https://github.com/OHF-Voice/piper1-gpl",
+    "covers": "A fast neural text to speech system that runs on your own machine; long texts are split and synthesized locally.",
+    "input": "text, on your own server",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "you run the voices yourself; the voice set differs from Azure",
+    "size": "L",
+    "roles": [
+     "lowest_cost"
+    ],
+    "role_why": "Open source (GPL-3.0 licence): no per-character fee; you pay only for your own hardware. Active: last commit 2026-12-20; the older rhasspy/piper repository is archived and points here (read on 2026-12-21).",
+    "checked": "2026-12-21",
+    "evidence": "GitHub OHF-Voice/piper1-gpl not archived, GPL-3.0; rhasspy/piper archived"
+   },
+   {
+    "kind": "vendor",
+    "name": "Amazon Polly (long audio)",
+    "url": "https://docs.aws.amazon.com/polly/latest/dg/asynchronous.html",
+    "covers": "Synthesizes long texts asynchronously and writes the audio to storage, like the Long Audio API did.",
+    "input": "text or SSML, with an output bucket",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "a different service, voices and auth; the submit-then-fetch pattern stays",
+    "size": "L",
+    "pricing_url": "https://aws.amazon.com/polly/pricing/",
+    "roles": [
+     "lasting"
+    ],
+    "role_why": "A large vendor's generally available service with long-audio support documented, no retirement announced as of 2026-12-21.",
+    "checked": "2026-12-21",
+    "evidence": "AWS docs Long audio files page and Polly pricing page answer 200"
+   }
+  ],
+  "bing-maps-enterprise": [
+   {
+    "kind": "open-source",
+    "name": "MapLibre GL JS with OpenStreetMap data",
+    "url": "https://maplibre.org/",
+    "covers": "An open-source map library for the browser; with OpenStreetMap tiles and an open geocoder such as Nominatim it replaces map display and address search.",
+    "input": "map tiles and a geocoder you host or rent",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "map display, geocoding and routing come from separate open parts you choose and host",
+    "size": "L",
+    "migration_url": "https://nominatim.org/release-docs/latest/api/Overview/",
+    "roles": [
+     "lowest_cost"
+    ],
+    "role_why": "Open source, no licence fee; you pay only for tile and geocoder hosting. Active: maplibre-gl-js and Nominatim both committed to on 2026-12-19 and 2026-12-20 (read on 2026-12-21).",
+    "checked": "2026-12-21",
+    "evidence": "GitHub maplibre/maplibre-gl-js and osm-search/Nominatim not archived"
+   },
+   {
+    "kind": "vendor",
+    "name": "Google Maps Platform",
+    "url": "https://developers.google.com/maps/documentation",
+    "covers": "Maps, geocoding, places and routes as hosted APIs.",
+    "input": "an API key per request",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "different APIs, map controls and key; a rewrite of the map layer",
+    "size": "L",
+    "pricing_url": "https://mapsplatform.google.com/pricing/",
+    "roles": [
+     "lasting"
+    ],
+    "role_why": "A large vendor's generally available maps platform, no retirement of the platform announced as of 2026-12-21.",
+    "checked": "2026-12-21",
+    "evidence": "Google Maps Platform docs and pricing pages answer 200"
+   }
+  ],
+  "azure-custom-question-answering": [
+   {
+    "kind": "open-source",
+    "name": "Haystack",
+    "url": "https://github.com/deepset-ai/haystack",
+    "covers": "An open-source framework for question answering over your own documents and FAQ pairs; you host it.",
+    "input": "your questions and documents, on your own server",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "you build and host the question answering pipeline yourself",
+    "size": "L",
+    "roles": [
+     "lowest_cost"
+    ],
+    "role_why": "Open source (Apache-2.0 licence): no licence fee; you pay only for your own hosting. Release v3.6.0 on 2026-12-10.",
+    "checked": "2026-12-21",
+    "evidence": "GitHub: not archived, licence Apache-2.0, latest release v3.6.0 2026-12-10"
+   }
+  ],
+  "azure-conversational-language-understanding": [
+   {
+    "kind": "open-source",
+    "name": "Rasa Open Source",
+    "url": "https://rasa.com/docs/rasa/",
+    "covers": "An open-source framework for intents and entities in chat and voice assistants; you train and host it.",
+    "input": "your intents and example utterances, on your own server",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "intents and entities are rewritten in Rasa's training data format and served from your own server",
+    "size": "L",
+    "pricing_url": "https://rasa.com/pricing/",
+    "roles": [
+     "lowest_cost"
+    ],
+    "role_why": "Open source (Apache-2.0 licence): no licence fee; you pay only for your own hosting. Its last open-source release was 3.6.21 on 2025-01-14.",
+    "checked": "2026-12-21",
+    "evidence": "GitHub RasaHQ/rasa: not archived, Apache-2.0, latest release 3.6.21 2025-01-14"
    }
   ]
  }

@@ -609,8 +609,8 @@ SUMMARY:Azure Content Moderator shuts down
 DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/azure/ai-ser
  vices/content-moderator/overview (read 2026-12-20)\nReplacement: Azure AI 
  Content Safety\, https://learn.microsoft.com/en-us/azure/ai-services/conte
- nt-moderator/overview\nDetails: https://watch.scriptsold.com/calendar/azur
- e-content-moderator/
+ nt-safety/overview\nDetails: https://watch.scriptsold.com/calendar/azure-c
+ ontent-moderator/
 URL:https://watch.scriptsold.com/calendar/azure-content-moderator/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
@@ -1037,6 +1037,47 @@ TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Bing Maps for Enterprise shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:azure-conversational-language-understanding@watch.scriptsold.com
+DTSTAMP:20261221T000000Z
+DTSTART;VALUE=DATE:20290331
+DTEND;VALUE=DATE:20290401
+SUMMARY:Conversational language understanding (CLU) shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/azure/ai-ser
+ vices/language-service/conversational-language-understanding/overview (rea
+ d 2026-12-21)\nReplacement: Microsoft Foundry models\, https://learn.micro
+ soft.com/en-us/azure/foundry/concepts/foundry-models-overview\nDetails: ht
+ tps://watch.scriptsold.com/calendar/azure-conversational-language-understa
+ nding/
+URL:https://watch.scriptsold.com/calendar/azure-conversational-language-und
+ erstanding/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Conversational language understanding (CLU) shuts down in 7 day
+ s
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:azure-custom-question-answering@watch.scriptsold.com
+DTSTAMP:20261221T000000Z
+DTSTART;VALUE=DATE:20290331
+DTEND;VALUE=DATE:20290401
+SUMMARY:Custom question answering (Azure Language) shuts down
+DESCRIPTION:Official notice: https://learn.microsoft.com/en-us/azure/ai-ser
+ vices/language-service/question-answering/overview (read 2026-12-21)\nRepl
+ acement: Microsoft Foundry models\, https://learn.microsoft.com/en-us/azur
+ e/foundry/concepts/foundry-models-overview\nDetails: https://watch.scripts
+ old.com/calendar/azure-custom-question-answering/
+URL:https://watch.scriptsold.com/calendar/azure-custom-question-answering/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Custom question answering (Azure Language) shuts down in 7 days
 TRIGGER:-P7D
 END:VALARM
 END:VEVENT

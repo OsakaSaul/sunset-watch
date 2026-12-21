@@ -25,7 +25,7 @@ test('the manifest covers every page meant to be found and the feed, by address'
   for (const a of ['/', '/about', '/privacy', '/calendar/', '/feed.xml', '/calendar/circleci-graphql-unstable/', '/service/proxycurl/', '/migrate/', '/migrate/shopify-script-tags-to-app-embed-blocks/']) assert.ok(keys.includes(a), a);
   assert.ok(!keys.some((k) => k.endsWith('.ics') || k.includes('confirm') || k.includes('manage') || k.includes('404')), 'pages reached from emailed links, the 404 page and the .ics files are not sent');
   assert.ok(Object.values(m).every((h) => /^[0-9a-f]{64}$/.test(h)));
-  assert.equal(keys.length, 3 + 1 + 20 + 118 + 1 + 4 + 14 + 6 + 2 + 52 + 16 + 6); // row 6022: 19 more services, 16 more graveyard pages, 6 vendor hubs // row 5994: 12 more announced shutdowns, 71 more services, 52 more graveyard pages; + the /migrate/ hub and its 3 guides (T9982), + the graveyard hub, 10 pages and 3 alternative pages (row 5895), + 6 repaired graveyard pages (row 5918) + 2 graveyard pages published from vendor notices read in the archive (row 5925)
+  assert.equal(keys.length, 3 + 1 + 20 + 120 + 1 + 4 + 14 + 6 + 2 + 52 + 18 + 6); // row 6022: 19 more services, 16 more graveyard pages, 6 vendor hubs // row 5994: 12 more announced shutdowns, 71 more services, 52 more graveyard pages; + the /migrate/ hub and its 3 guides (T9982), + the graveyard hub, 10 pages and 3 alternative pages (row 5895), + 6 repaired graveyard pages (row 5918) + 2 graveyard pages published from vendor notices read in the archive (row 5925)
 });
 
 test('only new or changed addresses are picked', () => {
@@ -63,7 +63,7 @@ test('run sends only changed addresses, writes its record only after success, an
   const statePath = join(dir(), 'state.json');
   const f = fakeFetch(200);
   const first = await run({ site: SITE_ORIGIN, fetchImpl: f.fetch, statePath, registry: reg, readFile: fakeReader() });
-  assert.equal(first.sent, 243);
+  assert.equal(first.sent, 247);
   assert.equal(f.calls.length, 1);
   assert.ok(existsSync(statePath));
   const second = await run({ site: SITE_ORIGIN, fetchImpl: f.fetch, statePath, registry: reg, readFile: fakeReader() });
@@ -82,7 +82,7 @@ test('a failed ping leaves the record alone, so the next deploy sends the same a
   assert.ok(!existsSync(statePath));
   assert.match(r.message, /sends these again/);
   const good = fakeFetch(200);
-  assert.equal((await run({ site: SITE_ORIGIN, fetchImpl: good.fetch, statePath, registry: reg, readFile: fakeReader() })).sent, 243);
+  assert.equal((await run({ site: SITE_ORIGIN, fetchImpl: good.fetch, statePath, registry: reg, readFile: fakeReader() })).sent, 247);
 });
 
 test('nothing is sent for any address but the production one (workers.dev, localhost, a look-alike)', async () => {
@@ -100,7 +100,7 @@ test('a dry run says what it would send and sends and writes nothing', async () 
   const f = fakeFetch();
   const r = await run({ site: SITE_ORIGIN, fetchImpl: f.fetch, statePath, registry: reg, readFile: fakeReader(), dryRun: true });
   assert.equal(r.dryRun, true);
-  assert.equal(r.changed.length, 243);
+  assert.equal(r.changed.length, 247);
   assert.equal(f.calls.length, 0);
   assert.ok(!existsSync(statePath));
 });

@@ -57,6 +57,8 @@
   <url><loc>https://watch.scriptsold.com/calendar/fcm-device-groups/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/fcm-instanceid-server-apis/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/bing-maps-enterprise/</loc></url>
+  <url><loc>https://watch.scriptsold.com/calendar/azure-conversational-language-understanding/</loc></url>
+  <url><loc>https://watch.scriptsold.com/calendar/azure-custom-question-answering/</loc></url>
   <url><loc>https://watch.scriptsold.com/service/proxycurl/</loc></url>
   <url><loc>https://watch.scriptsold.com/service/clearbit-logo/</loc></url>
   <url><loc>https://watch.scriptsold.com/service/clearbit-enrichment/</loc></url>
@@ -175,6 +177,8 @@
   <url><loc>https://watch.scriptsold.com/service/google-maps-kml-layer/</loc></url>
   <url><loc>https://watch.scriptsold.com/service/google-maps-js-api-v2/</loc></url>
   <url><loc>https://watch.scriptsold.com/service/google-places-sdk-legacy/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/azure-custom-question-answering/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/azure-conversational-language-understanding/</loc></url>
   <url><loc>https://watch.scriptsold.com/migrate/</loc></url>
   <url><loc>https://watch.scriptsold.com/migrate/circleci-graphql-unstable-to-circleci-v3-rest/</loc></url>
   <url><loc>https://watch.scriptsold.com/migrate/google-custom-search-to-agent-search/</loc></url>
