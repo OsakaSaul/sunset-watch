@@ -201,7 +201,17 @@ test('doomsday: a GET never spends; the box never spends; the records part spend
   assert.equal(calls.length, 3);
   // no address of a network is stored: only a keyed hash per day
   for (const r of t.db.rows('SELECT who FROM scan_quota')) assert.match(r.who, /^[0-9a-f]{64}$/);
-  assert.deepEqual(doomsdayLimits({}), { perIpDaily: 5, daily: 30 });
+  assert.deepEqual(doomsdayLimits({}), { perIpDaily: 5, daily: 150, dailyCredits: 1000 });
+});
+
+// Row 6218: 150 page lookups a day, but they also stop once the day's FoxAPIs credits reach DOOMSDAY_DAILY_CREDITS (about $1).
+test('doomsday: the page stops at the daily credit budget before the lookup count', async () => {
+  const t = await makeTestCtx({ env: { ...KEY, DOOMSDAY_IP_DAILY: '50', DOOMSDAY_DAILY_MAX: '150', DOOMSDAY_DAILY_CREDITS: '20' } });
+  const calls = stubFoxapis(t);
+  assert.equal((await (await part(t, 'notion.so', 'records')).json()).state, 'done');
+  assert.equal((await (await part(t, 'linear.app', 'records')).json()).state, 'done');
+  assert.equal((await (await part(t, 'figma.com', 'records')).json()).state, 'queued');   // 20 credits spent: no third call
+  assert.equal(calls.length, 2);
 });
 
 test('doomsday: without the lookup key the records part is queued, and nothing is counted', async () => {

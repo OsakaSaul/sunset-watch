@@ -33,7 +33,8 @@ export function doomsdayLimits(env = {}) {
   const n = (v, d) => { const x = Math.floor(Number(v)); return Number.isFinite(x) && x >= 0 ? x : d; };
   return {
     perIpDaily: n(env.DOOMSDAY_IP_DAILY, 5),        // new lookups a day from one network address
-    daily: n(env.DOOMSDAY_DAILY_MAX, 30),           // new lookups a day from the page, everyone together
+    daily: n(env.DOOMSDAY_DAILY_MAX, 150),          // new lookups a day from the page, everyone together (row 6218: was 30)
+    dailyCredits: n(env.DOOMSDAY_DAILY_CREDITS, 1000),   // row 6218: FoxAPIs credits a day for those lookups (1000, about $1)
   };
 }
 
@@ -186,8 +187,9 @@ async function spend(ctx, request, domain) {
   const who = await hmacHex(ctx.env.APP_SECRET || 'no-secret', `doomsday|${day}|${request.headers.get('cf-connecting-ip') || 'unknown'}`);
   const q = await ctx.db.prepare('SELECT n FROM scan_quota WHERE who = ? AND day = ?').bind(who, day).first();
   if ((q?.n || 0) >= lim.perIpDaily) return { status: 429, message: `That is ${lim.perIpDaily} new checks from your network today, the most we run for free. Companies already checked this week still answer, and the limit resets at midnight UTC.` };
-  const used = Number(await ctx.db.prepare("SELECT count(*) AS n FROM vendor_risk_calls WHERE source = 'doomsday' AND created_at > ?").bind(minusHours(ctx, 24)).first('n')) || 0;
-  if (used >= lim.daily) return { status: 429, message: 'Today\'s free new checks are used up. Companies already checked this week still answer. Try again tomorrow.' };
+  const spent = await ctx.db.prepare("SELECT count(*) AS n, coalesce(sum(credits), 0) AS c FROM vendor_risk_calls WHERE source = 'doomsday' AND created_at > ?").bind(minusHours(ctx, 24)).first();
+  const used = Number(spent?.n) || 0;
+  if (used >= lim.daily || (Number(spent?.c) || 0) + 10 > lim.dailyCredits) return { status: 429, message: 'Today\'s free new checks are used up. Companies already checked this week still answer. Try again tomorrow.' };
   await ctx.db.batch([
     ctx.db.prepare('DELETE FROM scan_quota WHERE day < ?').bind(day),
     ctx.db.prepare('INSERT INTO scan_quota (who, day, n) VALUES (?, ?, 1) ON CONFLICT (who, day) DO UPDATE SET n = n + 1').bind(who, day),

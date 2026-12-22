@@ -56,7 +56,8 @@ export async function nextToComplete(ctx, n = PER_RUN, records = true) {
   }
   return out;
 }
-export const dailyMax = (env = {}) => { const n = Math.floor(Number(env.DOOMSDAY_DAILY_MAX)); return Number.isFinite(n) && n >= 0 ? n : 30; };   // row 6207, as doomsdayLimits
+export const dailyMax = (env = {}) => { const n = Math.floor(Number(env.DOOMSDAY_DAILY_MAX)); return Number.isFinite(n) && n >= 0 ? n : 150; };   // row 6207, as doomsdayLimits (row 6218: 150)
+export const dailyCredits = (env = {}) => { const n = Math.floor(Number(env.DOOMSDAY_DAILY_CREDITS)); return Number.isFinite(n) && n >= 0 ? n : 1000; };   // row 6218
 export const weeklyMax = (env = {}) => { const n = Math.floor(Number(env.DOOMSDAY_WEEKLY_MAX)); return Number.isFinite(n) && n >= 0 ? n : 100; };
 
 // The next well-known domain to look up: never looked up first (in list order), then the oldest; none fresher than a week.
@@ -80,7 +81,10 @@ export const doomsdayJob = {
     // Row 6207: a visitor's queued lookup may also use what is left of the page's own daily budget (DOOMSDAY_DAILY_MAX,
     // source 'doomsday', the same cap src/api/doomsday.js spends from). The weekly refresh keeps its own budget full, so
     // queued lookups waited days for a free weekly slot. No new spend: both caps stay as they are.
-    const dailyLeft = async () => dailyMax(ctx.env) - (Number(await ctx.db.prepare("SELECT count(*) AS n FROM vendor_risk_calls WHERE source = 'doomsday' AND created_at > ?").bind(minusHours(ctx, 24)).first('n')) || 0);
+    const dailyLeft = async () => {   // row 6218: the page's lookups and its credits (about $1 a day), whichever runs out first
+      const d = await ctx.db.prepare("SELECT count(*) AS n, coalesce(sum(credits), 0) AS c FROM vendor_risk_calls WHERE source = 'doomsday' AND created_at > ?").bind(minusHours(ctx, 24)).first();
+      return (Number(d?.c) || 0) + 10 > dailyCredits(ctx.env) ? 0 : dailyMax(ctx.env) - (Number(d?.n) || 0);
+    };
     const queuedNow = new Set((await ctx.db.prepare("SELECT domain FROM vendor_risk WHERE error = 'queued' ORDER BY checked_at LIMIT ?").bind(PER_RUN).all()).results.map((r) => r.domain));
     const list = (await usedOf()) < weeklyMax(ctx.env) ? await nextToComplete(ctx, PER_RUN, true) : [...queuedNow, ...(await nextToComplete(ctx, PER_RUN, false))];
     const done = [];

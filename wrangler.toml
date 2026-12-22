@@ -69,7 +69,10 @@ VENDOR_RISK_WEEKLY_MAX = "50"
 # DOOMSDAY_DAILY_MAX for everyone a day; the weekly refresh of the 500 well-known vendors: DOOMSDAY_WEEKLY_MAX in any 7 days.
 # Each lookup is one FoxAPIs call on our internal account. Stored answers (a week) cost nothing.
 DOOMSDAY_IP_DAILY = "5"
-DOOMSDAY_DAILY_MAX = "30"
+DOOMSDAY_DAILY_MAX = "150"
+# Row 6218: page lookups are charged FoxAPIs credits (vendor_risk 10, about $0.01; none when nothing is found).
+# They stop for the day at DOOMSDAY_DAILY_CREDITS (1000 credits, about $1), whichever comes first.
+DOOMSDAY_DAILY_CREDITS = "1000"
 DOOMSDAY_WEEKLY_MAX = "100"
 # Row 6056 (2026-12-20 18:20 JST): Fix-it ON. The one Scriptsold App (id 6306894) has contents and pull_requests write,
 # actions read and the check_suite event, accepted by Saul on installation 195083869 at 17:44 JST; the github-app-status
