@@ -10,6 +10,7 @@ import { fleetReport, CATEGORIES, hoursRange } from '../src/lib/fleet.js';
 import { fleetPdf } from '../src/api/fleet.js';
 import { esc } from '../src/emails/common.js';
 import { sitePdf, sampleSite, LIMITS_TEXT } from '../src/lib/agency.js';   // row 6258: client sites
+import { mainNav } from '../src/lib/main-nav.js';   // release 12-23: one menu
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SAMPLE_DATE = '2026-12-20';
@@ -73,7 +74,7 @@ export function agenciesPage(report) {
 <body class="agencies">
 <a class="skip" href="#main-content" title="Skip to the page content">Skip to the page content</a>
 <header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
-<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/projects/" title="Your saved projects">Projects</a></li></ul></nav></div></header>
+${mainNav('', { noPricing: true })}</div></header>
 <main id="main-content">
 <section class="hero">
 <p class="eyebrow">For dev shops and agencies</p>

@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mainNav } from '../src/lib/main-nav.js';   // release 12-23: one menu
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
@@ -93,12 +94,7 @@ export function homePage(scanHtml, registry) {
 <header class="bar">
 <div class="bar-in">
 <p class="brand"><a href="/home/" title="Scriptsold home page" aria-label="Scriptsold: home page">Scriptsold</a></p>
-<nav aria-label="Main"><ul>
-<li><a href="/scan/" title="Paste code and find dead or dying APIs in it" aria-label="Scan: paste code and find dead or dying APIs in it">Scan</a></li>
-<li><a href="https://watch.scriptsold.com/graveyard/" title="Every dead and dying API we have a dated notice for" aria-label="Graveyard: every dead and dying API with a dated notice">Graveyard</a></li>
-<li><a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first" aria-label="Calendar: every announced API shutdown date, soonest first">Calendar</a></li>
-<li><a href="https://watch.scriptsold.com/" title="Sunset Watch: email before an API you use shuts down" aria-label="Sunset Watch: email before an API you use shuts down">Watch</a></li>
-</ul></nav>
+${mainNav('')}
 </div>
 </header>
 <main id="main-content">

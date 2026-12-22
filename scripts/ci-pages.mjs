@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { USER_AGENT, MAX_BODY_BYTES, MAX_REDIRECTS, TIMEOUT_MS } from '../src/jobs/recheck.js';
+import { mainNav } from '../src/lib/main-nav.js';   // release 12-23: one menu
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
@@ -56,11 +57,7 @@ function frame({ title, description, path, body, scripts = '' }) {
 <header class="bar">
 <div class="bar-in">
 <p class="brand"><a href="/scan/" title="Scriptsold: scan your code for dead APIs and deprecated packages" aria-label="Scriptsold: scan your code">Scriptsold</a></p>
-<nav aria-label="Main"><ul>
-<li><a href="/scan/" title="Paste code and find dead or dying APIs and deprecated packages in it" aria-label="Scan: paste code and find dead APIs and deprecated packages">Scan</a></li>
-<li><a href="/ci/"${path === '/ci/' ? ' aria-current="page"' : ''} title="Run the same check in your CI and before every commit" aria-label="CI: run the same check in your CI and before every commit">CI</a></li>
-<li><a href="https://watch.scriptsold.com/graveyard/" title="Every dead and dying API with a dated notice" aria-label="Graveyard: every dead and dying API with a dated notice">Graveyard</a></li>
-</ul></nav>
+${mainNav('')}
 </div>
 </header>
 <main id="main-content">

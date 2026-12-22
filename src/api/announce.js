@@ -27,6 +27,7 @@ import {
   dnsHasToken, entryFromNotice, fileHasToken, listedDomains, lookalikeOf, newToken, noticeId, noticeState, onDomain,
   registrable, sealNotice, txtValue, validateNotice,
 } from '../lib/vendor-notices.js';
+import { mainNav } from '../lib/main-nav.js';   // release 12-23: one menu
 
 export const VERIFY_EVERY_MS = 20 * 1000;
 export const MERGE_TTL_MS = 5 * 60 * 1000;
@@ -259,7 +260,7 @@ const page = (title, body, { robots = 'index' } = {}) => `<!doctype html>
 <title>${esc(title)} | Scriptsold</title>
 <link rel="stylesheet" href="/scan/styles.css"><link rel="stylesheet" href="/notices/notices.css"><link rel="alternate" type="application/rss+xml" href="https://watch.scriptsold.com/feed.xml" title="Scriptsold: every change"></head>
 <body><header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
-<nav aria-label="Main"><ul><li><a href="/notices" title="Every notice posted by a vendor">Vendor notices</a></li><li><a href="/announce" title="Post a notice about your own API">For vendors</a></li><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li></ul></nav></div></header>
+${mainNav('notices')}</div></header>
 <main id="main-content">${body}</main>
 <footer class="foot"><p class="small"><a href="/notices/format" title="The open format of a notice">Notice format</a> · <a href="https://watch.scriptsold.com/privacy" title="What Scriptsold stores">Privacy</a> · <a href="/terms" title="The terms of Scriptsold">Terms</a></p></footer></body></html>`;
 

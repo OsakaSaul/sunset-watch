@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanBlock } from './home-page.mjs';
 import { INDEXNOW_KEY } from './site-pages.mjs';
+import { mainNav } from '../src/lib/main-nav.js';   // release 12-23: one menu
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
@@ -128,11 +129,7 @@ jobs:
 <header class="bar">
 <div class="bar-in">
 <p class="brand"><a href="/scan/" title="Scriptsold: scan your code for dead APIs and deprecated packages" aria-label="Scriptsold: scan your code">Scriptsold</a></p>
-<nav aria-label="Main"><ul>
-<li><a href="/scan/" title="Paste code and find dead or dying APIs and deprecated packages in it" aria-label="Scan: paste code and find dead APIs and deprecated packages">Scan</a></li>
-<li><a href="/package/" title="Every deprecated package with a page here" aria-label="Packages: every deprecated package with a page here">Packages</a></li>
-<li><a href="https://watch.scriptsold.com/graveyard/" title="Every dead and dying API with a dated notice" aria-label="Graveyard: every dead and dying API with a dated notice">Graveyard</a></li>
-</ul></nav>
+${mainNav('')}
 </div>
 </header>
 <main id="main-content">
@@ -216,11 +213,7 @@ export function packageIndex(list) {
 <header class="bar">
 <div class="bar-in">
 <p class="brand"><a href="/scan/" title="Scriptsold: scan your code for dead APIs and deprecated packages" aria-label="Scriptsold: scan your code">Scriptsold</a></p>
-<nav aria-label="Main"><ul>
-<li><a href="/scan/" title="Paste code and find dead or dying APIs and deprecated packages in it" aria-label="Scan: paste code and find dead APIs and deprecated packages">Scan</a></li>
-<li><a href="/package/" aria-current="page" title="Every deprecated package with a page here" aria-label="Packages: every deprecated package with a page here">Packages</a></li>
-<li><a href="https://watch.scriptsold.com/graveyard/" title="Every dead and dying API with a dated notice" aria-label="Graveyard: every dead and dying API with a dated notice">Graveyard</a></li>
-</ul></nav>
+${mainNav('')}
 </div>
 </header>
 <main id="main-content">

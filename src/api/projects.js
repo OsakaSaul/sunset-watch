@@ -46,6 +46,7 @@ import { getCompliance, saveCompliance, packInputs, recordPack, exportRegister, 
 import { getDependencies, saveDependencies, exportDependencies, resultWithDependencies } from './dependencies.js';   // row 6256
 import { doomOf } from './doomsday.js';   // row 6177: a watched company shows its Doomsday verdict
 import { PLAN_NAMES, isCompanyKind, limitsOf, planOf, planOfId, upgradeError, watchLimit } from '../lib/plan.js';   // row 6169
+import { mainNav } from '../lib/main-nav.js';   // release 12-23: one menu
 
 const upgrade = (message, need) => json(upgradeError(message, need), 403);
 const kindSql = (kind) => (isCompanyKind(kind) ? "kind IN ('vendor', 'game')" : "kind NOT IN ('vendor', 'game')");
@@ -389,7 +390,7 @@ export function renderSharePage(p, token, vendors = null) {
 <title>${esc(p.name)}: Scriptsold report</title>
 <link rel="stylesheet" href="/scan/styles.css"><link rel="stylesheet" href="/scan/scan.css"><link rel="stylesheet" href="/projects/projects.css"></head>
 <body><header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
-<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/projects/" title="Your saved projects">Projects</a></li></ul></nav></div></header>
+${mainNav('projects')}</div></header>
 <main id="main-content"><h1>${esc(p.name)}</h1>
 <p class="sub">${where}. Checked ${esc(s.checked_at ? `${s.checked_at.slice(0, 16).replace('T', ' ')} UTC` : 'not yet')}. ${rows.length} finding${rows.length === 1 ? '' : 's'}, ${fine} item${fine === 1 ? '' : 's'} fine or not checked.</p>
 ${s.estimate_total ? `<p class="estimate-total" title="${esc(RULES)}">${esc(s.estimate_total.text)}</p>` : ''}

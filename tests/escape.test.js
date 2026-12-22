@@ -18,7 +18,8 @@ test('escape page: every control and link has a tooltip, nothing inline, our own
   assert.match(html, new RegExp(`og:image" content="https://scriptsold\\.com/${DIR}/og\\.png"`));
   // the only other site named is the series' episode 1 on the sister site
   const others = (html.replace(/placeholder="[^"]*"/g, "").match(/https?:\/\/[^"'\s<]+/g) || []).filter((u) => !u.startsWith('https://scriptsold.com'));
-  assert.deepEqual([...new Set(others)], ['https://mentionfox.com/how-to-rob-a-brand']);
+  // release 12-23: the shared menu links the calendar on watch.scriptsold.com (our own)
+  assert.deepEqual([...new Set(others)].filter((u) => !u.startsWith('https://watch.scriptsold.com/')), ['https://mentionfox.com/how-to-rob-a-brand']);
   assert.doesNotMatch(html.replace(/<[^>]+>/g, ' '), /\b(openai|anthropic|claude|gpt|gemini|fal\.ai|flux|banana|wikipedia|osv\.dev|deps\.dev)\b/i);
 });
 

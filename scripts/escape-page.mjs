@@ -6,6 +6,7 @@
 import { writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mainNav } from '../src/lib/main-nav.js';   // release 12-23: one menu
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PATH = '/how-to-escape-a-dead-api';
@@ -55,7 +56,7 @@ export function escapeHtml() {
 <body class="escape">
 <a class="skip" href="#main-content" title="Skip to the page content">Skip to the page content</a>
 <header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
-<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/prescience" title="What in your code dies first, and when">Prescience</a></li><li><a href="/projects/" title="Your saved projects, checked every week">Projects</a></li></ul></nav></div></header>
+${mainNav('')}</div></header>
 <main id="main-content">
 <section class="wall">
 <picture><source media="(max-width: 700px)" srcset="/${DIR}/title-wall-phone.jpg"><img src="/${DIR}/title-wall-desktop.jpg" alt="How to escape a dead API, sprayed on a green brick wall. A prison break in four steps, for your code." title="How to Escape a Dead API: episode 2 of the How to series" width="1600" height="700"></picture>

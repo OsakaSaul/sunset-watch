@@ -1,7 +1,7 @@
 // Row 6258: the agency view. Every client website of the account, the one needing work first at the top, the problems
 // several clients share, and a client-ready PDF per site. One request loads the screen; nothing is checked from here
 // except by the "Check now" button (the same re-scan as on the Projects page).
-import { callApi } from '/lib/api.js';   // direct, not the /scan/lib alias (that one runs the Worker)
+import { callApi } from '/scan/lib/api.js';   // release 12-23: scriptsold.com/lib/ is the main site's (404 there); the /scan/ alias reaches this Worker
 
 const API = '/projects/api';
 const $ = (id) => document.getElementById(id);

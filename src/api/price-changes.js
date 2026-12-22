@@ -8,6 +8,7 @@ import { apiError, htmlResponse } from '../lib/http.js';
 import { cleanVendorDomain } from '../lib/vendor-risk.js';
 import { esc } from '../emails/common.js';
 import { PRICE_TYPES } from '../lib/price-history.js';
+import { mainNav } from '../lib/main-nav.js';   // release 12-23: one menu
 
 export const pageMin = (env = {}) => Math.max(1, Number(env.PRICE_PAGE_MIN) || 20);
 const TYPE_WORDS = { price_up: 'Price up', price_down: 'Price down', plan_removed: 'Plan removed', free_plan_cut: 'Free plan cut', limit_lowered: 'Limit lowered', billing_unit_changed: 'Billing unit changed' };
@@ -64,10 +65,10 @@ export async function priceChangesPage(ctx) {
 <link rel="canonical" href="${ORIGIN}/price-changes"><link rel="alternate" type="application/rss+xml" title="Price and plan changes" href="/price-changes.xml">
 <link rel="stylesheet" href="/scan/styles.css"><style>.pc-list{list-style:none;padding:0}.pc-item{border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:0 0 10px;overflow-wrap:anywhere}.pc-head{margin:0 0 4px}.pc-type{font-size:.85rem;border:1px solid var(--line);border-radius:3px;padding:0 6px;margin-left:6px}.pc-price_up,.pc-free_plan_cut,.pc-plan_removed,.pc-limit_lowered{color:var(--amber)}</style></head>
 <body><header class="bar"><div class="bar-in"><p class="brand"><a href="${ORIGIN}/" title="Scriptsold home page">Scriptsold</a></p>
-<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/projects/" title="Your saved projects">Projects</a></li></ul></nav></div></header>
+${mainNav('')}</div></header>
 <main id="main-content"><h1>Recent price and plan changes</h1>
 <p class="sub">${esc(NOTE)}</p>
-<p class="small"><a href="/price-changes.xml" title="Follow these changes in a feed reader">RSS feed</a> · <a href="/api/price-changes" title="The same list as JSON, for your own tools">JSON</a> · <a href="/projects/" title="Get an email when a tool you use changes its price: watch a project or a company">Get these for the tools you use</a></p>
+<p class="small"><a href="/price-changes.xml" title="Follow these changes in a feed reader">RSS feed</a> · <a href="https://watch.scriptsold.com/api/price-changes" title="The same list as JSON, for your own tools">JSON</a> · <a href="/projects/" title="Get an email when a tool you use changes its price: watch a project or a company">Get these for the tools you use</a></p>
 <ol class="pc-list">${rows}</ol></main></body></html>`;
   return htmlResponse(body, 200, { 'cache-control': 'public, max-age=3600' });
 }

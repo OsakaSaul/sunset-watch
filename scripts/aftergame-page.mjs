@@ -9,6 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mainNav } from '../src/lib/main-nav.js';   // release 12-23: one menu
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = 'https://scriptsold.com';
@@ -77,7 +78,7 @@ const head = ({ title, desc, url, image, noindex = false }) => `<!doctype html>
 <body class="aftergame">
 <a class="skip" href="#main-content" title="Skip to the page content">Skip to the page content</a>
 <header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
-<nav aria-label="Main"><ul><li><a href="/aftergame" title="Search every online game we hold a shutdown record for">Aftergame</a></li><li><a href="/projects/" title="Your saved projects and watches, checked every day">Projects</a></li></ul></nav></div></header>
+${mainNav('')}</div></header>
 <main id="main-content">`;
 const foot = (script) => `</main>
 <footer class="ag-foot"><p>Aftergame by <a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a>. Every fact links to its source; what we could not confirm is shown as "Not known". Spotted a mistake? <a href="mailto:hello@scriptsold.com?subject=Aftergame%20correction" title="Write to us about a wrong or missing fact">Tell us</a>. <a href="https://scriptsold.com/terms" title="The terms for using Scriptsold and its paid plans">Terms</a>.</p></footer>

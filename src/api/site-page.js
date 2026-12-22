@@ -1,6 +1,7 @@
 // GET /site/<domain> (row 5886): the shareable page for a website scan. Server-rendered, noindex (meta and header)
 // until the result is reviewed for quality, with a removal request for the site's owner.
 import { htmlResponse } from '../lib/http.js';
+import { mainNav } from '../lib/main-nav.js';   // release 12-23: one menu
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const STATUS_WORDS = {
@@ -46,7 +47,7 @@ export function renderSite(row, maintainer) {
 </head>
 <body>
 <header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
-<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files or a website">Scan</a></li><li><a href="https://watch.scriptsold.com/" title="Email before an API you use shuts down">Sunset Watch</a></li></ul></nav></div></header>
+${mainNav('scan')}</div></header>
 <main id="main-content">
 <h1>${esc(r.domain)}</h1>
 <p class="sub">Scanned <span class="mono">${esc(r.scanned_at.slice(0, 16).replace('T', ' '))} UTC</span>: one page, <a href="${esc(r.url)}" rel="nofollow noopener" target="_blank">${esc(r.url)}</a>, and ${esc(r.assets_read)} of its own scripts and stylesheets (${esc(r.assets_seen)} linked). ${problems ? `${problems} item${problems === 1 ? '' : 's'} need attention.` : 'Nothing past end of life, deprecated or named in an advisory was found.'}</p>

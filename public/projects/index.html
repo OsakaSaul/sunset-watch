@@ -15,12 +15,7 @@
 <header class="bar">
 <div class="bar-in">
 <p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page" aria-label="Scriptsold: home page">Scriptsold</a></p>
-<nav aria-label="Main"><ul>
-<li><a href="/scan/" title="Scan code, dependency files, a repository or a website" aria-label="Scan: scan code, dependency files, a repository or a website">Scan</a></li>
-<li><a href="/projects/" aria-current="page" title="Your saved projects" aria-label="Projects: your saved projects">Projects</a></li>
-<li><a href="/projects/moves/" title="Moves your team is making off things that are ending (Team)" aria-label="Moves: moves your team is making off things that are ending">Moves</a></li>
-<li><a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first (Sunset Watch)" aria-label="Calendar: every announced API shutdown date, soonest first">Calendar</a></li>
-</ul></nav>
+<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/projects/" aria-current="page" title="Your saved projects, what each depends on, moves and client sites">Projects</a></li><li><a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/notices" title="Shutdown and change notices posted by the vendors themselves">Vendor notices</a></li><li><a href="/pricing" title="Free, Pro and Team, and the one-off exit-plan pack">Pricing</a></li></ul></nav>
 </div>
 </header>
 <main id="main-content">
@@ -48,7 +43,7 @@
 <section id="account" hidden>
 <p id="whoami" class="muted"></p>
 <p id="plan-line" class="muted small" role="status"></p>
-<section id="team-box" class="panel" hidden aria-labelledby="team-h"><h2 id="team-h">Team seats</h2><p class="small">Add up to 4 more email addresses. Each one signs in with its own email and gets the Team plan, and sees the projects on this account.</p><ul id="team-list"></ul><form id="team-form"><label for="team-email">Email address</label> <input id="team-email" type="email" autocomplete="off" required maxlength="254"> <button class="btn" id="team-add">Add seat</button></form><p id="team-result" class="small" role="status"></p><p class="small"><a id="register-csv" href="/projects/api/register.csv" download title="One register of every outside API, company, package and runtime across all your projects (CSV)">Download the register of all projects (CSV)</a></p></section>
+<section id="team-box" class="panel" hidden aria-labelledby="team-h"><h2 id="team-h">Team seats</h2><p class="small">Add up to 4 more email addresses. Each one signs in with its own email and gets the Team plan, and sees the projects on this account.</p><ul id="team-list"></ul><form id="team-form"><label for="team-email">Email address</label> <input id="team-email" type="email" autocomplete="off" required maxlength="254" title="The email address of the person who gets a seat"> <button class="btn" id="team-add" title="Give this email address a Team seat on your account">Add seat</button></form><p id="team-result" class="small" role="status"></p><p class="small"><a id="register-csv" href="/projects/api/register.csv" download title="One register of every outside API, company, package and runtime across all your projects (CSV)">Download the register of all projects (CSV)</a></p></section>
 <section id="team-board" class="panel" hidden aria-labelledby="board-h"><h2 id="board-h">Your team's projects</h2><div id="board-list"></div></section>
 <section class="panel" aria-labelledby="add-h">
 <h2 id="add-h">Add a project</h2>

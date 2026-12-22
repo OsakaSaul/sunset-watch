@@ -111,3 +111,6 @@
 .dp-paste textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; box-sizing: border-box; }
 #site { font: inherit; padding: 4px 6px; max-width: 100%; }
 @media (max-width: 480px) { .dp-facts { grid-template-columns: 1fr; } .dp-facts dt { margin-top: 4px; } .dp-line { padding: 8px 10px; } }
+
+/* release 12-23: the overview tables scroll inside their own box on a phone, not the whole page */
+@media (max-width: 600px) { .overview { display: block; overflow-x: auto; } }

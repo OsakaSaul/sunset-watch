@@ -12,6 +12,7 @@ import { buildExitPack, registerRows, exitPlans, PACK_SCHEMA } from '../src/lib/
 import { companyReport, reportHtml, REPORT_CSS } from '../src/lib/company-report.js';
 import { PACKAGE_REPLACEMENTS } from '../src/generated/package-replacements.js';
 import { RECIPES, RECIPE_RESULTS } from '../src/lib/fix-recipes.js';
+import { mainNav } from '../src/lib/main-nav.js';   // release 12-23: one menu
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PATH = '/exit-plan';
@@ -103,7 +104,7 @@ function recipesSection() {
   const rt = RECIPE_RESULTS.runtimes || {};
   const kindWord = { browser: 'page in a real browser', node: 'Node.js project', python: 'Python project', php: 'PHP project', standin: 'local stand-in of the API' };
   const row = (r) => { const x = R[r.id] || { tried: 0, passed: 0, failed: 0 }; return `<tr><td><a href="#recipe-${esc(r.id)}" title="Read the ${esc(r.title)} recipe">${esc(r.title)}</a></td><td>${esc((r.proven_on || []).map((p) => kindWord[p.kind] || p.kind).join(', '))}</td><td>${x.tried}</td><td>${x.passed}</td><td>${x.failed}</td><td>${esc(r.time)}</td></tr>`; };
-  const detail = (r) => { const x = R[r.id]; return `<details class="recipe" id="recipe-${esc(r.id)}"><summary>${esc(r.title)}</summary>
+  const detail = (r) => { const x = R[r.id]; return `<details class="recipe" id="recipe-${esc(r.id)}"><summary title="Show the steps and the test for this fix">${esc(r.title)}</summary>
 <p><strong>Before:</strong> <code>${esc(r.before)}</code></p>
 <p><strong>After:</strong> <code>${esc(r.after)}</code></p>
 <p><strong>What breaks:</strong></p><ul>${r.breaks.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
@@ -154,7 +155,7 @@ export function exitPlanHtml() {
 <body class="exitplan">
 <a class="skip" href="#main-content" title="Skip to the page content">Skip to the page content</a>
 <header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
-<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/prescience" title="What in your code dies first, and when">Prescience</a></li><li><a href="/projects/" title="Your saved projects, checked every week">Projects</a></li></ul></nav></div></header>
+${mainNav('')}</div></header>
 <main id="main-content">
 <section class="hero">
 <h1>Exit-plan evidence pack</h1>
