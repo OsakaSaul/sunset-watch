@@ -274,6 +274,8 @@ export const STORED = [
   ['standards_signals', 'For the APIs we watch: Sunset and Deprecation headers their own servers send, and operations their public OpenAPI files mark as deprecated, with where and when they were read. Nothing about you.'],
   ['jobs', 'When the scheduled work last ran. Nothing about you.'],
   ['team_members', 'If a Team plan owner adds you to their team: your email address, which team, and when. Deleted when the owner removes you or deletes their account.'],
+  ['moves', 'If your team tracks a move off something that is ending (Team plan): what it is and its end date, the email address of the person who started it, which of the team\'s saved projects were in it with the dates their scans first found it and found it gone, which reminders were sent and, while it is shared, the random part of its read-only link. Deleted when the team stops tracking it or the owner deletes their account.'],
+  ['move_records', 'When a tracked move is finished: a dated record of it (what it was, the projects and the dates each was found gone, who started it) and its hash, chained to the team\'s previous record, for the evidence packs. Deleted when the team owner deletes their account.'],
   ['pack_purchases', 'If you buy a one-off exit-plan pack: the company it is for, the email address the payment service gives us for the payment, its payment number, when it was paid, and a one-way hash of the download link (the link itself is not kept).'],
   ['stripe_events', 'The numbers of payment notices already handled, so none is handled twice. Nothing about you.'],
 ];

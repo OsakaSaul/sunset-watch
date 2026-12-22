@@ -1,0 +1,48 @@
+/* Row 6260: the Moves page and the read-only move page. Built on /scan/styles.css and /projects/projects.css. */
+.lead { max-width: 46rem; }
+.mv-card { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 16px 0; }
+.mv-card h2 { margin: 0 0 4px; font-size: 1.15rem; overflow-wrap: anywhere; }
+.mv-line { margin: 0 0 6px; }
+.mv-urgent { color: var(--red); }
+.mv-done { color: var(--ok); }
+.mv-counts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.mv-chip { border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; font-size: 0.85rem; white-space: nowrap; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+.mv-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+.mv-table th, .mv-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.mv-table caption { text-align: left; font-weight: 600; padding: 4px 0; }
+.mv-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.mv-name { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.mv-hint { display: block; color: var(--muted); font-size: 0.8rem; overflow-wrap: anywhere; }
+.mv-owner { overflow-wrap: break-word; }
+.mv-date { white-space: nowrap; }
+.mv-state { white-space: nowrap; }
+.mv-not_started { color: var(--red); }
+.mv-pr_open, .mv-merged { color: var(--amber); }
+.mv-gone { color: var(--ok); }
+.mv-removed { color: var(--muted); }
+.mv-chip.mv-not_started, .mv-chip.mv-pr_open, .mv-chip.mv-merged, .mv-chip.mv-gone { color: inherit; }
+.mv-chip.mv-not_started { border-color: var(--red); }
+.mv-chip.mv-pr_open, .mv-chip.mv-merged { border-color: var(--amber); }
+.mv-chip.mv-gone { border-color: var(--ok); }
+.mv-remind { border-left: 4px solid var(--amber); padding: 6px 10px; margin: 8px 0; background: var(--hover); }
+.mv-remind-7 { border-left-color: var(--red); }
+.mv-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mv-tools a.btn-quiet { text-decoration: none; }
+.mv-how { margin: 20px 0; max-width: 46rem; }
+#pick, #cal-pick { max-width: 100%; width: 40rem; }
+#cal-q { width: 100%; max-width: 24rem; }
+.moves-page main { max-width: 60rem; margin: 0 auto; padding: 16px; }
+@media (max-width: 480px) {
+  .mv-card { padding: 10px 12px; }
+  /* A phone: the table becomes one block per project, so nothing scrolls sideways. */
+  .mv-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .mv-table, .mv-table caption, .mv-table tbody, .mv-table tr, .mv-table td { display: block; width: auto; }
+  .mv-table tr { border-bottom: 1px solid var(--line); padding: 6px 0; }
+  .mv-table td { border: 0; padding: 2px 0; }
+  .mv-table td.num { text-align: left; }
+  .mv-table td:nth-child(2):not(:empty)::before { content: "Owner: "; color: var(--muted); }
+  .mv-table td:nth-child(4)::before { content: "Places left: "; color: var(--muted); }
+  .mv-table td:nth-child(5):not(:empty)::before { content: "Pull request: "; color: var(--muted); }
+  .mv-table td:nth-child(6):not(:empty)::before { content: "Last scan: "; color: var(--muted); }
+}

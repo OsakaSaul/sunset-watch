@@ -34,6 +34,7 @@ import { setRuntimeKey, signalsByProject } from './runtime.js';
 import { projectRisk, openFindings } from '../lib/project-risk.js';
 import { projectFutures, futuresHtml } from '../lib/project-futures.js';   // row 6067
 import { routeFleet, brandForPdf } from './fleet.js';
+import { routeMoves, moveFilesFor } from './moves.js';   // row 6260
 import { billingStatus, changeTeam, openPortal, startCheckout, stripeWebhook } from './billing.js';
 import { registerRows, registerCsv } from '../lib/exit-pack.js';
 import { doomOf } from './doomsday.js';   // row 6177: a watched company shows its Doomsday verdict
@@ -316,20 +317,20 @@ export async function deleteProject(ctx, request, id) {
   return json({ ok: true });
 }
 
-export function exportResponse(p, format, brand = null, vendors = null) {
+export function exportResponse(p, format, brand = null, vendors = null, { extraFiles = [] } = {}) {
   const r = p.result_json ? JSON.parse(p.result_json) : { items: [], notes: [], checked_at: null };
   const base = fileBase(p);
   const common = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' };
   if (format === 'csv') return new Response(projectCsv(p, r), { headers: { ...common, 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="${base}.csv"` } });
   if (format === 'cdx.json') return new Response(JSON.stringify(projectCycloneDx(p, r), null, 2), { headers: { ...common, 'content-type': 'application/vnd.cyclonedx+json; charset=utf-8', 'content-disposition': `attachment; filename="${base}.cdx.json"` } });
   if (format === 'pdf') return new Response(projectPdf(p, r, brand, vendors), { headers: { ...common, 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${base}.pdf"` } });
-  if (format === 'exit-pack.zip') return exitPackResponse(p, r, base, common);
+  if (format === 'exit-pack.zip') return exitPackResponse(p, r, base, common, extraFiles);
   return apiError(404, 'There is no such export.');
 }
 
 // Row 6137: the exit-plan evidence pack (register, exit plans, SHA-256 manifest and hash chain), one zip.
-async function exitPackResponse(p, r, base, common) {
-  const pack = await buildExitPack(p, r, { apiOptions: REPLACEMENT_OPTIONS, packageReplacements: PACKAGE_REPLACEMENTS });
+async function exitPackResponse(p, r, base, common, extraFiles = []) {
+  const pack = await buildExitPack(p, r, { apiOptions: REPLACEMENT_OPTIONS, packageReplacements: PACKAGE_REPLACEMENTS, extraFiles });
   return new Response(pack.zip, { headers: { ...common, 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${base}-exit-pack.zip"`, 'x-pack-hash': pack.pack_hash } });
 }
 
@@ -338,7 +339,8 @@ export async function exportProject(ctx, request, id, format) {
   if (o.response) return o.response;
   if (format === 'exit-pack.zip' && !limitsOf(await planOf(ctx, o.sub)).exitPack) return upgrade('The exit-plan evidence pack comes with Pro and Team.', 'pro');
   // Row 6043: the PDF carries the account's white-label settings when it has any.
-  return exportResponse(o.p, format, format === 'pdf' ? await brandForPdf(ctx, o.sub.id) : null, format === 'pdf' ? (await vendorHealthFor(ctx, [o.p], isoDate(ctx)))[o.p.id] : null);
+  // Row 6260: the pack carries moves.json, the dated records of the finished moves this project was part of.
+  return exportResponse(o.p, format, format === 'pdf' ? await brandForPdf(ctx, o.sub.id) : null, format === 'pdf' ? (await vendorHealthFor(ctx, [o.p], isoDate(ctx)))[o.p.id] : null, { extraFiles: format === 'exit-pack.zip' ? await moveFilesFor(ctx, o.p) : [] });
 }
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
@@ -397,6 +399,9 @@ export async function routeProjects(ctx, request, path, account) {
   if (path === '/projects/api/billing/team' && m === 'POST') return changeTeam(ctx, request);
   if (path === '/projects/api/billing/stripe-webhook' && m === 'POST') return stripeWebhook(ctx, request);
   if (path === '/projects/api/register.csv' && m === 'GET') return registerExport(ctx, request);
+  // Row 6260: the move tracker (src/api/moves.js), Team.
+  const mv = await routeMoves(ctx, request, path);
+  if (mv) return mv;
   let x = /^\/projects\/api\/projects\/(\d{1,12})(?:\/(rescan|watch|share|fixit|runtime-key|export\.csv|export\.pdf|export\.cdx\.json|export\.exit-pack\.zip))?$/.exec(path);
   if (x) {
     const [, id, action] = x;

@@ -189,6 +189,7 @@ function readme(meta) {
       '  neglect-signs.csv signs that nobody looks after the site and code: old libraries, no updates, an API left on v1, stale mobile apps and browser extensions, job posts disappearing, each dated and linked',
       '  tool-stack.csv    the outside tools its site and email records show, with flags and a switch plan (replace with, effort S/M/L, links)',
     ] : []),
+    ...(meta.moves ? ['  moves.json        the dated records of finished moves this project was part of (Team move tracker), each hash-chained to the team\'s previous record'] : []),
     '  manifest.json     SHA-256 of every file above and the hash chain that ends in the pack hash',
     '',
     'How to check nothing was changed',
@@ -250,7 +251,8 @@ export async function buildExitPack(p, result, opts = {}) {
   const report = opts.audit ? companyReport({ domain: opts.domain || p.target, name: opts.companyName || p.target, heading: opts.heading || `Exit plan: ${opts.companyName || p.target}`, checked_at: generated_at, doom: opts.doom || null, graveyard: opts.graveyard || [], audit: opts.audit }) : null;
   const risks = report ? report.risks.map((r) => ({ text: r.text, why: r.why, date: r.date, url: r.url })) : null;
   const json = JSON.stringify({ schema: PACK_SCHEMA, version: PACK_VERSION, ...meta, disclaimer: DISCLAIMER, ...(opts.audit ? { top_risks: risks, neglect_signs: opts.audit.neglect || [], not_readable: opts.audit.unread || [], tool_stack: plan, risk_score: report.score, risk_word: report.word, critical_items: report.critical, tools_to_upgrade: report.tools, also_checked: report.checked, sources: report.sources, community: opts.audit.community ? { ...opts.audit.community, ...communityAdvice(opts.audit.community) } : null } : {}), register: rows, exit_plans: plans }, null, 2) + '\n';
-  const extraFiles = opts.audit ? [{ name: 'neglect-signs.csv', data: neglectCsv(opts.audit, meta) }, { name: 'tool-stack.csv', data: toolsCsv(plan, meta) }] : [];
+  // Row 6260: opts.extraFiles (moves.json, the finished moves' dated records) go into the manifest and hash chain too.
+  const extraFiles = [...(opts.audit ? [{ name: 'neglect-signs.csv', data: neglectCsv(opts.audit, meta) }, { name: 'tool-stack.csv', data: toolsCsv(plan, meta) }] : []), ...(opts.extraFiles || []).filter((f) => f && /^[a-z0-9.-]{1,40}$/.test(f.name) && typeof f.data === 'string')];
   const hashes = { 'register.csv': await sha256Hex(csv), 'register.json': await sha256Hex(json) };
   for (const f of extraFiles) hashes[f.name] = await sha256Hex(f.data);
   const pdf = planPdf(meta, rows, plans, hashes, report ? { report } : null);
@@ -259,7 +261,7 @@ export async function buildExitPack(p, result, opts = {}) {
     { name: 'register.json', data: json },
     ...extraFiles,
     { name: 'exit-plan.pdf', data: pdf },
-    { name: 'README.txt', data: readme(meta) },
+    { name: 'README.txt', data: readme({ ...meta, moves: extraFiles.some((f) => f.name === 'moves.json') }) },
   ];
   const c = await chain(files, { generated_at, project: p.name, previous_pack: opts.previousPack || null });
   const manifest = { schema: PACK_SCHEMA, version: PACK_VERSION, project: p.name, generated_at, previous_pack: opts.previousPack || null, algorithm: 'SHA-256', genesis: c.genesis, files: c.files, pack_hash: c.pack_hash };

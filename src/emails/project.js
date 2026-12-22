@@ -43,6 +43,8 @@ export function changeLine(c) {
   // Row 6010: a deprecation signal first seen in the project's live traffic.
   if (c.type === 'runtime') return `Seen in your live traffic: ${c.what} answered with ${c.detail}${c.date ? ` (date given: ${c.date})` : ''}. The API itself is telling you it is going away.`;
   if (c.type === 'gone') return `${c.what}: no longer found (was ${WORDS[c.from] || c.from}).`;
+  // Row 6260: a move the team tracks reaches 60, 30 or 7 days before its end date, and this project still has it.
+  if (c.type === 'move') return `${c.what}: ${c.days} day${c.days === 1 ? '' : 's'} left (ends ${c.date}). This project still has it in ${c.places} place${c.places === 1 ? '' : 's'} at its last scan${c.state === 'pr_open' ? '; a Fix-it pull request is open' : c.state === 'merged' ? '; the Fix-it pull request is merged and the next scan will confirm it' : ''}. The Moves page lists every project of the team.`;
   return c.what;
 }
 
@@ -56,7 +58,7 @@ export function projectDigestEmail({ origin, footerOrigin, groups, unsubUrl }) {
   for (const g of groups) {
     blocks.push({ h: g.project.name });
     const plain = g.changes.filter((c) => c.type !== 'early_warning');
-    if (plain.length) blocks.push({ ul: plain.slice(0, 30).map((c) => (c.url ? [changeLine(c), ' ', { href: c.url, label: 'Source' }] : [changeLine(c)])) });
+    if (plain.length) blocks.push({ ul: plain.slice(0, 30).map((c) => (c.url ? [changeLine(c), ' ', { href: c.url, label: c.type === 'move' ? 'Open the Moves page' : 'Source' }] : [changeLine(c)])) });
     // Row 5930: an early warning lists the dated public records behind it, each with its link.
     for (const c of g.changes.filter((x) => x.type === 'early_warning')) {
       blocks.push({ p: changeLine(c) });
