@@ -46,7 +46,8 @@ export function projectCycloneDx(p, result, { uuid = crypto.randomUUID() } = {})
   const refs = new Set();
   const ref = (k) => { let r = k; let n = 2; while (refs.has(r)) r = `${k}#${n++}`; refs.add(r); return r; };
   for (const i of result?.items || []) {
-    if (i.kind === 'api') { services.push({ 'bom-ref': ref(i.key), name: i.name, ...(i.url ? { externalReferences: [{ type: 'documentation', url: i.url }] } : {}), properties: props(i) }); continue; }
+    if (i.kind === 'api' || i.kind === 'tool') { services.push(   // tool: an outside tool or service (row 6256)
+      { 'bom-ref': ref(i.key), name: i.name, ...(i.url ? { externalReferences: [{ type: 'documentation', url: i.url }] } : {}), properties: props(i) }); continue; }
     const purl = i.kind === 'package' ? purlOf(i.eco, i.name, i.version) : i.npm ? purlOf('npm', i.npm, i.version) : null;
     components.push({
       type: i.kind === 'runtime' ? 'platform' : i.kind === 'library' && !i.npm ? 'application' : 'library',

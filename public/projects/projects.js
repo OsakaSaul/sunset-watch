@@ -229,6 +229,8 @@ function card(p) {
     }
     tools.append(el('a', { class: 'btn-quiet', href: `${API}/projects/${p.id}/export.${f}`, download: '', title: tip, 'aria-label': `${tip} for ${p.name}` }, label));
   }
+  // Row 6256: one list of everything the project depends on: code, website, tools added by hand, with end dates.
+  if (p.kind !== 'vendor' && p.kind !== 'game') tools.append(el('a', { class: 'btn-quiet', href: `/projects/dependencies.html?id=${p.id}`, title: 'One list of what this project relies on: code, its website, and the paid tools, hosting and databases you add, with end dates and their sources', 'aria-label': `Everything ${p.name} depends on` }, 'Everything it depends on'));
   // Row 6227: the fields only the company knows, for the DORA register of information and the CRA file.
   if (p.kind !== 'vendor' && p.kind !== 'game') tools.append(el('a', { class: 'btn-quiet', href: `/projects/compliance.html?id=${p.id}`, title: 'Fill the fields only your company knows for the DORA register of information and the Cyber Resilience Act file; the exit-plan pack then carries them', 'aria-label': `Register and CRA fields for ${p.name}` }, 'Register and CRA fields'));
   // Row 5965: Fix-it pull requests, shown only while Fix-it is turned on for the site (p.fixit is absent otherwise).

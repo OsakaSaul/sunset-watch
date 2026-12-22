@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Everything you depend on | Scriptsold</title>
+<meta name="description" content="One list of what your project depends on: code, website, paid tools and servers, with end dates and their sources.">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/scan/scan.css">
+<link rel="stylesheet" href="/projects/projects.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page" aria-label="Scriptsold: home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul>
+<li><a href="/scan/" title="Scan code, dependency files, a repository or a website" aria-label="Scan: scan code, dependency files, a repository or a website">Scan</a></li>
+<li><a href="/projects/" title="Your saved projects" aria-label="Projects: your saved projects">Projects</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main-content">
+<h1 id="title">Everything you depend on</h1>
+<p class="sub">One list of what this project relies on: what we found in its code, what its website loads, and the paid tools, hosting and databases you add yourself. Each line says where it was seen, how it is doing, when it ends and how we know, and what you could switch to.</p>
+<p class="muted small">We show an end date only with its source. When no date is published, the line says "unknown": that is the honest answer, not a gap in the check.</p>
+<p id="status" role="status" class="small"></p>
+
+<section class="panel" id="summary-box" hidden>
+<p id="sources" class="small"></p>
+<div class="dp-filters" role="group" aria-label="Show">
+<button type="button" class="btn-quiet" data-when="all" aria-pressed="true" title="Show every line">All <span data-count="all"></span></button>
+<button type="button" class="btn-quiet" data-when="past" aria-pressed="false" title="Show what is already past its end date or was shut down">Past its end <span data-count="past"></span></button>
+<button type="button" class="btn-quiet" data-when="soon" aria-pressed="false" title="Show what ends within about six months">Ends soon <span data-count="soon"></span></button>
+<button type="button" class="btn-quiet" data-when="unknown" aria-pressed="false" title="Show what has no published end date: nobody has said when it ends">Unknown <span data-count="unknown"></span></button>
+</div>
+<p class="actions">
+<a class="btn-quiet" id="csv" href="#" download title="Download this list as a CSV file for a spreadsheet">Download CSV</a>
+<a class="btn-quiet" id="back" href="/projects/" title="Back to your projects">Back to projects</a>
+</p>
+<p id="cost" class="small"></p>
+</section>
+
+<section class="panel" id="timeline-box" hidden>
+<h2>The next 12 months</h2>
+<p class="muted small">End dates (with their source) and the renewal dates you entered, month by month.</p>
+<ol id="timeline" class="dp-timeline"></ol>
+</section>
+
+<section id="list-box" hidden>
+<h2 id="list-title">The list</h2>
+<div id="list" class="dp-list"></div>
+</section>
+
+<section class="panel" id="site-box" hidden>
+<h2>Its website</h2>
+<p class="muted small">Join the libraries and tools found on one of your website projects to this list. Add the website as its own project first if it is not in the menu.</p>
+<label class="field-label" for="site">Website project</label>
+<select id="site" title="Pick the website project whose findings join this list, or none"></select>
+<button type="button" class="btn-quiet" id="save-site" title="Join this website's findings to the list">Use this website</button>
+</section>
+
+<section class="panel" id="tools-box" hidden>
+<h2>Tools you add</h2>
+<p class="muted small">Paid tools, hosting, databases, domains: anything the code and the website cannot show. Only the name is needed; the rest helps the timeline and the total.</p>
+<form id="add-form" class="dp-add">
+<label>Name<input type="text" name="name" required maxlength="80" title="What you call it, for example Slack, Hetzner server or Postgres on Supabase"></label>
+<label>Website<input type="text" name="website" maxlength="200" placeholder="slack.com" title="Its website, so it joins the same tool found in your code or on your site"></label>
+<label>Kind<select name="category" id="category" title="What sort of thing it is"></select></label>
+<label>Renews on<input type="text" name="renewal" maxlength="10" placeholder="yyyy-mm-dd" title="Your next renewal date, if it has one"></label>
+<label>Monthly cost<input type="text" name="cost" maxlength="14" placeholder="49" title="What it costs a month, in your currency, for the total below the list"></label>
+<label>Owner<input type="text" name="owner" maxlength="80" title="Who looks after it"></label>
+<label>Ends on<input type="text" name="end_date" maxlength="10" placeholder="yyyy-mm-dd" title="Only if its maker announced an end date"></label>
+<label>Source of the end date<input type="text" name="end_source" maxlength="300" placeholder="https://" title="The web page where the end date was announced; without one it shows as your entry"></label>
+<button type="submit" class="btn" title="Add this tool to the list">Add</button>
+</form>
+<details class="dp-paste">
+<summary title="Add many tools at once from a list or a spreadsheet">Paste a list or load a CSV</summary>
+<p class="muted small">One tool a line: name, website, renewal date, monthly cost, owner. Or a CSV whose first row names its columns (name, website, category, renewal, cost, owner, end date, source).</p>
+<textarea id="paste" rows="6" title="Paste one tool a line, or a whole CSV" placeholder="Slack, slack.com, 2027-03-01, 87, Ana&#10;Hetzner, hetzner.com, , 40, Ops"></textarea>
+<p><input type="file" id="file" accept=".csv,text/csv,text/plain" title="Load a CSV file from your computer into the box above">
+<button type="button" class="btn" id="paste-add" title="Add every line in the box to the list">Add these</button></p>
+</details>
+</section>
+</main>
+<script type="module" src="/projects/dependencies.js"></script>
+</body>
+</html>

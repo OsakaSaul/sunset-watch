@@ -190,7 +190,7 @@ export function cleanCompany(raw) {
 // The services the check found that go to the register: the third-party APIs in the code (kind api). Packages and
 // runtimes are open-source software without a contract and stay out; the company can turn any API off.
 export function providerItems(result) {
-  return (result?.items || []).filter((i) => i.kind === 'api');
+  return (result?.items || []).filter((i) => i.kind === 'api' || (i.kind === 'tool' && i.hand));   // row 6256: tools the company listed by hand (paid tools, hosting, databases)
 }
 
 // ---------- the register ----------

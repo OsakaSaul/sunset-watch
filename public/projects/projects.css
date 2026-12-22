@@ -84,3 +84,30 @@
 .cf-block { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
 .cf-block h3 { margin: 0 0 6px; font-size: 15px; }
 .cf-miss { outline: 2px solid #d4a72c; outline-offset: 2px; }
+/* Row 6256: Everything you depend on */
+.dp-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.dp-filters [aria-pressed="true"] { font-weight: 600; border-color: currentColor; }
+.dp-timeline { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.dp-timeline > li { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+.dp-timeline > li.dp-empty { opacity: 0.7; }
+.dp-timeline h3 { font-size: 14px; margin: 0 0 4px; }
+.dp-timeline ul { margin: 0; padding-left: 1rem; font-size: 0.85rem; }
+.dp-timeline ul li { overflow-wrap: anywhere; margin: 0 0 3px; }
+.dp-list { display: grid; gap: 10px; }
+.dp-line { border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 6px; padding: 10px 14px; }
+.dp-line.dp-past { border-left-color: var(--red); }
+.dp-line.dp-soon { border-left-color: var(--amber); }
+.dp-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.dp-head h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.dp-facts { display: grid; grid-template-columns: 7.5em 1fr; gap: 3px 10px; margin: 8px 0; font-size: 0.9rem; }
+.dp-facts dt { color: var(--muted); }
+.dp-facts dd { margin: 0; overflow-wrap: anywhere; }
+.dp-tools { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.dp-tools input { font: inherit; padding: 3px 6px; width: 14rem; max-width: 100%; }
+.dp-add { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 12px; align-items: end; }
+.dp-add label { display: flex; flex-direction: column; font-size: 0.85rem; gap: 2px; }
+.dp-add input, .dp-add select { font: inherit; padding: 4px 6px; }
+.dp-paste { margin-top: 12px; }
+.dp-paste textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; box-sizing: border-box; }
+#site { font: inherit; padding: 4px 6px; max-width: 100%; }
+@media (max-width: 480px) { .dp-facts { grid-template-columns: 1fr; } .dp-facts dt { margin-top: 4px; } .dp-line { padding: 8px 10px; } }

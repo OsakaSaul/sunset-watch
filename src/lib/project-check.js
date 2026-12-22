@@ -203,6 +203,10 @@ export async function checkProject(ctx, project, prev) {
     for (const f of r.findings) items.push({ key: `lib:${f.id}@${f.version || ''}`, kind: 'library', name: f.name, version: f.version || '', status: f.status === 'current' ? 'ok' : f.status, date: f.eolDate || '', note: [f.deprecated, f.vulns?.count ? `${f.vulns.count} known vulnerabilit${f.vulns.count === 1 ? 'y' : 'ies'}` : '', f.guessed ? 'version guessed' : ''].filter(Boolean).join('; '), url: f.sources?.[0]?.[0] || '', npm: f.npm || null, fix: f.fixVersion ? `update to ${f.fixVersion}` : '' });
     for (const p of r.plugins || []) if (p.status !== 'unknown') items.push({ key: `plugin:${p.slug}@${p.version || ''}`, kind: 'library', name: `WordPress plugin ${p.slug}`, version: p.version || '', status: p.status === 'current' ? 'ok' : p.status, date: '', note: p.note || '', url: p.sources?.[0]?.[0] || '', fix: p.fixVersion ? `update to ${p.fixVersion}` : '' });
     notes.push(`Read ${r.url}: ${r.assets_read} of ${r.assets_seen} scripts and stylesheets.`);
+    // Row 6256: the outside tools its pages load (chat, analytics, forms, payments...) and its hosting, for "Everything
+    // you depend on". Seen on the page only: no warning is looked up for them here, so their status is ok ("no warning found").
+    for (const x of r.tools || []) items.push({ key: `tool:${x.id}`, kind: 'tool', name: x.name, cat: x.cat, domain: x.dom || '', version: '', status: 'ok', date: '', note: x.evidence ? `Seen on the site: ${x.evidence}` : 'Seen on the site.', url: '' });
+    for (const c of (r.cdn || []).filter((x) => x.name !== 'Cloudflare')) items.push({ key: `tool:cdn-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, kind: 'tool', name: c.name, cat: 'hosting', domain: '', version: '', status: 'ok', date: '', note: `Seen in the site's answer: ${c.evidence}`, url: '' });
   } else if (project.kind === 'repo') {
     const [owner, repo] = String(project.target).split('/');
     if (isGitHubTarget(project.target) && !validName(owner || '', repo || '')) return { error: 'That is not a GitHub repository name.' };

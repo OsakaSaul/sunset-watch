@@ -11,6 +11,8 @@
 //   GET    /projects/api/projects/<id>/export.csv | export.pdf | export.cdx.json | export.spdx.json (row 6227)
 //   GET    /projects/api/projects/<id>/compliance | POST: the DORA and CRA fields only the company knows (row 6227,
 //          src/api/compliance.js); export.dora.xlsx | export.dora.zip: the register of information (Pro and Team)
+//   GET    /projects/api/projects/<id>/dependencies | POST, export.dependencies.csv: "Everything you depend on" (row 6256,
+//          src/api/dependencies.js): code, website, hand-added tools, one deduplicated list with end dates and their sources
 //   GET    /projects/share/<token>  and  /projects/share/<token>/export.*   the shared page and its exports
 // Pasted code is never sent here: a manifest project keeps the file names and the package names and versions only.
 import { apiError, htmlResponse, json, readJson, sameOrigin } from '../lib/http.js';
@@ -39,6 +41,7 @@ import { routeFleet, brandForPdf } from './fleet.js';
 import { billingStatus, changeTeam, openPortal, startCheckout, stripeWebhook } from './billing.js';
 import { registerRows, registerCsv } from '../lib/exit-pack.js';
 import { getCompliance, saveCompliance, packInputs, recordPack, exportRegister, exportRegisterAll } from './compliance.js';   // row 6227
+import { getDependencies, saveDependencies, exportDependencies, resultWithDependencies } from './dependencies.js';   // row 6256
 import { doomOf } from './doomsday.js';   // row 6177: a watched company shows its Doomsday verdict
 import { PLAN_NAMES, isCompanyKind, limitsOf, planOf, planOfId, upgradeError, watchLimit } from '../lib/plan.js';   // row 6169
 
@@ -155,7 +158,7 @@ export async function registerExport(ctx, request, format = 'csv') {
   const owners = (await ctx.db.prepare("SELECT o.id FROM team_members m JOIN subscribers o ON o.id = m.owner_id AND o.plan = 'team' WHERE m.email = ?").bind(s.sub.email).all()).results.map((r) => r.id);
   const rows = [];
   for (const id of [s.sub.id, ...owners]) for (const p of await listProjects(ctx, id)) {
-    const r = p.result_json ? JSON.parse(p.result_json) : { items: [] };
+    const r = await resultWithDependencies(ctx, p);   // row 6256: with the linked website and the hand-added tools
     for (const row of registerRows(r, { apiOptions: REPLACEMENT_OPTIONS, packageReplacements: PACKAGE_REPLACEMENTS })) rows.push({ ...row, where_used: [p.name, row.where_used].filter(Boolean).join(': ') });
   }
   const csv = registerCsv(rows, { project: 'All projects', source: '', checked_at: '', generated_at: nowIso(ctx) });
@@ -342,6 +345,9 @@ export function exportResponse(p, format, brand = null, vendors = null, owner = 
 async function exitPackResponse(p, r, base, common, owner = null) {
   const generatedAt = owner ? nowIso(owner.ctx) : new Date().toISOString();
   const compliance = owner ? await packInputs(owner.ctx, owner.sub.id, p, generatedAt) : null;
+  // Row 6256: the owner's register and exit plans read "Everything you depend on": the linked website and the tools
+  // added by hand too. A shared link's pack keeps the checked items only (hand-added costs and owners stay private).
+  if (owner) r = await resultWithDependencies(owner.ctx, p, r);
   const pack = await buildExitPack(p, r, { generatedAt, apiOptions: REPLACEMENT_OPTIONS, packageReplacements: PACKAGE_REPLACEMENTS, ...(compliance ? { compliance, previousPack: compliance.previous?.pack_hash || null } : {}) });
   if (compliance) await recordPack(owner.ctx, p.id, pack, compliance.previous);
   return new Response(pack.zip, { headers: { ...common, 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${base}-exit-pack.zip"`, 'x-pack-hash': pack.pack_hash, ...(pack.quarter ? { 'x-pack-quarter': pack.quarter } : {}) } });
@@ -351,6 +357,7 @@ export async function exportProject(ctx, request, id, format) {
   const o = await ownProject(ctx, request, id, { write: false });
   if (o.response) return o.response;
   if (format === 'exit-pack.zip' && !limitsOf(await planOf(ctx, o.sub)).exitPack) return upgrade('The exit-plan evidence pack comes with Pro and Team.', 'pro');
+  if (format === 'dependencies.csv') return isCompanyKind(o.p.kind) ? apiError(404, 'There is no such export.') : exportDependencies(ctx, o, fileBase(o.p));   // row 6256: every plan
   if (format.startsWith('dora.')) {
     if (isCompanyKind(o.p.kind)) return apiError(404, 'There is no such export.');   // row 6227: the register of information, with the exit-plan pack's plans
     if (!limitsOf(await planOf(ctx, o.sub)).exitPack) return upgrade('The register of information export comes with Pro and Team, with the exit-plan pack.', 'pro');
@@ -418,7 +425,7 @@ export async function routeProjects(ctx, request, path, account) {
   if (path === '/projects/api/billing/stripe-webhook' && m === 'POST') return stripeWebhook(ctx, request);
   if (path === '/projects/api/register.csv' && m === 'GET') return registerExport(ctx, request);
   if ((path === '/projects/api/register.dora.xlsx' || path === '/projects/api/register.dora.zip') && m === 'GET') return registerExport(ctx, request, path.slice(23));   // row 6227
-  let x = /^\/projects\/api\/projects\/(\d{1,12})(?:\/(rescan|watch|share|fixit|runtime-key|compliance|export\.csv|export\.pdf|export\.cdx\.json|export\.spdx\.json|export\.dora\.xlsx|export\.dora\.zip|export\.exit-pack\.zip))?$/.exec(path);
+  let x = /^\/projects\/api\/projects\/(\d{1,12})(?:\/(rescan|watch|share|fixit|runtime-key|compliance|dependencies|export\.dependencies\.csv|export\.csv|export\.pdf|export\.cdx\.json|export\.spdx\.json|export\.dora\.xlsx|export\.dora\.zip|export\.exit-pack\.zip))?$/.exec(path);
   if (x) {
     const [, id, action] = x;
     if (!action && m === 'DELETE') return deleteProject(ctx, request, id);
@@ -431,6 +438,12 @@ export async function routeProjects(ctx, request, path, account) {
       const o = await ownProject(ctx, request, id, { write: m === 'POST' });
       if (o.response) return o.response;
       return m === 'GET' ? getCompliance(ctx, o) : saveCompliance(ctx, request, o);
+    }
+    if (action === 'dependencies' && (m === 'GET' || m === 'POST')) {   // row 6256
+      const o = await ownProject(ctx, request, id, { write: m === 'POST' });
+      if (o.response) return o.response;
+      if (isCompanyKind(o.p.kind)) return apiError(404, 'A watched company has no dependency list; open it from a code or website project.');
+      return m === 'GET' ? getDependencies(ctx, o) : saveDependencies(ctx, request, o);
     }
     if (action && action.startsWith('export.') && m === 'GET') return exportProject(ctx, request, id, action.slice(7));
     return apiError(405, 'That method is not allowed here.');

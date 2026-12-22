@@ -6,6 +6,7 @@
 import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
 import { get, lookupPackage, runtimeStatus, behindMajor } from './scan-check.js';
 import { kevList, kevMapOf } from './scan-vulns.js';
+import { detectTools } from '../lib/site-audit.js';   // row 6256: the outside tools the page loads, from the same page (no extra fetch)
 
 export const SITE_SCAN_VERSION = '0.1.0';
 const UA = 'ScriptsoldScan/0.1 (+https://scriptsold.com/scan/; one page, respects robots.txt)';
@@ -322,6 +323,7 @@ export async function scanSite(ctx, url, domain) {
     plugins_more: Math.max(0, wp.plugins.length - MAX_PLUGINS),
     themes: wp.themes.slice(0, 5),
     cdn,
+    tools: detectTools(html, assets).filter((x) => x.cat !== 'tags').map((x) => ({ id: x.id, name: x.name, cat: x.cat, dom: x.dom || '', evidence: x.evidence || '' })),   // row 6256
   };
 }
 

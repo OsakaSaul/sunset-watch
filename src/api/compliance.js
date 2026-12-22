@@ -15,6 +15,7 @@ import { XLSX_TYPE } from '../lib/xlsx.js';
 import { quarterOf } from '../lib/compliance-pack.js';
 import { vulnsFor, isExactVersion } from './scan-vulns.js';
 import { REPLACEMENT_OPTIONS } from '../generated/replacement-options.js';
+import { withHandTools } from './dependencies.js';   // row 6256: tools the company added by hand are providers too
 
 const MAX_BODY = 200000;
 
@@ -26,7 +27,7 @@ export async function companyFor(ctx, subId, p) {
   if (!last) return { company: cleanCompany({}), saved: null, reused: false };
   const prev = cleanCompany(JSON.parse(last.data_json));
   // reuse the entity, its functions and product, and any provider this project also uses (same item key)
-  const result = p.result_json ? JSON.parse(p.result_json) : { items: [] };
+  const result = withHandTools(p, p.result_json ? JSON.parse(p.result_json) : { items: [] });
   const providers = {};
   for (const i of providerItems(result)) if (prev.providers[i.key]) providers[i.key] = prev.providers[i.key];
   return { company: { ...prev, providers }, saved: null, reused: true };
@@ -35,13 +36,13 @@ export async function companyFor(ctx, subId, p) {
 const formSpec = () => FIELDS.map((f) => ({ key: f.key, scope: f.scope, label: f.label, type: f.type, its: f.its, need: typeof f.need === 'function' ? 'conditional' : f.need, rule: f.rule_text, help: f.help, note: f.note || '', options: optionsOf(f) }));
 
 function checkOf(p, company, saved, today) {
-  const result = p.result_json ? JSON.parse(p.result_json) : { items: [] };
+  const result = withHandTools(p, p.result_json ? JSON.parse(p.result_json) : { items: [] });
   const reg = buildRegister([{ project: p, result, company, saved }], { today, apiOptions: REPLACEMENT_OPTIONS });
   const problems = checkRegister(reg);
   return { reg, problems, summary: checkSummary(problems) };
 }
 
-const services = (p) => providerItems(p.result_json ? JSON.parse(p.result_json) : { items: [] }).map((i) => ({ key: i.key, name: i.name, status: i.status, date: i.date || '', where: i.where || '', url: i.url || '' }));
+const services = (p) => providerItems(withHandTools(p, p.result_json ? JSON.parse(p.result_json) : { items: [] })).map((i) => ({ key: i.key, name: i.name, status: i.status, date: i.date || '', where: i.where || '', url: i.url || '' }));
 
 export async function getCompliance(ctx, o) {
   const c = await companyFor(ctx, o.sub.id, o.p);
@@ -92,7 +93,7 @@ export async function recordPack(ctx, projectId, pack, previous) {
 /** Everything the owner's exit-plan pack needs beyond the check: the company fields, vulnerabilities, previous pack. */
 export async function packInputs(ctx, subId, p, generatedAt) {
   const c = await companyFor(ctx, subId, p);
-  const result = p.result_json ? JSON.parse(p.result_json) : { items: [] };
+  const result = withHandTools(p, p.result_json ? JSON.parse(p.result_json) : { items: [] });
   const quarter = quarterOf(generatedAt);
   return { company: c.company, saved: c.saved, vulns: await projectVulns(ctx, result), previous: await previousPack(ctx, p.id, quarter) };
 }
@@ -108,7 +109,7 @@ function registerFiles(reg, format, generatedAt, names, base) {
 
 export async function exportRegister(ctx, o, format, base) {
   const c = await companyFor(ctx, o.sub.id, o.p);
-  const result = o.p.result_json ? JSON.parse(o.p.result_json) : { items: [] };
+  const result = withHandTools(o.p, o.p.result_json ? JSON.parse(o.p.result_json) : { items: [] });
   const reg = buildRegister([{ project: o.p, result, company: c.company, saved: c.saved }], { today: isoDate(ctx), apiOptions: REPLACEMENT_OPTIONS });
   return registerFiles(reg, format, nowIso(ctx), [o.p.name], base);
 }
@@ -123,7 +124,7 @@ export async function exportRegisterAll(ctx, sub, projects, format) {
   for (const p of ordered) {
     const r = byProject.get(p.id);
     const company = r ? cleanCompany(JSON.parse(r.data_json)) : { entity: {}, functions: [], providers: {}, product: {} };
-    list.push({ project: p, result: p.result_json ? JSON.parse(p.result_json) : { items: [] }, company: { ...company, entity: lead.entity }, saved: r ? { created_at: r.created_at, updated_at: r.updated_at } : null });
+    list.push({ project: p, result: withHandTools(p, p.result_json ? JSON.parse(p.result_json) : { items: [] }), company: { ...company, entity: lead.entity }, saved: r ? { created_at: r.created_at, updated_at: r.updated_at } : null });
   }
   if (list.length) list[0].saved = rows[0] ? { created_at: rows[rows.length - 1].created_at, updated_at: rows[0].updated_at } : null;
   const reg = buildRegister(list, { today: isoDate(ctx), apiOptions: REPLACEMENT_OPTIONS });

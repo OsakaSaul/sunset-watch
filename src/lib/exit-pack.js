@@ -6,7 +6,7 @@
 // Annex A 5.19-5.23). It never says a team is compliant: criticality is a suggestion the team confirms, and the owner,
 // contract and test fields are left for the team to fill in.
 import { textPdf } from './pdf.js';
-import { communityAdvice } from './site-audit.js';
+import { communityAdvice, ALTERNATIVES } from './site-audit.js';
 import { companyReport, reportBlocks } from './company-report.js';
 import { repoWebUrl } from './repo-host.js';
 import { zipStore, toBytes } from './zip.js';
@@ -16,7 +16,7 @@ export const PACK_SCHEMA = 'scriptsold-exit-pack/1';
 export const PACK_VERSION = '0.3.0';   // 0.3.0 row 6197: the company report (cover, score, charts, top risks, critical items, tools to upgrade, exit plans, also checked, sources). 0.2.0: row 6195: API version, mobile apps, job posts, extensions, Discord community
 // 0.1.1:   // row 6194: neglect signs, tool stack and switch plan, cover and top risks (company packs)
 const STATUS_WORDS = { ended: 'Ended', scheduled: 'Ending (date announced)', moved: 'Moved (no end date published)', deprecated: 'Deprecated', vulnerable: 'Known vulnerability', behind: 'Behind latest major', ok: 'No warning found', unknown: 'Not checked yet', example: 'Invented example company' };   // row 6226: the six example packs
-const KIND_WORDS = { api: 'Outside API or service', vendor: 'Company', package: 'Package', library: 'Library on the site', runtime: 'Runtime or platform', game: 'Game' };
+const KIND_WORDS = { api: 'Outside API or service', vendor: 'Company', package: 'Package', library: 'Library on the site', runtime: 'Runtime or platform', game: 'Game', tool: 'Outside tool or service' };   // tool: row 6256
 export const DISCLAIMER = 'Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.';
 
 const DAY = 86400000;
@@ -32,6 +32,7 @@ export function suggestCriticality(i) {
   if (i.status === 'ended') return { level: 'high', why: 'Already past its end of support.' };
   if (i.status === 'scheduled') return { level: 'high', why: 'An end date has been announced.' };
   if (i.status === 'vulnerable') return { level: 'high', why: 'A known vulnerability is published for this version.' };
+  if (i.kind === 'tool') return { level: 'medium', why: i.hand ? 'A tool your company added by hand: if it stops, the work it does stops.' : 'An outside tool the website loads: if it stops, that part of the site stops.' };   // row 6256
   if (['deprecated', 'moved', 'behind'].includes(i.status)) return { level: 'medium', why: i.status === 'behind' ? 'A newer major version exists; this one will stop getting fixes first.' : 'Its owner has deprecated or moved it.' };
   return { level: 'low', why: i.status === 'unknown' ? 'Not checked yet; review when it is.' : 'No warning sign found at the last check.' };
 }
@@ -54,11 +55,12 @@ export function replacementsFor(i, { apiOptions = {}, packageReplacements = {} }
     return out.slice(0, 5);
   }
   if (i.kind === 'runtime' && i.fix) return [{ name: i.fix.replace(/^move to /, ''), url: i.url || '' }];
+  if (i.kind === 'tool') return (ALTERNATIVES[i.cat] || []).filter((a) => a.name.toLowerCase() !== String(i.name).toLowerCase()).slice(0, 3).map((a) => ({ name: a.name, url: a.url || '' }));   // row 6256
   if (i.kind === 'library' && i.fix) return [{ name: i.fix.replace(/^update to /, `${i.name} `), url: i.url || '' }];
   return [];
 }
 
-const ecoOf = (i) => (i.kind === 'package' ? (i.eco || '') : i.kind === 'runtime' ? 'endoflife.date' : i.kind === 'api' ? 'vendor service' : i.kind === 'vendor' ? (i.domain || '') : '');
+const ecoOf = (i) => (i.kind === 'package' ? (i.eco || '') : i.kind === 'runtime' ? 'endoflife.date' : i.kind === 'api' ? 'vendor service' : i.kind === 'vendor' || i.kind === 'tool' ? (i.domain || '') : '');
 
 export function registerRows(result, opts = {}) {
   const nowIso = opts.generatedAt || new Date().toISOString();
