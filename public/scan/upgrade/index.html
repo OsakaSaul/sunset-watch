@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What breaks if I upgrade? Check before you move a package or runtime | Scriptsold</title>
+<meta name="description" content="Before you upgrade a package or Node.js or Python: which of the published breaking changes touch your code, with file and line, what to change, how long it takes. Free.">
+<link rel="canonical" href="https://scriptsold.com/scan/upgrade/">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/scan/upgrade/upgrade.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar"><div class="bar-in">
+<p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page" aria-label="Scriptsold: home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul>
+<li><a href="/scan/" title="Scan code, dependency files, a repository or a website" aria-label="Scan: scan code, dependency files, a repository or a website">Scan</a></li>
+<li><a href="/scan/upgrade/" aria-current="page" title="See what breaks before you upgrade a package or runtime" aria-label="Upgrade check: see what breaks before you upgrade">Upgrade check</a></li>
+<li><a href="/exit-plan#recipes" title="Tested fix recipes, each with before and after code" aria-label="Recipes: tested fix recipes with before and after code">Recipes</a></li>
+</ul></nav>
+</div></header>
+<main id="main-content">
+<h1>What breaks if I upgrade?</h1>
+<p class="sub">Name a package (or Node.js or Python), the version you use and the one you want. We read your public repository and show which of the changes its makers published touch your code: the file and line, what to write instead, how long it usually takes, and our tested recipe when there is one.</p>
+<p class="sub">You get one of three answers, never a guess: <strong>These N places need a change</strong>, <strong>Nothing we know of breaks here</strong> (only when our record of every version you cross is complete), or <strong>We cannot tell, read this</strong>, with the makers' own notes.</p>
+
+<section class="panel" aria-labelledby="form-h">
+<h2 id="form-h">Check an upgrade</h2>
+<form id="up-form" novalidate>
+<label for="up-repo" class="field-label">Public repository</label>
+<input id="up-repo" placeholder="github.com/owner/repository" autocomplete="off" spellcheck="false" title="A public GitHub, GitLab, Bitbucket or Azure DevOps repository address. The code is read once and not stored.">
+<label for="up-kind" class="field-label">What you are upgrading</label>
+<select id="up-kind" title="A package from npm (JavaScript), from PyPI (Python), or the runtime itself">
+<option value="npm">An npm package (JavaScript)</option>
+<option value="pypi">A PyPI package (Python)</option>
+<option value="runtime">Node.js or Python itself</option>
+</select>
+<label for="up-name" class="field-label">Package name</label>
+<input id="up-name" placeholder="express" autocomplete="off" spellcheck="false" list="up-names" title="The package name as you install it, or nodejs / python for a runtime">
+<datalist id="up-names"></datalist>
+<div class="up-row">
+<div><label for="up-from" class="field-label">Version you use now</label>
+<input id="up-from" placeholder="read from your files" autocomplete="off" title="For example 4.18.2. Leave it empty to read it from package.json or requirements.txt."></div>
+<div><label for="up-to" class="field-label">Version to move to</label>
+<input id="up-to" placeholder="the newest" autocomplete="off" title="For example 5.1.0, or 22 or 3.13 for a runtime. Leave it empty for the newest version of a package."></div>
+</div>
+<p><button type="submit" class="btn" id="up-go" title="Read the repository and check every version you would cross">Check</button></p>
+<p id="up-error" class="error" role="alert" hidden></p>
+</form>
+</section>
+
+<p id="up-status" aria-live="polite"></p>
+<section id="up-result" hidden aria-labelledby="up-headline">
+<h2 id="up-headline" tabindex="-1"></h2>
+<p id="up-meta" class="sub"></p>
+<div id="up-places"></div>
+<div id="up-byhand"></div>
+<div id="up-cannot"></div>
+<div id="up-recipes"></div>
+<div id="up-estimate"></div>
+<div id="up-sources"></div>
+<p class="sub"><a id="up-link" href="#" title="A link to this same check, to share or keep">Link to this check</a> · <a id="up-api" href="#" title="The same answer as JSON, from our free API">The same answer as JSON</a></p>
+</section>
+
+<section class="panel" aria-labelledby="how-h">
+<h2 id="how-h">How it works</h2>
+<ul class="compact">
+<li>For each version you would cross, we keep the changes its makers published (migration guide, release notes), written down by hand with the link. A change that code shows (a removed function, a renamed option) is searched for, line by line, in files that use the package.</li>
+<li>For npm packages that ship type definitions, we also compare what the two versions export: a name the new version drops, used in your code, is a place to change.</li>
+<li>Changes in behaviour that code cannot show are listed under "Check by hand".</li>
+<li>Covered now: express, react, react-dom, react-router-dom, vue, next, eslint, jest, mongoose, mongodb, glob, uuid, chalk and other packages that became ES modules only, pydantic, numpy, pandas, SQLAlchemy, Django, Flask, urllib3, the OpenAI Python library, and the Node.js and Python release lines. For anything else you get the makers' notes and "We cannot tell".</li>
+<li>Coding agents: the MCP tool <code>upgrade_impact</code> at <a href="/mcp" title="The Scriptsold MCP server for coding agents">scriptsold.com/mcp</a>. Scripts: <code>GET https://watch.scriptsold.com/api/upgrade-impact?repo=...&amp;kind=npm&amp;name=express</code>. A Fix-it upgrade pull request carries the same answer.</li>
+<li>Free, 30 checks an hour from one network. Nothing about your code is stored.</li>
+</ul>
+</section>
+</main>
+<script type="module" src="/scan/upgrade/upgrade.js"></script>
+</body>
+</html>

@@ -17,6 +17,7 @@ for (const f of [
   'src/lib/fixit-engine/resurrect.js', 'src/lib/fixit-engine/blocks.js', 'src/lib/fixit-engine/fieldtable.js', 'src/lib/fixit-engine/redact.js',
   'src/lib/fixit-engine/successors.js', 'src/lib/fixit-engine/successor-rules.js', 'src/lib/fixit-engine/preview.js', 'src/lib/fixit-engine/diff.js',
   'src/lib/fixit-upgrade.js', 'src/lib/fix-recipes.js', 'src/generated/fix-recipes.js', 'public/scan/breaking.js', 'public/scan/estimate.js',   // row 6041: the --fix upgrade preview
+  'src/lib/upgrade-impact.js', 'src/lib/upgrade-breaks.js',   // row 6257: fixit-upgrade.js writes the upgrade check's answer
 ]) copy(f);
 writeFileSync(join(dest, 'cli', 'resurrect-registry.json'), `${JSON.stringify(JSON.parse(readFileSync(join(root, 'public', 'scan', 'engine', 'resurrect-registry.json'), 'utf8')))}\n`);
 copy('cli/action/action.yml', 'action.yml');

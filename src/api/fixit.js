@@ -16,6 +16,7 @@ import { planFix, prText } from '../lib/fixit.js';
 import { fixitConfigured, fixitToken, guardWrite, onPrClosed, openFixPr } from '../lib/fixit-github.js';
 import { BRANCH_PREFIX } from '../lib/fixit.js';
 import { limitsOf, planOfId } from '../lib/plan.js';
+import { impactFromFiles } from '../lib/upgrade-impact.js';   // row 6257
 import { findPins, lineOf, planPackageUpgrade, planRunnerUpgrade, planRuntimeUpgrade, upgradePrText, candidates, pickPackageTarget, LOCK_FILES, withoutWorkflowFiles } from '../lib/fixit-upgrade.js';
 import { repairStep } from '../lib/fixit-repair.js';
 import { cycleFor, notesLink, runtimeStatus } from './scan-check.js';
@@ -169,6 +170,8 @@ export async function upgradePlans(ctx, gh, token, full, sha, todayIso) {
     const codePaths = paths.filter(CODE_FILE[product]).slice(0, 20);
     const codeFiles = await readFiles(gh, token, full, codePaths, sha);
     const plan = planRuntimeUpgrade(pinFiles, codeFiles, { product, version: oldest, status: st.status, eol: st.eol, source: st.url, target: target.cycle, targetEol: target.eol });
+    // Row 6257: the upgrade check's answer for the code files read, in the pull request text
+    if (plan) plan.impact = impactFromFiles({ eco: 'runtime', name: product, from: oldest, to: target.cycle }, codeFiles, `Fix-it read ${codeFiles.length} of the repository's code files (at most 20); the upgrade check at https://scriptsold.com/scan/upgrade/ reads all of them.`);
     if (plan) plans.push(plan);
   }
   const runner = planRunnerUpgrade(pinFiles, todayIso);
@@ -177,7 +180,7 @@ export async function upgradePlans(ctx, gh, token, full, sha, todayIso) {
 }
 
 /** A package to move: a deprecated one first, then a major behind; its target checked on OSV.dev. -> plan | null */
-export async function packagePlan(ctx, gh, pinFiles, paths, todayIso) {
+export async function packagePlan(ctx, gh, pinFiles, paths, todayIso, src = null) {   // src { token, full, sha }: row 6257
   if (paths.some((p) => LOCK_FILES.includes(p.split('/').pop().toLowerCase()))) return null;
   const pkgFile = pinFiles.find((f) => f.path === 'package.json');
   const reqFile = pinFiles.find((f) => /^requirements[^/]*\.txt$/.test(f.path));
@@ -204,14 +207,20 @@ export async function packagePlan(ctx, gh, pinFiles, paths, todayIso) {
     if (!t) continue;
     const repo = p.eco === 'npm' ? (typeof data.repository === 'string' ? data.repository : data.repository?.url) : Object.values(data.info?.project_urls || {}).find((u) => /github\.com/.test(String(u)));
     const plan = planPackageUpgrade([pkgFile, reqFile].filter(Boolean), paths, { ...p, target: t.version, status: curDeprecated ? 'deprecated' : 'behind', why: curDeprecated ? String(data.versions?.[p.version]?.deprecated || '').slice(0, 300) : `the newest major line is ${top}`, url: p.eco === 'npm' ? `https://www.npmjs.com/package/${p.name}` : `https://pypi.org/project/${p.name}/`, notes: notesLink(repo, data.info?.project_urls) });
-    if (plan && !plan.refused) return plan;
+    if (plan && !plan.refused) {
+      // Row 6257: the code files that may use the package (at most 20), for the upgrade check's answer in the text
+      const codePaths = paths.filter(p.eco === 'npm' ? (x) => /\.(c|m)?[jt]sx?$/.test(x) && !/(^|\/)(node_modules|dist|build|vendor)\//.test(x) && !/\.min\.js$/.test(x) : CODE_FILE.python).slice(0, 20);
+      const codeFiles = src ? await readFiles(gh, src.token, src.full, codePaths, src.sha).catch(() => []) : [];
+      plan.impact = impactFromFiles({ eco: p.eco, name: p.name, from: p.version, to: t.version }, codeFiles, `Fix-it read ${codeFiles.length} of the repository's code files (at most 20); the upgrade check at https://scriptsold.com/scan/upgrade/ reads all of them.`);
+      return plan;
+    }
   }
   return null;
 }
 
 async function runUpgrades(ctx, gh, token, job, todayIso) {
   const { plans, paths, pinFiles } = await upgradePlans(ctx, gh, token, job.full, job.sha, todayIso);
-  const pkg = plans.length ? null : await packagePlan(ctx, gh, pinFiles, paths, todayIso);
+  const pkg = plans.length ? null : await packagePlan(ctx, gh, pinFiles, paths, todayIso, { token, full: job.full, sha: job.sha });
   // Row 6056: workflow files are left to the owner (no Workflows permission), and when no pull request opens the last
   // reason is returned instead of "nothing to upgrade".
   let last = null;

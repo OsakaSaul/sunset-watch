@@ -32,6 +32,7 @@ import { formLimiter } from './lib/limits.js';
 import { runTick } from './jobs/tick.js';
 import { feedWithNotices, routeAnnounce, routeNotices, withVendorNotices } from './api/announce.js';   // row 6225
 import { repoFiles } from './api/repo-files.js';   // row 6046
+import { upgradeImpactApi } from './api/upgrade-impact.js';   // row 6257
 import { logInsertErrors } from './lib/db-log.js';
 
 export function makeCtx(env, execCtx) {
@@ -63,6 +64,10 @@ const routes = {
   'POST /scan/api/vulns': scanVulns,
   // Row 6046: a public Bitbucket repository's files for the Scan page (read from Bitbucket's archive in memory; not stored).
   'GET /scan/api/repo-files': repoFiles,
+  // Row 6257: what breaks if I upgrade (the upgrade page; and the public API below, any origin).
+  'GET /scan/api/upgrade-impact': upgradeImpactApi,
+  'GET /api/upgrade-impact': upgradeImpactApi,
+  'OPTIONS /api/upgrade-impact': upgradeImpactApi,
   // Row 5973: the Chrome extension's lookup (library names and versions only; open to any origin).
   'POST /scan/api/libs': libsCheck,
   'OPTIONS /scan/api/libs': libsCheck,

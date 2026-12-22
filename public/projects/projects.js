@@ -59,12 +59,25 @@ function estimateNode(e) {
   return d;
 }
 
-function itemLine(i) {
+// Row 6257: a package behind its latest major, or a Node.js or Python runtime past or near its end, in a saved repository
+// project links to the upgrade check for that repository.
+function upgradeLink(i, p) {
+  const repo = p && p.kind === 'repo' ? p.target : '';
+  let u = null;
+  if (i.kind === 'package' && i.status === 'behind' && ['npm', 'pypi'].includes(i.eco) && i.latest) u = { kind: i.eco, name: i.name, from: i.version, to: i.latest };
+  if (i.kind === 'runtime' && ['ended', 'scheduled'].includes(i.status) && ['nodejs', 'python'].includes(i.name) && i.target) u = { kind: 'runtime', name: i.name, from: i.version, to: i.target };
+  if (!u) return null;
+  const q = new URLSearchParams({ ...(repo ? { repo } : {}), ...u });
+  return el('a', { href: `/scan/upgrade/?${q}`, title: `See which lines of ${repo ? 'this repository' : 'your code'} the changes from ${u.from} to ${u.to} touch` }, 'What breaks if I upgrade?');
+}
+function itemLine(i, p) {
   const li = el('li');
   li.append(el('span', { class: `st st-${i.status}` }, WORDS[i.status] || i.status), document.createTextNode(` ${i.name}${i.version ? ` ${i.version}` : ''}${i.date ? ` (${i.date})` : ''}`));
   if (i.note) li.append(el('span', { class: 'muted' }, ` ${i.note}`));
   if (i.where) li.append(el('span', { class: 'muted' }, ` Found in ${i.where}.`));
   if (i.url) { li.append(document.createTextNode(' ')); li.append(el('a', { href: i.url, target: '_blank', rel: 'noopener', title: 'Open the source in a new tab' }, 'Source')); }
+  const up = upgradeLink(i, p);
+  if (up) { li.append(document.createTextNode(' ')); li.append(up); }
   if (i.estimate) li.append(estimateNode(i.estimate));
   return li;
 }
@@ -187,7 +200,7 @@ function card(p) {
   if (p.estimate_total) box.append(el('p', { class: 'estimate-total', title: p.estimate_rules || '' }, p.estimate_total.text));
   if (p.items.length) {
     const ul = el('ul', { class: 'items' });
-    for (const i of p.items.slice(0, 12)) ul.append(itemLine(i));
+    for (const i of p.items.slice(0, 12)) ul.append(itemLine(i, p));
     box.append(ul);
     if (p.items.length > 12) box.append(el('p', { class: 'muted small' }, `And ${p.items.length - 12} more in the PDF and CSV.`));
   } else if (p.checked_at && !p.check_error && !p.doom) box.append(el('p', { class: 'small' }, 'Nothing ended, ending, moved, deprecated, vulnerable or behind its latest major.'));

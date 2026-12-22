@@ -1,0 +1,13 @@
+/* Row 6257: the upgrade check page. Uses /scan/styles.css; only what that sheet lacks. */
+.up-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+@media (max-width: 520px) { .up-row { grid-template-columns: 1fr; } }
+.verdict { padding: 10px 14px; border-radius: 8px; border-left: 6px solid; }
+.verdict-places { border-color: #b45309; background: rgba(180, 83, 9, .08); }
+.verdict-none { border-color: #15803d; background: rgba(21, 128, 61, .08); }
+.verdict-unknown { border-color: #6b7280; background: rgba(107, 114, 128, .1); }
+ol.places { padding-left: 1.4em; }
+ol.places li { margin: 0 0 14px; overflow-wrap: anywhere; }
+ol.places .where { font-weight: 600; }
+ol.places pre.line { margin: 4px 0; padding: 6px 8px; overflow-x: auto; white-space: pre; max-width: 100%; font-size: .85em; border-radius: 6px; background: rgba(127, 127, 127, .12); }
+ol.places .change { font-weight: 500; }
+#up-result h3 { margin-top: 22px; }
