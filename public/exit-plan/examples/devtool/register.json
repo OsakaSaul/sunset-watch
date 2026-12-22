@@ -1,0 +1,579 @@
+{
+  "schema": "scriptsold-exit-pack/1",
+  "version": "0.3.0",
+  "project": "r6226-devtool.scriptsold.pages.dev (sample)",
+  "source": "",
+  "checked_at": "2026-12-22T04:36:14.390Z",
+  "generated_at": "2026-12-22T04:36:14.390Z",
+  "audit": true,
+  "disclaimer": "Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.",
+  "top_risks": [
+    {
+      "text": "Lodash 4.17.20 has 4 published vulnerabilities (CVE-2020-28500, CVE-2021-23337, CVE-2026-4800); fixed in 4.18.0.",
+      "why": "Published vulnerabilities exist for this exact version, so the attacks are already written down.",
+      "date": "2026-12-22",
+      "url": "https://osv.dev/list?ecosystem=npm&q=lodash"
+    },
+    {
+      "text": "Vue 2.7.16 is past its end of life (2023-12-31): no more fixes, security ones included.",
+      "why": "No security fix will ever come for this version: the next published hole in it stays open on every page that loads it.",
+      "date": "2023-12-31",
+      "url": "https://endoflife.date/vue"
+    },
+    {
+      "text": "Stripe: stripe.com shows 1 warning sign on Doomsday.",
+      "why": "A tool the site depends on has a problem of its own.",
+      "date": "2026-12-22",
+      "url": "https://scriptsold.com/doomsday/stripe.com"
+    },
+    {
+      "text": "The footer still says © 2022.",
+      "why": "A site that has not changed in years reads as a company that has stopped: buyers, partners and search engines all notice.",
+      "date": "2026-12-22",
+      "url": "https://r6226-devtool.scriptsold.pages.dev/"
+    }
+  ],
+  "neglect_signs": [
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "React 16.14.0 is a major version behind (latest 19.3.1).",
+      "date": "",
+      "url": "https://www.npmjs.com/package/react",
+      "sign": false,
+      "status": "behind",
+      "item": "React",
+      "version": "16.14.0",
+      "fix": "19.3.1"
+    },
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "Vue 2.7.16 is past its end of life (2023-12-31): no more fixes, security ones included.",
+      "date": "2023-12-31",
+      "url": "https://endoflife.date/vue",
+      "sign": true,
+      "status": "ended",
+      "item": "Vue",
+      "version": "2.7.16",
+      "fix": "3.0.0-alpha.0"
+    },
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "Lodash 4.17.20 has 4 published vulnerabilities (CVE-2020-28500, CVE-2021-23337, CVE-2026-4800); fixed in 4.18.0.",
+      "date": "",
+      "url": "https://osv.dev/list?ecosystem=npm&q=lodash",
+      "sign": true,
+      "status": "vulnerable",
+      "item": "Lodash",
+      "version": "4.17.20",
+      "fix": "4.18.0"
+    },
+    {
+      "kind": "updates",
+      "icon": "clock",
+      "text": "The footer still says © 2022.",
+      "date": "",
+      "url": "https://r6226-devtool.scriptsold.pages.dev/",
+      "sign": true
+    }
+  ],
+  "not_readable": [
+    "dates in its sitemap (none given)",
+    "archived copies of its home page",
+    "its security certificate records"
+  ],
+  "tool_stack": [
+    {
+      "ref": "TOOL-001",
+      "kind": "Analytics",
+      "tool": "Segment",
+      "seen_as": "cdn.segment.com",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "Plausible",
+          "url": "https://plausible.io/#pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Fathom",
+          "url": "https://usefathom.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "PostHog",
+          "url": "https://posthog.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-002",
+      "kind": "Payments",
+      "tool": "Stripe",
+      "seen_as": "js.stripe.com",
+      "flags": [
+        {
+          "text": "stripe.com shows 1 warning sign on Doomsday.",
+          "date": "",
+          "url": "https://scriptsold.com/doomsday/stripe.com"
+        }
+      ],
+      "effort": "L",
+      "replace_with": [
+        {
+          "name": "Paddle",
+          "url": "https://www.paddle.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Lemon Squeezy",
+          "url": "https://www.lemonsqueezy.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Replace: it carries a flag."
+    },
+    {
+      "ref": "TOOL-003",
+      "kind": "Error tracking",
+      "tool": "Sentry",
+      "seen_as": "browser.sentry-cdn.com",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "Bugsnag",
+          "url": "https://www.bugsnag.com/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Rollbar",
+          "url": "https://rollbar.com/pricing/",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-004",
+      "kind": "Changelog and announcements",
+      "tool": "Headway",
+      "seen_as": "cdn.headwayapp.co",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "FoxPlug",
+          "url": "https://foxplug.com/",
+          "why": "Writes your changelog and release notes from the work you ship, so the page never goes stale.",
+          "recommended": false
+        },
+        {
+          "name": "Beamer",
+          "url": "https://www.getbeamer.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    }
+  ],
+  "risk_score": 24,
+  "risk_word": "Low",
+  "critical_items": [
+    {
+      "id": "lib:Vue",
+      "kind": "library",
+      "title": "Vue 2.7.16",
+      "what": "Vue 2.7.16 is past its end of life (2023-12-31): no more fixes, security ones included.",
+      "deadline": "Passed (2023-12-31)",
+      "date": "2023-12-31",
+      "fix": "Move to a supported Vue release. Read the release notes between your version and the supported one before you switch. Tested recipe: Vue 2 to Vue 3.",
+      "effort": "M",
+      "owner": "Developer who owns the site",
+      "links": [
+        "https://endoflife.date/vue",
+        "https://v3-migration.vuejs.org/",
+        "https://v3-migration.vuejs.org/migration-build.html"
+      ],
+      "recipe": "vue-2-to-3",
+      "steps": [
+        "Find every page and template that loads Vue 2.7.16 (start from the home page; the evidence link names the version).",
+        "Before: new Vue({ el: '#app', data: { n: 1 } })",
+        "After: Vue.createApp({ data() { return { n: 1 }; } }).mount('#app')",
+        "What breaks: new Vue() is Vue.createApp(); data must be a function; filters, $on/$off/$once and the event bus pattern are gone; v-model on components uses modelValue; Vue 2 plugins (Vuetify 2, Vuex 3, Vue Router 3) need their Vue 3 versions.",
+        "How to test: Use the migration build (@vue/compat) first: it runs Vue 2 code and warns about each change. Fix warnings component by component, then remove it.",
+        "How long: 1 to 4 weeks depending on component count and plugins.",
+        "Recipe \"Vue 2 to Vue 3\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    },
+    {
+      "id": "lib:Lodash",
+      "kind": "library",
+      "title": "Lodash 4.17.20",
+      "what": "Lodash 4.17.20 has 4 published vulnerabilities (CVE-2020-28500, CVE-2021-23337, CVE-2026-4800); fixed in 4.18.0.",
+      "deadline": "Now",
+      "date": "",
+      "fix": "Move to a supported Lodash release (fixed in 4.18.0). Read the release notes between your version and the supported one before you switch. Tested recipe: Lodash 4.17.x to 4.17.21 (security fixes).",
+      "effort": "M",
+      "owner": "Developer who owns the site",
+      "links": [
+        "https://osv.dev/list?ecosystem=npm&q=lodash",
+        "https://github.com/lodash/lodash/releases/tag/4.17.21",
+        "https://nvd.nist.gov/vuln/detail/CVE-2020-8203"
+      ],
+      "recipe": "lodash-4-17-15-to-4-17-21",
+      "steps": [
+        "Find every page and template that loads Lodash 4.17.20 (start from the home page; the evidence link names the version).",
+        "Before: \"lodash\": \"4.17.15\"",
+        "After: \"lodash\": \"4.17.21\"",
+        "What breaks: Nothing in normal use: 4.17.21 is a patch release; Code that relied on _.zipObjectDeep or _.set writing to __proto__ (the attack) stops working, as it should.",
+        "How to test: Bump the version (and the lock file), run the test suite. The fixture also runs the published prototype-pollution attack (CVE-2020-8203).",
+        "How long: Under an hour.",
+        "Recipe \"Lodash 4.17.x to 4.17.21 (security fixes)\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    }
+  ],
+  "tools_to_upgrade": [
+    {
+      "kind": "Analytics",
+      "tool": "Segment",
+      "seen": "cdn.segment.com",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Plausible",
+          "url": "https://plausible.io/#pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Fathom",
+          "url": "https://usefathom.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "PostHog",
+          "url": "https://posthog.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "No problem found. Listed so you have a shortlist when the contract renews.",
+      "effort": "S",
+      "links": []
+    },
+    {
+      "kind": "Payments",
+      "tool": "Stripe",
+      "seen": "js.stripe.com",
+      "flags": [
+        {
+          "text": "stripe.com shows 1 warning sign on Doomsday.",
+          "date": "",
+          "url": "https://scriptsold.com/doomsday/stripe.com"
+        }
+      ],
+      "verdict": "Replace",
+      "switchTo": [
+        {
+          "name": "Paddle",
+          "url": "https://www.paddle.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Lemon Squeezy",
+          "url": "https://www.lemonsqueezy.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "stripe.com shows 1 warning sign on Doomsday. Replace it.",
+      "effort": "L",
+      "links": [
+        "https://scriptsold.com/doomsday/stripe.com"
+      ]
+    },
+    {
+      "kind": "Error tracking",
+      "tool": "Sentry",
+      "seen": "browser.sentry-cdn.com",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Bugsnag",
+          "url": "https://www.bugsnag.com/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Rollbar",
+          "url": "https://rollbar.com/pricing/",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "No problem found with it. Listed so you have a shortlist ready when the contract renews.",
+      "effort": "S",
+      "links": []
+    },
+    {
+      "kind": "Changelog and announcements",
+      "tool": "Headway",
+      "seen": "cdn.headwayapp.co",
+      "flags": [],
+      "verdict": "Upgrade",
+      "switchTo": [
+        {
+          "name": "FoxPlug",
+          "url": "https://foxplug.com/",
+          "why": "Writes your changelog and release notes from the work you ship, so the page never goes stale.",
+          "recommended": true
+        },
+        {
+          "name": "Beamer",
+          "url": "https://www.getbeamer.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "Writes your changelog and release notes from the work you ship, so the page never goes stale.",
+      "effort": "S",
+      "links": []
+    }
+  ],
+  "also_checked": [
+    {
+      "what": "Layoff notices, company filings, funding filings and top departures",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Its public status page",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Our list of APIs being retired",
+      "result": "none from this company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Its own pricing, docs, changelog and status pages",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Code libraries and versions in its pages and scripts",
+      "result": "3 libraries named with a version, 2 past end of life or vulnerable",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Sitemap dates",
+      "result": "no dates given",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Footer copyright year",
+      "result": "says 2022",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Blog or changelog",
+      "result": "none linked from the home page",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Archived copies of its home page",
+      "result": "no archived copies read",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Its packages on npm and PyPI",
+      "result": "none under its name",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Docs last updated",
+      "result": "no docs linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Public code",
+      "result": "no public code linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Security certificate",
+      "result": "records not readable",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "API version",
+      "result": "no versioned API address in its pages or docs",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Mobile apps (App Store, Google Play)",
+      "result": "none linked or found under its name",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Job board (Greenhouse, Lever, Ashby, Workable)",
+      "result": "no job board linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Browser extensions (Chrome, Firefox)",
+      "result": "none linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Discord community",
+      "result": "no Discord invite on its site",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Outside tools in its page and scripts",
+      "result": "Segment, Stripe, Sentry, Headway",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Email records (MX and SPF)",
+      "result": "no mail records named a provider",
+      "found": false,
+      "group": "Site and code"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://osv.dev/list?ecosystem=npm&q=lodash",
+      "label": "Lodash 4.17.20 has 4 published vulnerabilities (CVE-2020-28500, CVE-2021-23337, CVE-2026-4800); fixed in 4.18.0."
+    },
+    {
+      "url": "https://endoflife.date/vue",
+      "label": "Vue 2.7.16 is past its end of life (2023-12-31): no more fixes, security ones included."
+    },
+    {
+      "url": "https://scriptsold.com/doomsday/stripe.com",
+      "label": "Stripe: stripe.com shows 1 warning sign on Doomsday."
+    },
+    {
+      "url": "https://r6226-devtool.scriptsold.pages.dev/",
+      "label": "The footer still says © 2022."
+    },
+    {
+      "url": "https://v3-migration.vuejs.org/",
+      "label": "Vue 2.7.16"
+    },
+    {
+      "url": "https://v3-migration.vuejs.org/migration-build.html",
+      "label": "Vue 2.7.16"
+    },
+    {
+      "url": "https://github.com/lodash/lodash/releases/tag/4.17.21",
+      "label": "Lodash 4.17.20"
+    },
+    {
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-8203",
+      "label": "Lodash 4.17.20"
+    },
+    {
+      "url": "https://www.npmjs.com/package/react",
+      "label": "React 16.14.0 is a major version behind (latest 19.3.1)."
+    },
+    {
+      "url": "https://plausible.io/#pricing",
+      "label": "Plausible (for Segment)"
+    },
+    {
+      "url": "https://usefathom.com/pricing",
+      "label": "Fathom (for Segment)"
+    },
+    {
+      "url": "https://posthog.com/pricing",
+      "label": "PostHog (for Segment)"
+    },
+    {
+      "url": "https://www.paddle.com/pricing",
+      "label": "Paddle (for Stripe)"
+    },
+    {
+      "url": "https://www.lemonsqueezy.com/pricing",
+      "label": "Lemon Squeezy (for Stripe)"
+    },
+    {
+      "url": "https://www.bugsnag.com/pricing/",
+      "label": "Bugsnag (for Sentry)"
+    },
+    {
+      "url": "https://rollbar.com/pricing/",
+      "label": "Rollbar (for Sentry)"
+    },
+    {
+      "url": "https://foxplug.com/",
+      "label": "FoxPlug (for Headway)"
+    },
+    {
+      "url": "https://www.getbeamer.com/pricing",
+      "label": "Beamer (for Headway)"
+    }
+  ],
+  "community": null,
+  "register": [
+    {
+      "item": "Patchkite (invented example)",
+      "type": "Company",
+      "version": "",
+      "ecosystem_or_provider": "r6226-devtool.scriptsold.pages.dev",
+      "status": "Invented example company",
+      "status_code": "example",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://scriptsold.com/doomsday/r6226-devtool.scriptsold.pages.dev",
+      "detail": "Invented example company",
+      "suggested_criticality": "low",
+      "criticality_reason": "An invented example company: its own business checks do not apply; the findings are about its example site.",
+      "replacements": [],
+      "where_used": ""
+    }
+  ],
+  "exit_plans": []
+}

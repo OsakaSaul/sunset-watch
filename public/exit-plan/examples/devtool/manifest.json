@@ -1,0 +1,48 @@
+{
+  "schema": "scriptsold-exit-pack/1",
+  "version": "0.3.0",
+  "project": "r6226-devtool.scriptsold.pages.dev (sample)",
+  "generated_at": "2026-12-22T04:36:14.390Z",
+  "previous_pack": null,
+  "algorithm": "SHA-256",
+  "genesis": "cc6d7e89d05fc3ef656e1c43c292fb50f5ea77e79c45b3e010de463657b106a9",
+  "files": [
+    {
+      "name": "register.csv",
+      "bytes": 526,
+      "sha256": "14ba4a6f66b946550e2a0101d685277aa25384ad8964b33662ec789d78bf6458",
+      "chain": "e1d09c473d9537e9bc845848e67877268fc888d71af2d36bd43961b2234a4c15"
+    },
+    {
+      "name": "register.json",
+      "bytes": 18568,
+      "sha256": "73f90934aea903673764fb1e6ac2b133211c5e24cca0d78e72de083f6dad15a7",
+      "chain": "59e6f428adaeb9845bf848e751daa5e9d8facd20ca1e82709b0f0061732261cf"
+    },
+    {
+      "name": "neglect-signs.csv",
+      "bytes": 855,
+      "sha256": "447a3a58e32f393da7990d491688b060d890be5c638d4fbb87cc97d9813b5c5f",
+      "chain": "0d176e755d43f607af7a26e7d1123bb0a2355ddee2a366499c7e379ef98fb2ec"
+    },
+    {
+      "name": "tool-stack.csv",
+      "bytes": 1010,
+      "sha256": "9fdd051431d1f698068bfe0d47b26cfee2b281a308e7e5422e52e3b8a1d50d2b",
+      "chain": "10ae67a55ffea9e0ec14c96b5ac32612b141fffd90b9356650661e0122f1a52c"
+    },
+    {
+      "name": "exit-plan.pdf",
+      "bytes": 45599,
+      "sha256": "4e8352611eddecbf3f72e6727b1a8e7c238a0d4d1506fd377a35c40feafdb3ba",
+      "chain": "00d8cb334d8c319bfec869fdcd5ce0a53d368bdb4c24faec1d7b253bee515a90"
+    },
+    {
+      "name": "README.txt",
+      "bytes": 2149,
+      "sha256": "7f203122561045374df02f05d43b6db5ac5112a665fd46f82b91548fbd62b44f",
+      "chain": "3ac23adca0aed4c8ee672ab4826f81dc9aeeb71ff1f53e2f31a85e3c893aa699"
+    }
+  ],
+  "pack_hash": "3ac23adca0aed4c8ee672ab4826f81dc9aeeb71ff1f53e2f31a85e3c893aa699"
+}

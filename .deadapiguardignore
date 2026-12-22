@@ -29,3 +29,6 @@ src/lib/fixit-engine/successor-rules.js
 src/generated/replacement-options.js
 # the vendor archive's list of vendor domains (row 6222): names sites to read, holds no call to any API
 src/generated/vendor-archive-list.js
+# fix recipes (row 6226): the "before" code of each recipe and its test fixture calls the retired API on purpose, to show and prove what to change
+recipes/
+src/generated/fix-recipes.js

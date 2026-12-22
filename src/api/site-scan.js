@@ -99,12 +99,12 @@ const re = (s, f = 'i') => new RegExp(s.replace(/VER/g, V), f);
 export const LIBRARIES = [
   { id: 'jquery', name: 'jQuery', npm: 'jquery', eol: 'jquery', url: [re('jquery[.-]vVER(?:\\.slim)?(?:\\.min)?\\.js'), re('jquery[.-]VER(?:\\.slim)?(?:\\.min)?\\.js'), re('/jquery@VER'), re('/jquery/VER/'), re('/wp-includes/js/jquery/jquery(?:\\.min)?\\.js\\?ver=VER')], body: [re('jQuery (?:JavaScript Library )?vVER')] },
   { id: 'jquery-ui', name: 'jQuery UI', npm: 'jquery-ui', eol: null, url: [re('jquery-ui[.-]VER'), re('/jqueryui/VER/'), re('/jquery-ui@VER'), re('/wp-includes/js/jquery/ui/[a-z-]+(?:\\.min)?\\.js\\?ver=VER')], body: [re('jQuery UI - vVER')] },
-  { id: 'bootstrap', name: 'Bootstrap', npm: 'bootstrap', eol: 'bootstrap', url: [re('/bootstrap@VER'), re('/bootstrap/VER/'), re('bootstrap[.-]VER(?:\\.bundle)?(?:\\.min)?\\.(?:js|css)')], body: [re('Bootstrap vVER')] },
+  { id: 'bootstrap', name: 'Bootstrap', npm: 'bootstrap', eol: 'bootstrap', url: [re('/bootstrap@VER'), re('/bootstrap/VER/'), re('/twitter-bootstrap/VER/'), re('bootstrap[.-]VER(?:\\.bundle)?(?:\\.min)?\\.(?:js|css)')], body: [re('Bootstrap vVER')] },
   { id: 'react', name: 'React', npm: 'react', eol: 'react', url: [re('/react(?:-dom)?@VER'), re('/react(?:-dom)?/VER/')], body: [re('version:"VER",rendererPackageName:"react-dom"'), re('rendererPackageName:"react-dom",version:"VER"'), re('React vVER')] },
   { id: 'vue', name: 'Vue', npm: 'vue', eol: 'vue', url: [re('/vue@VER'), re('/vue/VER/')], body: [re('Vue\\.js vVER')] },
   // Row 6194: Vuetify (its stylesheet carries a version comment).
   { id: 'vuetify', name: 'Vuetify', npm: 'vuetify', eol: null, url: [re('/vuetify@VER'), re('/vuetify/VER/')], body: [re('Vuetify vVER')] },
-  { id: 'angularjs', name: 'AngularJS', npm: 'angular', eol: 'angularjs', url: [re('/angularjs/VER/'), re('/angular@(1\\.\\d+\\.\\d+)')], body: [re('AngularJS v(1\\.\\d+\\.\\d+)')] },
+  { id: 'angularjs', name: 'AngularJS', npm: 'angular', eol: 'angularjs', url: [re('/angularjs/VER/'), re('/angular\\.js/(1\\.\\d+\\.\\d+)/'), re('/angular@(1\\.\\d+\\.\\d+)')], body: [re('AngularJS v(1\\.\\d+\\.\\d+)')] },
   { id: 'moment', name: 'Moment.js', npm: 'moment', eol: null, url: [re('/moment@VER'), re('/moment\\.js/VER/')], body: [re('//! version : VER')] },
   { id: 'lodash', name: 'Lodash', npm: 'lodash', eol: null, url: [re('/lodash@VER'), re('/lodash\\.js/VER/')], body: [re('@license\\s+(?:lodash|Lodash) VER')] },
 ];

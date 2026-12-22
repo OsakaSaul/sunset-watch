@@ -1,0 +1,333 @@
+{
+ "example": "media",
+ "about": "Row 6226: an invented example company (media); the findings are the real check of its example site r6226-media.scriptsold.pages.dev, made by scripts/company-sample.mjs.",
+ "domain": "r6226-media.scriptsold.pages.dev",
+ "name": "r6226-media.scriptsold.pages.dev",
+ "checked_at": "2026-12-22T04:35:59.703Z",
+ "doom": {
+  "tier": "unknown",
+  "label": "Not checked",
+  "n": 0,
+  "findings": [],
+  "checked": [
+   {
+    "what": "Layoff notices, company filings, funding filings and top departures",
+    "result": "not checked yet",
+    "found": false,
+    "read": false
+   },
+   {
+    "what": "Its public status page",
+    "result": "not read yet",
+    "found": false,
+    "read": false
+   },
+   {
+    "what": "Our list of APIs being retired",
+    "result": "none from this company",
+    "found": false,
+    "read": true
+   },
+   {
+    "what": "Its own pricing, docs, changelog and status pages",
+    "result": "not read yet",
+    "found": false,
+    "read": false
+   }
+  ]
+ },
+ "graveyard": [],
+ "items": [
+  {
+   "key": "vendor:r6226-media.scriptsold.pages.dev",
+   "kind": "vendor",
+   "name": "r6226-media.scriptsold.pages.dev",
+   "domain": "r6226-media.scriptsold.pages.dev",
+   "version": "",
+   "status": "unknown",
+   "date": "",
+   "note": "Not checked",
+   "url": "https://scriptsold.com/doomsday/r6226-media.scriptsold.pages.dev"
+  }
+ ],
+ "api_options": {},
+ "audit": {
+  "version": "0.3.0",
+  "domain": "r6226-media.scriptsold.pages.dev",
+  "url": "https://r6226-media.scriptsold.pages.dev/",
+  "checked_at": "2026-12-22T04:35:59.703Z",
+  "read": true,
+  "neglect": [
+   {
+    "kind": "library",
+    "icon": "code",
+    "text": "jQuery 2.2.4 is past its end of life: no more fixes, security ones included.",
+    "date": "",
+    "url": "https://endoflife.date/jquery",
+    "sign": true,
+    "status": "ended",
+    "item": "jQuery",
+    "version": "2.2.4",
+    "fix": "3.5.0"
+   },
+   {
+    "kind": "library",
+    "icon": "code",
+    "text": "Vue 2.6.14 is past its end of life (2022-07-01): no more fixes, security ones included.",
+    "date": "2022-07-01",
+    "url": "https://endoflife.date/vue",
+    "sign": true,
+    "status": "ended",
+    "item": "Vue",
+    "version": "2.6.14",
+    "fix": "3.0.0-alpha.0"
+   },
+   {
+    "kind": "updates",
+    "icon": "clock",
+    "text": "The footer still says © 2019.",
+    "date": "",
+    "url": "https://r6226-media.scriptsold.pages.dev/",
+    "sign": true
+   }
+  ],
+  "libraries": [
+   {
+    "kind": "library",
+    "icon": "code",
+    "text": "jQuery 2.2.4 is past its end of life: no more fixes, security ones included.",
+    "date": "",
+    "url": "https://endoflife.date/jquery",
+    "sign": true,
+    "status": "ended",
+    "item": "jQuery",
+    "version": "2.2.4",
+    "fix": "3.5.0"
+   },
+   {
+    "kind": "library",
+    "icon": "code",
+    "text": "Vue 2.6.14 is past its end of life (2022-07-01): no more fixes, security ones included.",
+    "date": "2022-07-01",
+    "url": "https://endoflife.date/vue",
+    "sign": true,
+    "status": "ended",
+    "item": "Vue",
+    "version": "2.6.14",
+    "fix": "3.0.0-alpha.0"
+   }
+  ],
+  "tools": [
+   {
+    "id": "olark",
+    "name": "Olark",
+    "cat": "chat",
+    "category": "Chat or support widget",
+    "effort": "S",
+    "dom": "olark.com",
+    "evidence": "static.olark.com",
+    "flags": [],
+    "alternatives": [
+     {
+      "name": "GetFoxChat",
+      "url": "https://getfoxchat.com/compare/vs-olark",
+      "why": "Price is one factor, but the big one is that nothing near GetFoxChat's price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for. Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.",
+      "recommended": true
+     }
+    ]
+   },
+   {
+    "id": "ua",
+    "name": "Universal Analytics (old Google Analytics)",
+    "cat": "analytics",
+    "category": "Analytics",
+    "effort": "S",
+    "dom": "google.com",
+    "evidence": "google-analytics.com/analytics.js",
+    "flags": [
+     {
+      "text": "Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+      "date": "2023-07-01",
+      "url": "https://support.google.com/analytics/answer/11583528"
+     }
+    ],
+    "alternatives": [
+     {
+      "name": "Google Analytics 4",
+      "url": "https://support.google.com/analytics/answer/10089681",
+      "why": "The current version; the old tag collects nothing."
+     },
+     {
+      "name": "Plausible",
+      "url": "https://plausible.io/#pricing",
+      "why": ""
+     },
+     {
+      "name": "Fathom",
+      "url": "https://usefathom.com/pricing",
+      "why": ""
+     }
+    ]
+   },
+   {
+    "id": "hotjar",
+    "name": "Hotjar",
+    "cat": "recording",
+    "category": "Session recording",
+    "effort": "S",
+    "dom": "hotjar.com",
+    "evidence": "static.hotjar.com",
+    "flags": [],
+    "alternatives": [
+     {
+      "name": "Microsoft Clarity",
+      "url": "https://clarity.microsoft.com/",
+      "why": ""
+     },
+     {
+      "name": "PostHog",
+      "url": "https://posthog.com/pricing",
+      "why": ""
+     }
+    ]
+   },
+   {
+    "id": "mailchimp",
+    "name": "Mailchimp",
+    "cat": "newsletter",
+    "category": "Newsletter",
+    "effort": "M",
+    "dom": "mailchimp.com",
+    "evidence": "list-manage.com",
+    "flags": [],
+    "alternatives": [
+     {
+      "name": "Kit",
+      "url": "https://kit.com/pricing",
+      "why": ""
+     },
+     {
+      "name": "beehiiv",
+      "url": "https://www.beehiiv.com/pricing",
+      "why": ""
+     },
+     {
+      "name": "MailerLite",
+      "url": "https://www.mailerlite.com/pricing",
+      "why": ""
+     }
+    ]
+   }
+  ],
+  "community": null,
+  "unread": [
+   "dates in its sitemap (none given)",
+   "archived copies of its home page",
+   "its security certificate records"
+  ],
+  "checks": [
+   {
+    "what": "Code libraries and versions in its pages and scripts",
+    "found": true,
+    "result": "2 libraries named with a version, 2 past end of life or vulnerable"
+   },
+   {
+    "what": "Sitemap dates",
+    "found": false,
+    "result": "no dates given"
+   },
+   {
+    "what": "Footer copyright year",
+    "found": true,
+    "result": "says 2019"
+   },
+   {
+    "what": "Blog or changelog",
+    "found": false,
+    "result": "none linked from the home page"
+   },
+   {
+    "what": "Archived copies of its home page",
+    "found": false,
+    "result": "no archived copies read"
+   },
+   {
+    "what": "Its packages on npm and PyPI",
+    "found": false,
+    "result": "none under its name"
+   },
+   {
+    "what": "Docs last updated",
+    "found": false,
+    "result": "no docs linked"
+   },
+   {
+    "what": "Public code",
+    "found": false,
+    "result": "no public code linked"
+   },
+   {
+    "what": "Security certificate",
+    "found": false,
+    "result": "records not readable"
+   },
+   {
+    "what": "API version",
+    "found": false,
+    "result": "no versioned API address in its pages or docs"
+   },
+   {
+    "what": "Mobile apps (App Store, Google Play)",
+    "found": false,
+    "result": "none linked or found under its name"
+   },
+   {
+    "what": "Job board (Greenhouse, Lever, Ashby, Workable)",
+    "found": false,
+    "result": "no job board linked"
+   },
+   {
+    "what": "Browser extensions (Chrome, Firefox)",
+    "found": false,
+    "result": "none linked"
+   },
+   {
+    "what": "Discord community",
+    "found": false,
+    "result": "no Discord invite on its site"
+   },
+   {
+    "what": "Outside tools in its page and scripts",
+    "found": true,
+    "result": "Olark, Universal Analytics (old Google Analytics), Hotjar, Mailchimp"
+   },
+   {
+    "what": "Email records (MX and SPF)",
+    "found": false,
+    "result": "no mail records named a provider"
+   }
+  ]
+ },
+ "risks": [
+  {
+   "w": 85,
+   "text": "jQuery 2.2.4 is past its end of life: no more fixes, security ones included.",
+   "url": "https://endoflife.date/jquery"
+  },
+  {
+   "w": 85,
+   "text": "Vue 2.6.14 is past its end of life (2022-07-01): no more fixes, security ones included.",
+   "url": "https://endoflife.date/vue"
+  },
+  {
+   "w": 65,
+   "text": "Universal Analytics (old Google Analytics) (Analytics): Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+   "url": "https://support.google.com/analytics/answer/11583528"
+  },
+  {
+   "w": 50,
+   "text": "The footer still says © 2019.",
+   "url": "https://r6226-media.scriptsold.pages.dev/"
+  }
+ ]
+}

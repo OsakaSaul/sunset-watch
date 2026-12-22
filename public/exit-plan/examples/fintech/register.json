@@ -1,0 +1,583 @@
+{
+  "schema": "scriptsold-exit-pack/1",
+  "version": "0.3.0",
+  "project": "r6226-fintech.scriptsold.pages.dev (sample)",
+  "source": "",
+  "checked_at": "2026-12-22T04:35:46.431Z",
+  "generated_at": "2026-12-22T04:35:46.431Z",
+  "audit": true,
+  "disclaimer": "Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.",
+  "top_risks": [
+    {
+      "text": "jQuery 3.4.1 has 2 published vulnerabilities (CVE-2020-11023, CVE-2020-11022); fixed in 3.5.0.",
+      "why": "Published vulnerabilities exist for this exact version, so the attacks are already written down.",
+      "date": "2026-12-22",
+      "url": "https://www.npmjs.com/package/jquery"
+    },
+    {
+      "text": "Moment.js 2.24.0 has 2 published vulnerabilities (CVE-2022-24785, CVE-2022-31129); fixed in 2.29.4.",
+      "why": "Published vulnerabilities exist for this exact version, so the attacks are already written down.",
+      "date": "2026-12-22",
+      "url": "https://osv.dev/list?ecosystem=npm&q=moment"
+    },
+    {
+      "text": "Bootstrap 4.3.1 is past its end of life (2023-01-01): no more fixes, security ones included.",
+      "why": "No security fix will ever come for this version: the next published hole in it stays open on every page that loads it.",
+      "date": "2023-01-01",
+      "url": "https://endoflife.date/bootstrap"
+    },
+    {
+      "text": "The footer still says © 2023.",
+      "why": "A site that has not changed in years reads as a company that has stopped: buyers, partners and search engines all notice.",
+      "date": "2026-12-22",
+      "url": "https://r6226-fintech.scriptsold.pages.dev/"
+    }
+  ],
+  "neglect_signs": [
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "jQuery 3.4.1 has 2 published vulnerabilities (CVE-2020-11023, CVE-2020-11022); fixed in 3.5.0.",
+      "date": "",
+      "url": "https://www.npmjs.com/package/jquery",
+      "sign": true,
+      "status": "vulnerable",
+      "item": "jQuery",
+      "version": "3.4.1",
+      "fix": "3.5.0"
+    },
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "Bootstrap 4.3.1 is past its end of life (2023-01-01): no more fixes, security ones included.",
+      "date": "2023-01-01",
+      "url": "https://endoflife.date/bootstrap",
+      "sign": true,
+      "status": "ended",
+      "item": "Bootstrap",
+      "version": "4.3.1",
+      "fix": "5.3.9"
+    },
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "Moment.js 2.24.0 has 2 published vulnerabilities (CVE-2022-24785, CVE-2022-31129); fixed in 2.29.4.",
+      "date": "",
+      "url": "https://osv.dev/list?ecosystem=npm&q=moment",
+      "sign": true,
+      "status": "vulnerable",
+      "item": "Moment.js",
+      "version": "2.24.0",
+      "fix": "2.29.4"
+    },
+    {
+      "kind": "updates",
+      "icon": "clock",
+      "text": "The footer still says © 2023.",
+      "date": "",
+      "url": "https://r6226-fintech.scriptsold.pages.dev/",
+      "sign": true
+    }
+  ],
+  "not_readable": [
+    "dates in its sitemap (none given)",
+    "archived copies of its home page",
+    "its security certificate records"
+  ],
+  "tool_stack": [
+    {
+      "ref": "TOOL-001",
+      "kind": "Chat or support widget",
+      "tool": "Drift",
+      "seen_as": "js.driftt.com",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "GetFoxChat",
+          "url": "https://getfoxchat.com/compare/vs-drift",
+          "why": "Price is one factor, but the big one is that nothing near GetFoxChat's price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for. Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.",
+          "recommended": true
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-002",
+      "kind": "Session recording",
+      "tool": "Hotjar",
+      "seen_as": "static.hotjar.com",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "Microsoft Clarity",
+          "url": "https://clarity.microsoft.com/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "PostHog",
+          "url": "https://posthog.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-003",
+      "kind": "Payments",
+      "tool": "PayPal",
+      "seen_as": "paypalobjects.com",
+      "flags": [],
+      "effort": "L",
+      "replace_with": [
+        {
+          "name": "Stripe",
+          "url": "https://stripe.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Paddle",
+          "url": "https://www.paddle.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Lemon Squeezy",
+          "url": "https://www.lemonsqueezy.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-004",
+      "kind": "Error tracking",
+      "tool": "New Relic",
+      "seen_as": "js-agent.newrelic.com",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "Sentry",
+          "url": "https://sentry.io/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Bugsnag",
+          "url": "https://www.bugsnag.com/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Rollbar",
+          "url": "https://rollbar.com/pricing/",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    }
+  ],
+  "risk_score": 29,
+  "risk_word": "Moderate",
+  "critical_items": [
+    {
+      "id": "lib:jQuery",
+      "kind": "library",
+      "title": "jQuery 3.4.1",
+      "what": "jQuery 3.4.1 has 2 published vulnerabilities (CVE-2020-11023, CVE-2020-11022); fixed in 3.5.0.",
+      "deadline": "Now",
+      "date": "",
+      "fix": "Move to a supported jQuery release (fixed in 3.5.0). jQuery 3 drops some old behaviour; the upgrade guide and the jQuery Migrate plugin list what changes.",
+      "effort": "M",
+      "owner": "Front-end developer",
+      "links": [
+        "https://www.npmjs.com/package/jquery",
+        "https://jquery.com/upgrade-guide/3.0/"
+      ],
+      "recipe": "",
+      "steps": [
+        "Find every page and template that loads jQuery 3.4.1 (start from the home page; the evidence link names the version).",
+        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below). The published fix is in 3.5.0.",
+        "jQuery 3 drops some old behaviour; the upgrade guide and the jQuery Migrate plugin list what changes.",
+        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    },
+    {
+      "id": "lib:Bootstrap",
+      "kind": "library",
+      "title": "Bootstrap 4.3.1",
+      "what": "Bootstrap 4.3.1 is past its end of life (2023-01-01): no more fixes, security ones included.",
+      "deadline": "Passed (2023-01-01)",
+      "date": "2023-01-01",
+      "fix": "Move to a supported Bootstrap release. Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked. Tested recipe: Bootstrap 4 to 5.3.",
+      "effort": "L",
+      "owner": "Front-end developer",
+      "links": [
+        "https://endoflife.date/bootstrap",
+        "https://getbootstrap.com/docs/5.3/migration/"
+      ],
+      "recipe": "bootstrap-4-to-5",
+      "steps": [
+        "Find every page and template that loads Bootstrap 4.3.1 (start from the home page; the evidence link names the version).",
+        "Before: <button data-toggle=\"dropdown\"> <div class=\"ml-2 float-right\">",
+        "After: <button data-bs-toggle=\"dropdown\"> <div class=\"ms-2 float-end\">",
+        "What breaks: data-* attributes are data-bs-*; left/right utilities are start/end (ml-* to ms-*, float-right to float-end); jQuery plugins ($().modal()) need the new JavaScript API (bootstrap.Modal); form-group and custom-* form classes changed.",
+        "How to test: Search the templates for data-toggle, ml-/mr-/pl-/pr-, float-left/right and custom- classes; replace; then open every dropdown, modal and form.",
+        "How long: 2 to 5 days for most sites.",
+        "Recipe \"Bootstrap 4 to 5.3\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    },
+    {
+      "id": "lib:Moment.js",
+      "kind": "library",
+      "title": "Moment.js 2.24.0",
+      "what": "Moment.js 2.24.0 has 2 published vulnerabilities (CVE-2022-24785, CVE-2022-31129); fixed in 2.29.4.",
+      "deadline": "Now",
+      "date": "",
+      "fix": "Move to a supported Moment.js release (fixed in 2.29.4). Read the release notes between your version and the supported one before you switch. Tested recipe: Moment.js to 2.29.4 (security fixes), then plan the move off Moment.",
+      "effort": "M",
+      "owner": "Developer who owns the site",
+      "links": [
+        "https://osv.dev/list?ecosystem=npm&q=moment",
+        "https://github.com/moment/moment/security/advisories/GHSA-wc69-rhjr-hc9g",
+        "https://momentjs.com/docs/#/-project-status/"
+      ],
+      "recipe": "moment-2-29-1-to-2-29-4",
+      "steps": [
+        "Find every page and template that loads Moment.js 2.24.0 (start from the home page; the evidence link names the version).",
+        "Before: \"moment\": \"2.29.1\"",
+        "After: \"moment\": \"2.29.4\" (and new code on Intl or date-fns: Moment is in maintenance mode)",
+        "What breaks: Nothing in normal use: 2.29.4 is a patch release; Moment itself is in maintenance mode: no new features; new code should use Intl.DateTimeFormat or date-fns.",
+        "How to test: Bump and run the tests. The fixture runs the published slow-parse attack (CVE-2022-31129): a long string of brackets took seconds to parse before the fix.",
+        "How long: Under an hour for the patch; days to weeks to remove Moment entirely.",
+        "Recipe \"Moment.js to 2.29.4 (security fixes), then plan the move off Moment\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    }
+  ],
+  "tools_to_upgrade": [
+    {
+      "kind": "Chat or support widget",
+      "tool": "Drift",
+      "seen": "js.driftt.com",
+      "flags": [],
+      "verdict": "Upgrade",
+      "switchTo": [
+        {
+          "name": "GetFoxChat",
+          "url": "https://getfoxchat.com/compare/vs-drift",
+          "why": "Price is one factor, but the big one is that nothing near GetFoxChat's price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for. Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.",
+          "recommended": true
+        }
+      ],
+      "why": "Price is one factor, but the big one is that nothing near GetFoxChat's price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for. Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.",
+      "effort": "S",
+      "links": []
+    },
+    {
+      "kind": "Session recording",
+      "tool": "Hotjar",
+      "seen": "static.hotjar.com",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Microsoft Clarity",
+          "url": "https://clarity.microsoft.com/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "PostHog",
+          "url": "https://posthog.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "No problem found with it. Listed so you have a shortlist ready when the contract renews.",
+      "effort": "S",
+      "links": []
+    },
+    {
+      "kind": "Payments",
+      "tool": "PayPal",
+      "seen": "paypalobjects.com",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Stripe",
+          "url": "https://stripe.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Paddle",
+          "url": "https://www.paddle.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Lemon Squeezy",
+          "url": "https://www.lemonsqueezy.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "No problem found with it. Listed so you have a shortlist ready when the contract renews.",
+      "effort": "L",
+      "links": []
+    },
+    {
+      "kind": "Error tracking",
+      "tool": "New Relic",
+      "seen": "js-agent.newrelic.com",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Sentry",
+          "url": "https://sentry.io/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Bugsnag",
+          "url": "https://www.bugsnag.com/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Rollbar",
+          "url": "https://rollbar.com/pricing/",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "No problem found with it. Listed so you have a shortlist ready when the contract renews.",
+      "effort": "S",
+      "links": []
+    }
+  ],
+  "also_checked": [
+    {
+      "what": "Layoff notices, company filings, funding filings and top departures",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Its public status page",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Our list of APIs being retired",
+      "result": "none from this company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Its own pricing, docs, changelog and status pages",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Code libraries and versions in its pages and scripts",
+      "result": "3 libraries named with a version, 3 past end of life or vulnerable",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Sitemap dates",
+      "result": "no dates given",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Footer copyright year",
+      "result": "says 2023",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Blog or changelog",
+      "result": "none linked from the home page",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Archived copies of its home page",
+      "result": "no archived copies read",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Its packages on npm and PyPI",
+      "result": "none under its name",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Docs last updated",
+      "result": "no docs linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Public code",
+      "result": "no public code linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Security certificate",
+      "result": "records not readable",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "API version",
+      "result": "no versioned API address in its pages or docs",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Mobile apps (App Store, Google Play)",
+      "result": "none linked or found under its name",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Job board (Greenhouse, Lever, Ashby, Workable)",
+      "result": "no job board linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Browser extensions (Chrome, Firefox)",
+      "result": "none linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Discord community",
+      "result": "no Discord invite on its site",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Outside tools in its page and scripts",
+      "result": "Drift, Hotjar, PayPal, New Relic",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Email records (MX and SPF)",
+      "result": "no mail records named a provider",
+      "found": false,
+      "group": "Site and code"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.npmjs.com/package/jquery",
+      "label": "jQuery 3.4.1 has 2 published vulnerabilities (CVE-2020-11023, CVE-2020-11022); fixed in 3.5.0."
+    },
+    {
+      "url": "https://osv.dev/list?ecosystem=npm&q=moment",
+      "label": "Moment.js 2.24.0 has 2 published vulnerabilities (CVE-2022-24785, CVE-2022-31129); fixed in 2.29.4."
+    },
+    {
+      "url": "https://endoflife.date/bootstrap",
+      "label": "Bootstrap 4.3.1 is past its end of life (2023-01-01): no more fixes, security ones included."
+    },
+    {
+      "url": "https://r6226-fintech.scriptsold.pages.dev/",
+      "label": "The footer still says © 2023."
+    },
+    {
+      "url": "https://jquery.com/upgrade-guide/3.0/",
+      "label": "jQuery 3.4.1"
+    },
+    {
+      "url": "https://getbootstrap.com/docs/5.3/migration/",
+      "label": "Bootstrap 4.3.1"
+    },
+    {
+      "url": "https://github.com/moment/moment/security/advisories/GHSA-wc69-rhjr-hc9g",
+      "label": "Moment.js 2.24.0"
+    },
+    {
+      "url": "https://momentjs.com/docs/#/-project-status/",
+      "label": "Moment.js 2.24.0"
+    },
+    {
+      "url": "https://getfoxchat.com/compare/vs-drift",
+      "label": "GetFoxChat (for Drift)"
+    },
+    {
+      "url": "https://clarity.microsoft.com/",
+      "label": "Microsoft Clarity (for Hotjar)"
+    },
+    {
+      "url": "https://posthog.com/pricing",
+      "label": "PostHog (for Hotjar)"
+    },
+    {
+      "url": "https://stripe.com/pricing",
+      "label": "Stripe (for PayPal)"
+    },
+    {
+      "url": "https://www.paddle.com/pricing",
+      "label": "Paddle (for PayPal)"
+    },
+    {
+      "url": "https://www.lemonsqueezy.com/pricing",
+      "label": "Lemon Squeezy (for PayPal)"
+    },
+    {
+      "url": "https://sentry.io/pricing/",
+      "label": "Sentry (for New Relic)"
+    },
+    {
+      "url": "https://www.bugsnag.com/pricing/",
+      "label": "Bugsnag (for New Relic)"
+    },
+    {
+      "url": "https://rollbar.com/pricing/",
+      "label": "Rollbar (for New Relic)"
+    }
+  ],
+  "community": null,
+  "register": [
+    {
+      "item": "Ledgerline (invented example)",
+      "type": "Company",
+      "version": "",
+      "ecosystem_or_provider": "r6226-fintech.scriptsold.pages.dev",
+      "status": "Invented example company",
+      "status_code": "example",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://scriptsold.com/doomsday/r6226-fintech.scriptsold.pages.dev",
+      "detail": "Invented example company",
+      "suggested_criticality": "low",
+      "criticality_reason": "An invented example company: its own business checks do not apply; the findings are about its example site.",
+      "replacements": [],
+      "where_used": ""
+    }
+  ],
+  "exit_plans": []
+}
