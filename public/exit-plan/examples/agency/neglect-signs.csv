@@ -1,0 +1,5 @@
+ref,kind,finding,neglect_sign,date,source_url,checked_at,pack_generated_at
+NEG-001,Code on the site,jQuery 3.6.0 is a major version behind (latest 4.1.0).,no,,https://www.npmjs.com/package/jquery,2026-12-22T04:35:33.584Z,2026-12-22T04:35:33.584Z
+NEG-002,Code on the site,"Bootstrap 4.6.0 is past its end of life (2023-01-01): no more fixes, security ones included.",yes,2023-01-01,https://endoflife.date/bootstrap,2026-12-22T04:35:33.584Z,2026-12-22T04:35:33.584Z
+NEG-003,Code on the site,"PHP 7.4.33 is past its end of life (2022-11-28): no more fixes, security ones included.",yes,2022-11-28,https://endoflife.date/php,2026-12-22T04:35:33.584Z,2026-12-22T04:35:33.584Z
+NEG-004,No sign of updates,The footer still says © 2020.,yes,,https://r6226-agency.scriptsold.pages.dev/,2026-12-22T04:35:33.584Z,2026-12-22T04:35:33.584Z

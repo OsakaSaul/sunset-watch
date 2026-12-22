@@ -1,0 +1,6 @@
+ref,kind,tool,seen_as,flags,action,replace_with,replace_with_links,effort,pack_generated_at
+TOOL-001,Analytics,Universal Analytics (old Google Analytics),google-analytics.com/ga.js,Universal Analytics stopped processing data on 2023-07-01. This code collects nothing. https://support.google.com/analytics/answer/11583528,Replace: it carries a flag.,Google Analytics 4; Plausible; Fathom,https://support.google.com/analytics/answer/10089681 https://plausible.io/#pricing https://usefathom.com/pricing,S,2026-12-22T04:35:33.584Z
+TOOL-002,Forms,Typeform,embed.typeform.com,,"Keep, or switch when the contract allows.",Tally; Fillout,https://tally.so/pricing https://www.fillout.com/pricing,S,2026-12-22T04:35:33.584Z
+TOOL-003,Scheduling,Calendly,assets.calendly.com,,"Keep, or switch when the contract allows.",Cal.com; SavvyCal,https://cal.com/pricing https://savvycal.com/pricing,S,2026-12-22T04:35:33.584Z
+TOOL-004,Newsletter,Mailchimp,chimpstatic.com,,"Keep, or switch when the contract allows.",Kit; beehiiv; MailerLite,https://kit.com/pricing https://www.beehiiv.com/pricing https://www.mailerlite.com/pricing,M,2026-12-22T04:35:33.584Z
+TOOL-005,Site builder or CMS,WordPress,/wp-includes/,,"Keep, or switch when the contract allows.",Webflow; Ghost; Framer,https://webflow.com/pricing https://ghost.org/pricing/ https://www.framer.com/pricing,L,2026-12-22T04:35:33.584Z
