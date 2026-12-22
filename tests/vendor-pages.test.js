@@ -84,7 +84,7 @@ test('vendor pages: the last text is kept gzipped; graveyard vendors come from o
 });
 
 test('vendor pages (job): sync, find the pages, baseline, then a change that mentions retiring becomes a sign and a proposal', async () => {
-  const t = await makeTestCtx({ env: { VENDOR_PAGES: '1' }, registry: { apis: [] } });
+  const t = await makeTestCtx({ env: { VENDOR_PAGES: '1', VENDOR_ARCHIVE: '0' }, registry: { apis: [] } });
   await watchedProject(t, 'owner@example.com', [['npm', 'stripe']]);
   let docs = page(`<h1>Charges API</h1>${filler}`);
   const web = {
@@ -134,7 +134,7 @@ test('vendor pages (job): sync, find the pages, baseline, then a change that men
 });
 
 test('vendor pages (job): a page sign that moves a vendor into "at risk" sends the one email; tiers count it once', async () => {
-  const t = await makeTestCtx({ env: { VENDOR_PAGES: '1' }, registry: { apis: [] } });
+  const t = await makeTestCtx({ env: { VENDOR_PAGES: '1', VENDOR_ARCHIVE: '0' }, registry: { apis: [] } });
   await watchedProject(t, 'owner@example.com', [['npm', 'stripe']]);
   await t.db.prepare("INSERT INTO vendor_risk (domain, name, warning_signs, checks_run, summary, signals_json, checked_at, tier) VALUES ('stripe.com', 'Stripe', 1, 4, '', '[]', ?, 'watch')").bind(t.clock.iso()).run();
   let pricing = page(`<h1>Plans</h1>${filler}`);
@@ -164,7 +164,7 @@ test('vendor pages (job): a page sign that moves a vendor into "at risk" sends t
 });
 
 test('vendor pages (job): pages that need JavaScript or answer an error are skipped and the skip is recorded', async () => {
-  const t = await makeTestCtx({ env: { VENDOR_PAGES: '1' }, registry: { apis: [] } });
+  const t = await makeTestCtx({ env: { VENDOR_PAGES: '1', VENDOR_ARCHIVE: '0' }, registry: { apis: [] } });
   await watchedProject(t, 'owner@example.com', [['npm', 'stripe'], ['npm', 'twilio']]);
   stubWeb(t, {
     'https://stripe.com/robots.txt': { body: '', type: 'text/plain' }, 'https://twilio.com/robots.txt': { body: '', type: 'text/plain' },
@@ -188,7 +188,7 @@ test('vendor pages (job): pages that need JavaScript or answer an error are skip
 });
 
 test('vendor pages (job): a run the platform stops mid-read leaves the page marked, so it waits a week instead of blocking', async () => {
-  const t = await makeTestCtx({ env: { VENDOR_PAGES: '1' }, registry: { apis: [] } });
+  const t = await makeTestCtx({ env: { VENDOR_PAGES: '1', VENDOR_ARCHIVE: '0' }, registry: { apis: [] } });
   await watchedProject(t, 'owner@example.com', [['npm', 'stripe']]);
   stubWeb(t, { 'https://stripe.com/robots.txt': { body: '', type: 'text/plain' }, 'https://stripe.com/': { body: '<a href="/pricing">Pricing</a><a href="/changelog">Changelog</a>' + filler } });
   await syncSites(t.ctx);
@@ -205,17 +205,18 @@ test('vendor pages (job): a run the platform stops mid-read leaves the page mark
   assert.equal(await nextStep(t.ctx, state), null, 'both pages wait a week');
 });
 
-test('vendor pages (job): off with VENDOR_PAGES=0, and when on it runs inside the tick at most every 15 minutes', async () => {
+test('vendor pages (job): off with VENDOR_PAGES=0, and when on it runs inside the tick at most every 10 minutes', async () => {
   const off = await makeTestCtx({ registry: { apis: [] } });
   const row = { next_due_at: '2000-01-01T00:00:00.000Z', state_json: '{}' };
   assert.equal(await vendorPagesJob.due(off.ctx, row), false);
-  const t = await makeTestCtx({ env: { VENDOR_PAGES: '1' }, registry: { apis: [] } });
+  const t = await makeTestCtx({ env: { VENDOR_PAGES: '1', VENDOR_ARCHIVE: '0' }, registry: { apis: [] } });
   await watchedProject(t, 'owner@example.com', [['npm', 'stripe']]);
   stubWeb(t, { 'https://stripe.com/robots.txt': { body: '', type: 'text/plain' }, 'https://stripe.com/': { body: '<a href="/pricing">Pricing</a>' + filler }, 'https://stripe.com/pricing': { body: page(`<h1>Plans</h1>${filler}`) } });
   const ran = [];
   for (let i = 0; i < 16; i += 1) { const out = await runTick(t.ctx); if (out['vendor-pages']) ran.push(Object.keys(out['vendor-pages']).filter((k) => k !== 'state')[0]); t.clock.minutes(5); }
-  assert.deepEqual(ran, ['synced', 'discovered', 'page', 'idle'].slice(0, ran.length));
-  assert.ok(ran.length >= 3 && ran.length <= 6, `${ran.length} runs in 80 minutes`);
+  // row 6222: one run finds the pages and reads them (VENDOR_PAGES_BATCH steps a run), every 10 minutes at most
+  assert.deepEqual(ran, ['synced', 'discovered', 'idle', 'idle', 'idle', 'idle', 'idle', 'idle', 'idle'].slice(0, ran.length));
+  assert.ok(ran.length >= 3 && ran.length <= 9, `${ran.length} runs in 80 minutes`);
   assert.equal(t.db.rows("SELECT status FROM vendor_pages")[0].status, 'baseline');
   // health without any page sign keeps its old tiers
   assert.equal(healthOf({ domain: 'x.example', name: 'X' }, null, { today: '2026-12-20' }).tier, 'unknown');

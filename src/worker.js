@@ -1,6 +1,8 @@
 // The Worker: fetch() routes /api, /u and /ses, everything else is a static asset; scheduled() runs one tick.
 // Nothing here logs a request, a header, a body, an address or a token. A failure answers with a fixed message.
 import { REGISTRY as API_REGISTRY, REGISTRY_REV as API_REV } from './generated/registry.js';
+import { timelineOn, vendorTimeline } from './lib/vendor-archive.js';   // row 6222
+import { cleanVendorDomain } from './lib/vendor-risk.js';
 import { RETIREMENTS, RETIREMENTS_REV } from './generated/retirements.js';
 // Row 5992: the API registry plus the upcoming AI model retirements, so they can be watched and are found by server
 // scans and MCP. The revision changes when either does, so the sync job copies new entries to D1.
@@ -164,6 +166,13 @@ export async function handle(ctx, request) {
     if (path === '/privacy' && url.hostname === 'scriptsold.com' && ctx.env.ASSETS && (request.method === 'GET' || request.method === 'HEAD')) return await mainSitePrivacy(ctx, request);
     const fn = routes[`${request.method} ${path}`];
     if (fn) return await fn(ctx, request);
+    // Row 6222: the vendor's dated record (the evidence archive), while VENDOR_TIMELINE is "1".
+    const vt = /^\/api\/vendors\/([^/]{1,300})\/timeline$/.exec(path);
+    if (vt && request.method === 'GET' && timelineOn(ctx.env)) {
+      const domain = cleanVendorDomain(decodeURIComponent(vt[1]));
+      if (!domain) return apiError(400, 'Send a vendor domain, for example /api/vendors/stripe.com/timeline.');
+      return new Response(JSON.stringify(await vendorTimeline(ctx, domain, { max: 100 })), { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=3600', 'access-control-allow-origin': '*' } });
+    }
     if (path.startsWith('/api/') || path.startsWith('/scan/api/')) return apiError(404, 'There is no such address.');
     if (SCAN_ALIASES[path] && ctx.env.ASSETS && (request.method === 'GET' || request.method === 'HEAD')) {
       const u2 = new URL(request.url);

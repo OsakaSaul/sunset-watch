@@ -11,6 +11,7 @@
 //   scan_sbom          a CycloneDX or SPDX JSON SBOM in; every component through the same checks as scan_dependencies (row 6042)
 // Nothing here logs a request, a body, an address or code. Code sent to rewrite_call is read, never run or stored.
 import { withEstimates } from '../lib/project-estimate.js';
+import { timelineOn, vendorTimeline } from '../lib/vendor-archive.js';   // row 6222
 import { estimateFields } from '../../public/scan/estimate.js';
 import { detect } from '../../public/scan/engine/detect.js';
 import { emitJs, emitPy, emitCurl } from '../../public/scan/engine/emit.js';
@@ -154,6 +155,20 @@ const tools = [
       required: ['domain'],
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
+  },
+  {
+    // Row 6222: the dated evidence archive. Listed and callable only while VENDOR_TIMELINE is "1".
+    name: 'vendor_timeline',
+    title: 'What a vendor\'s own pages said, and when',
+    description:
+      'The dated record of a vendor\'s own pricing page, terms, changelog, deprecation docs and status page, read once a week by Scriptsold since late December 2026. Send the vendor\'s domain (stripe.com). Answers the changes found, newest first, each dated and linked to the page: price up or down, free plan cut, plan removed, an API or feature being retired (with its date when the page gives one), terms changed, and a changelog with no new dated entry for 60 or 120 days. Each reading is stored with its SHA-256 and chained to the one before, so the record cannot be changed later; chain says whether it checks out. Only changes found with medium or high confidence are listed.',
+    inputSchema: {
+      type: 'object',
+      properties: { domain: { type: 'string', description: 'The vendor\'s domain, for example stripe.com (a URL or a subdomain is cut to the domain)', maxLength: 300 } },
+      required: ['domain'],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    on: timelineOn,
   },
   {
     name: 'forecast',
@@ -580,7 +595,16 @@ async function forecastTool(ctx, args, request) {
   });
 }
 
-const HANDLERS = { api_status: apiStatus, get_replacement: getReplacement, rewrite_call: rewriteCall, scan_dependencies: scanDependencies, watch, scan_repository: scanRepository, scan_sbom: scanSbom, vendor_health: vendorHealth, forecast: forecastTool };
+// Row 6222: vendor_timeline, read from the archive only (no lookup, nothing spent).
+async function vendorTimelineTool(ctx, args) {
+  const domain = cleanVendorDomain(args.domain);
+  if (!domain) return toolError('Send the vendor\'s domain in domain, for example stripe.com.');
+  const t = await vendorTimeline(ctx, domain, { max: 50 });
+  if (!t.records) return text({ ...t, note: `${domain} is not in the archive yet. About 1,600 well-known vendors are read once a week; others are added when a watched project uses them.` });
+  return text(t);
+}
+
+const HANDLERS = { vendor_timeline: vendorTimelineTool, api_status: apiStatus, get_replacement: getReplacement, rewrite_call: rewriteCall, scan_dependencies: scanDependencies, watch, scan_repository: scanRepository, scan_sbom: scanSbom, vendor_health: vendorHealth, forecast: forecastTool };
 
 // ── JSON-RPC ────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
@@ -602,9 +626,10 @@ async function handleMessage(ctx, msg, request, spec) {
     case 'ping':
       return rpcResult(msg.id, {});
     case 'tools/list':
-      return rpcResult(msg.id, { tools: spec.tools });
+      return rpcResult(msg.id, { tools: spec.tools.filter((t) => !t.on || t.on(ctx.env)) });   // row 6222: a tool with on(env) only when on
     case 'tools/call': {
-      const h = spec.handlers[p.name];
+      const off = spec.tools.find((t) => t.name === p.name && t.on && !t.on(ctx.env));
+      const h = off ? null : spec.handlers[p.name];
       if (!h) return rpcError(msg.id, -32602, `Unknown tool: ${String(p.name).slice(0, 60)}`);
       const ip = request.headers.get('cf-connecting-ip') || 'unknown';
       if (!(ctx.mcpLimiter || spec.limiter).hit(ip, ctx.now())) return rpcResult(msg.id, toolError('Too many calls from this network. Try again in an hour.'));

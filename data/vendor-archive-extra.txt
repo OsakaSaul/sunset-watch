@@ -1,0 +1,151 @@
+# Row 6222: well-known API, SaaS and developer-tool vendors beyond src/lib/doomsday-domains.js (WELL_KNOWN), for the
+# weekly vendor page archive. One base domain per entry, separated by spaces or new lines; duplicates of the other
+# sources are dropped by scripts/vendor-archive-list.mjs. A domain that does not answer is skipped and recorded, never retried in the same week.
+openai.com anthropic.com cohere.com mistral.ai groq.com together.ai fireworks.ai replicate.com huggingface.co perplexity.ai
+deepgram.com assemblyai.com elevenlabs.io speechmatics.com rev.ai stability.ai midjourney.com runwayml.com pinecone.io weaviate.io
+qdrant.tech zilliz.com chroma.com langchain.com llamaindex.ai vellum.ai humanloop.com helicone.ai langfuse.com portkey.ai
+openrouter.ai anyscale.com modal.com baseten.co banana.dev runpod.io lambdalabs.com coreweave.com paperspace.com vast.ai
+deepinfra.com octo.ai lepton.ai cerebras.ai sambanova.ai voyageai.com jina.ai nomic.ai unstructured.io firecrawl.dev
+exa.ai tavily.com serper.dev brave.com you.com kagi.com bing.com dataforseo.com zenrows.com scraperapi.com
+brightdata.com oxylabs.io smartproxy.com webshare.io zyte.com crawlbase.com phantombuster.com browse.ai octoparse.com parsehub.com
+aws.amazon.com azure.com oracle.com ibm.com alibabacloud.com tencentcloud.com ovhcloud.com hetzner.com scaleway.com upcloud.com
+backblaze.com wasabi.com bunny.net keycdn.com stackpath.com cdn77.com gcore.com imagekit.io uploadcare.com filestack.com
+transloadit.com cloudconvert.com convertapi.com pdfmonkey.io docraptor.com pdfshift.io api2pdf.com htmlcsstoimage.com urlbox.com screenshotone.com
+railway.app koyeb.com northflank.com porter.run qovery.com platform.sh pantheon.io wpengine.com kinsta.com cloudways.com
+deno.com bun.sh val.town replit.com glitch.com codesandbox.io stackblitz.com gitpod.io coder.com jetbrains.com
+sourcegraph.com tabnine.com codeium.com cursor.com windsurf.com warp.dev raycast.com 1password.dev tailscale.com zerotier.com
+ngrok.com localtunnel.me pinata.cloud web3.storage moralis.io quicknode.com ankr.com chainstack.com thegraph.com
+etherscan.io blockcypher.com blockchain.com kraken.com binance.com bitstamp.net gemini.com bitpay.com opennode.com strike.me
+lemonsqueezy.com gumroad.com fastspring.com 2checkout.com payoneer.com stripe.dev authorize.net worldpay.com nmi.com cybersource.com
+klarna.com affirm.com afterpay.com sezzle.com bolt.com fastlane.com rapyd.net nuvei.com dlocal.com ebanx.com
+flutterwave.com paystack.com pesapal.com xendit.co midtrans.com omise.co paymongo.com payu.com paytm.com
+lithic.com highnote.com treasuryprime.com column.com increase.com moov.io finix.com tilled.com
+plaid.dev mx.com akoya.com teller.io belvo.com pluggy.ai tink.com gocardless.dev yapily.com saltedge.com
+alpaca.markets polygon.io iexcloud.io finnhub.io alphavantage.co twelvedata.com tiingo.com intrinio.com quandl.com fmpcloud.io
+financialmodelingprep.com marketstack.com eodhd.com tradier.com interactivebrokers.com tdameritrade.com schwab.com robinhood.com etrade.com fidelity.com
+avalara.com taxjar.com vertexinc.com anrok.com quaderno.io sovos.com taxbit.com zenledger.io coinledger.io
+quickbooks.intuit.com xero.com freshbooks.com wave.com sage.com netsuite.com zoho.com bill.com expensify.com tipalti.com
+gusto.com rippling.com deel.com remote.com oysterhr.com papayaglobal.com justworks.com adp.com paychex.com paylocity.com
+bamboohr.com workday.com namely.com hibob.com personio.com factorial.co lattice.com 15five.com cultureamp.com greenhouse.io
+lever.co ashbyhq.com workable.com smartrecruiters.com jazzhr.com breezy.hr recruitee.com teamtailor.com icims.com jobvite.com
+checkr.com sterlingcheck.com hireright.com goodhire.com certn.co onfido.com veriff.com jumio.com persona.com sumsub.com
+socure.com alloy.com trulioo.com idology.com mitek.com au10tix.com incode.com prove.com twilio.dev telesign.com
+sift.com signifyd.com riskified.com forter.com kount.com seon.io fingerprint.com castle.io arkoselabs.com hcaptcha.com
+recaptcha.net friendlycaptcha.com turnstile.dev datadome.co perimeterx.com humansecurity.com imperva.com f5.com radware.com sucuri.net
+wordfence.com patchstack.com crowdstrike.com sentinelone.com paloaltonetworks.com fortinet.com zscaler.com netskope.com cisco.com juniper.net
+rapid7.com tenable.com qualys.com wiz.io orca.security lacework.com sysdig.com aquasec.com prismacloud.io upwind.io
+semgrep.dev deepsource.com codacy.com codeclimate.com sonarcloud.io gitguardian.com trufflesecurity.com jit.io aikido.dev endorlabs.com
+chainguard.dev anchore.com fossa.com blackduck.com whitesourcesoftware.com debricked.com phylum.io stacklok.com legitsecurity.com cycode.com
+vanta.com drata.com secureframe.com sprinto.com thoropass.com tugboatlogic.com hyperproof.io auditboard.com onetrust.com osano.com
+termly.io iubenda.com cookiebot.com usercentrics.com didomi.io cookieyes.com transcend.io ketch.com securiti.ai bigid.com
+okta.dev ory.sh supertokens.com keycloak.org zitadel.com logto.io hanko.io passage.id kinde.com propelauth.com
+userfront.com authgear.com casdoor.org cerbos.dev permit.io oso.dev openfga.dev authzed.com aserto.com styra.com
+hashicorp.cloud infisical.com akeyless.io conjur.org envkey.com dotenv.org bitwarden.dev 1password.eu keeper.com nordpass.com
+mailjet.com mailersend.com mailtrap.io mailslurp.com smtp2go.com smtp.com elasticemail.com socketlabs.com pepipost.com netcorecloud.com
+loops.so plunk.dev useplunk.com bento.com convertkit.com kit.com beehiiv.com substack.com buttondown.com ghost.io
+activecampaign.com getresponse.com aweber.com constantcontact.com campaignmonitor.com emailoctopus.com moosend.com omnisend.com drip.com sendinblue.com
+mailerlite.com sender.net benchmarkemail.com verticalresponse.com icontact.com mailmodo.com stripo.email beefree.io litmus.com emailonacid.com
+zerobounce.net neverbounce.com kickbox.com bouncer.io emaillistverify.com debounce.io mailboxlayer.com abstractapi.io verifalia.com briteverify.com
+textmagic.com clicksend.com esendex.com textlocal.com msg91.com gupshup.io kaleyra.com infobip.com routee.net 8x8.com
+ringcentral.com dialpad.com aircall.io justcall.io talkdesk.com five9.com genesys.com nice.com cloudtalk.io openphone.com
+whatsapp.com wati.io 360dialog.com interakt.shop respond.io manychat.com chatfuel.com landbot.io tidio.com olark.com
+liveagent.com freshdesk.com kustomer.com gladly.com dixa.com re-amaze.com groove.co hiverhq.com missiveapp.com
+userlike.com chatwoot.com papercups.io trengo.com kayako.com happyfox.com deskpro.com jitbit.com spiceworks.com servicenow.com
+jira.com statuspal.io instatus.com betterstack.com uptimerobot.com pingdom.com site24x7.com uptime.com freshping.io checkly.com
+cronitor.io healthchecks.io deadmanssnitch.com honeybadger.io rollbar.com bugsnag.com raygun.com airbrake.io trackjs.com logrocket.com
+fullstory.com hotjar.com smartlook.com mouseflow.com contentsquare.com clarity.microsoft.com quantummetric.com glassbox.com heap.io pendo.io
+appcues.com userpilot.com userguiding.com chameleon.io whatfix.com walkme.com shepherdjs.dev usetiful.com productfruits.com
+canny.io featurebase.app frill.co upvoty.com nolt.io productboard.com aha.io roadmunk.com savio.io sleekplan.com
+beamer.com headwayapp.co announcekit.app releasenotes.io getkoala.com noticeable.io changefeed.app launchnotes.com olvy.co sleekplan.app
+typeform.dev tally.dev fillout.com formspree.io getform.io basin.co formcarry.com formkeep.com netlify.app paperform.co
+cognitoforms.com wufoo.com 123formbuilder.com zohoforms.com surveysparrow.com alchemer.com questionpro.com momentive.ai delighted.com
+hubspot.dev pipedrive.com close.com copper.com nutshell.com insightly.com freshsales.io agilecrm.com capsulecrm.com
+attio.com folk.app twenty.com affinity.co streak.com nethunt.com salesflare.com keap.com ontraport.com sharpspring.com
+marketo.com pardot.com eloqua.com act-on.com mautic.org leadsquared.com sendpulse.com autopilothq.com ortto.com vero.co
+outreach.io salesloft.com reply.io lemlist.com instantly.ai smartlead.ai woodpecker.co mailshake.com yesware.com mixmax.com
+gong.io chorus.ai clari.com people.ai avoma.com fireflies.ai otter.ai fathom.video grain.com tldv.io
+seamless.ai cognism.com uplead.com rocketreach.co snov.io voilanorbert.com findthatlead.com skrapp.io dropcontact.com kaspr.io
+clay.com phantombuster.io waalaxy.com expandi.io dux-soup.com meetalfred.com zopto.com linkedhelper.com octopuscrm.io
+6sense.com demandbase.com bombora.com g2.com trustradius.com capterra.com getapp.com softwareadvice.com gartner.com forrester.com
+trustpilot.com yotpo.com okendo.io judge.me stamped.io reviews.io bazaarvoice.com powerreviews.com feefo.com birdeye.com
+podium.com reputation.com grade.us broadly.com nicejob.com gatherup.com yext.com uberall.com brightlocal.com whitespark.ca
+semrush.dev similarweb.dev spyfu.com serpstat.com seranking.com mangools.com ubersuggest.com majestic.com screamingfrog.co.uk sitebulb.com
+contentking.com lumar.io botify.com oncrawl.com conductor.com brightedge.com searchmetrics.com seoclarity.net clearscope.io surferseo.com
+marketmuse.com frase.io jasper.ai copy.ai writesonic.com grammarly.com languagetool.org deepl.com smartling.com lokalise.com
+phrase.com crowdin.com transifex.com weglot.com localize.com lingohub.com poeditor.com tolgee.io unbabel.com gengo.com
+contentstack.com hygraph.com directus.io payloadcms.com keystonejs.com tinacms.org decapcms.org builder.io plasmic.app agilitycms.com
+kontent.ai magnolia-cms.com sitecore.com acquia.com optimizely.com bloomreach.com coremedia.com crownpeak.com dotcms.com umbraco.com
+buttercms.com cosmicjs.com prepr.io caisy.io datocms.com graphcms.com takeshape.io sanity.dev
+algolia.dev typesense.org meilisearch.com elastic.dev opensearch.org coveo.com bloomreach.dev constructor.io searchspring.com klevu.com
+doofinder.com swiftype.com addsearch.com sajari.com searchanise.com yext.dev lucidworks.com vespa.ai marqo.ai vectara.com
+mapbox.dev maptiler.com stadiamaps.com thunderforest.com openstreetmap.org arcgis.com esri.com carto.com radar.com positionstack.com
+smartystreets.com smarty.com loqate.com melissa.com lob.com postgrid.com easypost.com shippo.com shipengine.com shipstation.com
+aftership.com 17track.net route.com narvar.com parcelpanel.com shipbob.com shiphero.com deliverr.com flexport.com freightos.com
+ups.com fedex.com dhl.com usps.com canadapost.ca royalmail.com auspost.com.au postnl.nl bpost.be laposte.fr
+twilio.org sendgrid.dev segment.dev rudderstack.dev snowplow.io matomo.org plausible.io usefathom.com simpleanalytics.com umami.is
+pirsch.io goatcounter.com counter.dev statcounter.com clicky.com woopra.com kissmetrics.io june.so amplitude.dev mixpanel.dev
+statsig.com eppo.cloud growthbook.io flagsmith.com unleash.io configcat.com split.io devcycle.com harness.io optimizely.dev
+vwo.com abtasty.com kameleoon.com convert.com omniconvert.com dynamicyield.com monetate.com adobe.dev unbounce.com instapage.com
+leadpages.com carrd.co framer.com typedream.com super.so softr.io dorik.com durable.co hostinger.com godaddy.com
+namecheap.com porkbun.com dynadot.com gandi.net hover.com name.com cloudns.net dnsimple.com ns1.com dnsmadeeasy.com
+nic.io verisign.com sectigo.com digicert.com letsencrypt.org zerossl.com globalsign.com entrust.com ssl.com certum.pl
+vercel.dev netlify.dev render.dev fly.dev heroku.dev supabase.dev firebase.google.com appwrite.io nhost.io pocketbase.io
+convex.dev xata.io turso.tech tidbcloud.com singlestore.com yugabyte.com timescale.com crunchydata.com aiven.io tembo.io
+scalegrid.io instaclustr.com redislabs.com upstash.com momento.com dragonflydb.io keydb.dev memcachier.com hazelcast.com aerospike.com
+influxdata.com questdb.io clickhouse.com tinybird.co motherduck.com duckdb.org firebolt.io starburst.io dremio.com materialize.com
+confluent.io redpanda.com streamnative.io ably.io pusher.dev svix.com hookdeck.com convoy.io inngest.com trigger.dev
+temporal.io prefect.io dagster.io astronomer.io airflow.apache.org mage.ai kestra.io windmill.dev n8n.cloud activepieces.com
+stitchdata.com segment.io hevodata.com matillion.com talend.com informatica.com boomi.com mulesoft.com snaplogic.com celigo.com
+merge.dev apideck.com nango.dev paragon.so prismatic.io cyclr.com unified.to finch.com codat.io rutter.com
+plaid.co argyle.com pinwheelapi.com truv.com atomicfi.com steady.com citadelid.com yodlee.dev mx.dev finicity.dev
+github.dev gitlab.io gitea.com codeberg.org sourcehut.org bitbucket.io buildkite.com semaphoreci.com drone.io
+woodpecker-ci.org appveyor.com bitrise.io codemagic.io expo.dev fastlane.tools testflight.apple.com firebase.dev appcenter.ms ionic.io
+capacitorjs.com nativescript.org flutter.dev reactnative.dev kotlinlang.org unity.com unrealengine.com godotengine.org playfab.com heroiclabs.com
+photonengine.com agora.dev vonage.dev 100ms.live dyte.io whereby.com jitsi.org zoom.dev webex.com
+gotomeeting.com bluejeans.com teams.microsoft.com discord.com telegram.org slack.dev mattermost.com rocket.chat element.io zulip.com
+getstream.io cometchat.com talkjs.com sendbird.dev weavy.com liveblocks.io partykit.io yjs.dev
+tiptap.dev tiny.cloud ckeditor.com froala.com quilljs.com editorjs.io lexical.dev slatejs.org prosemirror.net blocknote.dev
+uploadthing.com filepicker.io uppy.io tus.io mux.dev api.video vidyard.com
+sproutvideo.com vimeo.dev dacast.com castr.io restream.io streamyard.com riverside.fm descript.com podbean.com buzzsprout.com
+transistor.fm captivate.fm simplecast.com libsyn.com anchor.fm spreaker.com acast.com megaphone.fm art19.com podtrac.com
+calendly.dev cal.com savvycal.com youcanbook.me acuityscheduling.com setmore.com simplybook.me appointlet.com doodle.com chilipiper.com
+nylas.com cronofy.com aurinko.io unipile.com context.io mailgun.dev postmark.dev resend.dev sparkpost.dev mailchimp.dev
+docusign.dev hellosign.dev dropboxsign.com signnow.com signwell.com boldsign.com docuseal.co zohosign.com adobesign.com eversign.com
+pandadoc.dev proposify.com qwilr.com better-proposals.com getaccept.com dealhub.io conga.com ironcladapp.com juro.com spotdraft.com
+notion.dev coda.dev clickup.dev asana.dev monday.dev wrike.com basecamp.com teamwork.com smartsheet.dev airtable.dev
+nocodb.com baserow.io seatable.io stackby.com grist.com rows.com quadratichq.com equals.com causal.app pigment.com
+tableau.com looker.com powerbi.microsoft.com metabase.com redash.io superset.apache.org mode.com hex.tech sigmacomputing.com thoughtspot.com
+domo.com qlik.com sisense.com chartio.com holistics.io preset.io lightdash.com evidence.dev cube.dev observablehq.com
+grafana.com prometheus.io victoriametrics.com chronosphere.io lightstep.com honeycomb.io signoz.io uptrace.dev axiom.co logtail.com
+papertrailapp.com loggly.com sumologic.com splunk.com graylog.org coralogix.com logz.io mezmo.com highlight.io openobserve.ai
+dynatrace.com appdynamics.com instana.com scoutapm.com skylight.io appsignal.com atatus.com stackify.com tideways.com
+incident.io firehydrant.com rootly.com squadcast.com zenduty.com victorops.com xmatters.com alertops.com spike.sh
+launchdarkly.dev postman.dev insomnia.rest hoppscotch.io bruno.dev paw.cloud stoplight.dev redocly.com readme.io mintlify.com
+gitbook.com docusaurus.io archbee.com document360.com helpjuice.com slab.com guru.com tettra.com nuclino.com outline.com
+confluence.atlassian.com bookstack.app wiki.js.org slite.com almanac.io craft.do obsidian.md roamresearch.com logseq.com remnote.com
+loom.dev vidyard.dev tella.tv screen.studio cleanshot.com snagit.com camtasia.com scribehow.com tango.us iorad.com
+zapier.dev make.dev ifttt.dev pipedream.dev tray.dev workato.dev integromat.com automate.io pabbly.com integrately.com
+retool.dev appsmith.com tooljet.com budibase.com forestadmin.com internal.io superblocks.com dronahq.com illa.cloud
+bubble.dev adalo.com flutterflow.io draftbit.com thunkable.com glide.dev softr.dev bravostudio.app weweb.io xano.com
+backendless.com back4app.com kinvey.com parseplatform.org hasura.io graphql.org apollographql.com stepzen.com grafbase.com wundergraph.com
+kong.dev tyk.dev gravitee.io krakend.io apisix.apache.org zuplo.com unkey.dev moesif.com treblle.com apimatic.io
+speakeasy.com stainless.com fern.dev liblab.com openapi.tools swagger.dev bump.sh apiary.io rapidapi.dev apilayer.com
+ipapi.co ipgeolocation.io ip-api.com ipdata.co ipregistry.co db-ip.com ip2location.com ipqualityscore.com abuseipdb.com greynoise.io
+shodan.io censys.io securitytrails.com virustotal.com urlscan.io hybrid-analysis.com alienvault.com threatconnect.com recordedfuture.com intel471.com
+haveibeenpwned.com dehashed.com spycloud.com constella.ai hudsonrock.com breachdirectory.org leakcheck.io snusbase.com intelx.io socradar.io
+openweather.co visualcrossing.com meteomatics.com weatherbit.io stormglass.io climacell.co weatherstack.com xweather.com meteoblue.com windy.com
+newsapi.org gnews.io mediastack.com currentsapi.services newsdata.io aylien.com eventregistry.org webz.io meltwater.com cision.com
+brandwatch.com talkwalker.com sproutsocial.com hootsuite.com buffer.com later.com planoly.com loomly.com sendible.com agorapulse.com
+socialbee.io publer.io metricool.com iconosquare.com emplifi.io khoros.com sprinklr.com mention.com awario.com brand24.com
+twitter.com x.com facebook.com instagram.com linkedin.com tiktok.com pinterest.com reddit.com snapchat.com tumblr.com
+threads.net bsky.app joinmastodon.org medium.com dev.to hashnode.com producthunt.com indiehackers.com quora.com
+stackoverflow.com stackexchange.com wikipedia.org wikimedia.org archive.org imgur.com giphy.com tenor.com unsplash.com pexels.com
+pixabay.com shutterstock.com gettyimages.com istockphoto.com adobestock.com depositphotos.com freepik.com envato.com creativemarket.com 99designs.com
+fiverr.com upwork.com toptal.com freelancer.com peopleperhour.com contra.com malt.com braintrust.com gun.io
+amazon.com ebay.com etsy.com walmart.com target.com bestbuy.com alibaba.com aliexpress.com rakuten.com mercadolibre.com
+shopify.dev bigcommerce.dev woocommerce.dev magento.com adobecommerce.com prestashop.com opencart.com salesforce.dev commercetools.com elasticpath.com
+swell.is medusajs.com saleor.io vendure.io snipcart.com ecwid.com volusion.com 3dcart.com shift4shop.com lightspeedhq.com
+square.dev clover.com toasttab.com revelsystems.com touchbistro.com lightspeed.dev vendhq.com sumup.com zettle.com shopkeep.com
+recharge.com bold.co skio.com stay.ai smartrr.com ordergroove.com appstle.com chargify.com
+maxio.com saasoptics.com baremetrics.com chartmogul.com profitwell.com paddle.dev orb.com metronome.com lago.dev
+m3ter.com amberflo.io togai.com chargebee.dev recurly.dev zuora.dev billsby.com younium.com sequence.io

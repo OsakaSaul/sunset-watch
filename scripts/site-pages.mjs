@@ -257,6 +257,8 @@ export const STORED = [
   ['vendor_pages', 'Up to four public pages of each of those vendors (prices, docs, changelog, status), the last text read from each (compressed), when it was read and whether it changed. Nothing about you.'],
   ['vendor_page_changes', 'What changed on those vendor pages: the lines added and removed, and the sentence that made it a warning sign. Nothing about you.'],
   ['vendor_robots', 'Each vendor website\'s own robots.txt rules, kept for a week so we read only what the site allows. Nothing about you.'],
+  ['vendor_archive', 'Each weekly reading of a vendor\'s public price, terms, changelog, docs and status pages: when it was read, a fingerprint (SHA-256) of the text, and the text when it changed, chained so an old reading cannot be altered. Nothing about you.'],
+  ['vendor_archive_events', 'The changes found between those readings (a price, a plan, the terms, an API being retired, a changelog gone quiet), with how sure we are. Nothing about you.'],
   ['graveyard_proposals', 'Possible new graveyard entries found on vendor pages, waiting for a person to approve them before anything is published. Nothing about you.'],
   ['github_app', 'One row: the Scriptsold GitHub App itself (its number, name and owner, and its key, stored encrypted). Nothing about you or your repositories.'],
   ['fixit_prs', 'For a repository with Fix-it turned on: which dead API a Fix-it pull request replaced, its branch and number, and whether it is open, closed or merged, so that a pull request you closed is never opened again. Never your code.'],

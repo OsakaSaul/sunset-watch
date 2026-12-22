@@ -8,9 +8,9 @@
 import { minusHours } from './time.js';
 
 export const UA = 'scriptsold-pages/0.1 (+https://scriptsold.com/projects/)';
-export const KINDS = ['pricing', 'docs', 'changelog', 'status'];
-export const KIND_WORDS = { pricing: 'Price page', docs: 'Docs', changelog: 'Changelog', status: 'Status page' };
-const KIND_VERB = { pricing: 'mentions', docs: 'mention', changelog: 'mentions', status: 'mentions' };
+export const KINDS = ['pricing', 'terms', 'docs', 'changelog', 'status'];   // row 6222: terms
+export const KIND_WORDS = { pricing: 'Price page', terms: 'Terms', docs: 'Docs', changelog: 'Changelog', status: 'Status page' };
+const KIND_VERB = { pricing: 'mentions', terms: 'mention', docs: 'mention', changelog: 'mentions', status: 'mentions' };
 export const PAGE_DAYS = 7;            // one request per URL per week
 export const SIGN_DAYS = 90;           // a meaningful change counts as a sign for 90 days
 export const DATE_WINDOW_DAYS = 548;   // "a date in the next 18 months"
@@ -95,7 +95,7 @@ export function diffLines(oldText, newText, max = 20) {
   const sa = new Set(a), sb = new Set(b);
   const cut = (l) => (l.length > 200 ? `${l.slice(0, 197)}...` : l);
   const added = [...new Set(b.filter((l) => !sa.has(l)))], removed = [...new Set(a.filter((l) => !sb.has(l)))];
-  return { added: added.slice(0, max).map(cut), removed: removed.slice(0, max).map(cut), addedCount: added.length, removedCount: removed.length, addedAll: added };
+  return { added: added.slice(0, max).map(cut), removed: removed.slice(0, max).map(cut), addedCount: added.length, removedCount: removed.length, addedAll: added, removedAll: removed };
 }
 
 // ── Flag words and dates ────────────────────────────────────────────────────────────────────────────────────────────
@@ -158,6 +158,8 @@ export function signOf(kind, added, today) {
 // ── Finding the four pages from the vendor's own links ─────────────────────────────────────────────────────────────
 const KIND_TESTS = {
   pricing: [(u, t) => /\/(pricing|plans|price)(\/|$|\?|#|\.html)/i.test(u.pathname) || /^(pricing|plans|plans (&|and) pricing)$/i.test(t)],
+  // row 6222: the terms of service (not privacy, cookies or a data processing addendum)
+  terms: [(u, t) => /\/(terms|tos|terms-of-(service|use)|terms-and-conditions|legal\/terms[\w-]*|legal\/tos)(\/|$|\.html)/i.test(u.pathname) || /^(terms|terms of (service|use)|terms (&|and) conditions)$/i.test(t)],
   docs: [(u, t) => /deprecat|sunset|retire|end-?of-?life|breaking-?changes|migrat/i.test(u.pathname), (u, t) => /^(docs|developers?|documentation)\./i.test(u.hostname) || /\/(docs|documentation|developers?|api-reference|reference)(\/|$)/i.test(u.pathname), (u, t) => /\b(api reference|api docs|developer docs|docs|documentation)\b/i.test(t)],
   changelog: [(u, t) => /change-?log|release-?notes|whats-?new|what-s-new|\/updates?(\/|$)/i.test(u.pathname) || /^(changelog|release notes|what's new|updates)$/i.test(t)],
   status: [(u, t) => /^status\./i.test(u.hostname) || /\/status\/?$/i.test(u.pathname) || /^(status|system status|service status)$/i.test(t)],

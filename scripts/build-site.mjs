@@ -7,6 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { generatedVendorListModule, vendorArchiveList } from './vendor-archive-list.mjs';
 import { canonicalJson } from '../src/lib/registry.js';
 import { browserRegistry } from '../src/lib/browser-registry.js';
 import { replacementTable } from '../src/lib/replacements.js';
@@ -67,6 +68,8 @@ export function build() {
   write('src/generated/retirements.js', generatedRetirementsModule(retirements));
   write('src/generated/package-replacements.js', generatedPackageReplacementsModule(JSON.parse(read('data', 'package-replacements.json'))));
   write('src/generated/foxapis-links.js', generatedLinksModule(JSON.parse(read('data', 'foxapis-links.json'))));
+  // Row 6222: the vendors of the weekly evidence archive (scripts/vendor-archive-list.mjs).
+  write('src/generated/vendor-archive-list.js', generatedVendorListModule(vendorArchiveList()));
   const browser = browserCopy(registry, retirements);
   write('public/registry.json', JSON.stringify(browser, null, 1) + '\n');
   // Row 5896: replacement options per API (FoxAPIs, the named successor, other vendors, open source), for the Scan page.

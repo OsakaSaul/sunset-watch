@@ -9,8 +9,13 @@ import { tierOf, vendorRiskLimits, vendorsOfResult } from '../lib/vendor-risk.js
 import { minusHours, nowIso, plusMinutes } from '../lib/time.js';
 import { movedToAtRisk, queueAtRisk, watchedProjects } from './vendor-risk.js';
 import { gameSitesOf } from '../lib/aftergame.js';
+import { chainOf, changelogSilence, classifyChange, GENESIS, normalise, SHOWN, storeMode } from '../lib/vendor-archive.js';
+import { VENDOR_ARCHIVE_LIST } from '../generated/vendor-archive-list.js';
 
-export const EVERY_MINUTES = 15;
+export const EVERY_MINUTES = 10;   // row 6222: 10 (was 15), and several steps a run (VENDOR_PAGES_BATCH)
+export const BATCH = 6;            // pages or home pages read in one run (one Worker invocation: 50 D1 queries, 50 fetches)
+const LIST_CHUNK = 250;            // archive-list rows written in one run (10 statements of 25)
+const LIST_DAYS = 7;               // the archive list is written again once a week
 const SYNC_HOURS = 24;
 const STALE_DAYS = 14;   // a vendor no watched project used for 14 days is no longer read
 
@@ -126,7 +131,12 @@ export async function discoverSite(ctx, site) {
 export async function checkPage(ctx, page) {
   const iso = nowIso(ctx);
   const today = iso.slice(0, 10);
-  const mark = (status) => ctx.db.prepare('UPDATE vendor_pages SET checked_at = ?, status = ? WHERE id = ?').bind(iso, status, page.id).run().then(() => ({ url: page.url, kind: page.kind, status }));
+  // a skipped reading is a record too: the archive shows when a page could not be read, and why
+  const mark = async (status) => {
+    await ctx.db.prepare('UPDATE vendor_pages SET checked_at = ?, status = ? WHERE id = ?').bind(iso, status, page.id).run();
+    if (status.startsWith('skipped_')) await archiveRecord(ctx, page, { read_at: iso, status, sha256: null });
+    return { url: page.url, kind: page.kind, status };
+  };
   // marked first: a run the platform stops (CPU or time limit) leaves 'reading', and the page waits a week instead of
   // blocking the queue every 15 minutes
   await ctx.db.prepare("UPDATE vendor_pages SET checked_at = ?, status = 'reading' WHERE id = ?").bind(iso, page.id).run();
@@ -134,28 +144,95 @@ export async function checkPage(ctx, page) {
   if (!rules || !robotsAllows(rules, page.url)) { console.log('vendor_page_skip', 'robots'); return mark('skipped_robots'); }
   const got = await fetchPage(ctx, page.url);
   if (got.skip) { console.log('vendor_page_skip', got.skip); return mark(`skipped_${got.skip}`); }
-  const { text, scripts } = mainText(got.html);
-  if (text.length < MIN_TEXT && scripts) { console.log('vendor_page_skip', 'needs_js'); return mark('skipped_needs_js'); }
+  const { text: raw, scripts } = mainText(got.html);
+  if (raw.length < MIN_TEXT && scripts) { console.log('vendor_page_skip', 'needs_js'); return mark('skipped_needs_js'); }
+  // row 6222: the normalised text (no copyright years, "minutes ago", uptime figures) is what is hashed and kept
+  const text = normalise(raw);
   if (!text) return mark('skipped_empty');
   const hash = await sha256Hex(text);
   if (!page.hash) {
     // the first read sets the baseline: never a change, never a sign
+    const rec = await archiveRecord(ctx, page, { read_at: iso, status: 'baseline', sha256: hash, text, first: true });
     await ctx.db.prepare("UPDATE vendor_pages SET checked_at = ?, status = 'baseline', hash = ?, text_gz = ?, text_chars = ? WHERE id = ?").bind(iso, hash, await gzipText(text), text.length, page.id).run();
-    return { url: page.url, kind: page.kind, status: 'baseline' };
+    const events = await archiveEvents(ctx, page, rec, page.kind === 'changelog' ? [changelogSilence(text, today)].filter(Boolean) : [], iso);
+    return { url: page.url, kind: page.kind, status: 'baseline', events };
   }
-  if (hash === page.hash) return mark('unchanged');
+  if (hash === page.hash) {
+    const rec = await archiveRecord(ctx, page, { read_at: iso, status: 'unchanged', sha256: hash, text });
+    await ctx.db.prepare("UPDATE vendor_pages SET checked_at = ?, status = 'unchanged' WHERE id = ?").bind(iso, page.id).run();
+    const events = page.kind === 'changelog' ? await archiveEvents(ctx, page, rec, [changelogSilence(text, today)].filter(Boolean), iso) : [];
+    return { url: page.url, kind: page.kind, status: 'unchanged', events };
+  }
   const old = await gunzipText(page.text_gz);
+  // a baseline from before row 6222 was hashed without normalising: the same words normalised are no change
+  if (normalise(old) === text) {
+    const rec = await archiveRecord(ctx, page, { read_at: iso, status: 'unchanged', sha256: hash, text });
+    await ctx.db.prepare("UPDATE vendor_pages SET checked_at = ?, status = 'unchanged', hash = ?, text_gz = ?, text_chars = ? WHERE id = ?").bind(iso, hash, await gzipText(text), text.length, page.id).run();
+    const events = page.kind === 'changelog' ? await archiveEvents(ctx, page, rec, [changelogSilence(text, today)].filter(Boolean), iso) : [];
+    return { url: page.url, kind: page.kind, status: 'unchanged', events };
+  }
   const d = diffLines(old, text);
   const sign = d.addedCount ? signOf(page.kind, d.addedAll, today) : null;
   const ins = await ctx.db.prepare('INSERT INTO vendor_page_changes (page_id, domain, kind, url, created_at, added_json, removed_json, added_count, removed_count, meaningful, sign_text, sign_date, flags, snippet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id')
     .bind(page.id, page.domain, page.kind, page.url, iso, JSON.stringify(d.added), JSON.stringify(d.removed), d.addedCount, d.removedCount, sign ? 1 : 0, sign?.text ?? null, sign?.date ?? null, sign ? sign.flags.join(',') : null, sign?.snippet ?? null).all();
   const changeId = ins.results[0]?.id;
   await ctx.db.prepare("UPDATE vendor_pages SET checked_at = ?, status = 'changed', hash = ?, text_gz = ?, text_chars = ?, changed_at = ? WHERE id = ?").bind(iso, hash, await gzipText(text), text.length, iso, page.id).run();
-  if (!sign) return { url: page.url, kind: page.kind, status: 'changed', added: d.addedCount, removed: d.removedCount };
+  const rec = await archiveRecord(ctx, page, { read_at: iso, status: 'changed', sha256: hash, text, diff: d });
+  const found = classifyChange(page.kind, normalise(old), text, today);
+  if (page.kind === 'changelog') { const q = changelogSilence(text, today); if (q) found.push(q); }
+  const events = await archiveEvents(ctx, page, rec, found, iso);
+  if (!sign) return { url: page.url, kind: page.kind, status: 'changed', added: d.addedCount, removed: d.removedCount, events };
   // A proposed graveyard entry, for a person to approve before anything is published.
   await ctx.db.prepare('INSERT OR IGNORE INTO graveyard_proposals (domain, url, kind, snippet, sign_text, date_mentioned, flags, change_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(page.domain, page.url, page.kind, sign.snippet, sign.text, sign.date, sign.flags.join(','), changeId, iso).run();
   const warned = await warnIfAtRisk(ctx, page.domain, changeId, today);
-  return { url: page.url, kind: page.kind, status: 'changed', added: d.addedCount, removed: d.removedCount, sign, warned };
+  return { url: page.url, kind: page.kind, status: 'changed', added: d.addedCount, removed: d.removedCount, sign, warned, events };
+}
+
+// ── Row 6222: the archive ─────────────────────────────────────────────────────────────────────────────────────────────
+// One reading -> one hash-chained record of the vendor. Two readers at once (the weekly job and a live Doomsday Check)
+// cannot fork the chain: (domain, prev_chain) is unique, and the loser reads the new head and tries again.
+// r: { read_at, status, sha256, text?, diff?, first? } -> { id, chain }
+// The first record of a page that has text keeps the whole text, also when the page was read before the archive began.
+export async function archiveRecord(ctx, page, r) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const head = await ctx.db.prepare("SELECT (SELECT chain FROM vendor_archive WHERE domain = ? ORDER BY id DESC LIMIT 1) AS chain, (SELECT count(*) FROM vendor_archive WHERE domain = ? AND kind = ? AND store <> 'none') AS kept").bind(page.domain, page.domain, page.kind).first();
+    const firstText = Boolean(r.first) || !head?.kept;
+    const mode = !r.sha256 || !r.text ? 'none' : firstText ? storeMode(page.kind, true) : r.status === 'changed' ? storeMode(page.kind, false) : 'none';
+    let gz = null;
+    if (mode === 'full') gz = await gzipText(r.text);
+    else if (mode === 'diff' && r.diff) gz = await gzipText(JSON.stringify({ added: r.diff.addedAll, removed: r.diff.removedAll || r.diff.removed }));
+    const rec = { domain: page.domain, kind: page.kind, url: page.url, read_at: r.read_at, status: r.status, sha256: r.sha256 || null, prev_chain: head?.chain || GENESIS };
+    rec.chain = await chainOf(rec);
+    try {
+      const got = await ctx.db.prepare('INSERT INTO vendor_archive (domain, kind, url, read_at, status, sha256, chars, store, text_gz, prev_chain, chain) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id')
+        .bind(rec.domain, rec.kind, rec.url, rec.read_at, rec.status, rec.sha256, r.text ? r.text.length : null, gz ? mode : 'none', gz, rec.prev_chain, rec.chain).all();
+      return { id: got.results[0]?.id, chain: rec.chain };
+    } catch (e) {
+      if (!/UNIQUE/i.test(String(e?.message || e))) throw e;
+    }
+  }
+  throw new Error('archive_chain_busy');
+}
+
+// The classified changes of one reading, in one statement. -> the events written, with their shown flag
+export async function archiveEvents(ctx, page, rec, found, iso) {
+  if (!found.length || !rec?.id) return [];
+  const rows = found.map((e) => ({ ...e, shown: SHOWN.has(e.confidence) ? 1 : 0 }));
+  await ctx.db.prepare(`INSERT OR IGNORE INTO vendor_archive_events (domain, kind, url, archive_id, type, confidence, shown, event_date, ukey, detail_json, created_at) VALUES ${rows.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').join(', ')}`)
+    .bind(...rows.flatMap((e) => [page.domain, page.kind, page.url, rec.id, e.type, e.confidence, e.shown, e.date ?? null, e.key, JSON.stringify(e.detail || {}), iso])).run();
+  return rows.map((e) => ({ type: e.type, confidence: e.confidence, shown: e.shown, date: e.date ?? null }));
+}
+
+// The archive list (src/generated/vendor-archive-list.js), LIST_CHUNK vendors a run. -> the next position (0 = done)
+export async function syncList(ctx, from = 0) {
+  const iso = nowIso(ctx);
+  const part = VENDOR_ARCHIVE_LIST.slice(from, from + LIST_CHUNK);
+  for (let i = 0; i < part.length; i += 25) {
+    const rows = part.slice(i, i + 25);
+    await ctx.db.prepare(`INSERT INTO vendor_sites (domain, name, source, seen_at, listed) VALUES ${rows.map(() => "(?, ?, 'archive', ?, 1)").join(', ')} ON CONFLICT(domain) DO UPDATE SET listed = 1`).bind(...rows.flatMap(([d, n]) => [d, n, iso])).run();
+  }
+  const next = from + part.length;
+  return next >= VENDOR_ARCHIVE_LIST.length ? 0 : next;
 }
 
 // The page sign may move a vendor into "at risk": then the owners of the watched projects that use it get the one email,
@@ -182,14 +259,22 @@ async function warnIfAtRisk(ctx, domain, changeId, today) {
 }
 
 // The next step, or null when there is nothing to do. -> { kind: 'sync' } | { kind: 'discover', site } | { kind: 'page', page }
+// Row 6222: a vendor on the archive list (listed = 1) is read every week whether or not a project uses it; the list is
+// written once a week, LIST_CHUNK vendors a run (state.list_at, state.list_i).
 export async function nextStep(ctx, state = {}) {
   if (!state.synced_at || state.synced_at < minusHours(ctx, SYNC_HOURS)) return { kind: 'sync' };
+  if (vendorArchiveOn(ctx.env) && (state.list_i || !state.list_at || state.list_at < minusHours(ctx, LIST_DAYS * 24))) return { kind: 'list', from: state.list_i || 0 };
   const live = minusHours(ctx, STALE_DAYS * 24);
-  const site = await ctx.db.prepare('SELECT * FROM vendor_sites WHERE discovered_at IS NULL AND seen_at > ? ORDER BY source DESC, domain LIMIT 1').bind(live).first();
+  const site = await ctx.db.prepare('SELECT * FROM vendor_sites WHERE discovered_at IS NULL AND (seen_at > ? OR listed = 1) ORDER BY listed, source DESC, domain LIMIT 1').bind(live).first();
   if (site) return { kind: 'discover', site };
-  const page = await ctx.db.prepare('SELECT p.* FROM vendor_pages p JOIN vendor_sites s ON s.domain = p.domain WHERE s.seen_at > ? AND (p.checked_at IS NULL OR p.checked_at < ?) ORDER BY p.checked_at IS NOT NULL, p.checked_at, p.id LIMIT 1').bind(live, minusHours(ctx, PAGE_DAYS * 24)).first();
+  const page = await ctx.db.prepare('SELECT p.* FROM vendor_pages p JOIN vendor_sites s ON s.domain = p.domain WHERE (s.seen_at > ? OR s.listed = 1) AND (p.checked_at IS NULL OR p.checked_at < ?) ORDER BY p.checked_at IS NOT NULL, p.checked_at, p.id LIMIT 1').bind(live, minusHours(ctx, PAGE_DAYS * 24)).first();
   return page ? { kind: 'page', page } : null;
 }
+
+// VENDOR_ARCHIVE = "0" leaves out the archive list (the watch then reads only the vendors of projects, the graveyard
+// and Aftergame, as before row 6222). VENDOR_PAGES_BATCH: steps a run (1 to 8).
+export const vendorArchiveOn = (env = {}) => String(env.VENDOR_ARCHIVE ?? '1') !== '0';
+export const batchOf = (env = {}) => Math.max(1, Math.min(8, Number(env.VENDOR_PAGES_BATCH) || BATCH));
 
 // VENDOR_PAGES = "0" turns the watch off (an operations switch, like FIXIT_ENABLED); on by default.
 export const vendorPagesOn = (env = {}) => String(env.VENDOR_PAGES ?? '1') !== '0';
@@ -204,7 +289,15 @@ export const vendorPagesJob = {
     const step = await nextStep(ctx, state);
     if (!step) return { state, idle: true };
     if (step.kind === 'sync') return { state: { ...state, synced_at: nowIso(ctx) }, synced: await syncSites(ctx) };
-    if (step.kind === 'discover') return { state, discovered: await discoverSite(ctx, step.site) };
-    return { state, page: await checkPage(ctx, step.page) };
+    if (step.kind === 'list') { const i = await syncList(ctx, step.from); return { state: { ...state, list_i: i, ...(i ? {} : { list_at: nowIso(ctx) }) }, listed: step.from }; }
+    // row 6222: up to VENDOR_PAGES_BATCH home pages and pages a run; a page that made a sign (its at-risk check spends
+    // more queries) ends the run
+    const done = { discovered: [], pages: [] };
+    for (let s = step, n = 0; s && (s.kind === 'discover' || s.kind === 'page') && n < batchOf(ctx.env); n += 1) {
+      if (s.kind === 'discover') done.discovered.push(await discoverSite(ctx, s.site));
+      else { const r = await checkPage(ctx, s.page); done.pages.push(r); if (r.sign) break; }
+      if (n + 1 < batchOf(ctx.env)) s = await nextStep(ctx, state);
+    }
+    return { state, ...done };
   },
 };

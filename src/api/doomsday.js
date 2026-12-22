@@ -13,6 +13,7 @@
 //   GET  /doomsday/sitemap.xml     the indexable results
 //   GET  /doomsday/og/<card>.png   the share cards (static assets, scripts/doomsday-og.mjs)
 import { cleanVendorDomain, replacementOptions, vendorRiskLimits, VENDOR_PACKAGES } from '../lib/vendor-risk.js';
+import { KIND_NAMES, timelineOn, vendorTimeline } from '../lib/vendor-archive.js';   // row 6222: the evidence archive
 import { doomFrom, readStatus, storeStatus, statusReadsOn, pageReadsOn, STATUS_HOURS } from '../lib/doomsday-findings.js';
 import { vendorPageInfo, PAGE_DAYS } from '../lib/vendor-pages.js';
 import { readPagesNow } from '../jobs/doomsday.js';
@@ -537,6 +538,7 @@ ${checked}
 ${queuedNote}${checkBtn}
 </div>
 ${grave}
+${timelineHtml(d)}
 ${auditHtml(d)}
 <h2 class="ark">We are the flood, but we are also the ark</h2>
 <section class="card plan"><figure><img src="/doomsday/art/exit-plan.jpg" width="720" height="720" loading="lazy" alt="The fox crew at a lamp-lit table tracing an orange escape route on a map" title="Assemble your exit plan"></figure><div>
@@ -549,6 +551,17 @@ ${withOptions.length ? `<a class="btn quiet" href="#replacements" title="Replace
 <div id="watch-box" class="watch-box" aria-live="polite" hidden></div>
 <form method="post" action="${BASE}/${esc(d.domain)}/pack" class="pack" id="pack"><p><button class="btn packbuy" type="submit" title="A one-off zip for ${esc(d.domain)}: a PDF report (top risks, neglect signs, tool stack with a switch plan, exit plans), the same as CSV and JSON, and a SHA-256 manifest.">Buy the exit-plan pack for ${esc(d.name)}</button> <a class="sample" href="${SITE}/exit-plan#company-sample" target="_blank" rel="noopener" title="Opens the free sample pack for ritekit.com on scriptsold.com/exit-plan in a new tab: report PDF, neglect signs, tool stack">See a sample pack</a> ${t === 'at_risk' ? '<b class="answers">Your vendor answers to no one. Your exit plan answers to you.</b> ' : ''}<span style="font-size:.85em">One-off, no account needed: <a href="${SITE}/pricing" title="Prices and what each plan includes">see pricing</a>. Pro and Team include packs for every project.</span></p></form></div></section>
 <h2>Check another company</h2>${boxHtml()}`;
+}
+
+// Row 6222: what the vendor's own pages said, and when (the evidence archive), while VENDOR_TIMELINE is "1". Only the
+// changes found with medium or high confidence; each reading is SHA-256 chained, and the chain is checked here.
+function timelineHtml(d) {
+  const t = d.timeline;
+  if (!t || !t.records) return '';
+  const li = (e) => `<li>${icon(e.type.startsWith('price') || e.type === 'free_plan_cut' || e.type === 'plan_removed' ? 'pulse' : e.type.startsWith('changelog') ? 'clock' : 'page')}<div><span class="t">${esc(e.text)}</span> <span class="d">${esc(e.seen)}${e.date && e.date !== e.seen ? `, dated ${esc(e.date)}` : ''}, <a href="${esc(e.url)}" rel="noopener nofollow" target="_blank" title="The ${esc(KIND_NAMES[e.kind] || 'page')} of ${esc(d.domain)}, in a new tab">${esc(KIND_NAMES[e.kind] || 'page')}</a></span></div></li>`;
+  return `<h2 id="timeline">What ${esc(d.name)}'s own pages said, and when</h2>
+<p class="muted small">We read ${esc(d.domain)}'s ${esc(t.pages.filter((p) => p.readable).map((p) => KIND_NAMES[p.kind] || p.kind).join(', ') || 'pages')} once a week since ${esc(t.first_read)}: ${t.records} readings, each stored with its SHA-256 and chained to the one before${t.chain.ok ? ' (the chain checks out)' : ''}.</p>
+${t.events.length ? `<ul class="finds">${t.events.map(li).join('')}</ul>` : '<p>No change found yet: no price, plan, terms or retirement change, and the changelog is not quiet.</p>'}`;
 }
 
 // Row 6194: neglect signs and the tool stack on the dossier (a summary; the pack has every line). When the site has not
@@ -590,6 +603,7 @@ ${adv.advice ? `<p>${esc(adv.advice)}</p><p class="actions"><a class="btn" href=
 
 async function result(ctx, domain, { notice = null, status = 200, ph = false, tried = false, from = null } = {}) {
   const d = await doomOf(ctx, domain, { tried });
+  if (timelineOn(ctx.env)) d.timeline = await vendorTimeline(ctx, domain, { max: 12 }).catch(() => null);   // row 6222
   const t = d.parts.complete ? d.doom.tier : 'unknown';   // row 6151: still checking reads as unknown for the title and cache
   const idx = indexable(d) && !notice && d.parts.complete;
   const title = t === 'unknown' ? `Doomsday Check: ${d.domain}` : `${d.name} on the doomsday clock: ${d.doom.label}, ${d.n} warning ${d.n === 1 ? 'sign' : 'signs'}`;
