@@ -4,7 +4,7 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R] /Count 3 >>
+<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R 13 0 R] /Count 4 >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
@@ -22,7 +22,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R /Annots [6 0 R] >>
 endobj
 8 0 obj
-<< /Length 908 >>
+<< /Length 930 >>
 stream
 q 0.486 0.227 0.929 rg 0 824 595 18 re f Q
 BT /F2 22 Tf 50 730 Td (Northwind Web Studio \(sample\)) Tj ET
@@ -34,7 +34,7 @@ BT /F1 12 Tf 50 576 Td (Estimated upgrade work across the fleet: 2 h to 1.8 days
 BT /F1 12 Tf 50 558 Td (Generated on 2026-12-20.) Tj ET
 BT /F1 12 Tf 50 540 Td (SAMPLE: every project in this report is made up.) Tj ET
 q 0.486 0.227 0.929 rg 0 0 595 10 re f Q
-BT /F1 8 Tf 50 28 Td (Northwind Web Studio \(sample\) - Fleet report \(sample\) - page 1 of 3) Tj ET
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (Northwind Web Studio \(sample\) - Fleet report \(sample\) - page 1 of 4) Tj ET Q
 q 0.4 0.4 0.4 rg BT /F1 7 Tf 475.0 28 Td (Made with Scriptsold) Tj ET Q
 endstream
 endobj
@@ -42,7 +42,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R /Annots [6 0 R] >>
 endobj
 10 0 obj
-<< /Length 5028 >>
+<< /Length 5050 >>
 stream
 q 0.486 0.227 0.929 rg BT /F2 14 Tf 50 773 Td (Projects) Tj ET Q
 BT /F1 8 Tf 50 756 Td (Risk score: 100 minus points for each finding \(100 = nothing to fix\). Columns: Dead API, Shutting down, End of life,) Tj ET
@@ -91,7 +91,7 @@ BT /F1 9 Tf 50 100 Td (Why: a package version whose worst known vulnerability is
 BT /F1 9 Tf 50 88 Td (pollution in zipObjectDeep; fixed in 4.17.21. Fix: update to 4.17.21. Source:) Tj ET
 BT /F1 9 Tf 50 76 Td (https://osv.dev/vulnerability/GHSA-p6mc-m468-83gw) Tj ET
 BT /F2 10 Tf 50 57 Td (10. request 2.88.2 in Lakeside Bakery shop: Deprecated, -5 points) Tj ET
-BT /F1 8 Tf 50 28 Td (Northwind Web Studio \(sample\) - Fleet report \(sample\) - page 2 of 3) Tj ET
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (Northwind Web Studio \(sample\) - Fleet report \(sample\) - page 2 of 4) Tj ET Q
 q 0.4 0.4 0.4 rg BT /F1 7 Tf 475.0 28 Td (Made with Scriptsold) Tj ET Q
 endstream
 endobj
@@ -99,7 +99,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R /Annots [6 0 R] >>
 endobj
 12 0 obj
-<< /Length 2555 >>
+<< /Length 6743 >>
 stream
 BT /F1 9 Tf 50 780 Td (Why: a package version its maintainers mark deprecated. Deprecated by its maintainers. Fix: move to the) Tj ET
 BT /F1 9 Tf 50 768 Td (built-in fetch. Source: https://github.com/request/request/issues/3142) Tj ET
@@ -110,36 +110,105 @@ BT /F1 9 Tf 50 699 Td (2027-08-31 BigQuery Storage API v1beta1 \(Fernway Travel 
 BT /F1 9 Tf 50 687 Td (Storage API v1. Source: https://docs.cloud.google.com/bigquery/docs/release-notes) Tj ET
 BT /F1 9 Tf 50 672 Td (2027-10-31 Python 3.11 \(Fernway Travel booking API\): Ending. Fix: move to Python 3.13. Source:) Tj ET
 BT /F1 9 Tf 50 660 Td (https://devguide.python.org/versions/) Tj ET
-BT /F1 7 Tf 50 648 Td (Risk score = 100 minus these points, never below 0 \(100 = nothing to fix\). 25: an API your code calls has shut down; 25: a package) Tj ET
-BT /F1 7 Tf 50 639 Td (version with a vulnerability attackers are known to use \(CISA KEV list\); 20: a runtime or framework past its end of life; 15: a package) Tj ET
-BT /F1 7 Tf 50 630 Td (version whose worst known vulnerability is critical; 10: a package version whose worst known vulnerability is high; 8: an API your code) Tj ET
-BT /F1 7 Tf 50 621 Td (calls has a shutdown date; 8: a runtime or framework that reaches its end of life within a year; 5: a package version whose worst known) Tj ET
-BT /F1 7 Tf 50 612 Td (vulnerability is medium, or of unknown severity; 5: a package version its maintainers mark deprecated; 3: an API your code calls has) Tj ET
-BT /F1 7 Tf 50 603 Td (moved to a new address or version; 2: a package version whose worst known vulnerability is low; 1: a package a major version or more) Tj ET
-BT /F1 7 Tf 50 594 Td (behind its latest release \(at most 10 points in all\). A package's vulnerabilities count once, by the worst of them \(an exploited one) Tj ET
-BT /F1 7 Tf 50 585 Td (counts as KEV\). Each API, runtime and package version counts once.) Tj ET
-BT /F1 7 Tf 50 572 Td (Every finding links to its dated source. Vulnerabilities from OSV.dev; exploited ones from the CISA list.) Tj ET
-BT /F1 8 Tf 50 28 Td (Northwind Web Studio \(sample\) - Fleet report \(sample\) - page 3 of 3) Tj ET
+BT /F2 13 Tf 50 639 Td (Futures) Tj ET
+BT /F1 10 Tf 50 621 Td (Chance something in this project stops working or stops being supported: 100% in 6 months, 100%) Tj ET
+BT /F1 10 Tf 50 607 Td (in 12, 100% in 24. 2 more items show no sign.) Tj ET
+BT /F2 11 Tf 50 586 Td (Dies for sure \(7\)) Tj ET
+BT /F2 9 Tf 50 572 Td (AngularJS 1.8.2 \(harbor-dental.example\): 100% in 6 months, 100% in 12, 100% in 24, breaks 2021-12-31) Tj ET
+BT /F1 8 Tf 50 560 Td (Past its end of life on 2021-12-31 https://docs.angularjs.org/misc/version-support-status Fix: move to Angular.) Tj ET
+BT /F2 9 Tf 50 544 Td (Node.js 16 \(Lakeside Bakery shop\): 100% in 6 months, 100% in 12, 100% in 24, breaks 2023-09-11) Tj ET
+BT /F1 8 Tf 50 532 Td (Past its end of life on 2023-09-11 https://nodejs.org/en/about/previous-releases Fix: move to Node.js 22. Upgrade now.) Tj ET
+BT /F1 8 Tf 50 521 Td (Estimated work: small \(under 1 h\). already on the newest release line \(16\). Breaking changes: unknown \(no release) Tj ET
+BT /F1 8 Tf 50 510 Td (notes on record\). Past its end of life \(2023-09-11\): no more security fixes. Upgrade now.) Tj ET
+BT /F2 9 Tf 50 494 Td (Proxycurl API \(Orchard CRM plugins\): 100% in 6 months, 100% in 12, 100% in 24, breaks 2025-07-04) Tj ET
+BT /F1 8 Tf 50 482 Td (Past its shutdown on 2025-07-04 https://nubela.co/blog/goodbye-proxycurl/ Upgrade now. Estimated work: medium \(1-4 h\).) Tj ET
+BT /F1 8 Tf 50 471 Td (FoxAPIs: Enrich person: small change; call sites not counted; one band more: code that reads those fields must change.) Tj ET
+BT /F1 8 Tf 50 460 Td (Files touched: enrich.js. Breaking changes: 19 fields the old API returned have no equivalent: country,) Tj ET
+BT /F1 8 Tf 50 449 Td (country_full_name, city, state, follower_count, connections, ...; it also needs name, which the old call did not send.) Tj ET
+BT /F1 8 Tf 50 438 Td (Already stopped: calls fail now. Upgrade now.) Tj ET
+BT /F2 9 Tf 50 422 Td (Bing Search APIs \(Lakeside Bakery shop\): 100% in 6 months, 100% in 12, 100% in 24, breaks 2025-08-11) Tj ET
+BT /F1 8 Tf 50 410 Td (Past its shutdown on 2025-08-11 https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement) Tj ET
+BT /F1 8 Tf 50 399 Td (Fix: move to Grounding with Bing Search \(Azure AI Agents\). Upgrade now. Estimated work: small \(under 1 h\). Grounding) Tj ET
+BT /F1 8 Tf 50 388 Td (with Bing Search \(Azure AI Agents\): small change; call sites not counted. Files touched: src/search.js. Breaking) Tj ET
+BT /F1 8 Tf 50 377 Td (changes: the vendor's own next version; its guide maps the old calls. Already stopped: calls fail now. Upgrade now.) Tj ET
+BT /F2 9 Tf 50 361 Td (Google Custom Search JSON API \(Fernway Travel booking API\): 95% in 6 months, 95% in 12, 95% in 24, breaks) Tj ET
+BT /F2 9 Tf 50 349 Td (2027-01-01) Tj ET
+BT /F1 8 Tf 50 337 Td (Published shutdown date: 2027-01-01 https://developers.google.com/custom-search/v1/overview Fix: move to Vertex AI) Tj ET
+BT /F1 8 Tf 50 326 Td (Search. Can wait until 2027-01-01. Estimated work: small \(under 1 h\). Vertex AI Search: small change; call sites not) Tj ET
+BT /F1 8 Tf 50 315 Td (counted. Files touched: app/search/google.py. Breaking changes: the vendor's own next version; its guide maps the old) Tj ET
+BT /F1 8 Tf 50 304 Td (calls. Still answers today; it ends 2027-01-01. Nothing breaks before then: upgrade before that date.) Tj ET
+BT /F2 9 Tf 50 288 Td (BigQuery Storage API v1beta1 \(Fernway Travel booking API\): 0% in 6 months, 95% in 12, 95% in 24, breaks) Tj ET
+BT /F2 9 Tf 50 276 Td (2027-08-31) Tj ET
+BT /F1 8 Tf 50 264 Td (Published shutdown date: 2027-08-31 https://docs.cloud.google.com/bigquery/docs/release-notes Fix: move to BigQuery) Tj ET
+BT /F1 8 Tf 50 253 Td (Storage API v1. Can wait until 2027-08-31. Estimated work: small \(under 1 h\). BigQuery Storage API v1: small change;) Tj ET
+BT /F1 8 Tf 50 242 Td (call sites not counted. Files touched: app/reports/export.py. Breaking changes: the vendor's own next version; its) Tj ET
+BT /F1 8 Tf 50 231 Td (guide maps the old calls. Still answers today; it ends 2027-08-31. Nothing breaks before then: upgrade before that) Tj ET
+BT /F1 8 Tf 50 220 Td (date.) Tj ET
+BT /F2 9 Tf 50 204 Td (Python 3.11 \(Fernway Travel booking API\): 0% in 6 months, 100% in 12, 100% in 24, breaks 2027-10-31) Tj ET
+BT /F1 8 Tf 50 192 Td (Published end of life date: 2027-10-31 https://devguide.python.org/versions/ Fix: move to Python 3.13. Can wait until) Tj ET
+BT /F1 8 Tf 50 181 Td (2027-10-31. Estimated work: small \(under 1 h\). already on the newest release line \(3.11\). Breaking changes: unknown) Tj ET
+BT /F1 8 Tf 50 170 Td (\(no release notes on record\). Still supported until 2027-10-31. It works today: upgrading now is optional; plan it) Tj ET
+BT /F1 8 Tf 50 159 Td (before that date.) Tj ET
+BT /F2 11 Tf 50 140 Td (Likely \(1\)) Tj ET
+BT /F2 9 Tf 50 126 Td (request 2.88.2 \(Lakeside Bakery shop\): 20% in 6 months, 35% in 12, 55% in 24) Tj ET
+BT /F1 8 Tf 50 114 Td (Marked deprecated by its maintainer \(2026-12-20\) https://github.com/request/request/issues/3142 Fix: move to the) Tj ET
+BT /F1 8 Tf 50 103 Td (built-in fetch. Can wait. Estimated work: medium \(1-4 h\). deprecated; no replacement named by the maintainer; import) Tj ET
+BT /F1 8 Tf 50 92 Td (sites not counted. Breaking changes: unknown \(no release notes on record\). Deprecated, but this version still installs) Tj ET
+BT /F1 8 Tf 50 81 Td (and runs; it gets no more fixes. Upgrading now is optional unless it breaks.) Tj ET
+BT /F2 11 Tf 50 62 Td (Safe for now \(1\)) Tj ET
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (Northwind Web Studio \(sample\) - Fleet report \(sample\) - page 3 of 4) Tj ET Q
+q 0.4 0.4 0.4 rg BT /F1 7 Tf 475.0 28 Td (Made with Scriptsold) Tj ET Q
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R /Annots [6 0 R] >>
+endobj
+14 0 obj
+<< /Length 3051 >>
+stream
+BT /F2 9 Tf 50 780 Td (express 4.18.2 \(Lakeside Bakery shop\): 2% in 6 months, 5% in 12, 10% in 24) Tj ET
+BT /F1 8 Tf 50 768 Td (A major version or more behind its latest release \(2026-12-20\) https://expressjs.com/en/guide/migrating-5.html Fix:) Tj ET
+BT /F1 8 Tf 50 757 Td (update to 5. Can wait. Estimated work: small \(under 1 h\). newer major available; import sites not counted. Breaking) Tj ET
+BT /F1 8 Tf 50 746 Td (changes: unknown \(no release notes on record\). Works today; the newer major has changes you have not taken. Upgrading) Tj ET
+BT /F1 8 Tf 50 735 Td (now is optional.) Tj ET
+BT /F1 7 Tf 50 722 Td (Prescience 1.0, as of 2026-12-20. Each thing found gets the chance it stops working or stops being supported within 6, 12 and 24) Tj ET
+BT /F1 7 Tf 50 713 Td (months. A published end date inside the window counts as near certain \(runtimes and libraries 100%, APIs and AI models 95%, because a) Tj ET
+BT /F1 7 Tf 50 704 Td (few are pushed back\). Signs without a date add a smaller chance each: moved API 15%/30%/50%, deprecated 20%/35%/55%, no release for 24) Tj ET
+BT /F1 7 Tf 50 695 Td (months or an archived repository 10%/20%/35%, vendor at risk 15%/25%/40%, vendor on watch 5%/10%/18%, a Sunset or Deprecation header) Tj ET
+BT /F1 7 Tf 50 686 Td (seen at run time 30%/50%/70%, a major version behind 2%/5%/10%. Signs combine as independent chances. Without a published date nothing) Tj ET
+BT /F1 7 Tf 50 677 Td (is shown above 99%.) Tj ET
+BT /F1 7 Tf 50 660 Td (Risk score = 100 minus these points, never below 0 \(100 = nothing to fix\). 25: an API your code calls has shut down; 25: a package) Tj ET
+BT /F1 7 Tf 50 651 Td (version with a vulnerability attackers are known to use \(CISA KEV list\); 20: a runtime or framework past its end of life; 15: a package) Tj ET
+BT /F1 7 Tf 50 642 Td (version whose worst known vulnerability is critical; 10: a package version whose worst known vulnerability is high; 8: an API your code) Tj ET
+BT /F1 7 Tf 50 633 Td (calls has a shutdown date; 8: a runtime or framework that reaches its end of life within a year; 5: a package version whose worst known) Tj ET
+BT /F1 7 Tf 50 624 Td (vulnerability is medium, or of unknown severity; 5: a package version its maintainers mark deprecated; 3: an API your code calls has) Tj ET
+BT /F1 7 Tf 50 615 Td (moved to a new address or version; 2: a package version whose worst known vulnerability is low; 1: a package a major version or more) Tj ET
+BT /F1 7 Tf 50 606 Td (behind its latest release \(at most 10 points in all\). A package's vulnerabilities count once, by the worst of them \(an exploited one) Tj ET
+BT /F1 7 Tf 50 597 Td (counts as KEV\). Each API, runtime and package version counts once.) Tj ET
+BT /F1 7 Tf 50 584 Td (Every finding links to its dated source. Vulnerabilities from OSV.dev; exploited ones from the CISA list.) Tj ET
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (Northwind Web Studio \(sample\) - Fleet report \(sample\) - page 4 of 4) Tj ET Q
 q 0.4 0.4 0.4 rg BT /F1 7 Tf 475.0 28 Td (Made with Scriptsold) Tj ET Q
 endstream
 endobj
 xref
-0 13
+0 15
 0000000000 65535 f 
 0000000015 00000 n 
 0000000064 00000 n 
-0000000134 00000 n 
-0000000231 00000 n 
-0000000333 00000 n 
-0000000452 00000 n 
-0000000590 00000 n 
-0000000742 00000 n 
-0000001701 00000 n 
-0000001854 00000 n 
-0000006935 00000 n 
-0000007089 00000 n 
+0000000141 00000 n 
+0000000238 00000 n 
+0000000340 00000 n 
+0000000459 00000 n 
+0000000597 00000 n 
+0000000749 00000 n 
+0000001730 00000 n 
+0000001883 00000 n 
+0000006986 00000 n 
+0000007140 00000 n 
+0000013936 00000 n 
+0000014090 00000 n 
 trailer
-<< /Size 13 /Root 1 0 R /Info 5 0 R >>
+<< /Size 15 /Root 1 0 R /Info 5 0 R >>
 startxref
-9697
+17194
 %%EOF

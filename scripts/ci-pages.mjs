@@ -66,7 +66,7 @@ function frame({ title, description, path, body, scripts = '' }) {
 <main id="main-content">
 ${body}
 </main>
-<footer class="ci-foot"><p><a href="/bot" title="What ScriptsoldBot reads and how to keep it out" aria-label="ScriptsoldBot: what it reads and how to keep it out">ScriptsoldBot</a> · <a href="https://watch.scriptsold.com/privacy" title="What Scriptsold stores and for how long" aria-label="Privacy: what Scriptsold stores and for how long">Privacy</a></p></footer>
+<footer class="ci-foot"><p><a href="/bot" title="What ScriptsoldBot reads and how to keep it out" aria-label="ScriptsoldBot: what it reads and how to keep it out">ScriptsoldBot</a> · <a href="https://watch.scriptsold.com/privacy" title="What Scriptsold stores and for how long" aria-label="Privacy: what Scriptsold stores and for how long">Privacy</a> · <a href="https://scriptsold.com/terms" title="The terms for using Scriptsold and its paid plans">Terms</a></p></footer>
 ${scripts}</body>
 </html>
 `;

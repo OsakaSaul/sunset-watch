@@ -130,7 +130,7 @@ ${top}
 <p>Save a repository, a website or a dependency file in <a href="/projects/" title="Your saved projects">Projects</a>, then press <em>Exit-plan pack</em> on it. Every new pack is built from the latest check. Packs for your own projects come with Pro and Team (<a href="/pricing" title="Prices and what each plan includes">see pricing</a>); the sample above is free, and a pack for one company is a one-off buy on its <a href="/doomsday" title="Check any company your stack depends on">Doomsday page</a>.</p>
 </section>
 </main>
-<footer class="foot"><p><a href="/privacy" title="What Scriptsold collects and why">Privacy</a> · <a href="mailto:hello@scriptsold.com" title="Write to Scriptsold">hello@scriptsold.com</a></p></footer>
+<footer class="foot"><p><a href="/privacy" title="What Scriptsold collects and why">Privacy</a> · <a href="https://scriptsold.com/terms" title="The terms for using Scriptsold and its paid plans">Terms</a> · <a href="mailto:hello@scriptsold.com" title="Write to Scriptsold">hello@scriptsold.com</a></p></footer>
 </body>
 </html>
 `;

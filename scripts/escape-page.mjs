@@ -103,7 +103,7 @@ ${steps}
 <p class="muted small">Episode 1 of the How to series is How to Rob a Brand, on our sister site: <a href="https://mentionfox.com/how-to-rob-a-brand" title="How to Rob a Brand (Legally), on MentionFox: find the customers your competitors are losing">mentionfox.com/how-to-rob-a-brand</a>.</p>
 </section>
 </main>
-<footer class="foot"><p class="muted small">Not affiliated with, endorsed by or sponsored by the companies whose APIs and packages are named here. The characters are our own.</p></footer>
+<footer class="foot"><p class="muted small">Not affiliated with, endorsed by or sponsored by the companies whose APIs and packages are named here. The characters are our own. <a href="https://scriptsold.com/terms" title="The terms for using Scriptsold and its paid plans">Terms</a>.</p></footer>
 <script type="module" src="/${DIR}/escape.js"></script>
 </body>
 </html>

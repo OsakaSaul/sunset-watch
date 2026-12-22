@@ -34,6 +34,10 @@ export async function billingStatus(ctx, request) {
   return json({ plan, name: PLAN_NAMES[plan], own, cycle: own ? s.sub.plan_cycle : null, until: own ? s.sub.plan_until : null, limits: limitsOf(plan), members, manage: Boolean(s.sub.stripe_customer_id) });
 }
 
+// Row 6204: both payment pages name the terms (scriptsold.com/terms) above the pay button. Plain text: consent_collection.terms_of_service
+// would show the one account-wide terms URL from the Stripe dashboard, not this page.
+export const CHECKOUT_TERMS = { submit: { message: 'By paying you agree to the Scriptsold terms at scriptsold.com/terms. No refunds. Subscriptions can be cancelled any time and run to the end of the period paid for.' } };
+
 // POST /projects/api/billing/checkout { plan: 'pro'|'team', cycle: 'monthly'|'annual' } -> { url } of a Stripe Checkout page.
 export async function startCheckout(ctx, request) {
   if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Scriptsold site.');
@@ -55,6 +59,7 @@ export async function startCheckout(ctx, request) {
     billing_address_collection: 'auto',
     metadata: { app: APP, subscriber_id: String(s.sub.id), plan, cycle },
     subscription_data: { metadata: { app: APP, subscriber_id: String(s.sub.id), plan, cycle }, description: `Scriptsold ${PLAN_NAMES[plan]}` },
+    custom_text: CHECKOUT_TERMS,
   };
   if (s.sub.stripe_customer_id) params.customer = s.sub.stripe_customer_id;
   else params.customer_email = s.sub.email;
@@ -170,6 +175,7 @@ export async function packCheckout(ctx, request, domain) {
     customer_creation: 'if_required',
     metadata: { app: APP, kind: 'exit_pack', domain: d },
     payment_intent_data: { metadata: { app: APP, kind: 'exit_pack', domain: d }, description: `Scriptsold exit-plan pack: ${d}` },
+    custom_text: CHECKOUT_TERMS,
   });
   if (r.status !== 200 || !r.data?.url) return htmlResponse(`<!doctype html><meta charset="utf-8"><title>Not available</title><p>The payment page could not be opened. <a href="/doomsday/${esc(d)}">Back</a></p>`, 502);
   await ctx.db.prepare('INSERT INTO pack_purchases (session_id, domain, token_hash, created_at) VALUES (?, ?, ?, ?)').bind(r.data.id, d, await sha256Hex(token), nowIso(ctx)).run();

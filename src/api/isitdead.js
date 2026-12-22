@@ -242,7 +242,7 @@ ${resultHtml(r)}
 <footer>
 <p><strong>For coding agents:</strong> this is also an MCP server, free and without a key: <code>${ORIGIN}/mcp</code> (tools <code>is_api_dead</code>, <code>list_upcoming_retirements</code>, <code>suggest_replacement</code>). JSON: <code>${ORIGIN}/api/check?q=proxycurl</code>.</p>
 <p>Whole codebase? <a href="https://scriptsold.com/scan/">Scan your repository on Scriptsold</a>: every dead or retiring API call, end-of-life runtime and deprecated package, with file and line.</p>
-<p>Answers come from the Scriptsold list of shut-down, retiring, moved and deprecated APIs and AI models, each with the vendor's own notice, and from the npm and PyPI registries for packages. Not on the list is not proof an API works. Nothing you type is stored. <a href="https://watch.scriptsold.com/privacy">Privacy</a>.</p>
+<p>Answers come from the Scriptsold list of shut-down, retiring, moved and deprecated APIs and AI models, each with the vendor's own notice, and from the npm and PyPI registries for packages. Not on the list is not proof an API works. Nothing you type is stored. <a href="https://watch.scriptsold.com/privacy">Privacy</a> · <a href="https://scriptsold.com/terms" title="The terms for using Scriptsold and its paid plans" aria-label="Terms: the terms for using Scriptsold and its paid plans">Terms</a>.</p>
 </footer></body></html>`;
 }
 

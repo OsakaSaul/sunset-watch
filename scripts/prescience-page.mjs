@@ -109,7 +109,7 @@ ${lines}
 <p class="row"><a class="go" href="/projects/" title="Save a project and have it checked every week">Watch my project</a> <a class="ghost" href="/scan/" title="The full scan: API calls in your code, vulnerabilities and fixes">Full scan</a></p>
 </section>
 </main>
-<footer class="foot"><p class="muted small">Not affiliated with, endorsed by or sponsored by the companies whose APIs and packages are named here.</p></footer>
+<footer class="foot"><p class="muted small">Not affiliated with, endorsed by or sponsored by the companies whose APIs and packages are named here. <a href="https://scriptsold.com/terms" title="The terms for using Scriptsold and its paid plans">Terms</a>.</p></footer>
 <script type="module" src="/prescience/prescience.js"></script>
 </body>
 </html>

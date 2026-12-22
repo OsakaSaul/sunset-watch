@@ -128,7 +128,7 @@ ${tl}
 <p class="cta-row"><a class="cta" href="${start}" title="Create a free account and open the Fleet report (no card)">Start free</a></p>
 </section>
 </main>
-<footer class="foot"><p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here. The sample studio and its clients are made up.</p></footer>
+<footer class="foot"><p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here. The sample studio and its clients are made up.</p><p><a href="https://scriptsold.com/terms" title="The terms for using Scriptsold and its paid plans">Terms</a></p></footer>
 </body>
 </html>
 `;

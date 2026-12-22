@@ -80,7 +80,7 @@ const head = ({ title, desc, url, image, noindex = false }) => `<!doctype html>
 <nav aria-label="Main"><ul><li><a href="/aftergame" title="Search every online game we hold a shutdown record for">Aftergame</a></li><li><a href="/projects/" title="Your saved projects and watches, checked every day">Projects</a></li></ul></nav></div></header>
 <main id="main-content">`;
 const foot = (script) => `</main>
-<footer class="ag-foot"><p>Aftergame by <a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a>. Every fact links to its source; what we could not confirm is shown as "Not known". Spotted a mistake? <a href="mailto:hello@scriptsold.com?subject=Aftergame%20correction" title="Write to us about a wrong or missing fact">Tell us</a>.</p></footer>
+<footer class="ag-foot"><p>Aftergame by <a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a>. Every fact links to its source; what we could not confirm is shown as "Not known". Spotted a mistake? <a href="mailto:hello@scriptsold.com?subject=Aftergame%20correction" title="Write to us about a wrong or missing fact">Tell us</a>. <a href="https://scriptsold.com/terms" title="The terms for using Scriptsold and its paid plans">Terms</a>.</p></footer>
 ${script ? `<script type="module" src="${script}"></script>\n` : ''}</body>
 </html>
 `;

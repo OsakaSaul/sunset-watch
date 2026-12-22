@@ -24,7 +24,7 @@ ${body}
 </main>
 <footer>
 <p class="disclaimer">${esc(DISCLAIMER)}</p>
-<p><a href="/privacy" title="What Scriptsold stores and for how long" aria-label="Privacy: what Scriptsold stores and for how long">Privacy</a></p>
+<p><a href="/privacy" title="What Scriptsold stores and for how long" aria-label="Privacy: what Scriptsold stores and for how long">Privacy</a> · <a href="https://scriptsold.com/terms" title="The terms for using Scriptsold and its paid plans" aria-label="Terms: the terms for using Scriptsold and its paid plans">Terms</a></p>
 </footer>
 </body>
 </html>
