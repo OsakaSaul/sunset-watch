@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { buildExitPack, registerRows, exitPlans, PACK_SCHEMA } from '../src/lib/exit-pack.js';
 import { companyReport, reportHtml, REPORT_CSS } from '../src/lib/company-report.js';
 import { PACKAGE_REPLACEMENTS } from '../src/generated/package-replacements.js';
+import { RECIPES, RECIPE_RESULTS } from '../src/lib/fix-recipes.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PATH = '/exit-plan';
@@ -35,16 +36,31 @@ export function companySampleInput() {
   const fix = (v) => (typeof v === 'string' ? names.reduce((s, [a, b]) => s.split(a).join(b), v) : Array.isArray(v) ? v.map(fix) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'url' ? x : fix(x)])) : v);
   return { ...fix(c), display_names: c.display_names };
 }
+// Row 6226: six invented example companies (data/exit-plan-examples/). The company-level checks (layoffs, status page,
+// its own pages) do not apply to an invented company, and the report says so instead of "not checked yet".
+export function exampleInputs() {
+  const meta = JSON.parse(readFileSync(join(root, 'data', 'exit-plan-examples', 'examples.json'), 'utf8'));
+  return meta.order.map((slug) => {
+    const c = JSON.parse(readFileSync(join(root, 'data', 'exit-plan-examples', `${slug}.json`), 'utf8'));
+    const m = meta.examples[slug];
+    const na = 'does not apply: an invented example company';
+    const doom = { ...c.doom, label: 'Example company', checked: (c.doom.checked || []).map((x) => (x.read ? x : { ...x, result: na })) };
+    const items = (c.items || []).map((i) => (i.kind === 'vendor' ? { ...i, name: `${m.name} (invented example)`, status: 'example', note: 'Invented example company' } : i));
+    return { ...c, items, slug, name: `${m.name} (invented example)`, type: m.type, fixed_first: m.fixed_first, doom, heading: `Example: ${m.type.toLowerCase()}, ${m.name} (an invented company)` };
+  });
+}
+export const exampleZip = (c) => `${DIR}/example-${c.slug}.zip`;
+export const exampleDir = (c) => `${DIR}/examples/${c.slug}`;
 export const companyZip = (c) => `${DIR}/sample-${c.domain.replace(/[^a-z0-9.-]/g, '-')}.zip`;
 export const companyDir = (c) => `${DIR}/${c.domain.replace(/[^a-z0-9.-]/g, '-')}`;
 // Row 6197: the sample is the same report a buyer gets, headed "The company sample: <domain>".
 export const companyHeading = (c) => `The company sample: ${c.domain}`;
-const companyOpts = (c) => ({ generatedAt: c.checked_at, apiOptions: c.api_options || {}, audit: c.audit, risks: c.risks, doom: c.doom, graveyard: c.graveyard || [], domain: c.domain, companyName: c.name || c.domain, heading: companyHeading(c) });
+const companyOpts = (c) => ({ generatedAt: c.checked_at, apiOptions: c.api_options || {}, audit: c.audit, risks: c.risks, doom: c.doom, graveyard: c.graveyard || [], domain: c.domain, companyName: c.name || c.domain, heading: c.heading || companyHeading(c) });
 export async function companyPack(c) {
   return buildExitPack({ kind: 'vendor', name: `${c.domain} (sample)`, target: c.domain }, { checked_at: c.checked_at, items: c.items }, companyOpts(c));
 }
 export function companyModel(c) {
-  return companyReport({ domain: c.domain, name: c.name || c.domain, heading: companyHeading(c), checked_at: c.checked_at, doom: c.doom, graveyard: c.graveyard || [], audit: c.audit });
+  return companyReport({ domain: c.domain, name: c.name || c.domain, heading: c.heading || companyHeading(c), checked_at: c.checked_at, doom: c.doom, graveyard: c.graveyard || [], audit: c.audit });
 }
 const sampleName = (s) => s.project.target.split('/').pop();
 export const sampleZip = (s) => `${DIR}/sample-${sampleName(s)}.zip`;
@@ -59,7 +75,50 @@ export async function exitPlanSample() {
   const cp = await companyPack(c);
   out[companyZip(c)] = cp.zip;
   for (const f of cp.files) out[`${companyDir(c)}/${f.name}`] = f.data;
+  for (const e of exampleInputs()) {
+    const ep = await companyPack(e);
+    out[exampleZip(e)] = ep.zip;
+    for (const f of ep.files) out[`${exampleDir(e)}/${f.name}`] = f.data;
+  }
   return { files: out, pack, companyPack: cp };
+}
+
+function examplesSection() {
+  const ex = exampleInputs();
+  const card = (e) => `<article class="example" id="example-${esc(e.slug)}"><h3>${esc(e.type)}: ${esc(e.name)}</h3>
+<p class="fixed"><strong>What this company fixed first:</strong> ${esc(e.fixed_first)}</p>
+<ul>${(e.risks || []).slice(0, 3).map((r) => `<li>${esc(r.text || r.title || '')}</li>`).join('')}</ul>
+<p><a class="go quiet" href="/${exampleDir(e)}/exit-plan.pdf" title="Open the ${esc(e.type.toLowerCase())} example report (PDF)">Open the report (PDF)</a> <a href="/${exampleZip(e)}" download title="Download the whole ${esc(e.type.toLowerCase())} example pack (zip): PDF, register, CSVs, manifest">Download the pack (zip)</a></p></article>`;
+  return `<section class="examples" id="examples"><h2>See one like yours</h2>
+<p>Six more sample reports, one per type of company. Each company is invented and clearly marked; its findings are the real check of a small example site we built with the libraries and tags such a company often carries, every finding with its source.</p>
+<nav class="picker" aria-label="Pick a type of company">${ex.map((e) => `<a href="#example-${esc(e.slug)}" title="Jump to the ${esc(e.type.toLowerCase())} example">${esc(e.type)}</a>`).join(' ')}</nav>
+${ex.map(card).join('\n')}
+</section>`;
+}
+
+// Row 6226: the tested fix recipes and their recorded results (data/fix-recipe-results.json via src/generated).
+function recipesSection() {
+  const R = RECIPE_RESULTS.recipes || {};
+  const day = String(RECIPE_RESULTS.checked_at || '').slice(0, 10);
+  const rt = RECIPE_RESULTS.runtimes || {};
+  const kindWord = { browser: 'page in a real browser', node: 'Node.js project', python: 'Python project', php: 'PHP project', standin: 'local stand-in of the API' };
+  const row = (r) => { const x = R[r.id] || { tried: 0, passed: 0, failed: 0 }; return `<tr><td><a href="#recipe-${esc(r.id)}" title="Read the ${esc(r.title)} recipe">${esc(r.title)}</a></td><td>${esc((r.proven_on || []).map((p) => kindWord[p.kind] || p.kind).join(', '))}</td><td>${x.tried}</td><td>${x.passed}</td><td>${x.failed}</td><td>${esc(r.time)}</td></tr>`; };
+  const detail = (r) => { const x = R[r.id]; return `<details class="recipe" id="recipe-${esc(r.id)}"><summary>${esc(r.title)}</summary>
+<p><strong>Before:</strong> <code>${esc(r.before)}</code></p>
+<p><strong>After:</strong> <code>${esc(r.after)}</code></p>
+<p><strong>What breaks:</strong></p><ul>${r.breaks.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+<p><strong>How to test:</strong> ${esc(r.how_to_test)}</p>
+<p><strong>How long:</strong> ${esc(r.time)}</p>
+<p><strong>Proven on:</strong> ${esc((r.proven_on || []).map((p) => p.project).join('; '))}.${x ? ` Worked on ${x.passed} of ${x.tried}.` : ' Not run yet.'}${x && x.legacy ? ' The old call still works for existing accounts, so only the new code is checked.' : ''}</p>
+<p>${r.links.map((l) => `<a href="${esc(l)}" rel="noopener" title="Maintainer notes for this change">${esc(l.replace(/^https?:\/\//, ''))}</a>`).join(' · ')}</p></details>`; };
+  const all = Object.values(R);
+  return `<section class="recipes" id="recipes"><h2>Tested fix recipes</h2>
+<p>For the findings we see most (old jQuery and Bootstrap, Python 3.8, Node 16 and 18, Universal Analytics, retired AI models, old Stripe, Twilio and Google calls), each recipe says what to change, what breaks, how to test it and how long it takes. Each one is proven on a test project: the project's own check must fail before the change and pass after it. The counts below come only from those runs, last on ${esc(day)} (${esc([rt.node && `Node ${rt.node}`, rt.python, rt.php, rt.browser].filter(Boolean).join(', '))}). Retired APIs are tested against a local stand-in that answers in the provider's documented format, not a live account. The packs and Fix-it pull requests quote these recipes.</p>
+<div class="tablewrap"><table class="sample"><caption>${all.length} recipes: ${all.reduce((s, x) => s + x.tried, 0)} projects tried, ${all.reduce((s, x) => s + x.passed, 0)} passed, ${all.reduce((s, x) => s + x.failed, 0)} failed</caption>
+<thead><tr><th scope="col">Recipe</th><th scope="col">Proven on</th><th scope="col">Tried</th><th scope="col">Passed</th><th scope="col">Failed</th><th scope="col">How long</th></tr></thead>
+<tbody>${RECIPES.map(row).join('')}</tbody></table></div>
+${RECIPES.map(detail).join('\n')}
+</section>`;
 }
 
 export function exitPlanHtml() {
@@ -104,6 +163,8 @@ export function exitPlanHtml() {
 <p class="note">Evidence to support your own register and exit planning. It is not a statement that you comply with any rule.</p>
 </section>
 ${companySection}
+${examplesSection()}
+${recipesSection()}
 <section>
 <h2>What is in the pack</h2>
 <ul class="parts">
@@ -152,6 +213,13 @@ export const EXIT_PLAN_CSS = REPORT_CSS + `.exitplan main{max-width:860px;margin
 .exitplan table.sample{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem}
 .exitplan table.sample th,.exitplan table.sample td{border:1px solid #d1d5db;padding:.4rem .5rem;text-align:left;vertical-align:top}
 .exitplan table.sample caption{text-align:left;font-weight:600;margin-bottom:.3rem}
+/* row 6226: the six example reports and their picker */
+.exitplan .picker{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}.exitplan .picker a{border:1px solid #d1d5db;border-radius:999px;padding:.3rem .8rem;text-decoration:none}
+.exitplan .example{border:1px solid #e5e7eb;border-radius:12px;padding:1rem 1.2rem;margin:1rem 0;scroll-margin-top:1rem}.exitplan .example:target{border-color:#f59e0b;box-shadow:0 0 0 3px #fde68a}
+.exitplan .example h3{margin:.2rem 0 .5rem}.exitplan .example .fixed{background:#f9fafb;padding:.5rem .7rem;border-radius:8px}
+.exitplan .tablewrap{overflow-x:auto}
+.exitplan .recipe{border:1px solid #e5e7eb;border-radius:10px;padding:.5rem .9rem;margin:.5rem 0;scroll-margin-top:1rem}.exitplan .recipe summary{cursor:pointer;font-weight:600;padding:.2rem 0}
+.exitplan .recipe code{white-space:pre-wrap;word-break:break-word;font-size:.88rem;background:#f3f4f6;padding:.1rem .3rem;border-radius:4px}.exitplan .recipe:target{border-color:#f59e0b}.exitplan .recipe a{overflow-wrap:anywhere}
 .exitplan .foot{text-align:center;padding:1rem;color:#555}
 `;
 

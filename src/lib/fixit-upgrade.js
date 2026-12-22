@@ -16,6 +16,7 @@
 // Hard rule unchanged: never the default branch; every change is a pull request the owner reads and merges.
 import { BREAKING, breakingBetween, cycleLess, notesUrl } from '../../public/scan/breaking.js';
 import { estimatePackage, estimateRuntime, estimateLine, estimateFields } from '../../public/scan/estimate.js';
+import { recipesFor, recipePrLines } from './fix-recipes.js';
 // The same prefix as src/lib/fixit.js (a test checks): kept here so the CLI copy does not pull in the rewrite engine.
 export const BRANCH_PREFIX = 'scriptsold/fix-';
 
@@ -400,6 +401,8 @@ export function upgradePrText(plan, { todayIso, site = 'https://scriptsold.com' 
     out.push('', '## Breaking changes');
     out.push(p.notes ? `The package's own release notes list them, one major version at a time: ${p.notes}` : 'The package names no release notes page: read its repository before merging.');
   }
+  // row 6226: the tested recipe for this upgrade, when one fits (before, after, what breaks, how to test, how long)
+  out.push(...recipePrLines(plan.kind === 'runtime' ? recipesFor({ runtime: plan.product, version: plan.from, target: plan.target }) : plan.kind === 'runner' ? [] : recipesFor({ library: plan.pkg?.name, version: plan.pkg?.version, target: plan.pkg?.target })));
   out.push('', '## Upgrade estimate');
   out.push(`**${est.verdict}.** Estimated work: ${est.effort}.`);
   out.push(`- Files touched: ${est.files.length ? est.files.join(', ') : 'none'}`);

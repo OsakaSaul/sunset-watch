@@ -9,3 +9,4 @@ node_modules/
 # Built package and local state of the guard and IndexNow
 dist/
 .indexnow-state.json
+recipes/.cache/

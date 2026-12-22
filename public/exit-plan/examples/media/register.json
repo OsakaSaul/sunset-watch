@@ -1,0 +1,590 @@
+{
+  "schema": "scriptsold-exit-pack/1",
+  "version": "0.3.0",
+  "project": "r6226-media.scriptsold.pages.dev (sample)",
+  "source": "",
+  "checked_at": "2026-12-22T04:35:59.703Z",
+  "generated_at": "2026-12-22T04:35:59.703Z",
+  "audit": true,
+  "disclaimer": "Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.",
+  "top_risks": [
+    {
+      "text": "Vue 2.6.14 is past its end of life (2022-07-01): no more fixes, security ones included.",
+      "why": "No security fix will ever come for this version: the next published hole in it stays open on every page that loads it.",
+      "date": "2022-07-01",
+      "url": "https://endoflife.date/vue"
+    },
+    {
+      "text": "jQuery 2.2.4 is past its end of life: no more fixes, security ones included.",
+      "why": "No security fix will ever come for this version: the next published hole in it stays open on every page that loads it.",
+      "date": "2026-12-22",
+      "url": "https://endoflife.date/jquery"
+    },
+    {
+      "text": "Universal Analytics (old Google Analytics): Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+      "why": "A tool the site depends on has a problem of its own.",
+      "date": "2023-07-01",
+      "url": "https://support.google.com/analytics/answer/11583528"
+    },
+    {
+      "text": "The footer still says © 2019.",
+      "why": "A site that has not changed in years reads as a company that has stopped: buyers, partners and search engines all notice.",
+      "date": "2026-12-22",
+      "url": "https://r6226-media.scriptsold.pages.dev/"
+    }
+  ],
+  "neglect_signs": [
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "jQuery 2.2.4 is past its end of life: no more fixes, security ones included.",
+      "date": "",
+      "url": "https://endoflife.date/jquery",
+      "sign": true,
+      "status": "ended",
+      "item": "jQuery",
+      "version": "2.2.4",
+      "fix": "3.5.0"
+    },
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "Vue 2.6.14 is past its end of life (2022-07-01): no more fixes, security ones included.",
+      "date": "2022-07-01",
+      "url": "https://endoflife.date/vue",
+      "sign": true,
+      "status": "ended",
+      "item": "Vue",
+      "version": "2.6.14",
+      "fix": "3.0.0-alpha.0"
+    },
+    {
+      "kind": "updates",
+      "icon": "clock",
+      "text": "The footer still says © 2019.",
+      "date": "",
+      "url": "https://r6226-media.scriptsold.pages.dev/",
+      "sign": true
+    }
+  ],
+  "not_readable": [
+    "dates in its sitemap (none given)",
+    "archived copies of its home page",
+    "its security certificate records"
+  ],
+  "tool_stack": [
+    {
+      "ref": "TOOL-001",
+      "kind": "Chat or support widget",
+      "tool": "Olark",
+      "seen_as": "static.olark.com",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "GetFoxChat",
+          "url": "https://getfoxchat.com/compare/vs-olark",
+          "why": "Price is one factor, but the big one is that nothing near GetFoxChat's price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for. Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.",
+          "recommended": true
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-002",
+      "kind": "Analytics",
+      "tool": "Universal Analytics (old Google Analytics)",
+      "seen_as": "google-analytics.com/analytics.js",
+      "flags": [
+        {
+          "text": "Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+          "date": "2023-07-01",
+          "url": "https://support.google.com/analytics/answer/11583528"
+        }
+      ],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "Google Analytics 4",
+          "url": "https://support.google.com/analytics/answer/10089681",
+          "why": "The current version; the old tag collects nothing.",
+          "recommended": false
+        },
+        {
+          "name": "Plausible",
+          "url": "https://plausible.io/#pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Fathom",
+          "url": "https://usefathom.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Replace: it carries a flag."
+    },
+    {
+      "ref": "TOOL-003",
+      "kind": "Session recording",
+      "tool": "Hotjar",
+      "seen_as": "static.hotjar.com",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "Microsoft Clarity",
+          "url": "https://clarity.microsoft.com/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "PostHog",
+          "url": "https://posthog.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-004",
+      "kind": "Newsletter",
+      "tool": "Mailchimp",
+      "seen_as": "list-manage.com",
+      "flags": [],
+      "effort": "M",
+      "replace_with": [
+        {
+          "name": "Kit",
+          "url": "https://kit.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "beehiiv",
+          "url": "https://www.beehiiv.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "MailerLite",
+          "url": "https://www.mailerlite.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    }
+  ],
+  "risk_score": 33,
+  "risk_word": "Moderate",
+  "critical_items": [
+    {
+      "id": "lib:jQuery",
+      "kind": "library",
+      "title": "jQuery 2.2.4",
+      "what": "jQuery 2.2.4 is past its end of life: no more fixes, security ones included.",
+      "deadline": "Passed",
+      "date": "",
+      "fix": "Move to a supported jQuery release. jQuery 3 drops some old behaviour; the upgrade guide and the jQuery Migrate plugin list what changes. Tested recipe: jQuery 2.x to 3.7.",
+      "effort": "M",
+      "owner": "Front-end developer",
+      "links": [
+        "https://endoflife.date/jquery",
+        "https://jquery.com/upgrade-guide/3.0/"
+      ],
+      "recipe": "jquery-2-to-3",
+      "steps": [
+        "Find every page and template that loads jQuery 2.2.4 (start from the home page; the evidence link names the version).",
+        "Before: $(window).load(function () { ... }); $.parseJSON(text)",
+        "After: $(window).on('load', function () { ... }); JSON.parse(text)",
+        "What breaks: .load(fn), .unload(fn), .error(fn) event shortcuts are gone; $.parseJSON, $.isArray, $.type are deprecated; jQuery.Deferred now follows Promises/A+ (errors in then() are caught, not thrown).",
+        "How to test: As for jQuery 1: run with jQuery Migrate 3 and read the console, then test every page that waits for window load or uses Deferreds.",
+        "How long: Hours for most sites.",
+        "Recipe \"jQuery 2.x to 3.7\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    },
+    {
+      "id": "lib:Vue",
+      "kind": "library",
+      "title": "Vue 2.6.14",
+      "what": "Vue 2.6.14 is past its end of life (2022-07-01): no more fixes, security ones included.",
+      "deadline": "Passed (2022-07-01)",
+      "date": "2022-07-01",
+      "fix": "Move to a supported Vue release. Read the release notes between your version and the supported one before you switch. Tested recipe: Vue 2 to Vue 3.",
+      "effort": "M",
+      "owner": "Developer who owns the site",
+      "links": [
+        "https://endoflife.date/vue",
+        "https://v3-migration.vuejs.org/",
+        "https://v3-migration.vuejs.org/migration-build.html"
+      ],
+      "recipe": "vue-2-to-3",
+      "steps": [
+        "Find every page and template that loads Vue 2.6.14 (start from the home page; the evidence link names the version).",
+        "Before: new Vue({ el: '#app', data: { n: 1 } })",
+        "After: Vue.createApp({ data() { return { n: 1 }; } }).mount('#app')",
+        "What breaks: new Vue() is Vue.createApp(); data must be a function; filters, $on/$off/$once and the event bus pattern are gone; v-model on components uses modelValue; Vue 2 plugins (Vuetify 2, Vuex 3, Vue Router 3) need their Vue 3 versions.",
+        "How to test: Use the migration build (@vue/compat) first: it runs Vue 2 code and warns about each change. Fix warnings component by component, then remove it.",
+        "How long: 1 to 4 weeks depending on component count and plugins.",
+        "Recipe \"Vue 2 to Vue 3\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    },
+    {
+      "id": "tool:ua:Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+      "kind": "tool",
+      "title": "Universal Analytics (old Google Analytics)",
+      "what": "Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+      "deadline": "Passed (2023-07-01)",
+      "date": "2023-07-01",
+      "fix": "Replace with Google Analytics 4 or Plausible or Fathom.",
+      "effort": "S",
+      "owner": "Developer who owns the site",
+      "links": [
+        "https://support.google.com/analytics/answer/11583528",
+        "https://support.google.com/analytics/answer/10089681",
+        "https://plausible.io/#pricing",
+        "https://usefathom.com/pricing",
+        "https://support.google.com/analytics/answer/9304153"
+      ],
+      "recipe": "universal-analytics-to-ga4",
+      "steps": [
+        "Find where Universal Analytics (old Google Analytics) is loaded (google-analytics.com/analytics.js).",
+        "Before: ga('create', 'UA-XXXX-Y', 'auto'); ga('send', 'pageview');",
+        "After: <script async src=\"https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX\"></script> gtag('config', 'G-XXXXXXX');",
+        "What breaks: Universal Analytics stopped processing data on 2023-07-01: the old tag collects nothing; Reports and goals do not carry over: set up GA4 events and conversions again; ga() calls in your own code (events) must become gtag('event', ...).",
+        "How to test: In GA4 open Realtime, load the site and see your visit; click a tracked button and see its event. Then delete the old analytics.js snippet and every ga( call.",
+        "How long: 1 to 3 hours for the tag; longer to rebuild reports.",
+        "Recipe \"Universal Analytics tag to Google Analytics 4\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes"
+      ]
+    }
+  ],
+  "tools_to_upgrade": [
+    {
+      "kind": "Chat or support widget",
+      "tool": "Olark",
+      "seen": "static.olark.com",
+      "flags": [],
+      "verdict": "Upgrade",
+      "switchTo": [
+        {
+          "name": "GetFoxChat",
+          "url": "https://getfoxchat.com/compare/vs-olark",
+          "why": "Price is one factor, but the big one is that nothing near GetFoxChat's price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for. Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.",
+          "recommended": true
+        }
+      ],
+      "why": "Price is one factor, but the big one is that nothing near GetFoxChat's price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for. Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.",
+      "effort": "S",
+      "links": []
+    },
+    {
+      "kind": "Analytics",
+      "tool": "Universal Analytics (old Google Analytics)",
+      "seen": "google-analytics.com/analytics.js",
+      "flags": [
+        {
+          "text": "Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+          "date": "2023-07-01",
+          "url": "https://support.google.com/analytics/answer/11583528"
+        }
+      ],
+      "verdict": "Replace",
+      "switchTo": [
+        {
+          "name": "Google Analytics 4",
+          "url": "https://support.google.com/analytics/answer/10089681",
+          "why": "The current version; the old tag collects nothing.",
+          "recommended": true
+        },
+        {
+          "name": "Plausible",
+          "url": "https://plausible.io/#pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Fathom",
+          "url": "https://usefathom.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "The current version; the old tag collects nothing.",
+      "effort": "S",
+      "links": [
+        "https://support.google.com/analytics/answer/11583528"
+      ]
+    },
+    {
+      "kind": "Session recording",
+      "tool": "Hotjar",
+      "seen": "static.hotjar.com",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Microsoft Clarity",
+          "url": "https://clarity.microsoft.com/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "PostHog",
+          "url": "https://posthog.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "No problem found with it. Listed so you have a shortlist ready when the contract renews.",
+      "effort": "S",
+      "links": []
+    },
+    {
+      "kind": "Newsletter",
+      "tool": "Mailchimp",
+      "seen": "list-manage.com",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Kit",
+          "url": "https://kit.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "beehiiv",
+          "url": "https://www.beehiiv.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "MailerLite",
+          "url": "https://www.mailerlite.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "No problem found with it. Listed so you have a shortlist ready when the contract renews.",
+      "effort": "M",
+      "links": []
+    }
+  ],
+  "also_checked": [
+    {
+      "what": "Layoff notices, company filings, funding filings and top departures",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Its public status page",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Our list of APIs being retired",
+      "result": "none from this company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Its own pricing, docs, changelog and status pages",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Code libraries and versions in its pages and scripts",
+      "result": "2 libraries named with a version, 2 past end of life or vulnerable",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Sitemap dates",
+      "result": "no dates given",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Footer copyright year",
+      "result": "says 2019",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Blog or changelog",
+      "result": "none linked from the home page",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Archived copies of its home page",
+      "result": "no archived copies read",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Its packages on npm and PyPI",
+      "result": "none under its name",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Docs last updated",
+      "result": "no docs linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Public code",
+      "result": "no public code linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Security certificate",
+      "result": "records not readable",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "API version",
+      "result": "no versioned API address in its pages or docs",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Mobile apps (App Store, Google Play)",
+      "result": "none linked or found under its name",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Job board (Greenhouse, Lever, Ashby, Workable)",
+      "result": "no job board linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Browser extensions (Chrome, Firefox)",
+      "result": "none linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Discord community",
+      "result": "no Discord invite on its site",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Outside tools in its page and scripts",
+      "result": "Olark, Universal Analytics (old Google Analytics), Hotjar, Mailchimp",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Email records (MX and SPF)",
+      "result": "no mail records named a provider",
+      "found": false,
+      "group": "Site and code"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://endoflife.date/vue",
+      "label": "Vue 2.6.14 is past its end of life (2022-07-01): no more fixes, security ones included."
+    },
+    {
+      "url": "https://endoflife.date/jquery",
+      "label": "jQuery 2.2.4 is past its end of life: no more fixes, security ones included."
+    },
+    {
+      "url": "https://support.google.com/analytics/answer/11583528",
+      "label": "Universal Analytics (old Google Analytics): Universal Analytics stopped processing data on 2023-07-01. This code collects nothing."
+    },
+    {
+      "url": "https://r6226-media.scriptsold.pages.dev/",
+      "label": "The footer still says © 2019."
+    },
+    {
+      "url": "https://jquery.com/upgrade-guide/3.0/",
+      "label": "jQuery 2.2.4"
+    },
+    {
+      "url": "https://v3-migration.vuejs.org/",
+      "label": "Vue 2.6.14"
+    },
+    {
+      "url": "https://v3-migration.vuejs.org/migration-build.html",
+      "label": "Vue 2.6.14"
+    },
+    {
+      "url": "https://support.google.com/analytics/answer/10089681",
+      "label": "Universal Analytics (old Google Analytics)"
+    },
+    {
+      "url": "https://plausible.io/#pricing",
+      "label": "Universal Analytics (old Google Analytics)"
+    },
+    {
+      "url": "https://usefathom.com/pricing",
+      "label": "Universal Analytics (old Google Analytics)"
+    },
+    {
+      "url": "https://support.google.com/analytics/answer/9304153",
+      "label": "Universal Analytics (old Google Analytics)"
+    },
+    {
+      "url": "https://getfoxchat.com/compare/vs-olark",
+      "label": "GetFoxChat (for Olark)"
+    },
+    {
+      "url": "https://clarity.microsoft.com/",
+      "label": "Microsoft Clarity (for Hotjar)"
+    },
+    {
+      "url": "https://posthog.com/pricing",
+      "label": "PostHog (for Hotjar)"
+    },
+    {
+      "url": "https://kit.com/pricing",
+      "label": "Kit (for Mailchimp)"
+    },
+    {
+      "url": "https://www.beehiiv.com/pricing",
+      "label": "beehiiv (for Mailchimp)"
+    },
+    {
+      "url": "https://www.mailerlite.com/pricing",
+      "label": "MailerLite (for Mailchimp)"
+    }
+  ],
+  "community": null,
+  "register": [
+    {
+      "item": "The Northfield Ledger (invented example)",
+      "type": "Company",
+      "version": "",
+      "ecosystem_or_provider": "r6226-media.scriptsold.pages.dev",
+      "status": "Invented example company",
+      "status_code": "example",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://scriptsold.com/doomsday/r6226-media.scriptsold.pages.dev",
+      "detail": "Invented example company",
+      "suggested_criticality": "low",
+      "criticality_reason": "An invented example company: its own business checks do not apply; the findings are about its example site.",
+      "replacements": [],
+      "where_used": ""
+    }
+  ],
+  "exit_plans": []
+}
