@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Register and CRA fields | Scriptsold</title>
+<meta name="description" content="The fields only your company knows for the DORA register of information and the Cyber Resilience Act file, saved with your project.">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/scan/scan.css">
+<link rel="stylesheet" href="/projects/projects.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page" aria-label="Scriptsold: home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul>
+<li><a href="/scan/" title="Scan code, dependency files, a repository or a website" aria-label="Scan: scan code, dependency files, a repository or a website">Scan</a></li>
+<li><a href="/projects/" title="Your saved projects" aria-label="Projects: your saved projects">Projects</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main-content">
+<h1 id="title">Register and CRA fields</h1>
+<p class="sub">What only your company knows, for the DORA register of information (Implementing Regulation (EU) 2024/2956) and the Cyber Resilience Act file. We fill what the code and public records show; you fill the rest once, and it is saved with this project and offered again for your next one.</p>
+<p class="muted small">This is evidence that helps you keep your register and file your notices. It is not a statement that you comply, and Scriptsold never sends anything to an authority: you file and send yourself.</p>
+<p id="status" role="status" class="small"></p>
+
+<section class="panel" id="check-box" hidden>
+<h2>Before you export</h2>
+<p id="check-text"></p>
+<ul id="check-list" class="items"></ul>
+<p class="actions" id="downloads"></p>
+</section>
+
+<form id="form" hidden>
+<section class="panel"><h2>Your entity</h2><p class="muted small">The financial entity that keeps the register (templates B_01.01 and B_01.02).</p><div id="entity"></div></section>
+<section class="panel"><h2>Functions</h2><p class="muted small">The business functions the services support (template B_06.01). Every service below names one.</p><div id="functions"></div>
+<button type="button" class="btn-quiet" id="add-fn" title="Add a business function">Add a function</button></section>
+<section class="panel"><h2>Services from your code</h2><p class="muted small">One per outside API the check found (templates B_02 to B_05 and B_07), with the exit plan fields of DORA Article 28(8). Open-source packages and runtimes have no contract and stay out of the register; they are in the SBOM.</p><div id="services"></div></section>
+<section class="panel"><h2>Your product (Cyber Resilience Act)</h2><p class="muted small">For software makers: the support period and who receives your notices (Regulation (EU) 2024/2847, Articles 13 and 14).</p><div id="product"></div></section>
+<details class="panel"><summary>Your own definitions (template B_99.01, optional)</summary><div id="defs"></div></details>
+<p><button type="submit" class="btn" id="save" title="Save these fields with this project and check them again">Save and check</button></p>
+</form>
+</main>
+<script type="module" src="/projects/compliance.js"></script>
+</body>
+</html>

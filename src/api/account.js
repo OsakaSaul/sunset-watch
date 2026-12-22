@@ -126,6 +126,8 @@ export async function deleteAccount(ctx, request) {
     ctx.db.prepare('DELETE FROM watches WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM delivered_events WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM outbox WHERE subscriber_id = ?').bind(id),
+    ctx.db.prepare('DELETE FROM compliance_packs WHERE project_id IN (SELECT id FROM projects WHERE subscriber_id = ?)').bind(id),   // row 6227
+    ctx.db.prepare('DELETE FROM compliance_fields WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM projects WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM project_changes WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM webhooks WHERE subscriber_id = ?').bind(id),

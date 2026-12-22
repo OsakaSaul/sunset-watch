@@ -10,6 +10,7 @@ import { communityAdvice } from './site-audit.js';
 import { companyReport, reportBlocks } from './company-report.js';
 import { repoWebUrl } from './repo-host.js';
 import { zipStore, toBytes } from './zip.js';
+import { complianceFiles, planInfo, COMPLIANCE_VERSION } from './compliance-pack.js';   // row 6227
 
 export const PACK_SCHEMA = 'scriptsold-exit-pack/1';
 export const PACK_VERSION = '0.3.0';   // 0.3.0 row 6197: the company report (cover, score, charts, top risks, critical items, tools to upgrade, exit plans, also checked, sources). 0.2.0: row 6195: API version, mobile apps, job posts, extensions, Discord community
@@ -84,8 +85,9 @@ export function registerRows(result, opts = {}) {
   }).sort((a, b) => rank[a.suggested_criticality] - rank[b.suggested_criticality] || (a.days_left ?? 1e9) - (b.days_left ?? 1e9) || a.item.localeCompare(b.item));
 }
 
-/** One exit plan per high-criticality row. Facts come from the row; the rest are blanks for the team. */
-export function exitPlans(rows) {
+/** One exit plan per high-criticality row. Facts come from the row; the rest are blanks for the team, or (row 6227)
+ * what the team saved: owner, contract, substitutability, alternatives, whether the plan exists, last and next test. */
+export function exitPlans(rows, info = {}) {
   return rows.filter((r) => r.suggested_criticality === 'high').map((r, n) => ({
     ref: `EXIT-${String(n + 1).padStart(3, '0')}`,
     item: r.item,
@@ -104,10 +106,11 @@ export function exitPlans(rows) {
       'Write the switch-over and the way back (rollback), and who approves each.',
       'Test the plan, record the result, and set the next review date.',
     ],
-    owner: '',
-    contract_reference: '',
-    last_tested: '',
-    next_review: '',
+    owner: info[r.item]?.owner || '',
+    contract_reference: info[r.item]?.contract_reference || '',
+    last_tested: info[r.item]?.last_tested || '',
+    next_review: info[r.item]?.next_test || '',
+    ...(info[r.item] ? { plan_exists: info[r.item].plan_exists, substitutability: info[r.item].substitutability, alternatives_identified: info[r.item].alternatives_identified, test_every_months: info[r.item].test_every_months, next_test: info[r.item].next_test, test_due: info[r.item].test_due } : {}),
   }));
 }
 
@@ -178,6 +181,7 @@ function readme(meta) {
     `Project: ${meta.project}${meta.source ? ` (${meta.source})` : ''}`,
     `Dependencies checked: ${meta.checked_at || 'not yet'}`,
     `Pack generated: ${meta.generated_at}`,
+    ...(meta.compliance ? [`Quarter: ${meta.compliance.quarter}. Register check: ${meta.compliance.summary}`] : []),
     '',
     DISCLAIMER,
     '',
@@ -189,7 +193,20 @@ function readme(meta) {
       '  neglect-signs.csv signs that nobody looks after the site and code: old libraries, no updates, an API left on v1, stale mobile apps and browser extensions, job posts disappearing, each dated and linked',
       '  tool-stack.csv    the outside tools its site and email records show, with flags and a switch plan (replace with, effort S/M/L, links)',
     ] : []),
-    '  manifest.json     SHA-256 of every file above and the hash chain that ends in the pack hash',
+      ...(meta.compliance ? [
+      '  dora/register-of-information.xlsx   the register of information in the templates of Implementing Regulation (EU) 2024/2956: green cells filled from your code and saved dates, yellow cells only your company knows',
+      `  dora/${meta.compliance.package}.zip   the same register as the EBA plain-csv report package (DORA010100, reporting framework 4.0)`,
+      '  dora/still-missing.csv              what is still missing or invalid before you file, with the field code and the EBA rule',
+      '  cra/sbom.cdx.json, cra/sbom.spdx.json   the components, as CycloneDX 1.5 and SPDX 2.3 (CRA Annex I Part II(1))',
+      '  cra/support-period.csv              your product\'s support period and the end dates of what it is built on',
+      '  cra/exploited-vulnerabilities.csv   exact component versions on the CISA known exploited vulnerabilities list',
+      '  cra/reporting-checklist.txt         CRA Article 14: the 24-hour, 72-hour and final reports, where they go, and users',
+      '  cra/early-warning-draft.txt         a draft early warning to complete; you send it, Scriptsold never does',
+      '  evidence/supplier-evidence.csv      one line per supplier and component for SOC 2 (CC9.2) and ISO/IEC 27001 (A.5.19 to A.5.23) reviews',
+      '  evidence/exit-plan-tests.ics        calendar reminders to test each exit plan (import into your calendar)',
+      `  evidence/changes-since-last-pack.txt   what changed since the last quarter\'s pack (${meta.compliance.quarter})`,
+    ] : []),
+  '  manifest.json     SHA-256 of every file above and the hash chain that ends in the pack hash',
     '',
     'How to check nothing was changed',
     '  1. sha256sum register.csv register.json exit-plan.pdf README.txt (PowerShell: Get-FileHash <file>) and compare with "sha256" in manifest.json.',
@@ -225,7 +242,10 @@ function planPdf(meta, rows, plans, hashes, extra = null) {
     blocks.push({ text: `When: ${p.trigger}${p.notice_url ? ` Notice: ${p.notice_url}` : ''}`, size: 9, gap: 2 });
     blocks.push({ text: `Replacement candidates: ${p.replacement_candidates.length ? p.replacement_candidates.map((x) => `${x.name}${x.url ? ` (${x.url})` : ''}`).join('; ') : 'none on record'}`, size: 9, gap: 2 });
     p.steps.forEach((s, k) => blocks.push({ text: `${k + 1}. ${s}`, size: 9, gap: 1 }));
-    blocks.push({ text: 'Owner: ____________   Contract ref: ____________   Last tested: ________   Next review: ________', size: 9, gap: 8 });
+    if (p.plan_exists !== undefined) {
+      blocks.push({ text: `Substitutability: ${p.substitutability || '(not assessed yet)'}. Alternatives identified: ${p.alternatives_identified || '(not answered yet)'}. Exit plan adopted: ${p.plan_exists || '(not answered yet)'}.`, size: 9, gap: 2 });
+      blocks.push({ text: `Owner: ${p.owner || '____________'}   Contract ref: ${p.contract_reference || '____________'}   Last tested: ${p.last_tested || 'not yet'}   Next test: ${p.next_test || 'test it now'}${p.test_due ? ' (due)' : ''}`, size: 9, bold: Boolean(p.test_due), gap: 8 });
+    } else blocks.push({ text: 'Owner: ____________   Contract ref: ____________   Last tested: ________   Next review: ________', size: 9, gap: 8 });
   }
   blocks.push({ text: 'Integrity', size: 13, bold: true, gap: 4 });
   blocks.push({ text: `SHA-256 register.csv ${hashes['register.csv']}`, size: 8, gap: 1 });
@@ -243,13 +263,19 @@ export async function buildExitPack(p, result, opts = {}) {
   const source = p.kind === 'repo' ? repoWebUrl(p.target) : p.kind === 'site' ? p.target : '';
   const meta = { project: p.name, source, checked_at: result?.checked_at || '', generated_at, audit: Boolean(opts.audit) };
   const rows = registerRows(result, { ...opts, generatedAt: generated_at });
-  const plans = exitPlans(rows);
+  // Row 6227: with opts.compliance ({ company, saved, vulns, previous }) the pack adds the DORA register, the CRA file,
+  // the supplier evidence sheet, test reminders and what changed since the previous quarter's pack.
+  const cx = opts.compliance || null;
+  const info = cx ? planInfo(result, cx.company, generated_at.slice(0, 10)) : {};
+  const plans = exitPlans(rows, info);
+  const comp = cx ? complianceFiles({ p, result, company: cx.company, saved: cx.saved, vulns: cx.vulns || null, previous: cx.previous || null, generatedAt: generated_at, rows, plans, info, apiOptions: opts.apiOptions || {} }) : null;
+  if (comp) meta.compliance = { quarter: comp.quarter, summary: comp.check.summary.text, package: comp.files.find((f) => /^dora\/.+\.zip$/.test(f.name)).name.slice(5, -4) };
   const csv = registerCsv(rows, meta);
   const plan = opts.audit ? switchPlan(opts.audit) : null;
   // Row 6197: a company pack (it has a site audit) is the full report.
   const report = opts.audit ? companyReport({ domain: opts.domain || p.target, name: opts.companyName || p.target, heading: opts.heading || `Exit plan: ${opts.companyName || p.target}`, checked_at: generated_at, doom: opts.doom || null, graveyard: opts.graveyard || [], audit: opts.audit }) : null;
   const risks = report ? report.risks.map((r) => ({ text: r.text, why: r.why, date: r.date, url: r.url })) : null;
-  const json = JSON.stringify({ schema: PACK_SCHEMA, version: PACK_VERSION, ...meta, disclaimer: DISCLAIMER, ...(opts.audit ? { top_risks: risks, neglect_signs: opts.audit.neglect || [], not_readable: opts.audit.unread || [], tool_stack: plan, risk_score: report.score, risk_word: report.word, critical_items: report.critical, tools_to_upgrade: report.tools, also_checked: report.checked, sources: report.sources, community: opts.audit.community ? { ...opts.audit.community, ...communityAdvice(opts.audit.community) } : null } : {}), register: rows, exit_plans: plans }, null, 2) + '\n';
+  const json = JSON.stringify({ schema: PACK_SCHEMA, version: PACK_VERSION, ...meta, ...(comp ? { compliance_version: COMPLIANCE_VERSION, register_check: comp.check.summary } : {}), disclaimer: DISCLAIMER, ...(opts.audit ? { top_risks: risks, neglect_signs: opts.audit.neglect || [], not_readable: opts.audit.unread || [], tool_stack: plan, risk_score: report.score, risk_word: report.word, critical_items: report.critical, tools_to_upgrade: report.tools, also_checked: report.checked, sources: report.sources, community: opts.audit.community ? { ...opts.audit.community, ...communityAdvice(opts.audit.community) } : null } : {}), register: rows, exit_plans: plans }, null, 2) + '\n';
   const extraFiles = opts.audit ? [{ name: 'neglect-signs.csv', data: neglectCsv(opts.audit, meta) }, { name: 'tool-stack.csv', data: toolsCsv(plan, meta) }] : [];
   const hashes = { 'register.csv': await sha256Hex(csv), 'register.json': await sha256Hex(json) };
   for (const f of extraFiles) hashes[f.name] = await sha256Hex(f.data);
@@ -259,10 +285,11 @@ export async function buildExitPack(p, result, opts = {}) {
     { name: 'register.json', data: json },
     ...extraFiles,
     { name: 'exit-plan.pdf', data: pdf },
+    ...(comp ? comp.files : []),
     { name: 'README.txt', data: readme(meta) },
   ];
   const c = await chain(files, { generated_at, project: p.name, previous_pack: opts.previousPack || null });
-  const manifest = { schema: PACK_SCHEMA, version: PACK_VERSION, project: p.name, generated_at, previous_pack: opts.previousPack || null, algorithm: 'SHA-256', genesis: c.genesis, files: c.files, pack_hash: c.pack_hash };
+  const manifest = { schema: PACK_SCHEMA, version: PACK_VERSION, project: p.name, generated_at, ...(comp ? { quarter: comp.quarter } : {}), previous_pack: opts.previousPack || null, algorithm: 'SHA-256', genesis: c.genesis, files: c.files, pack_hash: c.pack_hash };
   const all = [...files, { name: 'manifest.json', data: JSON.stringify(manifest, null, 2) + '\n' }];
-  return { files: all, manifest, pack_hash: c.pack_hash, zip: zipStore(all, generated_at), rows, plans };
+  return { files: all, manifest, pack_hash: c.pack_hash, zip: zipStore(all, generated_at), rows, plans, ...(comp ? { quarter: comp.quarter, snapshot: comp.snapshot, check: comp.check } : {}) };
 }
