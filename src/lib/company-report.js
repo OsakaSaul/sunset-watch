@@ -274,7 +274,7 @@ export function reportBlocks(m, { hashes = {}, disclaimer = '', register = [] } 
   }
   B.push({ type: 'pagebreak' });
   B.push({ type: 'h1', text: 'Appendix A: evidence and sources', note: 'Every link behind a line in this report. In the PDF each one is clickable.' });
-  m.sources.forEach((s, i) => { B.push({ text: `${i + 1}. ${s.label.slice(0, 120)}`, size: 8.5, bold: true, gap: 0 }); B.push({ text: s.url, size: 8, color: REPORT_COLORS.head, link: s.url, gap: 3, indent: 12 }); });
+  m.sources.forEach((s, i) => { B.push({ text: `${i + 1}. ${s.label.length > 200 ? `${s.label.slice(0, 197)}...` : s.label}`, size: 8.5, bold: true, gap: 0 }); B.push({ text: s.url, size: 8, color: REPORT_COLORS.head, link: s.url, gap: 3, indent: 12 }); });
   B.push({ type: 'h1', text: 'Appendix B: integrity', note: 'SHA-256 of the other files in this pack. This PDF\'s own hash and the pack hash are in manifest.json; README.txt says how to check them.' });
   for (const [f, h] of Object.entries(hashes)) B.push({ text: `${f}  ${h}`, size: 7.5, gap: 1 });
   B.push({ text: ' ', size: 6 });

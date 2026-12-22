@@ -1,0 +1,48 @@
+{
+  "schema": "scriptsold-exit-pack/1",
+  "version": "0.3.0",
+  "project": "r6226-fintech.scriptsold.pages.dev (sample)",
+  "generated_at": "2026-12-22T04:35:46.431Z",
+  "previous_pack": null,
+  "algorithm": "SHA-256",
+  "genesis": "48128869d53e7af946db42aec6d4dd5c0e4453482b408735ba568176e5127f8a",
+  "files": [
+    {
+      "name": "register.csv",
+      "bytes": 527,
+      "sha256": "232ca78166321720a522b424f0222d62fb6158126f7ea4a847f5f3be5d3ffdf8",
+      "chain": "b47a8b9a574c1cd1377a254cb5cc528f7fdf36870bb6468d01ce42ac86e5b193"
+    },
+    {
+      "name": "register.json",
+      "bytes": 19350,
+      "sha256": "9987b7395d7dc9f43c6ed66bf411308e1bc2979b02abbffd174bba86b5bf9372",
+      "chain": "4b62f478c3b939433fae9d3898f6cfe29fd1507627dc37825706da296d6fe3e9"
+    },
+    {
+      "name": "neglect-signs.csv",
+      "bytes": 895,
+      "sha256": "c2f5d96956344a166da5bc37192d0617178a76df2e8c17c7cbf4fb0c0d91896b",
+      "chain": "d5cda54e30ed8935c4558698492a78f6cb952a3791fd83186260f36d080054ee"
+    },
+    {
+      "name": "tool-stack.csv",
+      "bytes": 964,
+      "sha256": "f7c2c2f3b83b00bc9c5a00e4045c16e31722039f0861fb3d491823ed8e770687",
+      "chain": "2981550a06dfe9ac523481f41e1b746ddd818dac3a4138c0ac5ebba5557f9cc0"
+    },
+    {
+      "name": "exit-plan.pdf",
+      "bytes": 46210,
+      "sha256": "d221445f5d867efb4758cb486b83823acf9cce9e79b0bbd75384bb88906f1883",
+      "chain": "8adbc0232bee52caf75debe84e5364b0f8d90e5320e9e41851b9c595094c7cd0"
+    },
+    {
+      "name": "README.txt",
+      "bytes": 2149,
+      "sha256": "dc3012e23f5815e18733a8e9b7cfb3186c93a27c53c9e98a8cffa391bbe49f4c",
+      "chain": "397cf4430b5e11d9d3b60239c2846c2f2e9667b1ccbfdc5670809a612865b16c"
+    }
+  ],
+  "pack_hash": "397cf4430b5e11d9d3b60239c2846c2f2e9667b1ccbfdc5670809a612865b16c"
+}

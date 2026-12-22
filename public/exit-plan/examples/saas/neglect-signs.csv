@@ -1,0 +1,5 @@
+ref,kind,finding,neglect_sign,date,source_url,checked_at,pack_generated_at
+NEG-001,Code on the site,"AngularJS 1.7.9 is past its end of life (2021-12-31): no more fixes, security ones included.",yes,2021-12-31,https://endoflife.date/angularjs,2026-12-22T04:36:45.842Z,2026-12-22T04:36:45.842Z
+NEG-002,Code on the site,"Moment.js 2.29.1 has 2 published vulnerabilities (CVE-2022-24785, CVE-2022-31129); fixed in 2.29.4.",yes,,https://osv.dev/list?ecosystem=npm&q=moment,2026-12-22T04:36:45.842Z,2026-12-22T04:36:45.842Z
+NEG-003,Code on the site,"Lodash 4.17.15 has 5 published vulnerabilities (CVE-2020-28500, CVE-2021-23337, CVE-2020-8203); fixed in 4.18.0.",yes,,https://osv.dev/list?ecosystem=npm&q=lodash,2026-12-22T04:36:45.842Z,2026-12-22T04:36:45.842Z
+NEG-004,No sign of updates,The footer still says © 2022.,yes,,https://r6226-saas.scriptsold.pages.dev/,2026-12-22T04:36:45.842Z,2026-12-22T04:36:45.842Z

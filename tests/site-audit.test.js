@@ -55,6 +55,13 @@ test('site audit: Vuetify is found from its stylesheet comment', () => {
   assert.deepEqual(libs.map((l) => [l.id, l.version]), [['vuetify', '2.6.10']]);
 });
 
+test('site audit: Bootstrap on the cdnjs twitter-bootstrap path is found (row 6226)', () => {
+  const libs = detectLibraries([{ kind: 'url', url: 'https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js' }]);
+  assert.deepEqual(libs.map((l) => [l.id, l.version]), [['bootstrap', '3.3.7']]);
+  const ng = detectLibraries([{ kind: 'url', url: 'https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.7.9/angular.min.js' }]);
+  assert.deepEqual(ng.map((l) => [l.id, l.version]), [['angularjs', '1.7.9']]);
+});
+
 const AUDIT = {
   domain: 'acme.example', checked_at: '2026-12-21T00:00:00.000Z', read: true, unread: ['its public code host (no answer this time)'],
   libraries: [{ kind: 'library', text: 'jQuery 1.11.2 is past its end of life: no more fixes, security ones included.', url: 'https://endoflife.date/jquery', sign: true, status: 'ended' }],

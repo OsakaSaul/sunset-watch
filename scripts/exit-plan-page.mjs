@@ -35,16 +35,31 @@ export function companySampleInput() {
   const fix = (v) => (typeof v === 'string' ? names.reduce((s, [a, b]) => s.split(a).join(b), v) : Array.isArray(v) ? v.map(fix) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'url' ? x : fix(x)])) : v);
   return { ...fix(c), display_names: c.display_names };
 }
+// Row 6226: six invented example companies (data/exit-plan-examples/). The company-level checks (layoffs, status page,
+// its own pages) do not apply to an invented company, and the report says so instead of "not checked yet".
+export function exampleInputs() {
+  const meta = JSON.parse(readFileSync(join(root, 'data', 'exit-plan-examples', 'examples.json'), 'utf8'));
+  return meta.order.map((slug) => {
+    const c = JSON.parse(readFileSync(join(root, 'data', 'exit-plan-examples', `${slug}.json`), 'utf8'));
+    const m = meta.examples[slug];
+    const na = 'does not apply: an invented example company';
+    const doom = { ...c.doom, label: 'Example company', checked: (c.doom.checked || []).map((x) => (x.read ? x : { ...x, result: na })) };
+    const items = (c.items || []).map((i) => (i.kind === 'vendor' ? { ...i, name: `${m.name} (invented example)`, status: 'example', note: 'Invented example company' } : i));
+    return { ...c, items, slug, name: `${m.name} (invented example)`, type: m.type, fixed_first: m.fixed_first, doom, heading: `Example: ${m.type.toLowerCase()}, ${m.name} (an invented company)` };
+  });
+}
+export const exampleZip = (c) => `${DIR}/example-${c.slug}.zip`;
+export const exampleDir = (c) => `${DIR}/examples/${c.slug}`;
 export const companyZip = (c) => `${DIR}/sample-${c.domain.replace(/[^a-z0-9.-]/g, '-')}.zip`;
 export const companyDir = (c) => `${DIR}/${c.domain.replace(/[^a-z0-9.-]/g, '-')}`;
 // Row 6197: the sample is the same report a buyer gets, headed "The company sample: <domain>".
 export const companyHeading = (c) => `The company sample: ${c.domain}`;
-const companyOpts = (c) => ({ generatedAt: c.checked_at, apiOptions: c.api_options || {}, audit: c.audit, risks: c.risks, doom: c.doom, graveyard: c.graveyard || [], domain: c.domain, companyName: c.name || c.domain, heading: companyHeading(c) });
+const companyOpts = (c) => ({ generatedAt: c.checked_at, apiOptions: c.api_options || {}, audit: c.audit, risks: c.risks, doom: c.doom, graveyard: c.graveyard || [], domain: c.domain, companyName: c.name || c.domain, heading: c.heading || companyHeading(c) });
 export async function companyPack(c) {
   return buildExitPack({ kind: 'vendor', name: `${c.domain} (sample)`, target: c.domain }, { checked_at: c.checked_at, items: c.items }, companyOpts(c));
 }
 export function companyModel(c) {
-  return companyReport({ domain: c.domain, name: c.name || c.domain, heading: companyHeading(c), checked_at: c.checked_at, doom: c.doom, graveyard: c.graveyard || [], audit: c.audit });
+  return companyReport({ domain: c.domain, name: c.name || c.domain, heading: c.heading || companyHeading(c), checked_at: c.checked_at, doom: c.doom, graveyard: c.graveyard || [], audit: c.audit });
 }
 const sampleName = (s) => s.project.target.split('/').pop();
 export const sampleZip = (s) => `${DIR}/sample-${sampleName(s)}.zip`;
@@ -59,7 +74,25 @@ export async function exitPlanSample() {
   const cp = await companyPack(c);
   out[companyZip(c)] = cp.zip;
   for (const f of cp.files) out[`${companyDir(c)}/${f.name}`] = f.data;
+  for (const e of exampleInputs()) {
+    const ep = await companyPack(e);
+    out[exampleZip(e)] = ep.zip;
+    for (const f of ep.files) out[`${exampleDir(e)}/${f.name}`] = f.data;
+  }
   return { files: out, pack, companyPack: cp };
+}
+
+function examplesSection() {
+  const ex = exampleInputs();
+  const card = (e) => `<article class="example" id="example-${esc(e.slug)}"><h3>${esc(e.type)}: ${esc(e.name)}</h3>
+<p class="fixed"><strong>What this company fixed first:</strong> ${esc(e.fixed_first)}</p>
+<ul>${(e.risks || []).slice(0, 3).map((r) => `<li>${esc(r.text || r.title || '')}</li>`).join('')}</ul>
+<p><a class="go quiet" href="/${exampleDir(e)}/exit-plan.pdf" title="Open the ${esc(e.type.toLowerCase())} example report (PDF)">Open the report (PDF)</a> <a href="/${exampleZip(e)}" download title="Download the whole ${esc(e.type.toLowerCase())} example pack (zip): PDF, register, CSVs, manifest">Download the pack (zip)</a></p></article>`;
+  return `<section class="examples" id="examples"><h2>See one like yours</h2>
+<p>Six more sample reports, one per type of company. Each company is invented and clearly marked; its findings are the real check of a small example site we built with the libraries and tags such a company often carries, every finding with its source.</p>
+<nav class="picker" aria-label="Pick a type of company">${ex.map((e) => `<a href="#example-${esc(e.slug)}" title="Jump to the ${esc(e.type.toLowerCase())} example">${esc(e.type)}</a>`).join(' ')}</nav>
+${ex.map(card).join('\n')}
+</section>`;
 }
 
 export function exitPlanHtml() {
@@ -104,6 +137,7 @@ export function exitPlanHtml() {
 <p class="note">Evidence to support your own register and exit planning. It is not a statement that you comply with any rule.</p>
 </section>
 ${companySection}
+${examplesSection()}
 <section>
 <h2>What is in the pack</h2>
 <ul class="parts">
@@ -152,6 +186,10 @@ export const EXIT_PLAN_CSS = REPORT_CSS + `.exitplan main{max-width:860px;margin
 .exitplan table.sample{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem}
 .exitplan table.sample th,.exitplan table.sample td{border:1px solid #d1d5db;padding:.4rem .5rem;text-align:left;vertical-align:top}
 .exitplan table.sample caption{text-align:left;font-weight:600;margin-bottom:.3rem}
+/* row 6226: the six example reports and their picker */
+.exitplan .picker{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}.exitplan .picker a{border:1px solid #d1d5db;border-radius:999px;padding:.3rem .8rem;text-decoration:none}
+.exitplan .example{border:1px solid #e5e7eb;border-radius:12px;padding:1rem 1.2rem;margin:1rem 0;scroll-margin-top:1rem}.exitplan .example:target{border-color:#f59e0b;box-shadow:0 0 0 3px #fde68a}
+.exitplan .example h3{margin:.2rem 0 .5rem}.exitplan .example .fixed{background:#f9fafb;padding:.5rem .7rem;border-radius:8px}
 .exitplan .foot{text-align:center;padding:1rem;color:#555}
 `;
 

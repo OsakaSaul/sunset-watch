@@ -1,0 +1,12 @@
+{
+ "about": "Row 6226 (Saul said yes to more sample packs): six invented example companies, one per type a buyer asked about. Each has its own small example site on a scriptsold preview address with the libraries and tags such a company often carries; the findings are the real check of that site (scripts/company-sample.mjs --example <slug>), every one with its source. No real business is named.",
+ "order": ["shop", "saas", "agency", "fintech", "media", "devtool"],
+ "examples": {
+  "shop": { "name": "Copperleaf Home Goods", "type": "Online shop", "fixed_first": "Swapped jQuery 1.12.4 and Bootstrap 3.3.7, both past end of life, for current versions, and took out the Universal Analytics tag that has collected nothing since 2023-07-01." },
+  "saas": { "name": "Tallyhook", "type": "SaaS product", "fixed_first": "Moved the app off AngularJS 1.7.9 (no fixes since 2021-12-31) and patched Lodash 4.17.15 and Moment.js 2.29.1, which carry 7 published vulnerabilities between them." },
+  "agency": { "name": "Brightpath Studio", "type": "Agency or small business on WordPress", "fixed_first": "Moved the hosting off PHP 7.4.33 (end of life 2022-11-28) and Bootstrap 4.6.0 (end of life 2023-01-01), then removed the dead Universal Analytics tag." },
+  "fintech": { "name": "Ledgerline", "type": "Fintech", "fixed_first": "Patched jQuery 3.4.1 and Moment.js 2.24.0 (4 published vulnerabilities) and replaced Bootstrap 4.3.1, past end of life since 2023-01-01." },
+  "media": { "name": "The Northfield Ledger", "type": "Media or content site", "fixed_first": "Replaced jQuery 2.2.4 and Vue 2.6.14, both past end of life, and took out the Universal Analytics tag." },
+  "devtool": { "name": "Patchkite", "type": "Developer tool", "fixed_first": "Moved the docs off Vue 2.7.16 (end of life 2023-12-31) and patched Lodash 4.17.20 (4 published vulnerabilities)." }
+ }
+}

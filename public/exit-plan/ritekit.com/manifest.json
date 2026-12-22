@@ -33,16 +33,16 @@
     },
     {
       "name": "exit-plan.pdf",
-      "bytes": 76237,
-      "sha256": "7eeef22e30dfe853cf265a618a1408491f0de07445ebe6f62faa3f8d315ad85f",
-      "chain": "176d6d4d7dc8d8d4e9d07f252993e4f379e6471560d024c90cec4ce66a97f15f"
+      "bytes": 76247,
+      "sha256": "f27cb2f98683b3fee99a2630e56de6f8eb5f1c669f649a66e77473b9f7c647d7",
+      "chain": "c81c759a7fff12b2a289629c929fdc7e001959efac67073c9624c223342b513a"
     },
     {
       "name": "README.txt",
       "bytes": 2126,
       "sha256": "73777c48ad5feae5310911528e7d25696468423d358afdeaae26d11367a0f4bb",
-      "chain": "b4a49e1329af35ece176b63a721584584f11d55535dae886cf79ea10f3e3c5f8"
+      "chain": "0988656733b7c7605eff661a2bdd7b00ee22431edfda60ab66ff3bdf73004efa"
     }
   ],
-  "pack_hash": "b4a49e1329af35ece176b63a721584584f11d55535dae886cf79ea10f3e3c5f8"
+  "pack_hash": "0988656733b7c7605eff661a2bdd7b00ee22431edfda60ab66ff3bdf73004efa"
 }

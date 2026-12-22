@@ -1,0 +1,5 @@
+ref,kind,tool,seen_as,flags,action,replace_with,replace_with_links,effort,pack_generated_at
+TOOL-001,Chat or support widget,Drift,js.driftt.com,,"Keep, or switch when the contract allows.",GetFoxChat,https://getfoxchat.com/compare/vs-drift,S,2026-12-22T04:35:46.431Z
+TOOL-002,Session recording,Hotjar,static.hotjar.com,,"Keep, or switch when the contract allows.",Microsoft Clarity; PostHog,https://clarity.microsoft.com/ https://posthog.com/pricing,S,2026-12-22T04:35:46.431Z
+TOOL-003,Payments,PayPal,paypalobjects.com,,"Keep, or switch when the contract allows.",Stripe; Paddle; Lemon Squeezy,https://stripe.com/pricing https://www.paddle.com/pricing https://www.lemonsqueezy.com/pricing,L,2026-12-22T04:35:46.431Z
+TOOL-004,Error tracking,New Relic,js-agent.newrelic.com,,"Keep, or switch when the contract allows.",Sentry; Bugsnag; Rollbar,https://sentry.io/pricing/ https://www.bugsnag.com/pricing/ https://rollbar.com/pricing/,S,2026-12-22T04:35:46.431Z

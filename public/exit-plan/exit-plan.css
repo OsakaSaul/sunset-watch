@@ -26,4 +26,8 @@
 .exitplan table.sample{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem}
 .exitplan table.sample th,.exitplan table.sample td{border:1px solid #d1d5db;padding:.4rem .5rem;text-align:left;vertical-align:top}
 .exitplan table.sample caption{text-align:left;font-weight:600;margin-bottom:.3rem}
+/* row 6226: the six example reports and their picker */
+.exitplan .picker{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}.exitplan .picker a{border:1px solid #d1d5db;border-radius:999px;padding:.3rem .8rem;text-decoration:none}
+.exitplan .example{border:1px solid #e5e7eb;border-radius:12px;padding:1rem 1.2rem;margin:1rem 0;scroll-margin-top:1rem}.exitplan .example:target{border-color:#f59e0b;box-shadow:0 0 0 3px #fde68a}
+.exitplan .example h3{margin:.2rem 0 .5rem}.exitplan .example .fixed{background:#f9fafb;padding:.5rem .7rem;border-radius:8px}
 .exitplan .foot{text-align:center;padding:1rem;color:#555}

@@ -1,0 +1,667 @@
+{
+  "schema": "scriptsold-exit-pack/1",
+  "version": "0.3.0",
+  "project": "r6226-agency.scriptsold.pages.dev (sample)",
+  "source": "",
+  "checked_at": "2026-12-22T04:35:33.584Z",
+  "generated_at": "2026-12-22T04:35:33.584Z",
+  "audit": true,
+  "disclaimer": "Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.",
+  "top_risks": [
+    {
+      "text": "PHP 7.4.33 is past its end of life (2022-11-28): no more fixes, security ones included.",
+      "why": "No security fix will ever come for this version: the next published hole in it stays open on every page that loads it.",
+      "date": "2022-11-28",
+      "url": "https://endoflife.date/php"
+    },
+    {
+      "text": "Bootstrap 4.6.0 is past its end of life (2023-01-01): no more fixes, security ones included.",
+      "why": "No security fix will ever come for this version: the next published hole in it stays open on every page that loads it.",
+      "date": "2023-01-01",
+      "url": "https://endoflife.date/bootstrap"
+    },
+    {
+      "text": "Universal Analytics (old Google Analytics): Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+      "why": "A tool the site depends on has a problem of its own.",
+      "date": "2023-07-01",
+      "url": "https://support.google.com/analytics/answer/11583528"
+    },
+    {
+      "text": "The footer still says © 2020.",
+      "why": "A site that has not changed in years reads as a company that has stopped: buyers, partners and search engines all notice.",
+      "date": "2026-12-22",
+      "url": "https://r6226-agency.scriptsold.pages.dev/"
+    }
+  ],
+  "neglect_signs": [
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "jQuery 3.6.0 is a major version behind (latest 4.1.0).",
+      "date": "",
+      "url": "https://www.npmjs.com/package/jquery",
+      "sign": false,
+      "status": "behind",
+      "item": "jQuery",
+      "version": "3.6.0",
+      "fix": "4.1.0"
+    },
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "Bootstrap 4.6.0 is past its end of life (2023-01-01): no more fixes, security ones included.",
+      "date": "2023-01-01",
+      "url": "https://endoflife.date/bootstrap",
+      "sign": true,
+      "status": "ended",
+      "item": "Bootstrap",
+      "version": "4.6.0",
+      "fix": "5.3.9"
+    },
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "PHP 7.4.33 is past its end of life (2022-11-28): no more fixes, security ones included.",
+      "date": "2022-11-28",
+      "url": "https://endoflife.date/php",
+      "sign": true,
+      "status": "ended",
+      "item": "PHP",
+      "version": "7.4.33",
+      "fix": "8.6.1"
+    },
+    {
+      "kind": "updates",
+      "icon": "clock",
+      "text": "The footer still says © 2020.",
+      "date": "",
+      "url": "https://r6226-agency.scriptsold.pages.dev/",
+      "sign": true
+    }
+  ],
+  "not_readable": [
+    "dates in its sitemap (none given)",
+    "archived copies of its home page",
+    "its security certificate records"
+  ],
+  "tool_stack": [
+    {
+      "ref": "TOOL-001",
+      "kind": "Analytics",
+      "tool": "Universal Analytics (old Google Analytics)",
+      "seen_as": "google-analytics.com/ga.js",
+      "flags": [
+        {
+          "text": "Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+          "date": "2023-07-01",
+          "url": "https://support.google.com/analytics/answer/11583528"
+        }
+      ],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "Google Analytics 4",
+          "url": "https://support.google.com/analytics/answer/10089681",
+          "why": "The current version; the old tag collects nothing.",
+          "recommended": false
+        },
+        {
+          "name": "Plausible",
+          "url": "https://plausible.io/#pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Fathom",
+          "url": "https://usefathom.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Replace: it carries a flag."
+    },
+    {
+      "ref": "TOOL-002",
+      "kind": "Forms",
+      "tool": "Typeform",
+      "seen_as": "embed.typeform.com",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "Tally",
+          "url": "https://tally.so/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Fillout",
+          "url": "https://www.fillout.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-003",
+      "kind": "Scheduling",
+      "tool": "Calendly",
+      "seen_as": "assets.calendly.com",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "Cal.com",
+          "url": "https://cal.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "SavvyCal",
+          "url": "https://savvycal.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-004",
+      "kind": "Newsletter",
+      "tool": "Mailchimp",
+      "seen_as": "chimpstatic.com",
+      "flags": [],
+      "effort": "M",
+      "replace_with": [
+        {
+          "name": "Kit",
+          "url": "https://kit.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "beehiiv",
+          "url": "https://www.beehiiv.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "MailerLite",
+          "url": "https://www.mailerlite.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-005",
+      "kind": "Site builder or CMS",
+      "tool": "WordPress",
+      "seen_as": "/wp-includes/",
+      "flags": [],
+      "effort": "L",
+      "replace_with": [
+        {
+          "name": "Webflow",
+          "url": "https://webflow.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Ghost",
+          "url": "https://ghost.org/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Framer",
+          "url": "https://www.framer.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    }
+  ],
+  "risk_score": 33,
+  "risk_word": "Moderate",
+  "critical_items": [
+    {
+      "id": "lib:Bootstrap",
+      "kind": "library",
+      "title": "Bootstrap 4.6.0",
+      "what": "Bootstrap 4.6.0 is past its end of life (2023-01-01): no more fixes, security ones included.",
+      "deadline": "Passed (2023-01-01)",
+      "date": "2023-01-01",
+      "fix": "Move to a supported Bootstrap release. Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked.",
+      "effort": "L",
+      "owner": "Front-end developer",
+      "links": [
+        "https://endoflife.date/bootstrap",
+        "https://getbootstrap.com/docs/5.3/migration/"
+      ],
+      "steps": [
+        "Find every page and template that loads Bootstrap 4.6.0 (start from the home page; the evidence link names the version).",
+        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).",
+        "Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked.",
+        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    },
+    {
+      "id": "lib:PHP",
+      "kind": "library",
+      "title": "PHP 7.4.33",
+      "what": "PHP 7.4.33 is past its end of life (2022-11-28): no more fixes, security ones included.",
+      "deadline": "Passed (2022-11-28)",
+      "date": "2022-11-28",
+      "fix": "Move to a supported PHP release. Read the release notes between your version and the supported one before you switch.",
+      "effort": "M",
+      "owner": "Hosting or operations engineer",
+      "links": [
+        "https://endoflife.date/php"
+      ],
+      "steps": [
+        "Find which servers run PHP 7.4.33: the evidence link names the version your site's response header shows; check each web server, load balancer and container image behind the site.",
+        "Back up the PHP configuration on each of them (and note the exact package and version installed).",
+        "Install a supported PHP release (8.6.1 or later in a line still supported) on a copy first: a staging server or a new image.",
+        "Test the configuration on the copy (for nginx: nginx -t), then check the site's key pages, redirects and certificates through it.",
+        "Switch traffic to the upgraded servers (or upgrade them one at a time), keeping the old one ready to switch back.",
+        "Check the version header: the site's responses should no longer show PHP 7.4.33. Hide the version too (for nginx: server_tokens off).",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    },
+    {
+      "id": "tool:ua:Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+      "kind": "tool",
+      "title": "Universal Analytics (old Google Analytics)",
+      "what": "Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+      "deadline": "Passed (2023-07-01)",
+      "date": "2023-07-01",
+      "fix": "Replace with Google Analytics 4 or Plausible or Fathom.",
+      "effort": "S",
+      "owner": "Developer who owns the site",
+      "links": [
+        "https://support.google.com/analytics/answer/11583528",
+        "https://support.google.com/analytics/answer/10089681",
+        "https://plausible.io/#pricing",
+        "https://usefathom.com/pricing"
+      ],
+      "steps": [
+        "Find where Universal Analytics (old Google Analytics) is loaded (google-analytics.com/ga.js).",
+        "Set up Google Analytics 4 and check it records what you need.",
+        "Remove Universal Analytics (old Google Analytics) from the page."
+      ]
+    }
+  ],
+  "tools_to_upgrade": [
+    {
+      "kind": "Analytics",
+      "tool": "Universal Analytics (old Google Analytics)",
+      "seen": "google-analytics.com/ga.js",
+      "flags": [
+        {
+          "text": "Universal Analytics stopped processing data on 2023-07-01. This code collects nothing.",
+          "date": "2023-07-01",
+          "url": "https://support.google.com/analytics/answer/11583528"
+        }
+      ],
+      "verdict": "Replace",
+      "switchTo": [
+        {
+          "name": "Google Analytics 4",
+          "url": "https://support.google.com/analytics/answer/10089681",
+          "why": "The current version; the old tag collects nothing.",
+          "recommended": true
+        },
+        {
+          "name": "Plausible",
+          "url": "https://plausible.io/#pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Fathom",
+          "url": "https://usefathom.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "The current version; the old tag collects nothing.",
+      "effort": "S",
+      "links": [
+        "https://support.google.com/analytics/answer/11583528"
+      ]
+    },
+    {
+      "kind": "Forms",
+      "tool": "Typeform",
+      "seen": "embed.typeform.com",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Tally",
+          "url": "https://tally.so/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Fillout",
+          "url": "https://www.fillout.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "No problem found with it. Listed so you have a shortlist ready when the contract renews.",
+      "effort": "S",
+      "links": []
+    },
+    {
+      "kind": "Scheduling",
+      "tool": "Calendly",
+      "seen": "assets.calendly.com",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Cal.com",
+          "url": "https://cal.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "SavvyCal",
+          "url": "https://savvycal.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "No problem found with it. Listed so you have a shortlist ready when the contract renews.",
+      "effort": "S",
+      "links": []
+    },
+    {
+      "kind": "Newsletter",
+      "tool": "Mailchimp",
+      "seen": "chimpstatic.com",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Kit",
+          "url": "https://kit.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "beehiiv",
+          "url": "https://www.beehiiv.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "MailerLite",
+          "url": "https://www.mailerlite.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "No problem found with it. Listed so you have a shortlist ready when the contract renews.",
+      "effort": "M",
+      "links": []
+    },
+    {
+      "kind": "Site builder or CMS",
+      "tool": "WordPress",
+      "seen": "/wp-includes/",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Webflow",
+          "url": "https://webflow.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Ghost",
+          "url": "https://ghost.org/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Framer",
+          "url": "https://www.framer.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "No problem found with it. Listed so you have a shortlist ready when the contract renews.",
+      "effort": "L",
+      "links": []
+    }
+  ],
+  "also_checked": [
+    {
+      "what": "Layoff notices, company filings, funding filings and top departures",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Its public status page",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Our list of APIs being retired",
+      "result": "none from this company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Its own pricing, docs, changelog and status pages",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Code libraries and versions in its pages and scripts",
+      "result": "4 libraries named with a version, 2 past end of life or vulnerable",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Sitemap dates",
+      "result": "no dates given",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Footer copyright year",
+      "result": "says 2020",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Blog or changelog",
+      "result": "none linked from the home page",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Archived copies of its home page",
+      "result": "no archived copies read",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Its packages on npm and PyPI",
+      "result": "none under its name",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Docs last updated",
+      "result": "no docs linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Public code",
+      "result": "no public code linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Security certificate",
+      "result": "records not readable",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "API version",
+      "result": "no versioned API address in its pages or docs",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Mobile apps (App Store, Google Play)",
+      "result": "none linked or found under its name",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Job board (Greenhouse, Lever, Ashby, Workable)",
+      "result": "no job board linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Browser extensions (Chrome, Firefox)",
+      "result": "none linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Discord community",
+      "result": "no Discord invite on its site",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Outside tools in its page and scripts",
+      "result": "Universal Analytics (old Google Analytics), Typeform, Calendly, Mailchimp, WordPress",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Email records (MX and SPF)",
+      "result": "no mail records named a provider",
+      "found": false,
+      "group": "Site and code"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://endoflife.date/php",
+      "label": "PHP 7.4.33 is past its end of life (2022-11-28): no more fixes, security ones included."
+    },
+    {
+      "url": "https://endoflife.date/bootstrap",
+      "label": "Bootstrap 4.6.0 is past its end of life (2023-01-01): no more fixes, security ones included."
+    },
+    {
+      "url": "https://support.google.com/analytics/answer/11583528",
+      "label": "Universal Analytics (old Google Analytics): Universal Analytics stopped processing data on 2023-07-01. This code collects nothing."
+    },
+    {
+      "url": "https://r6226-agency.scriptsold.pages.dev/",
+      "label": "The footer still says © 2020."
+    },
+    {
+      "url": "https://getbootstrap.com/docs/5.3/migration/",
+      "label": "Bootstrap 4.6.0"
+    },
+    {
+      "url": "https://support.google.com/analytics/answer/10089681",
+      "label": "Universal Analytics (old Google Analytics)"
+    },
+    {
+      "url": "https://plausible.io/#pricing",
+      "label": "Universal Analytics (old Google Analytics)"
+    },
+    {
+      "url": "https://usefathom.com/pricing",
+      "label": "Universal Analytics (old Google Analytics)"
+    },
+    {
+      "url": "https://www.npmjs.com/package/jquery",
+      "label": "jQuery 3.6.0 is a major version behind (latest 4.1.0)."
+    },
+    {
+      "url": "https://tally.so/pricing",
+      "label": "Tally (for Typeform)"
+    },
+    {
+      "url": "https://www.fillout.com/pricing",
+      "label": "Fillout (for Typeform)"
+    },
+    {
+      "url": "https://cal.com/pricing",
+      "label": "Cal.com (for Calendly)"
+    },
+    {
+      "url": "https://savvycal.com/pricing",
+      "label": "SavvyCal (for Calendly)"
+    },
+    {
+      "url": "https://kit.com/pricing",
+      "label": "Kit (for Mailchimp)"
+    },
+    {
+      "url": "https://www.beehiiv.com/pricing",
+      "label": "beehiiv (for Mailchimp)"
+    },
+    {
+      "url": "https://www.mailerlite.com/pricing",
+      "label": "MailerLite (for Mailchimp)"
+    },
+    {
+      "url": "https://webflow.com/pricing",
+      "label": "Webflow (for WordPress)"
+    },
+    {
+      "url": "https://ghost.org/pricing/",
+      "label": "Ghost (for WordPress)"
+    },
+    {
+      "url": "https://www.framer.com/pricing",
+      "label": "Framer (for WordPress)"
+    }
+  ],
+  "community": null,
+  "register": [
+    {
+      "item": "Brightpath Studio (invented example)",
+      "type": "Company",
+      "version": "",
+      "ecosystem_or_provider": "r6226-agency.scriptsold.pages.dev",
+      "status": "Invented example company",
+      "status_code": "example",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://scriptsold.com/doomsday/r6226-agency.scriptsold.pages.dev",
+      "detail": "Invented example company",
+      "suggested_criticality": "low",
+      "criticality_reason": "An invented example company: its own business checks do not apply; the findings are about its example site.",
+      "replacements": [],
+      "where_used": ""
+    }
+  ],
+  "exit_plans": []
+}

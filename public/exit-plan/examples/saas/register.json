@@ -1,0 +1,601 @@
+{
+  "schema": "scriptsold-exit-pack/1",
+  "version": "0.3.0",
+  "project": "r6226-saas.scriptsold.pages.dev (sample)",
+  "source": "",
+  "checked_at": "2026-12-22T04:36:45.842Z",
+  "generated_at": "2026-12-22T04:36:45.842Z",
+  "audit": true,
+  "disclaimer": "Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.",
+  "top_risks": [
+    {
+      "text": "Moment.js 2.29.1 has 2 published vulnerabilities (CVE-2022-24785, CVE-2022-31129); fixed in 2.29.4.",
+      "why": "Published vulnerabilities exist for this exact version, so the attacks are already written down.",
+      "date": "2026-12-22",
+      "url": "https://osv.dev/list?ecosystem=npm&q=moment"
+    },
+    {
+      "text": "Lodash 4.17.15 has 5 published vulnerabilities (CVE-2020-28500, CVE-2021-23337, CVE-2020-8203); fixed in 4.18.0.",
+      "why": "Published vulnerabilities exist for this exact version, so the attacks are already written down.",
+      "date": "2026-12-22",
+      "url": "https://osv.dev/list?ecosystem=npm&q=lodash"
+    },
+    {
+      "text": "AngularJS 1.7.9 is past its end of life (2021-12-31): no more fixes, security ones included.",
+      "why": "No security fix will ever come for this version: the next published hole in it stays open on every page that loads it.",
+      "date": "2021-12-31",
+      "url": "https://endoflife.date/angularjs"
+    },
+    {
+      "text": "Stripe: stripe.com shows 1 warning sign on Doomsday.",
+      "why": "A tool the site depends on has a problem of its own.",
+      "date": "2026-12-22",
+      "url": "https://scriptsold.com/doomsday/stripe.com"
+    },
+    {
+      "text": "The footer still says © 2022.",
+      "why": "A site that has not changed in years reads as a company that has stopped: buyers, partners and search engines all notice.",
+      "date": "2026-12-22",
+      "url": "https://r6226-saas.scriptsold.pages.dev/"
+    }
+  ],
+  "neglect_signs": [
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "AngularJS 1.7.9 is past its end of life (2021-12-31): no more fixes, security ones included.",
+      "date": "2021-12-31",
+      "url": "https://endoflife.date/angularjs",
+      "sign": true,
+      "status": "ended",
+      "item": "AngularJS",
+      "version": "1.7.9",
+      "fix": "1.8.0"
+    },
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "Moment.js 2.29.1 has 2 published vulnerabilities (CVE-2022-24785, CVE-2022-31129); fixed in 2.29.4.",
+      "date": "",
+      "url": "https://osv.dev/list?ecosystem=npm&q=moment",
+      "sign": true,
+      "status": "vulnerable",
+      "item": "Moment.js",
+      "version": "2.29.1",
+      "fix": "2.29.4"
+    },
+    {
+      "kind": "library",
+      "icon": "code",
+      "text": "Lodash 4.17.15 has 5 published vulnerabilities (CVE-2020-28500, CVE-2021-23337, CVE-2020-8203); fixed in 4.18.0.",
+      "date": "",
+      "url": "https://osv.dev/list?ecosystem=npm&q=lodash",
+      "sign": true,
+      "status": "vulnerable",
+      "item": "Lodash",
+      "version": "4.17.15",
+      "fix": "4.18.0"
+    },
+    {
+      "kind": "updates",
+      "icon": "clock",
+      "text": "The footer still says © 2022.",
+      "date": "",
+      "url": "https://r6226-saas.scriptsold.pages.dev/",
+      "sign": true
+    }
+  ],
+  "not_readable": [
+    "dates in its sitemap (none given)",
+    "archived copies of its home page",
+    "its security certificate records"
+  ],
+  "tool_stack": [
+    {
+      "ref": "TOOL-001",
+      "kind": "Chat or support widget",
+      "tool": "Intercom",
+      "seen_as": "widget.intercom.io",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "GetFoxChat",
+          "url": "https://getfoxchat.com/compare/vs-intercom",
+          "why": "Price is one factor, but the big one is that nothing near GetFoxChat's price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for. Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.",
+          "recommended": true
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-002",
+      "kind": "Analytics",
+      "tool": "Segment",
+      "seen_as": "cdn.segment.com",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "Plausible",
+          "url": "https://plausible.io/#pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Fathom",
+          "url": "https://usefathom.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "PostHog",
+          "url": "https://posthog.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-003",
+      "kind": "Payments",
+      "tool": "Stripe",
+      "seen_as": "js.stripe.com",
+      "flags": [
+        {
+          "text": "stripe.com shows 1 warning sign on Doomsday.",
+          "date": "",
+          "url": "https://scriptsold.com/doomsday/stripe.com"
+        }
+      ],
+      "effort": "L",
+      "replace_with": [
+        {
+          "name": "Paddle",
+          "url": "https://www.paddle.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Lemon Squeezy",
+          "url": "https://www.lemonsqueezy.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Replace: it carries a flag."
+    },
+    {
+      "ref": "TOOL-004",
+      "kind": "Error tracking",
+      "tool": "Sentry",
+      "seen_as": "browser.sentry-cdn.com",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "Bugsnag",
+          "url": "https://www.bugsnag.com/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Rollbar",
+          "url": "https://rollbar.com/pricing/",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    },
+    {
+      "ref": "TOOL-005",
+      "kind": "Changelog and announcements",
+      "tool": "Headway",
+      "seen_as": "cdn.headwayapp.co",
+      "flags": [],
+      "effort": "S",
+      "replace_with": [
+        {
+          "name": "GetFoxChat",
+          "url": "https://getfoxchat.com/pricing",
+          "why": "The GetFoxChat switch recommended for its chat widget in this list includes announcements and a changelog at no extra cost, shown to all, new or returning visitors on the pages you choose, so this tool can go too.",
+          "recommended": false
+        }
+      ],
+      "action": "Keep, or switch when the contract allows."
+    }
+  ],
+  "risk_score": 33,
+  "risk_word": "Moderate",
+  "critical_items": [
+    {
+      "id": "lib:AngularJS",
+      "kind": "library",
+      "title": "AngularJS 1.7.9",
+      "what": "AngularJS 1.7.9 is past its end of life (2021-12-31): no more fixes, security ones included.",
+      "deadline": "Passed (2021-12-31)",
+      "date": "2021-12-31",
+      "fix": "Move to a supported AngularJS release. Read the release notes between your version and the supported one before you switch.",
+      "effort": "M",
+      "owner": "Developer who owns the site",
+      "links": [
+        "https://endoflife.date/angularjs"
+      ],
+      "steps": [
+        "Find every page and template that loads AngularJS 1.7.9 (start from the home page; the evidence link names the version).",
+        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).",
+        "Read the release notes between your version and the supported one before you switch.",
+        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    },
+    {
+      "id": "lib:Moment.js",
+      "kind": "library",
+      "title": "Moment.js 2.29.1",
+      "what": "Moment.js 2.29.1 has 2 published vulnerabilities (CVE-2022-24785, CVE-2022-31129); fixed in 2.29.4.",
+      "deadline": "Now",
+      "date": "",
+      "fix": "Move to a supported Moment.js release (fixed in 2.29.4). Read the release notes between your version and the supported one before you switch.",
+      "effort": "M",
+      "owner": "Developer who owns the site",
+      "links": [
+        "https://osv.dev/list?ecosystem=npm&q=moment"
+      ],
+      "steps": [
+        "Find every page and template that loads Moment.js 2.29.1 (start from the home page; the evidence link names the version).",
+        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below). The published fix is in 2.29.4.",
+        "Read the release notes between your version and the supported one before you switch.",
+        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    },
+    {
+      "id": "lib:Lodash",
+      "kind": "library",
+      "title": "Lodash 4.17.15",
+      "what": "Lodash 4.17.15 has 5 published vulnerabilities (CVE-2020-28500, CVE-2021-23337, CVE-2020-8203); fixed in 4.18.0.",
+      "deadline": "Now",
+      "date": "",
+      "fix": "Move to a supported Lodash release (fixed in 4.18.0). Read the release notes between your version and the supported one before you switch.",
+      "effort": "M",
+      "owner": "Developer who owns the site",
+      "links": [
+        "https://osv.dev/list?ecosystem=npm&q=lodash"
+      ],
+      "steps": [
+        "Find every page and template that loads Lodash 4.17.15 (start from the home page; the evidence link names the version).",
+        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below). The published fix is in 4.18.0.",
+        "Read the release notes between your version and the supported one before you switch.",
+        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Run the Doomsday check again: the item should be gone from this report."
+      ]
+    }
+  ],
+  "tools_to_upgrade": [
+    {
+      "kind": "Chat or support widget",
+      "tool": "Intercom",
+      "seen": "widget.intercom.io",
+      "flags": [],
+      "verdict": "Upgrade",
+      "switchTo": [
+        {
+          "name": "GetFoxChat",
+          "url": "https://getfoxchat.com/compare/vs-intercom",
+          "why": "Price is one factor, but the big one is that nothing near GetFoxChat's price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for. Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.",
+          "recommended": true
+        }
+      ],
+      "why": "Price is one factor, but the big one is that nothing near GetFoxChat's price point does total customer care: it shows the visitor exactly what to click, including multi-step solutions, instead of telling them what to hunt and peck for. Optional, at no extra cost: GetFoxChat also has announcements and a changelog in the same dashboard, shown to all, new or returning visitors on the pages you choose, so a separate changelog widget (Headway, Beamer, Canny and the like) can go too.",
+      "effort": "S",
+      "links": []
+    },
+    {
+      "kind": "Analytics",
+      "tool": "Segment",
+      "seen": "cdn.segment.com",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Plausible",
+          "url": "https://plausible.io/#pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Fathom",
+          "url": "https://usefathom.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "PostHog",
+          "url": "https://posthog.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "No problem found. Listed so you have a shortlist when the contract renews.",
+      "effort": "S",
+      "links": []
+    },
+    {
+      "kind": "Payments",
+      "tool": "Stripe",
+      "seen": "js.stripe.com",
+      "flags": [
+        {
+          "text": "stripe.com shows 1 warning sign on Doomsday.",
+          "date": "",
+          "url": "https://scriptsold.com/doomsday/stripe.com"
+        }
+      ],
+      "verdict": "Replace",
+      "switchTo": [
+        {
+          "name": "Paddle",
+          "url": "https://www.paddle.com/pricing",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Lemon Squeezy",
+          "url": "https://www.lemonsqueezy.com/pricing",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "stripe.com shows 1 warning sign on Doomsday. Replace it.",
+      "effort": "L",
+      "links": [
+        "https://scriptsold.com/doomsday/stripe.com"
+      ]
+    },
+    {
+      "kind": "Error tracking",
+      "tool": "Sentry",
+      "seen": "browser.sentry-cdn.com",
+      "flags": [],
+      "verdict": "Review",
+      "switchTo": [
+        {
+          "name": "Bugsnag",
+          "url": "https://www.bugsnag.com/pricing/",
+          "why": "",
+          "recommended": false
+        },
+        {
+          "name": "Rollbar",
+          "url": "https://rollbar.com/pricing/",
+          "why": "",
+          "recommended": false
+        }
+      ],
+      "why": "No problem found with it. Listed so you have a shortlist ready when the contract renews.",
+      "effort": "S",
+      "links": []
+    },
+    {
+      "kind": "Changelog and announcements",
+      "tool": "Headway",
+      "seen": "cdn.headwayapp.co",
+      "flags": [],
+      "verdict": "Upgrade",
+      "switchTo": [
+        {
+          "name": "GetFoxChat",
+          "url": "https://getfoxchat.com/pricing",
+          "why": "The GetFoxChat switch recommended for its chat widget in this list includes announcements and a changelog at no extra cost, shown to all, new or returning visitors on the pages you choose, so this tool can go too.",
+          "recommended": true
+        }
+      ],
+      "why": "The GetFoxChat switch recommended for its chat widget in this list includes announcements and a changelog at no extra cost, shown to all, new or returning visitors on the pages you choose, so this tool can go too.",
+      "effort": "S",
+      "links": []
+    }
+  ],
+  "also_checked": [
+    {
+      "what": "Layoff notices, company filings, funding filings and top departures",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Its public status page",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Our list of APIs being retired",
+      "result": "none from this company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Its own pricing, docs, changelog and status pages",
+      "result": "does not apply: an invented example company",
+      "found": false,
+      "group": "Company"
+    },
+    {
+      "what": "Code libraries and versions in its pages and scripts",
+      "result": "3 libraries named with a version, 3 past end of life or vulnerable",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Sitemap dates",
+      "result": "no dates given",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Footer copyright year",
+      "result": "says 2022",
+      "found": true,
+      "group": "Site and code"
+    },
+    {
+      "what": "Blog or changelog",
+      "result": "none linked from the home page",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Archived copies of its home page",
+      "result": "no archived copies read",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Its packages on npm and PyPI",
+      "result": "none under its name",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Docs last updated",
+      "result": "no docs linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Public code",
+      "result": "no public code linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Security certificate",
+      "result": "records not readable",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "API version",
+      "result": "no versioned API address in its pages or docs",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Mobile apps (App Store, Google Play)",
+      "result": "none linked or found under its name",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Job board (Greenhouse, Lever, Ashby, Workable)",
+      "result": "no job board linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Browser extensions (Chrome, Firefox)",
+      "result": "none linked",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Discord community",
+      "result": "no Discord invite on its site",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Outside tools in its page and scripts",
+      "result": "Intercom, Segment, Stripe, Sentry, Headway",
+      "found": false,
+      "group": "Site and code"
+    },
+    {
+      "what": "Email records (MX and SPF)",
+      "result": "no mail records named a provider",
+      "found": false,
+      "group": "Site and code"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://osv.dev/list?ecosystem=npm&q=moment",
+      "label": "Moment.js 2.29.1 has 2 published vulnerabilities (CVE-2022-24785, CVE-2022-31129); fixed in 2.29.4."
+    },
+    {
+      "url": "https://osv.dev/list?ecosystem=npm&q=lodash",
+      "label": "Lodash 4.17.15 has 5 published vulnerabilities (CVE-2020-28500, CVE-2021-23337, CVE-2020-8203); fixed in 4.18.0."
+    },
+    {
+      "url": "https://endoflife.date/angularjs",
+      "label": "AngularJS 1.7.9 is past its end of life (2021-12-31): no more fixes, security ones included."
+    },
+    {
+      "url": "https://scriptsold.com/doomsday/stripe.com",
+      "label": "Stripe: stripe.com shows 1 warning sign on Doomsday."
+    },
+    {
+      "url": "https://r6226-saas.scriptsold.pages.dev/",
+      "label": "The footer still says © 2022."
+    },
+    {
+      "url": "https://getfoxchat.com/compare/vs-intercom",
+      "label": "GetFoxChat (for Intercom)"
+    },
+    {
+      "url": "https://plausible.io/#pricing",
+      "label": "Plausible (for Segment)"
+    },
+    {
+      "url": "https://usefathom.com/pricing",
+      "label": "Fathom (for Segment)"
+    },
+    {
+      "url": "https://posthog.com/pricing",
+      "label": "PostHog (for Segment)"
+    },
+    {
+      "url": "https://www.paddle.com/pricing",
+      "label": "Paddle (for Stripe)"
+    },
+    {
+      "url": "https://www.lemonsqueezy.com/pricing",
+      "label": "Lemon Squeezy (for Stripe)"
+    },
+    {
+      "url": "https://www.bugsnag.com/pricing/",
+      "label": "Bugsnag (for Sentry)"
+    },
+    {
+      "url": "https://rollbar.com/pricing/",
+      "label": "Rollbar (for Sentry)"
+    },
+    {
+      "url": "https://getfoxchat.com/pricing",
+      "label": "GetFoxChat (for Headway)"
+    }
+  ],
+  "community": null,
+  "register": [
+    {
+      "item": "Tallyhook (invented example)",
+      "type": "Company",
+      "version": "",
+      "ecosystem_or_provider": "r6226-saas.scriptsold.pages.dev",
+      "status": "Invented example company",
+      "status_code": "example",
+      "end_date": "",
+      "days_left": null,
+      "notice_url": "https://scriptsold.com/doomsday/r6226-saas.scriptsold.pages.dev",
+      "detail": "Invented example company",
+      "suggested_criticality": "low",
+      "criticality_reason": "An invented example company: its own business checks do not apply; the findings are about its example site.",
+      "replacements": [],
+      "where_used": ""
+    }
+  ],
+  "exit_plans": []
+}

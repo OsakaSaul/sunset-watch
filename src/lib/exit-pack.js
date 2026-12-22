@@ -14,7 +14,7 @@ import { zipStore, toBytes } from './zip.js';
 export const PACK_SCHEMA = 'scriptsold-exit-pack/1';
 export const PACK_VERSION = '0.3.0';   // 0.3.0 row 6197: the company report (cover, score, charts, top risks, critical items, tools to upgrade, exit plans, also checked, sources). 0.2.0: row 6195: API version, mobile apps, job posts, extensions, Discord community
 // 0.1.1:   // row 6194: neglect signs, tool stack and switch plan, cover and top risks (company packs)
-const STATUS_WORDS = { ended: 'Ended', scheduled: 'Ending (date announced)', moved: 'Moved (no end date published)', deprecated: 'Deprecated', vulnerable: 'Known vulnerability', behind: 'Behind latest major', ok: 'No warning found', unknown: 'Not checked yet' };
+const STATUS_WORDS = { ended: 'Ended', scheduled: 'Ending (date announced)', moved: 'Moved (no end date published)', deprecated: 'Deprecated', vulnerable: 'Known vulnerability', behind: 'Behind latest major', ok: 'No warning found', unknown: 'Not checked yet', example: 'Invented example company' };   // row 6226: the six example packs
 const KIND_WORDS = { api: 'Outside API or service', vendor: 'Company', package: 'Package', library: 'Library on the site', runtime: 'Runtime or platform', game: 'Game' };
 export const DISCLAIMER = 'Evidence to support your own register of third-party providers and your exit planning (for example DORA Article 28(3) and 28(8), SOC 2 criterion CC9.2, ISO/IEC 27001:2022 Annex A 5.19 to 5.23). It is not a statement that you comply with any of them. Criticality is a suggestion: confirm it against your own critical or important functions. Owner, contract and test fields are left for you to fill in.';
 
@@ -26,6 +26,7 @@ export function daysLeft(date, nowIso) {
 
 /** Suggested criticality and why. The team confirms it; the pack never treats it as final. */
 export function suggestCriticality(i) {
+  if (i.status === 'example') return { level: 'low', why: 'An invented example company: its own business checks do not apply; the findings are about its example site.' };
   if (i.kind === 'api' || i.kind === 'vendor') return { level: 'high', why: 'An outside service the code calls: if it stops, the feature that uses it stops.' };
   if (i.status === 'ended') return { level: 'high', why: 'Already past its end of support.' };
   if (i.status === 'scheduled') return { level: 'high', why: 'An end date has been announced.' };
