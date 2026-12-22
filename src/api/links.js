@@ -102,6 +102,7 @@ export async function signin(ctx, request) {
   // survives opening the email in another browser.
   const n = String(pre.body.next || '');
   // Row 6095: next 'game:<slug>' or 'game:<name slug>@<publisher page>' (Aftergame's "Warn me before the servers close").
-  const next = n === 'fleet' ? 'fleet' : /^company:[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(n) && n.length <= 120 ? n : GAME_NEXT.test(n) && n.length <= 260 ? n : /^plan:(pro|team)_(monthly|annual)$/.test(n) ? n : repoNext(n);   // row 6169: plan:<plan>_<cycle> from /pricing
+  // Row 6225: 'announce' sends a vendor back to scriptsold.com/announce after signing in.
+  const next = n === 'fleet' || n === 'announce' ? n : /^company:[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(n) && n.length <= 120 ? n : GAME_NEXT.test(n) && n.length <= 260 ? n : /^plan:(pro|team)_(monthly|annual)$/.test(n) ? n : repoNext(n);   // row 6169: plan:<plan>_<cycle> from /pricing
   return startOrSignIn(ctx, email, null, origin, origin ? next : null);
 }

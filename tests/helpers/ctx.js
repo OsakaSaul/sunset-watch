@@ -27,6 +27,7 @@ export const TEST_ENV = {
   VENDOR_PAGES: '0',
   DOOMSDAY_STATUS: '0',
   DOOMSDAY_PAGES: '0',   // row 6151: no page reads from the Doomsday Check in tests
+  STANDARDS: '0',        // row 6225: no header or OpenAPI reads unless a test turns them on
   SYNC_CHUNK: '10',      // row 6143: live it is 30; 10 lets the 22-entry fixture sync in parts   // row 6135: no status-page reads unless a test turns them on
 };
 

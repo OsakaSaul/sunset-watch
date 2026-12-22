@@ -75,6 +75,14 @@ export async function maintainerLines(ctx, rows) {
   const rc = rows.find((r) => r.name === 'recheck');
   const rs = rc ? JSON.parse(rc.state_json) : {};
   if (rs.status === 'running' && rs.started_at && Date.parse(rs.started_at) < ctx.now() - RECHECK_UNFINISHED_DAYS * 86400000) lines.push(`The monthly re-check started ${rs.started_at} and has not finished.`);
+  // Row 6225: vendor notices waiting for a person, notices held after reports, and new standards signals.
+  try {
+    const waiting = (await ctx.db.prepare("SELECT id, domain, status FROM vendor_notices WHERE status IN ('pending_review', 'held') ORDER BY created_at LIMIT 20").all()).results;
+    for (const w of waiting) lines.push(`Vendor notice ${w.id} from ${w.domain} is ${w.status === 'held' ? 'held after reports' : 'waiting for approval'}. Read it with: node scripts/notices.mjs show ${w.id}`);
+    const sig = (await ctx.db.prepare('SELECT service_id, kind, detail, date, url FROM standards_signals WHERE told_at IS NULL ORDER BY first_seen LIMIT 20').all()).results;
+    for (const s of sig) lines.push([`${s.service_id}: ${s.detail}${s.date ? ` (date ${s.date})` : ''}, read at `, { href: s.url, label: s.url }, '. Check the vendor\'s own notice before changing the entry.']);
+    if (sig.length) await ctx.db.prepare('UPDATE standards_signals SET told_at = ? WHERE told_at IS NULL AND rowid IN (SELECT rowid FROM standards_signals WHERE told_at IS NULL ORDER BY first_seen LIMIT 20)').bind(nowIso(ctx)).run();
+  } catch { /* the tables are missing until the migration runs */ }
   if (!ctx.env.SNS_TOPIC_ARN && new Date(ctx.now()).getUTCDay() === 1) lines.push('The bounce and complaint webhook is not set up (SNS_TOPIC_ARN is empty). SES still suppresses bad addresses on its side, but this service does not hear about them.');
   void iso;
   return lines;

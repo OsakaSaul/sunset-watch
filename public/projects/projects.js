@@ -37,6 +37,7 @@ function linkStep(kind, token) {
     clearHash();
     if (!r.ok) { $('link-error').textContent = r.error; $('link-error').hidden = false; $('link-btn').disabled = false; return; }
     $('link-box').hidden = true;
+    if (new URLSearchParams(location.search).get('open') === 'announce') { location.href = '/announce'; return; }   // row 6225
     load();
   }, { once: true });
 }
@@ -624,7 +625,8 @@ $('signin-form').addEventListener('submit', async (ev) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('signin-result').textContent = 'Enter a valid email address, for example name@example.com.'; return; }
   $('signin-result').textContent = 'Sending...';
   // Row 6043: "Start free" on /for-agencies: the link in the email opens the Fleet report after sign-up.
-  const next = new URLSearchParams(location.search).get('open') === 'fleet' ? 'fleet' : companyWish() ? `company:${companyWish()}` : gameWish() ? gameNext(gameWish()) : repoWish() ? `repo:${repoWish()}` : planWish() ? `plan:${planWish()}` : undefined;
+  const open = new URLSearchParams(location.search).get('open');
+  const next = open === 'fleet' || open === 'announce' ? open : companyWish() ? `company:${companyWish()}` : gameWish() ? gameNext(gameWish()) : repoWish() ? `repo:${repoWish()}` : planWish() ? `plan:${planWish()}` : undefined;
   const r = await callApi(window, 'POST', `${API}/signin`, next ? { email, next } : { email });
   $('signin-result').textContent = r.ok ? r.data.message : r.error;
 });
