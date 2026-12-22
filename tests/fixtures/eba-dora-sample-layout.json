@@ -1,0 +1,298 @@
+{
+ "source": "EBA reporting framework 4.0, sample plain-csv package for DORA (DUMMYLEI123456789012.CON_FR_DORA010100_DORA_2024-12-31_20241213174803429), sha256 646ff6581cf63cf5de9578f2fddd0677ac22ea9e6280e85e55561f9f51431438",
+ "files": {
+  "META-INF/reportPackage.json": {
+   "json": {
+    "documentInfo": {
+     "documentType": "https://xbrl.org/report-package/2023"
+    }
+   }
+  },
+  "reports/FilingIndicators.csv": {
+   "header": [
+    "templateID",
+    "reported"
+   ],
+   "rows": [
+    [
+     "B_01.01",
+     "true"
+    ],
+    [
+     "B_01.02",
+     "true"
+    ],
+    [
+     "B_01.03",
+     "true"
+    ],
+    [
+     "B_02.01",
+     "true"
+    ],
+    [
+     "B_02.02",
+     "true"
+    ],
+    [
+     "B_02.03",
+     "true"
+    ],
+    [
+     "B_03.01",
+     "true"
+    ],
+    [
+     "B_03.02",
+     "true"
+    ],
+    [
+     "B_03.03",
+     "true"
+    ],
+    [
+     "B_04.01",
+     "true"
+    ],
+    [
+     "B_05.01",
+     "true"
+    ],
+    [
+     "B_05.02",
+     "true"
+    ],
+    [
+     "B_06.01",
+     "true"
+    ],
+    [
+     "B_07.01",
+     "true"
+    ],
+    [
+     "B_99.01",
+     "true"
+    ]
+   ]
+  },
+  "reports/b_01.01.csv": {
+   "header": [
+    "c0010",
+    "c0060",
+    "c0050",
+    "c0040",
+    "c0030",
+    "c0020"
+   ]
+  },
+  "reports/b_01.02.csv": {
+   "header": [
+    "c0010",
+    "c0110",
+    "c0100",
+    "c0090",
+    "c0080",
+    "c0070",
+    "c0050",
+    "c0040",
+    "c0030",
+    "c0060",
+    "c0020"
+   ]
+  },
+  "reports/b_01.03.csv": {
+   "header": [
+    "c0010",
+    "c0020",
+    "c0040",
+    "c0030"
+   ]
+  },
+  "reports/b_02.01.csv": {
+   "header": [
+    "c0010",
+    "c0050",
+    "c0040",
+    "c0030",
+    "c0020"
+   ]
+  },
+  "reports/b_02.02.csv": {
+   "header": [
+    "c0010",
+    "c0020",
+    "c0030",
+    "c0050",
+    "c0060",
+    "c0150",
+    "c0160",
+    "c0130",
+    "c0180",
+    "c0170",
+    "c0140",
+    "c0120",
+    "c0110",
+    "c0100",
+    "c0090",
+    "c0080",
+    "c0070",
+    "c0040"
+   ]
+  },
+  "reports/b_02.03.csv": {
+   "header": [
+    "c0010",
+    "c0020",
+    "c0030"
+   ]
+  },
+  "reports/b_03.01.csv": {
+   "header": [
+    "c0010",
+    "c0020",
+    "c0030"
+   ]
+  },
+  "reports/b_03.02.csv": {
+   "header": [
+    "c0010",
+    "c0020",
+    "c0030"
+   ]
+  },
+  "reports/b_03.03.csv": {
+   "header": [
+    "c0010",
+    "c0020",
+    "c0031"
+   ]
+  },
+  "reports/b_04.01.csv": {
+   "header": [
+    "c0010",
+    "c0020",
+    "c0040",
+    "c0030"
+   ]
+  },
+  "reports/b_05.01.csv": {
+   "header": [
+    "c0010",
+    "c0090",
+    "c0110",
+    "c0100",
+    "c0080",
+    "c0070",
+    "c0060",
+    "c0040",
+    "c0030",
+    "c0120",
+    "c0020",
+    "c0050"
+   ]
+  },
+  "reports/b_05.02.csv": {
+   "header": [
+    "c0010",
+    "c0020",
+    "c0030",
+    "c0060",
+    "c0050",
+    "c0040",
+    "c0070"
+   ]
+  },
+  "reports/b_06.01.csv": {
+   "header": [
+    "c0040",
+    "c0010",
+    "c0030",
+    "c0020",
+    "c0100",
+    "c0090",
+    "c0080",
+    "c0070",
+    "c0060",
+    "c0050"
+   ]
+  },
+  "reports/b_07.01.csv": {
+   "header": [
+    "c0010",
+    "c0020",
+    "c0040",
+    "c0120",
+    "c0110",
+    "c0100",
+    "c0090",
+    "c0080",
+    "c0070",
+    "c0060",
+    "c0050",
+    "c0030"
+   ]
+  },
+  "reports/b_99.01.csv": {
+   "header": [
+    "c0110",
+    "c0020",
+    "c0030",
+    "c0040",
+    "c0050",
+    "c0060",
+    "c0070",
+    "c0080",
+    "c0010",
+    "c0100",
+    "c0190",
+    "c0120",
+    "c0130",
+    "c0140",
+    "c0150",
+    "c0160",
+    "c0170",
+    "c0180",
+    "c0090"
+   ]
+  },
+  "reports/parameters.csv": {
+   "header": [
+    "name",
+    "value"
+   ],
+   "rows": [
+    [
+     "entityID",
+     "rs:DUMMYLEI123456789012.CON"
+    ],
+    [
+     "refPeriod",
+     "2024-12-31"
+    ],
+    [
+     "baseCurrency",
+     "iso4217:EUR"
+    ],
+    [
+     "decimalsInteger",
+     "0"
+    ],
+    [
+     "decimalsMonetary",
+     "-3"
+    ]
+   ]
+  },
+  "reports/report.json": {
+   "json": {
+    "documentInfo": {
+     "documentType": "https://xbrl.org/2021/xbrl-csv",
+     "extends": [
+      "http://www.eba.europa.eu/eu/fr/xbrl/crr/fws/dora/4.0/mod/dora.json"
+     ]
+    }
+   }
+  }
+ }
+}

@@ -60,6 +60,8 @@
 <li><code>jobs</code>: When the scheduled work last ran. Nothing about you.</li>
 <li><code>team_members</code>: If a Team plan owner adds you to their team: your email address, which team, and when. Deleted when the owner removes you or deletes their account.</li>
 <li><code>pack_purchases</code>: If you buy a one-off exit-plan pack: the company it is for, the email address the payment service gives us for the payment, its payment number, when it was paid, and a one-way hash of the download link (the link itself is not kept).</li>
+<li><code>compliance_fields</code>: If you fill the register and CRA fields of a project: what you typed there, such as your company's identifier (LEI), its contracts with the services the code uses, its business functions and your product's support period. Kept with the project, offered again for your next project, and deleted with the project. Never sent anywhere; it is put only into the files you download.</li>
+<li><code>compliance_packs</code>: For each project and quarter whose exit-plan pack you downloaded: when, the pack hash, the previous quarter's pack hash, and a short summary of the items and how many register fields were still to fill, so the next pack can say what changed. Deleted with the project.</li>
 <li><code>stripe_events</code>: The numbers of payment notices already handled, so none is handled twice. Nothing about you.</li>
 </ul>
 <h2>What is not stored</h2>

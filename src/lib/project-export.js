@@ -118,3 +118,37 @@ export function projectPdf(p, result, brand = null, vendors = null) {
   }
   return textPdf({ title: `Scriptsold report: ${p.name}`, blocks });
 }
+
+// Row 6227: an SPDX 2.3 SBOM (JSON) of the same items, for the Cyber Resilience Act file (Annex I Part II(1) asks for
+// an SBOM "in a commonly used and machine-readable format"). Outside APIs are not software in the product: they stay
+// in the CycloneDX services list and the register, not here. Versions and licences we do not know say NOASSERTION.
+export function projectSpdx(p, result, { created = result?.checked_at || new Date().toISOString(), uuid = crypto.randomUUID() } = {}) {
+  const ids = new Set();
+  const spdxId = (k) => { const base = `SPDXRef-${String(k).replace(/[^A-Za-z0-9.-]+/g, '-').slice(0, 80)}`; let id = base; let n = 2; while (ids.has(id)) id = `${base}-${n++}`; ids.add(id); return id; };
+  const root = 'SPDXRef-project';
+  const packages = [{ SPDXID: root, name: p.name, versionInfo: 'NOASSERTION', downloadLocation: p.kind === 'repo' ? repoWebUrl(p.target) : p.kind === 'site' ? p.target : 'NOASSERTION', filesAnalyzed: false, licenseConcluded: 'NOASSERTION', licenseDeclared: 'NOASSERTION', copyrightText: 'NOASSERTION', primaryPackagePurpose: 'APPLICATION' }];
+  const relationships = [{ spdxElementId: 'SPDXRef-DOCUMENT', relationshipType: 'DESCRIBES', relatedSpdxElement: root }];
+  for (const i of result?.items || []) {
+    if (!['package', 'runtime', 'library'].includes(i.kind)) continue;
+    const purl = i.kind === 'package' ? purlOf(i.eco, i.name, i.version) : i.npm ? purlOf('npm', i.npm, i.version) : null;
+    const id = spdxId(i.key || `${i.kind}-${i.name}`);
+    packages.push({
+      SPDXID: id, name: i.name, versionInfo: i.version ? String(i.version) : 'NOASSERTION', downloadLocation: 'NOASSERTION', filesAnalyzed: false,
+      licenseConcluded: 'NOASSERTION', licenseDeclared: 'NOASSERTION', copyrightText: 'NOASSERTION',
+      primaryPackagePurpose: i.kind === 'runtime' ? 'OPERATING-SYSTEM' : 'LIBRARY',
+      ...(purl ? { externalRefs: [{ referenceCategory: 'PACKAGE-MANAGER', referenceType: 'purl', referenceLocator: purl }] } : {}),
+      comment: [`scriptsold:status=${i.status}`, i.date ? `scriptsold:date=${i.date}` : '', i.url ? `scriptsold:source=${i.url}` : ''].filter(Boolean).join('; '),
+    });
+    relationships.push({ spdxElementId: root, relationshipType: i.kind === 'runtime' ? 'DEPENDS_ON' : 'DEPENDS_ON', relatedSpdxElement: id });
+  }
+  return {
+    spdxVersion: 'SPDX-2.3',
+    dataLicense: 'CC0-1.0',
+    SPDXID: 'SPDXRef-DOCUMENT',
+    name: `${p.name} SBOM`,
+    documentNamespace: `https://scriptsold.com/spdx/${encodeURIComponent(String(p.name).toLowerCase().replace(/[^a-z0-9]+/g, '-'))}-${uuid}`,
+    creationInfo: { created: String(created).replace(/\.\d{3}Z$/, 'Z'), creators: [`Tool: Scriptsold-${EXPORT_VERSION}`] },
+    packages,
+    relationships,
+  };
+}

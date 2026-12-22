@@ -218,7 +218,7 @@ function card(p) {
   const w = el('button', { type: 'button', class: 'btn-quiet', 'aria-pressed': String(p.watched), title: p.watched ? 'Stop the emails for this project' : (p.kind === 'vendor' || p.kind === 'game') ? `Email me when something about this changes (your plan watches ${limits.companies} companies)` : `Email me when something in this project changes (your plan watches ${limits.watched} project${limits.watched === 1 ? '' : 's'})`, 'aria-label': p.watched ? `Stop watching ${p.name}` : `Watch ${p.name}` }, p.watched ? 'Stop watching' : 'Watch');
   w.addEventListener('click', () => act('watch', { on: !p.watched }, 'Saving...'));
   tools.append(w);
-  for (const [f, label, tip] of [['pdf', 'PDF', 'Download a PDF report'], ['csv', 'CSV', 'Download every item as CSV'], ['cdx.json', 'SBOM', 'Download a CycloneDX 1.5 SBOM (JSON)'], ['exit-pack.zip', 'Exit-plan pack', 'Download the exit-plan evidence pack (zip): register, exit plans for critical items, SHA-256 hashes']]) {
+  for (const [f, label, tip] of [['pdf', 'PDF', 'Download a PDF report'], ['csv', 'CSV', 'Download every item as CSV'], ['cdx.json', 'SBOM', 'Download a CycloneDX 1.5 SBOM (JSON)'], ['exit-pack.zip', 'Exit-plan pack', 'Download the exit-plan evidence pack (zip): register, exit plans for critical items, SHA-256 hashes; with your saved fields also the DORA register of information, the CRA file and the supplier evidence sheet']]) {
     if (f === 'exit-pack.zip' && !limits.exit_pack) {
       // Row 6169: the pack comes with Pro and Team; on Free the button explains that in place.
       const xb = el('button', { type: 'button', class: 'btn-quiet', title: `${tip} (Pro and Team)`, 'aria-label': `${tip} for ${p.name}` }, label);
@@ -228,6 +228,8 @@ function card(p) {
     }
     tools.append(el('a', { class: 'btn-quiet', href: `${API}/projects/${p.id}/export.${f}`, download: '', title: tip, 'aria-label': `${tip} for ${p.name}` }, label));
   }
+  // Row 6227: the fields only the company knows, for the DORA register of information and the CRA file.
+  if (p.kind !== 'vendor' && p.kind !== 'game') tools.append(el('a', { class: 'btn-quiet', href: `/projects/compliance.html?id=${p.id}`, title: 'Fill the fields only your company knows for the DORA register of information and the Cyber Resilience Act file; the exit-plan pack then carries them', 'aria-label': `Register and CRA fields for ${p.name}` }, 'Register and CRA fields'));
   // Row 5965: Fix-it pull requests, shown only while Fix-it is turned on for the site (p.fixit is absent otherwise).
   if (p.fixit) {
     const fx = el('button', { type: 'button', class: 'btn-quiet', 'aria-pressed': String(p.fixit.on), title: p.fixit.on ? 'Stop Fix-it pull requests for this repository (an open one stays until you close it)' : 'Let Scriptsold open a pull request that replaces a dead API call: you review it and merge it yourself. Opens GitHub in a new tab to grant write access to this repository only.', 'aria-label': p.fixit.on ? `Turn Fix-it off for ${p.name}` : `Enable Fix-it for ${p.name}` }, p.fixit.on ? 'Turn Fix-it off' : 'Enable Fix-it');

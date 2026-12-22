@@ -64,6 +64,11 @@ test('deleting the account removes everything stored for it, and nothing for any
   await t.flush();
   const mine = t.db.row('SELECT id FROM subscribers WHERE email = ?', EMAIL).id;
   await t.db.prepare("INSERT INTO delivered_events (subscriber_id, event_id, outbox_id) VALUES (?, 1, 1)").bind(mine).run();
+  // row 6227: the register and CRA fields of a project, and its quarterly packs, go with the account
+  const proj = await t.db.prepare("INSERT INTO projects (subscriber_id, kind, name, target, created_at, updated_at) VALUES (?, 'repo', 'o/r', 'o/r', ?, ?) RETURNING id").bind(mine, t.clock.iso(), t.clock.iso()).all();
+  const pid = proj.results[0].id;
+  await t.db.prepare("INSERT INTO compliance_fields (project_id, subscriber_id, data_json, created_at, updated_at) VALUES (?, ?, '{}', ?, ?)").bind(pid, mine, t.clock.iso(), t.clock.iso()).run();
+  await t.db.prepare("INSERT INTO compliance_packs (project_id, quarter, generated_at, pack_hash, snapshot_json) VALUES (?, '2026-Q4', ?, 'h', '{}')").bind(pid, t.clock.iso()).run();
   const refused = await handle(t.ctx, req('/api/me', { method: 'DELETE', body: { confirm: false }, cookie }));
   assert.equal(refused.status, 400);
   assert.equal(t.db.count('subscribers'), 2);
@@ -73,6 +78,8 @@ test('deleting the account removes everything stored for it, and nothing for any
   for (const [table, col] of [['subscribers', 'id'], ['watches', 'subscriber_id'], ['tokens', 'subscriber_id'], ['sessions', 'subscriber_id'], ['outbox', 'subscriber_id'], ['delivered_events', 'subscriber_id']]) {
     assert.equal(t.db.count(table, `${col} = ?`, mine), 0, `${table} still holds rows of the deleted account`);
   }
+  assert.equal(t.db.count('compliance_fields', 'subscriber_id = ?', mine), 0);
+  assert.equal(t.db.count('compliance_packs', 'project_id = ?', pid), 0);
   assert.equal(t.db.count('subscribers', 'email = ?', 'other@example.com'), 1);
   assert.equal(t.db.count('watches', "service_id = 'bing-search'"), 1);
   assert.equal(t.db.count('suppressions'), 0, 'an account that never unsubscribed leaves no trace, not even a hash');

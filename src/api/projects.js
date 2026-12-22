@@ -8,7 +8,9 @@
 //   POST   /projects/api/projects/<id>/fixit         { on } Fix-it pull requests for a repository (row 5965; 404 while FIXIT_ENABLED is off)
 //   POST   /projects/api/projects/<id>/runtime-key   { on } Runtime Watch key, shown once (row 6010; src/api/runtime.js)
 //   DELETE /projects/api/projects/<id>
-//   GET    /projects/api/projects/<id>/export.csv | export.pdf | export.cdx.json
+//   GET    /projects/api/projects/<id>/export.csv | export.pdf | export.cdx.json | export.spdx.json (row 6227)
+//   GET    /projects/api/projects/<id>/compliance | POST: the DORA and CRA fields only the company knows (row 6227,
+//          src/api/compliance.js); export.dora.xlsx | export.dora.zip: the register of information (Pro and Team)
 //   GET    /projects/share/<token>  and  /projects/share/<token>/export.*   the shared page and its exports
 // Pasted code is never sent here: a manifest project keeps the file names and the package names and versions only.
 import { apiError, htmlResponse, json, readJson, sameOrigin } from '../lib/http.js';
@@ -21,7 +23,7 @@ import { readGameTarget } from '../lib/aftergame.js';
 import { checkAddress } from './site-scan.js';
 import { counts, projectLimits, ATTENTION } from '../lib/project-check.js';
 import { recheckAndRecord } from '../jobs/projects.js';
-import { fileBase, projectCsv, projectCycloneDx, projectPdf } from '../lib/project-export.js';
+import { fileBase, projectCsv, projectCycloneDx, projectPdf, projectSpdx } from '../lib/project-export.js';
 import { buildExitPack } from '../lib/exit-pack.js';   // row 6137
 import { REPLACEMENT_OPTIONS } from '../generated/replacement-options.js';
 import { PACKAGE_REPLACEMENTS } from '../generated/package-replacements.js';
@@ -36,6 +38,7 @@ import { projectFutures, futuresHtml } from '../lib/project-futures.js';   // ro
 import { routeFleet, brandForPdf } from './fleet.js';
 import { billingStatus, changeTeam, openPortal, startCheckout, stripeWebhook } from './billing.js';
 import { registerRows, registerCsv } from '../lib/exit-pack.js';
+import { getCompliance, saveCompliance, packInputs, recordPack, exportRegister, exportRegisterAll } from './compliance.js';   // row 6227
 import { doomOf } from './doomsday.js';   // row 6177: a watched company shows its Doomsday verdict
 import { PLAN_NAMES, isCompanyKind, limitsOf, planOf, planOfId, upgradeError, watchLimit } from '../lib/plan.js';   // row 6169
 
@@ -143,10 +146,12 @@ async function teamProjects(ctx, sub) {
 
 // GET /projects/api/register.csv (Team): one register of every outside API, company, package and runtime across the
 // account's projects (and, for a member, the team owner's), for audits and register-of-information work.
-export async function registerExport(ctx, request) {
+export async function registerExport(ctx, request, format = 'csv') {
   const s = await signedIn(ctx, request);
   if (s.response) return s.response;
   if (await planOf(ctx, s.sub) !== 'team') return upgrade('The register export across all projects comes with Team.', 'team');
+  // Row 6227: the register of information (DORA) for the whole account: this subscriber's own projects, one entity
+  if (format !== 'csv') return exportRegisterAll(ctx, s.sub, (await listProjects(ctx, s.sub.id)).filter((p) => !isCompanyKind(p.kind)), format);
   const owners = (await ctx.db.prepare("SELECT o.id FROM team_members m JOIN subscribers o ON o.id = m.owner_id AND o.plan = 'team' WHERE m.email = ?").bind(s.sub.email).all()).results.map((r) => r.id);
   const rows = [];
   for (const id of [s.sub.id, ...owners]) for (const p of await listProjects(ctx, id)) {
@@ -311,31 +316,46 @@ export async function deleteProject(ctx, request, id) {
     ctx.db.prepare('DELETE FROM projects WHERE id = ?').bind(o.p.id),
     ctx.db.prepare('DELETE FROM project_changes WHERE project_id = ? AND outbox_id IS NULL').bind(o.p.id),
     ctx.db.prepare('DELETE FROM runtime_signals WHERE project_id = ?').bind(o.p.id),
+    ctx.db.prepare('DELETE FROM compliance_fields WHERE project_id = ?').bind(o.p.id),   // row 6227
+    ctx.db.prepare('DELETE FROM compliance_packs WHERE project_id = ?').bind(o.p.id),
   ]);
   return json({ ok: true });
 }
 
-export function exportResponse(p, format, brand = null, vendors = null) {
+export function exportResponse(p, format, brand = null, vendors = null, owner = null) {
   const r = p.result_json ? JSON.parse(p.result_json) : { items: [], notes: [], checked_at: null };
   const base = fileBase(p);
   const common = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' };
   if (format === 'csv') return new Response(projectCsv(p, r), { headers: { ...common, 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="${base}.csv"` } });
   if (format === 'cdx.json') return new Response(JSON.stringify(projectCycloneDx(p, r), null, 2), { headers: { ...common, 'content-type': 'application/vnd.cyclonedx+json; charset=utf-8', 'content-disposition': `attachment; filename="${base}.cdx.json"` } });
+  if (format === 'spdx.json') return new Response(JSON.stringify(projectSpdx(p, r), null, 2), { headers: { ...common, 'content-type': 'application/spdx+json; charset=utf-8', 'content-disposition': `attachment; filename="${base}.spdx.json"` } });
   if (format === 'pdf') return new Response(projectPdf(p, r, brand, vendors), { headers: { ...common, 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${base}.pdf"` } });
-  if (format === 'exit-pack.zip') return exitPackResponse(p, r, base, common);
+  if (format === 'exit-pack.zip') return exitPackResponse(p, r, base, common, owner);
   return apiError(404, 'There is no such export.');
 }
 
 // Row 6137: the exit-plan evidence pack (register, exit plans, SHA-256 manifest and hash chain), one zip.
-async function exitPackResponse(p, r, base, common) {
-  const pack = await buildExitPack(p, r, { apiOptions: REPLACEMENT_OPTIONS, packageReplacements: PACKAGE_REPLACEMENTS });
-  return new Response(pack.zip, { headers: { ...common, 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${base}-exit-pack.zip"`, 'x-pack-hash': pack.pack_hash } });
+// Row 6227: the owner's pack (owner = { ctx, sub }) also carries the DORA register, the CRA file and the supplier
+// evidence from the fields the company saved, chained to the previous quarter's pack. A shared link's pack never
+// does: those fields (LEI, contracts, costs) stay with the account.
+async function exitPackResponse(p, r, base, common, owner = null) {
+  const generatedAt = owner ? nowIso(owner.ctx) : new Date().toISOString();
+  const compliance = owner ? await packInputs(owner.ctx, owner.sub.id, p, generatedAt) : null;
+  const pack = await buildExitPack(p, r, { generatedAt, apiOptions: REPLACEMENT_OPTIONS, packageReplacements: PACKAGE_REPLACEMENTS, ...(compliance ? { compliance, previousPack: compliance.previous?.pack_hash || null } : {}) });
+  if (compliance) await recordPack(owner.ctx, p.id, pack, compliance.previous);
+  return new Response(pack.zip, { headers: { ...common, 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${base}-exit-pack.zip"`, 'x-pack-hash': pack.pack_hash, ...(pack.quarter ? { 'x-pack-quarter': pack.quarter } : {}) } });
 }
 
 export async function exportProject(ctx, request, id, format) {
   const o = await ownProject(ctx, request, id, { write: false });
   if (o.response) return o.response;
   if (format === 'exit-pack.zip' && !limitsOf(await planOf(ctx, o.sub)).exitPack) return upgrade('The exit-plan evidence pack comes with Pro and Team.', 'pro');
+  if (format.startsWith('dora.')) {
+    if (isCompanyKind(o.p.kind)) return apiError(404, 'There is no such export.');   // row 6227: the register of information, with the exit-plan pack's plans
+    if (!limitsOf(await planOf(ctx, o.sub)).exitPack) return upgrade('The register of information export comes with Pro and Team, with the exit-plan pack.', 'pro');
+    return exportRegister(ctx, o, format, fileBase(o.p));
+  }
+  if (format === 'exit-pack.zip' && !isCompanyKind(o.p.kind)) return exportResponse(o.p, format, null, null, { ctx, sub: o.sub });
   // Row 6043: the PDF carries the account's white-label settings when it has any.
   return exportResponse(o.p, format, format === 'pdf' ? await brandForPdf(ctx, o.sub.id) : null, format === 'pdf' ? (await vendorHealthFor(ctx, [o.p], isoDate(ctx)))[o.p.id] : null);
 }
@@ -396,7 +416,8 @@ export async function routeProjects(ctx, request, path, account) {
   if (path === '/projects/api/billing/team' && m === 'POST') return changeTeam(ctx, request);
   if (path === '/projects/api/billing/stripe-webhook' && m === 'POST') return stripeWebhook(ctx, request);
   if (path === '/projects/api/register.csv' && m === 'GET') return registerExport(ctx, request);
-  let x = /^\/projects\/api\/projects\/(\d{1,12})(?:\/(rescan|watch|share|fixit|runtime-key|export\.csv|export\.pdf|export\.cdx\.json|export\.exit-pack\.zip))?$/.exec(path);
+  if ((path === '/projects/api/register.dora.xlsx' || path === '/projects/api/register.dora.zip') && m === 'GET') return registerExport(ctx, request, path.slice(23));   // row 6227
+  let x = /^\/projects\/api\/projects\/(\d{1,12})(?:\/(rescan|watch|share|fixit|runtime-key|compliance|export\.csv|export\.pdf|export\.cdx\.json|export\.spdx\.json|export\.dora\.xlsx|export\.dora\.zip|export\.exit-pack\.zip))?$/.exec(path);
   if (x) {
     const [, id, action] = x;
     if (!action && m === 'DELETE') return deleteProject(ctx, request, id);
@@ -405,10 +426,15 @@ export async function routeProjects(ctx, request, path, account) {
     if (action === 'share' && m === 'POST') return shareProject(ctx, request, id);
     if (action === 'fixit' && m === 'POST') return fixitProject(ctx, request, id);
     if (action === 'runtime-key' && m === 'POST') return runtimeKeyProject(ctx, request, id);
+    if (action === 'compliance' && (m === 'GET' || m === 'POST')) {   // row 6227
+      const o = await ownProject(ctx, request, id, { write: m === 'POST' });
+      if (o.response) return o.response;
+      return m === 'GET' ? getCompliance(ctx, o) : saveCompliance(ctx, request, o);
+    }
     if (action && action.startsWith('export.') && m === 'GET') return exportProject(ctx, request, id, action.slice(7));
     return apiError(405, 'That method is not allowed here.');
   }
-  x = /^\/projects\/share\/([^/]+)(?:\/export\.(csv|pdf|cdx\.json|exit-pack\.zip))?\/?$/.exec(path);
+  x = /^\/projects\/share\/([^/]+)(?:\/export\.(csv|pdf|cdx\.json|spdx\.json|exit-pack\.zip))?\/?$/.exec(path);
   if (x && (m === 'GET' || m === 'HEAD')) return sharedProject(ctx, request, x[1], x[2] || null);
   // Row 6043: the Fleet report, white-label settings and the fleet share link (src/api/fleet.js).
   const f = await routeFleet(ctx, request, path);
