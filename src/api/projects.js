@@ -311,6 +311,7 @@ export async function deleteProject(ctx, request, id) {
     ctx.db.prepare('DELETE FROM projects WHERE id = ?').bind(o.p.id),
     ctx.db.prepare('DELETE FROM project_changes WHERE project_id = ? AND outbox_id IS NULL').bind(o.p.id),
     ctx.db.prepare('DELETE FROM runtime_signals WHERE project_id = ?').bind(o.p.id),
+    ctx.db.prepare("DELETE FROM vendor_notice_reach WHERE kind = 'project' AND ref_id = ?").bind(o.p.id),   // row 6225
   ]);
   return json({ ok: true });
 }

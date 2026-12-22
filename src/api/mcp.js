@@ -12,6 +12,7 @@
 // Nothing here logs a request, a body, an address or code. Code sent to rewrite_call is read, never run or stored.
 import { withEstimates } from '../lib/project-estimate.js';
 import { timelineOn, vendorTimeline } from '../lib/vendor-archive.js';   // row 6222
+import { browserRegistry } from '../lib/browser-registry.js';   // row 6225
 import { estimateFields } from '../../public/scan/estimate.js';
 import { detect } from '../../public/scan/engine/detect.js';
 import { emitJs, emitPy, emitCurl } from '../../public/scan/engine/emit.js';
@@ -189,7 +190,25 @@ const tools = [
 
 // ── data, read once per Worker instance from the site's own published files ────────────────────────────────────────
 let cache = null;
+// Row 6225: notices posted by vendors live in ctx.registry (merged per request), not in the built /registry.json. They
+// are added to the browser-form list here, and a vendor's status and date replace those of a listed API it posted about.
+let withNotices = { reg: null, base: null, out: null };
+export function addVendorNotices(watchReg, registry) {
+  const posted = ((registry && registry.apis) || []).filter((a) => a.source && a.source.vendor_posted);
+  if (!posted.length) return watchReg;
+  const view = browserRegistry({ copied: registry.copied || { baseline_ids: [] }, apis: posted }).apis;
+  const byId = new Map(view.map((a) => [a.id, a]));
+  const apis = watchReg.apis.map((a) => (byId.has(a.id) ? { ...a, status: byId.get(a.id).status, date: byId.get(a.id).date, summary: byId.get(a.id).summary, quote: byId.get(a.id).quote, source: byId.get(a.id).source } : a));
+  const have = new Set(watchReg.apis.map((a) => a.id));
+  return { ...watchReg, apis: [...apis, ...view.filter((a) => !have.has(a.id))] };
+}
 export async function data(ctx) {
+  const base = await baseData(ctx);
+  if (!ctx.registry) return base;
+  if (withNotices.reg !== ctx.registry || withNotices.base !== base) withNotices = { reg: ctx.registry, base, out: { ...base, watchReg: addVendorNotices(base.watchReg, ctx.registry) } };
+  return withNotices.out;
+}
+async function baseData(ctx) {
   if (cache) return cache;
   const read = async (path) => {
     const r = await ctx.env.ASSETS.fetch(new Request(`https://assets.local${path}`));
