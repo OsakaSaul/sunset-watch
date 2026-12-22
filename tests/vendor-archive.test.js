@@ -121,7 +121,7 @@ async function project(t, pkg) {
   await t.db.prepare("INSERT INTO projects (subscriber_id, kind, name, target, inputs_json, result_json, checked_at, watched, created_at, updated_at) VALUES (?, 'manifest', 'package.json', '', '{}', ?, ?, 1, ?, ?)").bind(sid, result, iso, iso, iso).run();
 }
 
-test('archive (job): every reading is a chained record; text kept only on a change; a price rise is an event that is shown', async () => {
+test('archive (job): every reading is a chained record; text kept only on a change; a price rise waits for a second reading (row 6259)', async () => {
   const t = await makeTestCtx({ env: { VENDOR_PAGES: '1', VENDOR_ARCHIVE: '0' }, registry: { apis: [] } });
   await project(t, 'stripe');
   let pricing = page(`<h2>Starter</h2><p>$9 / month</p><h2>Pro</h2><p>$29 / month</p>${filler}`);
@@ -152,7 +152,8 @@ test('archive (job): every reading is a chained record; text kept only on a chan
   assert.deepEqual(await verifyChain(recs), { ok: true, count: 6, broken_at: null });
   assert.match(await gunzipText(recs.find((r) => r.status === 'changed').text_gz), /\$39 \/ month/);
   const ev = t.db.rows('SELECT type, confidence, shown FROM vendor_archive_events ORDER BY id');
-  assert.deepEqual(ev, [{ type: 'changelog_silent_120', confidence: 'high', shown: 1 }, { type: 'price_up', confidence: 'high', shown: 1 }], 'the quiet changelog is counted once, not every week');
+  // row 6259: one reading is not enough for a price change: the old price was read once, the new one once
+  assert.deepEqual(ev, [{ type: 'changelog_silent_120', confidence: 'high', shown: 1 }], 'the quiet changelog is counted once, not every week; the rise is not shown yet');
 });
 
 test('archive (job): the list is written in parts once a week; listed vendors are read with no project; a baseline from before row 6222 is no change', async () => {
@@ -190,7 +191,9 @@ test('archive (read): off by default (no route, no tool, no section); on, all th
     await archiveRecord(t.ctx, pg, { read_at: t.clock.iso(), status: 'baseline', sha256: 'a'.repeat(64), text: 'Pro\n$29 / month', first: true });
     const rec = await archiveRecord(t.ctx, pg, { read_at: t.clock.iso(), status: 'changed', sha256: 'b'.repeat(64), text: 'Pro\n$39 / month' });
     await archiveEvents(t.ctx, pg, rec, [
-      { type: 'price_up', confidence: 'high', key: 'k1', date: null, detail: { plan: 'Pro', from: 29, to: 39, currency: 'USD', period: 'month' } },
+      // row 6259: a price change is shown only from the price history (both dates and the second reading)
+      { type: 'price_up', confidence: 'high', key: 'k1', date: '2026-12-08', detail: { v: 1, plan: 'Pro', from: 29, to: 39, currency: 'USD', cadence: 'month', text: 'Price up: Pro from $29 to $39 a month', before: { date: '2026-12-01' }, after: { date: '2026-12-08', confirmed: '2026-12-15' } } },
+      { type: 'price_up', confidence: 'high', key: 'k0', date: null, detail: { plan: 'Pro', from: 29, to: 49, currency: 'USD', period: 'month' } },
       { type: 'retiring', confidence: 'low', key: 'k2', date: null, detail: { text: 'Price page mentions removing', snippet: 'We removed a FAQ entry' } },
     ], t.clock.iso());
   };
@@ -209,7 +212,7 @@ test('archive (read): off by default (no route, no tool, no section); on, all th
   assert.equal(api.status, 200);
   const j = await api.json();
   assert.deepEqual([j.domain, j.records, j.texts_kept, j.chain.ok, j.chain.count], ['stripe.com', 2, 2, true, 2]);
-  assert.deepEqual(j.events.map((e) => [e.type, e.text]), [['price_up', 'Price up: Pro from $29 to $39 a month']], 'the low one is kept, never shown');
+  assert.deepEqual(j.events.map((e) => [e.type, e.text]), [['price_up', 'Price up: Pro from $29 to $39 a month (was so on 2026-12-01, changed by 2026-12-08, read again 2026-12-15)']], 'the low one is kept, never shown; a price change from one reading only is not shown');
   const list2 = await (await mcp(on.ctx, rpc({ method: 'tools/list', params: {} }))).json();
   const tool = list2.result.tools.find((x) => x.name === 'vendor_timeline');
   assert.ok(tool && !('on' in tool));

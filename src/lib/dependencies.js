@@ -344,11 +344,11 @@ export function timeline(lines, today) {
 
 const csvCell = (v) => { const s = String(v ?? ''); if (/^-?\d+(\.\d+)?$/.test(s)) return s; return /[",\n\r]/.test(s) || /^[=+\-@\t]/.test(s) ? `"${(/^[=+\-@\t]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"` : s; };
 export function dependenciesCsv(list, meta = {}) {
-  const head = ['name', 'what_it_is', 'where_seen', 'versions', 'health', 'end_date', 'end_date_source', 'days_left', 'renewal', 'monthly_cost', 'switch_to', 'owner', 'notes'];
+  const head = ['name', 'what_it_is', 'where_seen', 'versions', 'health', 'end_date', 'end_date_source', 'days_left', 'renewal', 'monthly_cost', 'switch_to', 'owner', 'price_and_plan_changes', 'notes'];
   const rows = list.lines.map((l) => [
     l.name, l.what, l.places.map((p) => p.text).join('; '), l.versions.join('; '), l.health,
     l.end ? l.end.date : '', l.end ? (l.end.source || 'your entry') : '', l.days_left ?? '', l.renewal, l.cost ?? '',
-    l.switch_to.map((s) => s.name).join('; '), l.owner, l.notes.join(' | '),
+    l.switch_to.map((s) => s.name).join('; '), l.owner, (l.price_changes || []).map((c) => `${c.text} (${c.before} to ${c.after}, ${c.page})`).join(' | '), l.notes.join(' | '),
   ]);
   const lines = [head, ...rows].map((r) => r.map(csvCell).join(','));
   if (meta.project) lines.unshift(`# Scriptsold: everything ${meta.project} depends on, ${list.today}. A date is shown only with its source; an empty end date means none is known.`);

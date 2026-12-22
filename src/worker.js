@@ -2,6 +2,7 @@
 // Nothing here logs a request, a header, a body, an address or a token. A failure answers with a fixed message.
 import { REGISTRY as API_REGISTRY, REGISTRY_REV as API_REV } from './generated/registry.js';
 import { timelineOn, vendorTimeline } from './lib/vendor-archive.js';   // row 6222
+import { priceChangesApi, priceChangesPage, priceChangesRss } from './api/price-changes.js';   // row 6259
 import { cleanVendorDomain } from './lib/vendor-risk.js';
 import { RETIREMENTS, RETIREMENTS_REV } from './generated/retirements.js';
 // Row 5992: the API registry plus the upcoming AI model retirements, so they can be watched and are found by server
@@ -39,6 +40,9 @@ export function makeCtx(env, execCtx) {
 }
 
 const routes = {
+  'GET /api/price-changes': priceChangesApi,   // row 6259
+  'GET /price-changes': priceChangesPage,
+  'GET /price-changes.xml': priceChangesRss,
   'POST /api/subscribe': subscribe,
   'POST /api/signin': signin,
   'POST /api/confirm': confirm,

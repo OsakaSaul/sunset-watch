@@ -240,12 +240,15 @@ export function changelogSilence(text, today) {
 const money = (n, cur) => `${cur === 'USD' ? '$' : cur === 'EUR' ? '€' : cur === 'GBP' ? '£' : `${cur} `}${Number.isInteger(n) ? n : n.toFixed(2)}`;
 export function eventText(e) {
   const x = typeof e.detail === 'string' ? JSON.parse(e.detail || '{}') : (e.detail || {});
+  // row 6259: a change from the price history carries its own words and both dates
+  if (x.v && x.before && x.after && x.text) return `${x.text} (was so on ${x.before.date}, changed by ${x.after.date}, read again ${x.after.confirmed})`;
   const per = x.period ? ` a ${x.period}` : '';
   switch (e.type) {
     case 'price_up': return `Price up: ${x.plan} from ${money(x.from, x.currency)} to ${money(x.to, x.currency)}${per}`;
     case 'price_down': return `Price down: ${x.plan} from ${money(x.from, x.currency)} to ${money(x.to, x.currency)}${per}`;
     case 'free_plan_cut': return x.from ? `Free allowance cut: "${x.from}" became "${x.to}"` : 'Free plan no longer on the pricing page';
     case 'plan_removed': return `Plan removed from the pricing page: ${x.plan}`;
+    case 'limit_lowered': case 'billing_unit_changed': return x.text || e.type;   // row 6259
     case 'retiring': return `${x.text}${x.snippet ? `: "${x.snippet}"` : ''}`;
     case 'terms_changed': return `Terms changed${e.date ? ` (dated ${e.date})` : ''}: ${x.added} lines added, ${x.removed} removed`;
     case 'changelog_silent_60': case 'changelog_silent_120': return `Changelog silent: no new dated entry since ${x.latest} (${x.days} days)`;
@@ -268,7 +271,7 @@ export async function vendorTimeline(ctx, domain, { max = 50 } = {}) {
   const chain = await verifyChain(chainRows);
   const pages = (await ctx.db.prepare('SELECT kind, url, status, checked_at FROM vendor_pages WHERE domain = ? ORDER BY kind').bind(domain).all()).results
     .map((p) => ({ kind: p.kind, url: p.url, last_read: p.checked_at ? String(p.checked_at).slice(0, 10) : null, readable: /^(baseline|unchanged|changed)$/.test(p.status || '') }));
-  const events = (await ctx.db.prepare('SELECT type, kind, url, confidence, event_date, detail_json, created_at FROM vendor_archive_events WHERE domain = ? AND shown = 1 ORDER BY created_at DESC, id DESC LIMIT ?').bind(domain, Math.max(1, Math.min(200, max))).all()).results
+  const events = (await ctx.db.prepare(`SELECT type, kind, url, confidence, event_date, detail_json, created_at FROM vendor_archive_events WHERE domain = ? AND shown = 1 AND (type NOT IN ('price_up', 'price_down', 'plan_removed', 'free_plan_cut') OR detail_json LIKE '%"confirmed"%') ORDER BY created_at DESC, id DESC LIMIT ?`).bind(domain, Math.max(1, Math.min(200, max))).all()).results
     .map((e) => ({ seen: String(e.created_at).slice(0, 10), date: e.event_date, type: e.type, kind: e.kind, url: e.url, confidence: e.confidence, text: eventText({ type: e.type, date: e.event_date, detail: e.detail_json }) }));
   return {
     domain,

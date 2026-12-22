@@ -42,6 +42,8 @@ export function changeLine(c) {
   if (c.type === 'date') return `${c.what}: the date changed from ${c.from_date || 'none'} to ${c.date || 'none'}.${fixOf(c)}`;
   // Row 6010: a deprecation signal first seen in the project's live traffic.
   if (c.type === 'runtime') return `Seen in your live traffic: ${c.what} answered with ${c.detail}${c.date ? ` (date given: ${c.date})` : ''}. The API itself is telling you it is going away.`;
+  // Row 6259: a price or plan change on a tool the project uses, read twice on the vendor's own pricing page.
+  if (c.type === 'price') return `${c.what}: ${c.text}. It was so on ${c.before}, changed by ${c.after} and read the same again on ${c.confirmed}. Pricing page: ${c.url}`;
   if (c.type === 'gone') return `${c.what}: no longer found (was ${WORDS[c.from] || c.from}).`;
   return c.what;
 }

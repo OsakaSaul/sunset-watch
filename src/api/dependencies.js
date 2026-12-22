@@ -10,6 +10,7 @@ import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
 import { isoDate } from '../lib/time.js';
 import { cleanVendorDomain } from '../lib/vendor-risk.js';
 import { cleanTool, dependenciesCsv, dependencyList, parseToolList, registerItems, HAND_CATEGORIES, MAX_TOOLS, SOON_DAYS } from '../lib/dependencies.js';
+import { priceChanges } from './price-changes.js';   // row 6259
 import { REPLACEMENT_OPTIONS } from '../generated/replacement-options.js';
 import { PACKAGE_REPLACEMENTS } from '../generated/package-replacements.js';
 
@@ -41,7 +42,7 @@ export async function listFor(ctx, p) {
   const inputs = inputsOf(p);
   const result = resultOf(p);
   const sp = await linkedSite(ctx, p, inputs);
-  return dependencyList({
+  const list = dependencyList({
     project: p, result,
     site: sp ? { project: sp, result: resultOf(sp) } : null,
     tools: Array.isArray(inputs.tools) ? inputs.tools : [],
@@ -50,6 +51,11 @@ export async function listFor(ctx, p) {
     apiOptions: REPLACEMENT_OPTIONS, packageReplacements: PACKAGE_REPLACEMENTS,
     today: isoDate(ctx),
   });
+  // Row 6259: confirmed price and plan changes of the companies behind the lines, from the archive (one query).
+  const domains = [...new Set(list.lines.map((l) => l.domain).filter(Boolean))].slice(0, 200);
+  const changes = domains.length ? await priceChanges(ctx, { domains, limit: 300 }).catch(() => []) : [];
+  for (const l of list.lines) l.price_changes = changes.filter((c) => c.domain === l.domain).slice(0, 3);
+  return list;
 }
 
 /** The result the register and the exit plans read: the project's items, the linked website's and the hand-added tools. */

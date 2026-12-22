@@ -12,6 +12,7 @@
 // Nothing here logs a request, a body, an address or code. Code sent to rewrite_call is read, never run or stored.
 import { withEstimates } from '../lib/project-estimate.js';
 import { timelineOn, vendorTimeline } from '../lib/vendor-archive.js';   // row 6222
+import { priceChanges } from './price-changes.js';   // row 6259
 import { browserRegistry } from '../lib/browser-registry.js';   // row 6225
 import { estimateFields } from '../../public/scan/estimate.js';
 import { detect } from '../../public/scan/engine/detect.js';
@@ -170,6 +171,21 @@ const tools = [
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
     on: timelineOn,
+  },
+  {
+    // Row 6259: price and plan changes, two readings in agreement before and after.
+    name: 'price_changes',
+    title: 'Price and plan changes on a vendor\'s pricing page',
+    description:
+      'Price rises and cuts, removed plans, cut free plans, lowered limits and changed billing units, read from vendors\' own pricing pages once a week. A change is listed only when the page read the same twice before and twice after it, so a page in another currency, a monthly price beside a yearly one or a test version is never listed. Send a vendor domain (stripe.com) for its changes, or nothing for the newest across all vendors. Each change has the date it was last seen before, the date it was first seen after, the date it was read again, and the pricing page.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        domain: { type: 'string', description: 'A vendor\'s domain, for example stripe.com; leave out for every vendor', maxLength: 300 },
+        limit: { type: 'number', description: 'At most this many changes (1 to 100, default 20)' },
+      },
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: 'forecast',
@@ -614,6 +630,14 @@ async function forecastTool(ctx, args, request) {
   });
 }
 
+// Row 6259: price_changes, read from the archive only.
+async function priceChangesTool(ctx, args) {
+  const domain = args.domain ? cleanVendorDomain(args.domain) : null;
+  if (args.domain && !domain) return toolError('Send a vendor domain in domain, for example stripe.com, or leave it out.');
+  const changes = await priceChanges(ctx, { domain, limit: Math.max(1, Math.min(100, Number(args.limit) || 20)) });
+  return text({ domain, count: changes.length, changes, note: changes.length ? 'Each change was read twice before and twice after on the vendor\'s own pricing page.' : `No confirmed price or plan change${domain ? ` for ${domain}` : ''} yet. Pricing pages are read once a week; a change needs two readings in agreement before it is listed.` });
+}
+
 // Row 6222: vendor_timeline, read from the archive only (no lookup, nothing spent).
 async function vendorTimelineTool(ctx, args) {
   const domain = cleanVendorDomain(args.domain);
@@ -623,7 +647,7 @@ async function vendorTimelineTool(ctx, args) {
   return text(t);
 }
 
-const HANDLERS = { vendor_timeline: vendorTimelineTool, api_status: apiStatus, get_replacement: getReplacement, rewrite_call: rewriteCall, scan_dependencies: scanDependencies, watch, scan_repository: scanRepository, scan_sbom: scanSbom, vendor_health: vendorHealth, forecast: forecastTool };
+const HANDLERS = { price_changes: priceChangesTool, vendor_timeline: vendorTimelineTool, api_status: apiStatus, get_replacement: getReplacement, rewrite_call: rewriteCall, scan_dependencies: scanDependencies, watch, scan_repository: scanRepository, scan_sbom: scanSbom, vendor_health: vendorHealth, forecast: forecastTool };
 
 // ── JSON-RPC ────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });

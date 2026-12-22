@@ -54,6 +54,12 @@ function lineCard(l) {
     l.switch_to.forEach((x, i) => { if (i) s.append(document.createTextNode(', ')); s.append(x.url ? link(x.url, x.name, `Open ${x.name}`) : el('span', {}, x.name)); });
     row('Switch to', s, 'Replacements on record: from the maker\'s notice, the package registry or our list of alternatives');
   }
+  // Row 6259: a price or plan change on its pricing page, read twice before and twice after
+  if (l.price_changes?.length) {
+    const s = el('span');
+    l.price_changes.forEach((c, i) => { if (i) s.append(el('br')); s.append(document.createTextNode(`${c.text} (was so on ${c.before}, changed by ${c.after}) `)); s.append(link(c.page, 'pricing page', 'Open the vendor\'s pricing page')); });
+    row('Price or plan', s, 'A change on the vendor\'s own pricing page, read the same twice before and twice after');
+  }
   if (l.notes.length) row('Note', l.notes.join(' '), 'What the check or the notice says');
   card.append(dl);
   const tools = el('div', { class: 'dp-tools' });

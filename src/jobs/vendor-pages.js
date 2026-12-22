@@ -11,6 +11,8 @@ import { movedToAtRisk, queueAtRisk, watchedProjects } from './vendor-risk.js';
 import { gameSitesOf } from '../lib/aftergame.js';
 import { chainOf, changelogSilence, classifyChange, GENESIS, normalise, SHOWN, storeMode } from '../lib/vendor-archive.js';
 import { VENDOR_ARCHIVE_LIST } from '../generated/vendor-archive-list.js';
+import { recordPriceChanges } from './price-changes.js';   // row 6259
+import { PRICE_TYPES } from '../lib/price-history.js';
 
 export const EVERY_MINUTES = 10;   // row 6222: 10 (was 15), and several steps a run (VENDOR_PAGES_BATCH)
 export const BATCH = 5;            // pages or home pages read in one run: about 18 ms CPU (median 3.6 ms a page, row 6222 local run); 50 D1 queries, 50 fetches
@@ -18,7 +20,8 @@ const LIST_CHUNK = 250;            // archive-list rows written in one run (10 s
 const LIST_DAYS = 7;               // the archive list is written again once a week
 const FLIP_DAYS = 56;              // a text seen in the last 8 weeks is a version the page flips back to, not a change
 const SYNC_HOURS = 24;
-const STALE_DAYS = 14;   // a vendor no watched project used for 14 days is no longer read
+const STALE_DAYS = 14;
+const RECENT_DAYS = 22;  // row 6259: the price history is rebuilt while a pricing page changed this recently (three weekly readings)   // a vendor no watched project used for 14 days is no longer read
 
 // ── Fetching ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function readCapped(res, max) {
@@ -130,7 +133,19 @@ export async function discoverSite(ctx, site) {
 
 // ── (3) Reading one page ──────────────────────────────────────────────────────────────────────────────────────────────
 // -> { url, kind, status, sign? }
+// Row 6259: after a pricing page's reading, its price history is rebuilt from the archive and what two readings confirm
+// is recorded (src/jobs/price-changes.js). A skipped reading changes nothing.
 export async function checkPage(ctx, page) {
+  const r = await readPage(ctx, page);
+  // only a page that changed in the last three weeks can have something to confirm or review: a steady page costs nothing
+  const recent = r.status === 'changed' || (page.changed_at && page.changed_at > minusHours(ctx, 24 * RECENT_DAYS));
+  if (page.kind === 'pricing' && recent && ['unchanged', 'changed'].includes(r.status)) {
+    r.price = await recordPriceChanges(ctx, page, nowIso(ctx)).catch((e) => { console.log('price_history_error', String(e?.message || e).slice(0, 120)); return null; });
+  }
+  return r;
+}
+
+async function readPage(ctx, page) {
   const iso = nowIso(ctx);
   const today = iso.slice(0, 10);
   // a skipped reading is a record too: the archive shows when a page could not be read, and why
@@ -187,7 +202,9 @@ export async function checkPage(ctx, page) {
   const changeId = ins.results[0]?.id;
   await ctx.db.prepare("UPDATE vendor_pages SET checked_at = ?, status = 'changed', hash = ?, text_gz = ?, text_chars = ?, changed_at = ? WHERE id = ?").bind(iso, hash, await gzipText(text), text.length, iso, page.id).run();
   const rec = await archiveRecord(ctx, page, { read_at: iso, status: 'changed', sha256: hash, text, diff: d });
-  const found = classifyChange(page.kind, normalise(old), text, today);
+  // row 6259: a pricing page's price, plan, free plan and limit changes come from the price history (two readings in
+  // agreement), not from one reading against the last
+  const found = classifyChange(page.kind, normalise(old), text, today).filter((e) => page.kind !== 'pricing' || !PRICE_TYPES.includes(e.type));
   if (quietCheck(page)) { const q = changelogSilence(text, today); if (q) found.push(q); }
   const events = await archiveEvents(ctx, page, rec, found, iso);
   if (!sign) return { url: page.url, kind: page.kind, status: 'changed', added: d.addedCount, removed: d.removedCount, events };
