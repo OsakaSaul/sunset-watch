@@ -7379,7 +7379,9 @@
     "hasPage": false
    },
    "tokens": [
-    "claude-1.3"
+    "claude-1.3",
+    "claude-1",
+    "claude-1-100k"
    ],
    "retirement": {
     "vendor": "anthropic",
@@ -7550,7 +7552,9 @@
     "hasPage": false
    },
    "tokens": [
-    "claude-instant-1.2"
+    "claude-instant-1.2",
+    "claude-instant-1",
+    "claude-instant-1-100k"
    ],
    "retirement": {
     "vendor": "anthropic",
@@ -9035,7 +9039,8 @@
     "hasPage": false
    },
    "tokens": [
-    "claude-2.1"
+    "claude-2.1",
+    "claude-2"
    ],
    "retirement": {
     "vendor": "anthropic",

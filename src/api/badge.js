@@ -5,6 +5,7 @@
 // fixed limits (a repository that hits one is "not checked", never "0 dead APIs"). Results are kept for an hour in the
 // edge cache. Nothing about the request is logged.
 import { REGISTRY } from '../generated/registry.js';
+import { RETIREMENTS, RETIREMENTS_PAST } from '../generated/retirements.js';   // row 6228
 import { FOXAPIS_LINKS } from '../generated/foxapis-links.js';
 import { makeData } from '../../guard/lib/core.js';
 import { scanTarball } from '../../guard/lib/tar-scan.js';
@@ -19,7 +20,8 @@ export const RETRY_SECONDS = 300;
 const UA = { 'user-agent': 'SunsetWatch-badge/1.0 (+https://watch.scriptsold.com/about)' };
 const scanLimiter = createLimiter({ max: 40, windowMs: 3600 * 1000 });
 let dataCache = null;
-const dataOnce = () => (dataCache ||= makeData(REGISTRY, FOXAPIS_LINKS));
+// Row 6228: every AI model retirement too, so a repository that calls a shut-down model is not shown as clean.
+const dataOnce = () => (dataCache ||= makeData({ ...REGISTRY, apis: [...REGISTRY.apis, ...RETIREMENTS, ...RETIREMENTS_PAST] }, FOXAPIS_LINKS));
 const headers = (seconds) => ({
   'content-type': 'image/svg+xml; charset=utf-8',
   'cache-control': `public, max-age=${seconds}, s-maxage=${seconds}`,

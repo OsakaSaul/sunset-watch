@@ -30,7 +30,20 @@ function authEvidence(api, lines, i) {
   return null;
 }
 
-export function detect(code, registry) {
+// Row 6228: a JSON file (app config, an n8n workflow, package.json settings) names AI models as plain strings, so it is
+// read for AI model retirements only: its URLs and package names are data there, not calls.
+export const MODEL_ONLY_FILE = /\.json$/i;
+// Row 6228: config formats where a model id is written without quotes (`model: claude-1`, `gpt-4:`, `model = gpt-4`).
+// detect(text, registry, { plain: true }) also takes an unquoted id that is a whole value or key there.
+export const PLAIN_CONFIG_FILE = /\.(ya?ml|toml|ini|cfg|conf|properties)$/i;
+const modelOnlyCache = new WeakMap();
+export function modelRegistry(registry) {
+  if (!registry || typeof registry !== 'object') return { apis: [] };
+  if (!modelOnlyCache.has(registry)) modelOnlyCache.set(registry, { ...registry, apis: (registry.apis || []).filter((a) => a.retirement && a.tokens && a.tokens.length) });
+  return modelOnlyCache.get(registry);
+}
+
+export function detect(code, registry, { plain = false } = {}) {
   const lines = code.split('\n');
   const matches = [];
   const seen = new Set();
@@ -88,7 +101,10 @@ export function detect(code, registry) {
       for (const tok of api.tokens || []) {
         if (!line.includes(tok)) continue;
         const e = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        if (!new RegExp(`(['"\`])${e}\\1|models/${e}(?=[:/?#'"\`\\s]|$)`).test(line)) continue;
+        const quoted = new RegExp(`(['"\`])${e}\\1|models/${e}(?=[:/?#'"\`\\s]|$)`).test(line);
+        // Row 6228: unquoted in a config file (plain), never on a comment line.
+        const bare = !quoted && plain && !/^\s*(#|;|\/\/)/.test(line) && new RegExp(`(?:^|[\\s:=\\[,])${e}(?=\\s*(?:$|[:#,\\]]))`).test(line);
+        if (!quoted && !bare) continue;
         const key = `${i}:${api.id}:token`;
         if (seen.has(key)) continue;
         seen.add(key);

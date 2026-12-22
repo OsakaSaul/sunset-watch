@@ -144,7 +144,7 @@ export async function runCheck(ctx, job) {
     const ignore = makeIgnore(ignoreTexts.filter(Boolean).map((f) => f.text).join('\n'));
     const ok = (p) => SAFE_PATH.test(p) && !ignore(p);
     const changedSet = new Set(changed);
-    const codePaths = changed.filter((p) => ok(p) && fileRole(p) === 'code');
+    const codePaths = changed.filter((p) => ok(p) && (fileRole(p) === 'code' || fileRole(p) === 'config'));   // row 6228: JSON for model ids
     // Dependency files: changed ones first, then the rest of the repository's.
     const mfAll = all.filter((p) => ok(p) && fileRole(p) === 'manifest');
     const mfPaths = [...mfAll.filter((p) => changedSet.has(p)), ...mfAll.filter((p) => !changedSet.has(p))];
@@ -164,7 +164,9 @@ export async function runCheck(ctx, job) {
     if (pk.length > pkUse.length) skipped.push(`${pk.length - pkUse.length} packages`);
     const answers = (pkUse.length || rtUse.length) ? await checkItems({ ...ctx, fetch: gh.fetch }, pkUse, rtUse, todayIso) : { packages: [], runtimes: [] };
     const repoLink = job.private ? null : job.full;
-    const findings = sortFindings([...apiFindings(code, browserRegistry(ctx.registry), { repo: repoLink }), ...dependencyFindings(manifests, answers, { repo: repoLink })]);
+    // Row 6228: the scan registry (every AI model retirement, past ones too); changed JSON dependency files are read for model ids.
+    const changedJsonMf = mfFiles.filter((f) => changedSet.has(f.path) && /\.json$/i.test(f.path));
+    const findings = sortFindings([...apiFindings([...code, ...changedJsonMf], browserRegistry(ctx.scanRegistry || ctx.registry), { repo: repoLink }), ...dependencyFindings(manifests, answers, { repo: repoLink })]);
     const failing = new Set(findings.filter((f) => failsBuild(f, FAIL_ON, DAYS, todayIso)));
     const conclusion = failing.size ? 'failure' : findings.length ? 'neutral' : 'success';
     const title = !findings.length ? 'No dead or dying APIs found' : `${failing.size || findings.length} ${failing.size ? 'failing' : 'to look at'}: ${findings[0].what}${findings.length > 1 ? ` and ${findings.length - 1} more` : ''}`;

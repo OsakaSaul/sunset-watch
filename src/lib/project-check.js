@@ -142,7 +142,8 @@ async function readRepository(ctx, target) {
     body = await zipAsTar(zip);
     if (!body) return { error: 'The repository is not found or not public.' };
   }
-  const out = await scanTarball(body, guardData(ctx.registry), { today: new Date(ctx.now()).toISOString().slice(0, 10), ignoreText, collect: isManifestPath, gzipped: !archiveIsZip(target) });
+  const out = await scanTarball(body, guardData(ctx.scanRegistry || ctx.registry),   // row 6228: past model retirements too
+    { today: new Date(ctx.now()).toISOString().slice(0, 10), ignoreText, collect: isManifestPath, gzipped: !archiveIsZip(target) });
   return { out };
 }
 
@@ -215,7 +216,7 @@ export async function checkProject(ctx, project, prev) {
     for (const f of out.findings) {
       if (seen.has(f.id)) continue;
       seen.add(f.id);
-      const a = ctx.registry.apis.find((x) => x.id === f.id);
+      const a = (ctx.scanRegistry || ctx.registry).apis.find((x) => x.id === f.id);
       if (a) items.push(apiItem(a, `${f.file}${f.line ? `:${f.line}` : ''}`, sites.get(f.id)));
     }
     const parsed = out.collected.map((c) => { try { const m = parseManifest(c.path.split('/').pop(), c.text); return m ? { file: c.path, ...m } : null; } catch { return null; } }).filter(Boolean);
