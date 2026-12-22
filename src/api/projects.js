@@ -39,6 +39,7 @@ import { projectRisk, openFindings } from '../lib/project-risk.js';
 import { projectFutures, futuresHtml } from '../lib/project-futures.js';   // row 6067
 import { routeFleet, brandForPdf } from './fleet.js';
 import { routeAgency } from './agency.js';   // row 6258
+import { routeMoves, moveFilesFor } from './moves.js';   // row 6260
 import { billingStatus, changeTeam, openPortal, startCheckout, stripeWebhook } from './billing.js';
 import { registerRows, registerCsv } from '../lib/exit-pack.js';
 import { getCompliance, saveCompliance, packInputs, recordPack, exportRegister, exportRegisterAll } from './compliance.js';   // row 6227
@@ -327,7 +328,7 @@ export async function deleteProject(ctx, request, id) {
   return json({ ok: true });
 }
 
-export function exportResponse(p, format, brand = null, vendors = null, owner = null) {
+export function exportResponse(p, format, brand = null, vendors = null, owner = null, { extraFiles = [] } = {}) {
   const r = p.result_json ? JSON.parse(p.result_json) : { items: [], notes: [], checked_at: null };
   const base = fileBase(p);
   const common = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' };
@@ -335,7 +336,7 @@ export function exportResponse(p, format, brand = null, vendors = null, owner = 
   if (format === 'cdx.json') return new Response(JSON.stringify(projectCycloneDx(p, r), null, 2), { headers: { ...common, 'content-type': 'application/vnd.cyclonedx+json; charset=utf-8', 'content-disposition': `attachment; filename="${base}.cdx.json"` } });
   if (format === 'spdx.json') return new Response(JSON.stringify(projectSpdx(p, r), null, 2), { headers: { ...common, 'content-type': 'application/spdx+json; charset=utf-8', 'content-disposition': `attachment; filename="${base}.spdx.json"` } });
   if (format === 'pdf') return new Response(projectPdf(p, r, brand, vendors), { headers: { ...common, 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${base}.pdf"` } });
-  if (format === 'exit-pack.zip') return exitPackResponse(p, r, base, common, owner);
+  if (format === 'exit-pack.zip') return exitPackResponse(p, r, base, common, owner, extraFiles);
   return apiError(404, 'There is no such export.');
 }
 
@@ -343,13 +344,14 @@ export function exportResponse(p, format, brand = null, vendors = null, owner = 
 // Row 6227: the owner's pack (owner = { ctx, sub }) also carries the DORA register, the CRA file and the supplier
 // evidence from the fields the company saved, chained to the previous quarter's pack. A shared link's pack never
 // does: those fields (LEI, contracts, costs) stay with the account.
-async function exitPackResponse(p, r, base, common, owner = null) {
+// Row 6260: extraFiles (moves.json) go into the pack, its manifest and hash chain.
+async function exitPackResponse(p, r, base, common, owner = null, extraFiles = []) {
   const generatedAt = owner ? nowIso(owner.ctx) : new Date().toISOString();
   const compliance = owner ? await packInputs(owner.ctx, owner.sub.id, p, generatedAt) : null;
   // Row 6256: the owner's register and exit plans read "Everything you depend on": the linked website and the tools
   // added by hand too. A shared link's pack keeps the checked items only (hand-added costs and owners stay private).
   if (owner) r = await resultWithDependencies(owner.ctx, p, r);
-  const pack = await buildExitPack(p, r, { generatedAt, apiOptions: REPLACEMENT_OPTIONS, packageReplacements: PACKAGE_REPLACEMENTS, ...(compliance ? { compliance, previousPack: compliance.previous?.pack_hash || null } : {}) });
+  const pack = await buildExitPack(p, r, { generatedAt, apiOptions: REPLACEMENT_OPTIONS, packageReplacements: PACKAGE_REPLACEMENTS, extraFiles, ...(compliance ? { compliance, previousPack: compliance.previous?.pack_hash || null } : {}) });
   if (compliance) await recordPack(owner.ctx, p.id, pack, compliance.previous);
   return new Response(pack.zip, { headers: { ...common, 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${base}-exit-pack.zip"`, 'x-pack-hash': pack.pack_hash, ...(pack.quarter ? { 'x-pack-quarter': pack.quarter } : {}) } });
 }
@@ -364,9 +366,10 @@ export async function exportProject(ctx, request, id, format) {
     if (!limitsOf(await planOf(ctx, o.sub)).exitPack) return upgrade('The register of information export comes with Pro and Team, with the exit-plan pack.', 'pro');
     return exportRegister(ctx, o, format, fileBase(o.p));
   }
-  if (format === 'exit-pack.zip' && !isCompanyKind(o.p.kind)) return exportResponse(o.p, format, null, null, { ctx, sub: o.sub });
+  if (format === 'exit-pack.zip' && !isCompanyKind(o.p.kind)) return exportResponse(o.p, format, null, null, { ctx, sub: o.sub }, { extraFiles: await moveFilesFor(ctx, o.p) });
   // Row 6043: the PDF carries the account's white-label settings when it has any.
-  return exportResponse(o.p, format, format === 'pdf' ? await brandForPdf(ctx, o.sub.id) : null, format === 'pdf' ? (await vendorHealthFor(ctx, [o.p], isoDate(ctx)))[o.p.id] : null);
+  // Row 6260: the pack carries moves.json, the dated records of the finished moves this project was part of.
+  return exportResponse(o.p, format, format === 'pdf' ? await brandForPdf(ctx, o.sub.id) : null, format === 'pdf' ? (await vendorHealthFor(ctx, [o.p], isoDate(ctx)))[o.p.id] : null, null, { extraFiles: format === 'exit-pack.zip' ? await moveFilesFor(ctx, o.p) : [] });
 }
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
@@ -426,6 +429,9 @@ export async function routeProjects(ctx, request, path, account) {
   if (path === '/projects/api/billing/stripe-webhook' && m === 'POST') return stripeWebhook(ctx, request);
   if (path === '/projects/api/register.csv' && m === 'GET') return registerExport(ctx, request);
   if ((path === '/projects/api/register.dora.xlsx' || path === '/projects/api/register.dora.zip') && m === 'GET') return registerExport(ctx, request, path.slice(23));   // row 6227
+  // Row 6260: the move tracker (src/api/moves.js), Team.
+  const mv = await routeMoves(ctx, request, path);
+  if (mv) return mv;
   let x = /^\/projects\/api\/projects\/(\d{1,12})(?:\/(rescan|watch|share|fixit|runtime-key|compliance|dependencies|export\.dependencies\.csv|export\.csv|export\.pdf|export\.cdx\.json|export\.spdx\.json|export\.dora\.xlsx|export\.dora\.zip|export\.exit-pack\.zip))?$/.exec(path);
   if (x) {
     const [, id, action] = x;

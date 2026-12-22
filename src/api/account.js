@@ -132,6 +132,8 @@ export async function deleteAccount(ctx, request) {
     ctx.db.prepare('DELETE FROM project_changes WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM webhooks WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM brands WHERE subscriber_id = ?').bind(id),   // row 6043
+    ctx.db.prepare('DELETE FROM moves WHERE subscriber_id = ?').bind(id),   // row 6260: a team's moves and their records go with the owner
+    ctx.db.prepare('DELETE FROM move_records WHERE subscriber_id = ?').bind(id),
     // Row 6225: the domain claims go; notices already published stay, as public statements of that domain.
     ctx.db.prepare('DELETE FROM vendor_claims WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM subscribers WHERE id = ?').bind(id),

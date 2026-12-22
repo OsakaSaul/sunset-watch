@@ -15,6 +15,7 @@ import { vendorPagesJob } from './vendor-pages.js';
 import { doomsdayJob } from './doomsday.js';
 import { doomsdayStatusJob } from './doomsday-status.js';
 import { standardsJob, vendorNoticesJob } from './vendor-notices.js';   // row 6225
+import { movesJob } from './moves.js';   // row 6260
 import { nowIso, plusMinutes } from '../lib/time.js';
 
 // In priority order. The re-check is last: while a run is going it is due every tick, and the daily jobs go first.
@@ -22,7 +23,7 @@ import { nowIso, plusMinutes } from '../lib/time.js';
 // Row 5930: vendor-risk (the early warning) after the project watch, before the re-check.
 // Row 6055: vendor-pages (the vendors' own pages, one step at most every 15 minutes) after the GitHub App status.
 // Row 6225: vendor-notices (approved notices, due only while one waits) after sync; standards (weekly) before the re-check.
-export const JOBS = [syncJob, vendorNoticesJob, remindersJob, alertsJob, cleanupJob, dailyCheckJob, recheckDigestJob, projectDigestJob, projectWatchJob, vendorRiskJob, githubAppStatusJob, vendorPagesJob, doomsdayJob, doomsdayStatusJob, standardsJob, recheckJob];   // row 6064: doomsday-refresh, one lookup at most every 30 minutes
+export const JOBS = [syncJob, vendorNoticesJob, remindersJob, alertsJob, cleanupJob, dailyCheckJob, recheckDigestJob, projectDigestJob, projectWatchJob, vendorRiskJob, githubAppStatusJob, vendorPagesJob, doomsdayJob, doomsdayStatusJob, standardsJob, movesJob, recheckJob];   // row 6064: doomsday-refresh, one lookup at most every 30 minutes
 export const LEASE_MINUTES = 10;
 
 export async function loadJobs(ctx) {

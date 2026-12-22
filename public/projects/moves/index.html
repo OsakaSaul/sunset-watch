@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Moves | Scriptsold</title>
+<meta name="description" content="Track a move off something that is ending across every project of your team: who has moved, who has not, and how many days are left.">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/scan/scan.css">
+<link rel="stylesheet" href="/projects/projects.css">
+<link rel="stylesheet" href="/projects/moves/moves.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page" aria-label="Scriptsold: home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul>
+<li><a href="/scan/" title="Scan code, dependency files, a repository or a website" aria-label="Scan: scan code, dependency files, a repository or a website">Scan</a></li>
+<li><a href="/projects/" title="Your saved projects" aria-label="Projects: your saved projects">Projects</a></li>
+<li><a href="/projects/moves/" aria-current="page" title="Moves your team is making off things that are ending" aria-label="Moves: moves your team is making off things that are ending">Moves</a></li>
+<li><a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first (Sunset Watch)" aria-label="Calendar: every announced API shutdown date, soonest first">Calendar</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main-content">
+<h1>Moves</h1>
+<p class="lead">Pick something that is ending, like an API, a runtime version or a deprecated package, and see every project of your team that still uses it: who has moved, who has not, and how many days are left.</p>
+<p id="status" role="status" class="muted">Loading your team's moves...</p>
+<section id="gate" class="panel" hidden aria-labelledby="gate-h"><h2 id="gate-h">Moves</h2><p id="gate-text"></p><p class="actions" id="gate-actions"></p></section>
+
+<div id="app" hidden>
+<p id="team-line" class="muted small"></p>
+<div id="reminders" aria-live="polite"></div>
+
+<section class="panel" aria-labelledby="start-h">
+<h2 id="start-h">Start a move</h2>
+<form id="start-form" novalidate>
+<fieldset class="kinds"><legend class="field-label">Pick it from</legend>
+<label title="Something your team's projects use that is ending, from their last scans"><input type="radio" name="from" value="finding" checked> Your projects' findings</label>
+<label title="Any API on the shutdown calendar, even if no project of yours uses it yet"><input type="radio" name="from" value="calendar"> The calendar</label>
+</fieldset>
+<p id="finding-row"><label for="pick" class="field-label">What is ending</label>
+<select id="pick" title="Everything your team's projects use that is ending, soonest first, with how many projects use it"></select></p>
+<div id="calendar-row" hidden>
+<p><label for="cal-q" class="field-label">API name</label>
+<input type="search" id="cal-q" maxlength="60" autocomplete="off" placeholder="for example Twitter or Universal Analytics" title="Type at least 2 letters of the API's name, then press Find">
+<button type="button" class="btn-quiet" id="cal-find" title="Look the name up on the shutdown calendar">Find</button></p>
+<p><label for="cal-pick" class="field-label">Calendar result</label>
+<select id="cal-pick" title="APIs on the calendar that match, soonest end date first" disabled><option value="">Find an API first</option></select></p>
+</div>
+<p id="date-row" hidden><label for="end-date" class="field-label">End date (none is announced)</label>
+<input type="date" id="end-date" title="Optional: a deadline your team sets for itself. It is used for the days left and the reminders, and is marked as your own date."></p>
+<button type="submit" class="btn" id="start-btn" title="Start tracking this move across every project of your team">Start the move</button>
+<p id="start-result" role="status"></p>
+</form>
+</section>
+
+<p class="actions"><a class="btn-quiet" id="all-csv" href="/projects/api/moves/export.csv" download title="Download every move, one line per project, as a CSV file">Download all moves (CSV)</a></p>
+<div id="moves" aria-live="polite"></div>
+<details class="small mv-how"><summary title="How the states are worked out">How the states are worked out</summary>
+<p>Nobody ticks a box here. Each project's state comes from its last Scriptsold scan and from Fix-it pull requests:</p>
+<ul>
+<li><strong>Not started</strong>: the last scan still finds it, and no Fix-it pull request is open.</li>
+<li><strong>Pull request open</strong>: a Fix-it pull request that makes the change is open.</li>
+<li><strong>Merged, waiting for the next scan</strong>: the pull request was merged; the next scan confirms the old code is gone.</li>
+<li><strong>Checked: gone</strong>: the last scan no longer finds it.</li>
+</ul>
+<p>A runtime counts as moved once no release line ending on or before the move's date is pinned. When every project is checked gone, the move is finished and a dated record goes into the exit-plan evidence pack of each of its projects. Reminders come at 60, 30 and 7 days before the end date, here and in the project email for watched projects (at most one email a week).</p>
+</details>
+</div>
+</main>
+<script type="module" src="/projects/moves/moves.js"></script>
+</body>
+</html>
