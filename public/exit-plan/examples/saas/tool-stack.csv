@@ -1,0 +1,6 @@
+ref,kind,tool,seen_as,flags,action,replace_with,replace_with_links,effort,pack_generated_at
+TOOL-001,Chat or support widget,Intercom,widget.intercom.io,,"Keep, or switch when the contract allows.",GetFoxChat,https://getfoxchat.com/compare/vs-intercom,S,2026-12-22T04:36:45.842Z
+TOOL-002,Analytics,Segment,cdn.segment.com,,"Keep, or switch when the contract allows.",Plausible; Fathom; PostHog,https://plausible.io/#pricing https://usefathom.com/pricing https://posthog.com/pricing,S,2026-12-22T04:36:45.842Z
+TOOL-003,Payments,Stripe,js.stripe.com,stripe.com shows 1 warning sign on Doomsday. https://scriptsold.com/doomsday/stripe.com,Replace: it carries a flag.,Paddle; Lemon Squeezy,https://www.paddle.com/pricing https://www.lemonsqueezy.com/pricing,L,2026-12-22T04:36:45.842Z
+TOOL-004,Error tracking,Sentry,browser.sentry-cdn.com,,"Keep, or switch when the contract allows.",Bugsnag; Rollbar,https://www.bugsnag.com/pricing/ https://rollbar.com/pricing/,S,2026-12-22T04:36:45.842Z
+TOOL-005,Changelog and announcements,Headway,cdn.headwayapp.co,,"Keep, or switch when the contract allows.",GetFoxChat,https://getfoxchat.com/pricing,S,2026-12-22T04:36:45.842Z
