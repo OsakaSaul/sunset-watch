@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post a shutdown or change notice about your API | Scriptsold</title>
+<meta name="description" content="API vendors: prove your domain and post your own deprecation, shutdown or breaking-change notice. Everyone who watches or uses that API is told. Free.">
+<link rel="canonical" href="https://scriptsold.com/announce">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/notices/notices.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar"><div class="bar-in">
+<p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page" aria-label="Scriptsold: home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul>
+<li><a href="/notices" title="Every notice posted by a vendor" aria-label="Vendor notices: every notice posted by a vendor">Vendor notices</a></li>
+<li><a href="/announce" aria-current="page" title="Post a notice about your own API" aria-label="For vendors: post a notice about your own API">For vendors</a></li>
+<li><a href="/scan/" title="Scan code, dependency files, a repository or a website" aria-label="Scan: scan code, dependency files, a repository or a website">Scan</a></li>
+</ul></nav>
+</div></header>
+<main id="main-content">
+<h1>Retiring an API? Tell everyone who uses it.</h1>
+<p class="sub">Prove your domain once, then post your deprecation, shutdown or breaking-change notice here. Developers who watch that API on Scriptsold, and saved projects whose code uses it, are told through the alerts they already chose. It is free for vendors.</p>
+<ul class="compact">
+<li>Your notice gets a permanent page, a JSON copy in an <a href="/notices/format" title="The open notice format">open format</a> with a fingerprint, and the mark "Posted by the vendor".</li>
+<li>It joins the Scriptsold list, the calendar, the RSS feed, the scans and the MCP server for coding agents.</li>
+<li>You see totals only: how many watchers and saved projects use it, and how many have moved. Never who.</li>
+<li>Your first notice is read by a person before it goes out. Later ones go out at once.</li>
+</ul>
+
+<section id="signed-out" class="panel" hidden>
+<h2>Sign in first</h2>
+<p>Notices are tied to a Scriptsold account. There is no password: we email you a link.</p>
+<p><a class="btn" href="/projects/?open=announce" title="Sign in or create a free account; the link in the email brings you back here">Sign in or create an account</a></p>
+</section>
+
+<section id="claim-box" class="panel" hidden aria-labelledby="claim-h">
+<h2 id="claim-h">1. Prove your domain</h2>
+<form id="claim-form" novalidate>
+<label for="claim-domain" class="field-label">Your company's domain</label>
+<input id="claim-domain" placeholder="example.com" autocomplete="off" spellcheck="false" title="The domain your API and its official notices live on, for example example.com">
+<button type="submit" class="btn" title="Get the value to put in a DNS record or a file on your site">Start</button>
+</form>
+<div id="claims"></div>
+<p id="claim-result" aria-live="polite"></p>
+</section>
+
+<section id="notice-box" class="panel" hidden aria-labelledby="notice-h">
+<h2 id="notice-h">2. Write the notice</h2>
+<form id="notice-form" novalidate>
+<label for="n-domain" class="field-label">Domain</label>
+<select id="n-domain" title="Which of your proved domains this notice is for"></select>
+<label for="n-service" class="field-label">Is it about an API already on our list?</label>
+<select id="n-service" title="Pick the listed API this notice is about, or a new one; its watchers are told"><option value="">No, a new one</option></select>
+<label for="n-title" class="field-label">API or product</label>
+<input id="n-title" maxlength="120" placeholder="Example Widgets API v1" title="The name of the API, version or product">
+<label for="n-kind" class="field-label">What is happening</label>
+<select id="n-kind" title="Shutdown, deprecation, a breaking change or a move"></select>
+<label for="n-date" class="field-label">Date it ends or changes</label>
+<input id="n-date" type="date" title="The day it stops working or changes (not needed for a move)">
+<label for="n-what" class="field-label">What ends or changes</label>
+<textarea id="n-what" rows="4" maxlength="1500" title="Plain text: what stops working, and what callers must do"></textarea>
+<label for="n-endpoints" class="field-label">Endpoints (one a line)</label>
+<textarea id="n-endpoints" rows="3" placeholder="GET /v1/widgets&#10;https://api.example.com/v1/widgets/{id}" title="Method and path, or full https addresses on your domain, one a line"></textarea>
+<label for="n-sdks" class="field-label">SDKs and packages (one a line)</label>
+<textarea id="n-sdks" rows="2" placeholder="npm:@example/widgets&#10;pypi:example-widgets" title="Package names, written ecosystem:name, one a line"></textarea>
+<label for="n-rep-name" class="field-label">Replacement (optional)</label>
+<input id="n-rep-name" maxlength="120" placeholder="Widgets API v2" title="What callers should move to">
+<input id="n-rep-url" placeholder="https://example.com/docs/v2" title="A link to the replacement (https)">
+<label for="n-guide" class="field-label">Migration guide (optional)</label>
+<input id="n-guide" placeholder="https://example.com/docs/v1-to-v2" title="A link to your migration guide (https)">
+<label for="n-official" class="field-label">Official notice on your site</label>
+<input id="n-official" placeholder="https://example.com/blog/widgets-v1-retirement" title="The notice on your own domain (https); it must be on the domain you proved">
+<p><button type="submit" class="btn" title="See the notice exactly as it will be published, with its fingerprint">Preview</button></p>
+</form>
+<p id="notice-result" aria-live="polite"></p>
+<div id="preview" hidden>
+<h3>Preview</h3>
+<div id="preview-body" class="preview"></div>
+<p><button type="button" class="btn" id="publish-btn" title="Publish this notice; your first one is read by a person first">Publish</button> <button type="button" class="btn-quiet" id="edit-btn" title="Go back and change the notice">Change it</button></p>
+</div>
+</section>
+
+<section id="mine-box" class="panel" hidden aria-labelledby="mine-h">
+<h2 id="mine-h">Your notices</h2>
+<div id="mine"></div>
+<h3>Badge and docs widget</h3>
+<p>Show that your deprecation notices are posted here. Badge:</p>
+<pre><code id="badge-code"></code></pre>
+<p>A list of your own notices for your docs (it updates by itself):</p>
+<pre><code id="widget-code"></code></pre>
+</section>
+<p class="small muted">By posting you accept the <a href="/terms#vendor-notices" title="The rules for vendor notices">terms for vendor notices</a>. What is stored: <a href="https://watch.scriptsold.com/privacy" title="What Scriptsold stores">Privacy</a>.</p>
+</main>
+<script type="module" src="/announce/announce.js"></script>
+</body>
+</html>

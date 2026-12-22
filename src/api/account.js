@@ -118,6 +118,9 @@ export async function deleteAccount(ctx, request) {
   }
   await ctx.db.batch([
     ctx.db.prepare('DELETE FROM team_members WHERE owner_id = ?').bind(id),
+    // Row 6225: before the projects go, so the subquery still finds them.
+    ctx.db.prepare("DELETE FROM vendor_notice_reach WHERE kind = 'watcher' AND ref_id = ?").bind(id),
+    ctx.db.prepare("DELETE FROM vendor_notice_reach WHERE kind = 'project' AND ref_id IN (SELECT id FROM projects WHERE subscriber_id = ?)").bind(id),
     ctx.db.prepare('DELETE FROM sessions WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM tokens WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM watches WHERE subscriber_id = ?').bind(id),
@@ -127,6 +130,8 @@ export async function deleteAccount(ctx, request) {
     ctx.db.prepare('DELETE FROM project_changes WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM webhooks WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM brands WHERE subscriber_id = ?').bind(id),   // row 6043
+    // Row 6225: the domain claims go; notices already published stay, as public statements of that domain.
+    ctx.db.prepare('DELETE FROM vendor_claims WHERE subscriber_id = ?').bind(id),
     ctx.db.prepare('DELETE FROM subscribers WHERE id = ?').bind(id),
   ]);
   // Row 6043: the white-label logo (BRAND KV) goes with the account.

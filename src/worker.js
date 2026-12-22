@@ -19,7 +19,7 @@ import { libsCheck } from './api/libs-check.js';
 import { sitePage } from './api/site-page.js';
 import { scanVulns } from './api/scan-vulns.js';
 import { handleUnsubscribe } from './api/unsubscribe.js';
-import { mcp } from './api/mcp.js';
+import { addVendorNotices, mcp } from './api/mcp.js';
 import { HOST as ISITDEAD_HOST, isItDead } from './api/isitdead.js';
 import { doomsday } from './api/doomsday.js';
 import { routeProjects } from './api/projects.js';
@@ -30,6 +30,7 @@ import { githubEnv, fixitEnv, setupDone, setupPage } from './lib/github-setup.js
 import { apiError, json } from './lib/http.js';
 import { formLimiter } from './lib/limits.js';
 import { runTick } from './jobs/tick.js';
+import { feedWithNotices, routeAnnounce, routeNotices, withVendorNotices } from './api/announce.js';   // row 6225
 import { repoFiles } from './api/repo-files.js';   // row 6046
 import { logInsertErrors } from './lib/db-log.js';
 
@@ -123,6 +124,8 @@ const SCAN_ALIASES = { '/scan/styles.css': '/styles.css', '/scan/registry.json':
 export async function handle(ctx, request) {
   // Row 6045: while Fix-it is on, it runs on the one Scriptsold GitHub App unless separate FIXIT_APP_* secrets exist.
   if (ctx.env.FIXIT_ENABLED === '1') ctx = { ...ctx, env: await fixitEnv(ctx).catch(() => ctx.env) };
+  // Row 6225: notices posted by vendors join the registry here, so every page, scan and API sees them.
+  ctx = await withVendorNotices(ctx);
   const url = new URL(request.url);
   const path = url.pathname;
   try {
@@ -156,6 +159,16 @@ export async function handle(ctx, request) {
     if (path === '/github/setup/done' && request.method === 'GET') return await setupDone(ctx, request);
     // Row 6010: Runtime Watch reports from the open-source watchers and log hookups (key-authorized, server to server).
     if (path.startsWith('/runtime/api/')) return await routeRuntime(ctx, request, path);
+    // Row 6225: vendor notices. The vendor's API sits under /projects/api/ so the Projects session cookie reaches it.
+    if (path.startsWith('/projects/api/announce/')) {
+      const r = await routeAnnounce(ctx, request, path);
+      if (r) return r;
+      return apiError(404, 'There is no such address.');
+    }
+    if (path === '/notices' || path.startsWith('/notices/')) {
+      const r = await routeNotices(ctx, request, url);
+      if (r) return r;
+    }
     // Row 5919: Scriptsold projects (scriptsold.com/projects/ and watch.scriptsold.com/projects/).
     if (path.startsWith('/projects/api/') || path.startsWith('/projects/share/') || path.startsWith('/projects/fleet/')) {
       const r = await routeProjects(ctx, request, path, { signin, createSessionFromLink, confirm, logout });
@@ -174,6 +187,13 @@ export async function handle(ctx, request) {
       return new Response(JSON.stringify(await vendorTimeline(ctx, domain, { max: 100 })), { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=3600', 'access-control-allow-origin': '*' } });
     }
     if (path.startsWith('/api/') || path.startsWith('/scan/api/')) return apiError(404, 'There is no such address.');
+    // Row 6225: the browser scans read the registry file; published vendor notices are added to it as it is served.
+    if ((path === '/scan/registry.json' || path === '/registry.json') && ctx.env.ASSETS && request.method === 'GET' && ctx.registry.apis.some((a) => a.source && a.source.vendor_posted)) {
+      const u2 = new URL(request.url);
+      u2.pathname = '/registry.json';
+      const r = await ctx.env.ASSETS.fetch(new Request(u2.toString(), request));
+      if (r.ok) return new Response(JSON.stringify(addVendorNotices(await r.json(), ctx.registry)), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+    }
     if (SCAN_ALIASES[path] && ctx.env.ASSETS && (request.method === 'GET' || request.method === 'HEAD')) {
       const u2 = new URL(request.url);
       u2.pathname = SCAN_ALIASES[path];
@@ -194,6 +214,8 @@ export async function handle(ctx, request) {
       const { handleSesEvents } = await import('./api/ses-events.js');
       return await handleSesEvents(ctx, request);
     }
+    // Row 6225: the calendar and RSS files get the published vendor notices added as they are served.
+    if ((path === '/calendar.ics' || path === '/feed.xml' || path === '/sunset-calendar.ics') && ctx.env.ASSETS && (request.method === 'GET' || request.method === 'HEAD')) return await feedWithNotices(ctx, request, path);
     if (ctx.env.ASSETS) return await ctx.env.ASSETS.fetch(request);
     return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
   } catch {
@@ -206,7 +228,7 @@ export default {
     return handle(makeCtx(env, execCtx), request);
   },
   async scheduled(event, env, execCtx) {
-    const ctx = makeCtx(env, execCtx);
+    const ctx = await withVendorNotices(makeCtx(env, execCtx));   // row 6225
     await runTick(ctx.env.FIXIT_ENABLED === '1' ? { ...ctx, env: await fixitEnv(ctx).catch(() => ctx.env) } : ctx);
   },
 };
