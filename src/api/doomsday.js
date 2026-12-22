@@ -443,7 +443,10 @@ function resultBody(d, notice = null, nowMs = Date.now(), today = new Date(nowMs
   const { doom } = d;
   const t = doom.tier;
   const next = nextDoom(d.graveyard, today);
-  const ended = d.graveyard.filter((a) => a.status === 'ended' && a.date).sort((a, b) => b.date.localeCompare(a.date))[0];
+  // Row 6205: the "When" line names a past end only if it passed within the last 365 days (older ones stay in the list below).
+  const yearAgo = new Date(Date.parse(`${today}T00:00:00Z`) - 365 * 864e5).toISOString().slice(0, 10);
+  const ended = d.graveyard.filter((a) => (a.status === 'ended' || a.status === 'scheduled') && /^\d{4}-\d{2}(-\d{2})?$/.test(a.date || '') && a.date <= today && (a.date.length === 7 ? `${a.date}-01` : a.date) >= yearAgo)
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
   const when = next ? `<p class="when">When: ${esc(next.name)} ends ${esc(next.date)}, in ${countdown(next.date, nowMs, next.name)}.</p>`
     : ended ? `<p class="when">When: ${esc(ended.name)} already ended on ${esc(ended.date)}.</p>`
     : t === 'at_risk' || t === 'watch' ? `<p class="when">When: ${NO_DATE}</p>` : '';
