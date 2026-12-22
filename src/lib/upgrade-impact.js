@@ -20,7 +20,7 @@ import { cmpVersion, recipesFor, provenLine, RECIPES_PAGE } from './fix-recipes.
 import { estimatePackage, estimateRuntime, estimateFields } from '../../public/scan/estimate.js';
 
 export const HEADLINES = {
-  places: (n) => `These ${n} place${n === 1 ? '' : 's'} need a change`,
+  places: (n) => (n === 1 ? 'This 1 place needs a change' : `These ${n} places need a change`),
   none: () => 'Nothing we know of breaks here',
   unknown: () => 'We cannot tell, read this',
 };
@@ -229,6 +229,9 @@ async function versionExports(ctx, name, version) {
     const f = queue.shift(); if (seen.has(f)) continue; seen.add(f);
     const t = await text(ctx, `${base}/${f}`); read += 1;
     if (t === null) { if (read === 1) return null; continue; }
+    // Types declared inside `declare module` blocks or spread over /// <reference> files (mongoose does this) are not
+    // read here: comparing half a list would call a name removed when it moved (backtest: mongoose.connection).
+    if (/^\s*declare\s+module\s+['"]|^\/\/\/\s*<reference\s+path=/m.test(t)) return null;
     const r = exportNames(t);
     r.names.forEach((n) => names.add(n));
     const dir = f.includes('/') ? f.replace(/\/[^/]*$/, '/') : '';
@@ -248,7 +251,7 @@ export async function upgradeImpact(ctx, rawSpec, source, deps) {
   const m = makeMatcher(spec, { keepImporting: spec.eco === 'npm' });
   let readAll = true; let readNote = ''; let collected = []; let scanned = 0;
   if (source.repo) {
-    const got = await deps.readRepository(ctx, source.repo, { visit: m.visit });
+    const got = await deps.readRepository(ctx, source.repo, { visit: m.visit, scan: false });   // no dead-API scan: the whole budget reads call sites
     if (got.error) return { error: got.error };
     readAll = !got.out.partial;
     if (!readAll) readNote = 'The repository is large: only part of its code was read, so a place may be missing.';

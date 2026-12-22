@@ -122,7 +122,7 @@ async function dependencyItems(ctx, { packages, runtimes }, prevItems, cursor, l
 }
 
 // Row 6257: exported for the upgrade-impact check, which passes visit to see each code file (see guard/lib/tar-scan.js).
-export async function readRepository(ctx, target, { visit = null } = {}) {
+export async function readRepository(ctx, target, { visit = null, scan = true } = {}) {
   const host = repoHostName(target);
   let ignoreText = null;
   try {
@@ -143,7 +143,7 @@ export async function readRepository(ctx, target, { visit = null } = {}) {
     body = await zipAsTar(zip);
     if (!body) return { error: 'The repository is not found or not public.' };
   }
-  const out = await scanTarball(body, guardData(ctx.registry), { today: new Date(ctx.now()).toISOString().slice(0, 10), ignoreText, collect: isManifestPath, gzipped: !archiveIsZip(target), visit });
+  const out = await scanTarball(body, guardData(ctx.registry), { today: new Date(ctx.now()).toISOString().slice(0, 10), ignoreText, collect: isManifestPath, gzipped: !archiveIsZip(target), visit, scan });
   return { out };
 }
 

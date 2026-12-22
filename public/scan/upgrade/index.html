@@ -65,7 +65,7 @@
 <section class="panel" aria-labelledby="how-h">
 <h2 id="how-h">How it works</h2>
 <ul class="compact">
-<li>For each version you would cross, we keep the changes its makers published (migration guide, release notes), written down by hand with the link. A change that code shows (a removed function, a renamed option) is searched for, line by line, in files that use the package.</li>
+<li>For each version you would cross, we keep the changes its makers published (migration guide, release notes), written down by hand with the link. A change that code shows (a removed function, a renamed option) is searched for, line by line, in the files that import the package; calls that only one package makes (such as <code>res.sendfile()</code> in Express, or a bare <code>.dict()</code> on a pydantic model) are searched for in every code file.</li>
 <li>For npm packages that ship type definitions, we also compare what the two versions export: a name the new version drops, used in your code, is a place to change.</li>
 <li>Changes in behaviour that code cannot show are listed under "Check by hand".</li>
 <li>Covered now: express, react, react-dom, react-router-dom, vue, next, eslint, jest, mongoose, mongodb, glob, uuid, chalk and other packages that became ES modules only, pydantic, numpy, pandas, SQLAlchemy, Django, Flask, urllib3, the OpenAI Python library, and the Node.js and Python release lines. For anything else you get the makers' notes and "We cannot tell".</li>

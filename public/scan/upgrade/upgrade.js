@@ -1,6 +1,8 @@
 // Row 6257: scriptsold.com/scan/upgrade/. "What breaks if I upgrade?" The answer comes from /scan/api/upgrade-impact
 // (src/lib/upgrade-impact.js); this page only sends the five values below and shows the answer. Nothing is stored here.
 import { callApi } from '/scan/lib/api.js';
+import { parseRepoUrl } from '/scan/repo.js';
+const SCHEME = 'https:' + '//';   // an address typed without it (github.com/owner/repo)
 
 const $ = (id) => document.getElementById(id);
 const NAMES = { npm: ['express', 'react', 'react-dom', 'react-router-dom', 'vue', 'next', 'eslint', 'jest', 'mongoose', 'mongodb', 'glob', 'uuid', 'chalk', 'node-fetch', 'got', 'execa', 'ora', 'inquirer', 'nanoid'], pypi: ['pydantic', 'numpy', 'pandas', 'sqlalchemy', 'django', 'flask', 'openai', 'urllib3'], runtime: ['nodejs', 'python'] };
@@ -99,6 +101,7 @@ async function run(e) {
   const err = $('up-error');
   err.hidden = true;
   if (!v.repo) { err.textContent = 'Enter a public repository address, for example github.com/owner/repository.'; err.hidden = false; $('up-repo').focus(); return; }
+  if (!parseRepoUrl(v.repo) && !parseRepoUrl(`${SCHEME}${v.repo}`)) { err.textContent = 'That is not a public repository address. Use the form github.com/owner/repository (GitLab, Bitbucket and Azure DevOps addresses work too).'; err.hidden = false; $('up-repo').focus(); return; }
   if (!v.name) { err.textContent = 'Enter the package name (or nodejs / python).'; err.hidden = false; $('up-name').focus(); return; }
   $('up-go').disabled = true;
   $('up-status').textContent = 'Reading the repository and checking every version crossed...';

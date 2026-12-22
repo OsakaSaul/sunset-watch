@@ -42,14 +42,14 @@ test('normalise: kinds, names and versions', () => {
   assert.match(normalise({ eco: 'runtime', name: 'go' }).error, /nodejs and python/);
 });
 
-test('express 4 to 5: the places in files that use express, with file, line, change and source', async () => {
+test('express 4 to 5: the places, with file, line, change and source, also in files that do not import express', async () => {
   const r = await upgradeImpact(noFetch, { eco: 'npm', name: 'express' }, { repo: 'o/r' }, deps(EXPRESS_REPO));
   assert.ok(!r.error, r.error);
   const x = r.result;
   assert.equal(x.verdict, 'places');
-  assert.equal(x.headline, 'These 4 places need a change');
-  assert.deepEqual(x.places.map((p) => `${p.file}:${p.line}`), ['src/app.js:3', 'src/app.js:4', 'src/app.js:5', 'src/app.js:6']);
-  assert.ok(!x.places.some((p) => p.file === 'src/other.js'), 'a file that does not use express is not counted');
+  assert.equal(x.headline, 'These 5 places need a change');
+  // a controller file without the import still holds express calls (backtest: node-express-boilerplate validate.js)
+  assert.deepEqual(x.places.map((p) => `${p.file}:${p.line}`), ['src/app.js:3', 'src/app.js:4', 'src/app.js:5', 'src/app.js:6', 'src/other.js:2']);
   assert.equal(x.places[0].change, 'app.delete()');
   assert.equal(x.places[0].source, 'https://expressjs.com/en/guide/migrating-5.html');
   assert.equal(x.upgrade.from, '4.18.2');
@@ -90,16 +90,18 @@ test('"We cannot tell": an incomplete record, a package with no record, a move i
   assert.ok(c.result.cannot_tell.some((x) => /inside one major version/.test(x)));
 });
 
-test('PyPI: a line counts only in a file importing the module; pydantic v1 calls are places', async () => {
+test('PyPI: most lines count only in a file importing the module; pydantic v1 calls are places', async () => {
   const py = [
     { path: 'requirements.txt', text: 'pydantic==1.10.13\n' },
     { path: 'app/models.py', text: 'from pydantic import BaseModel, validator\nclass A(BaseModel):\n    @validator("x")\n    def v(cls, x): return x\n    class Config:\n        orm_mode = True\nA.parse_obj({}).dict()\n' },
-    { path: 'app/plain.py', text: 'd = {}\nd.dict()\n' },
+    { path: 'app/plain.py', text: 'd = {}\nd.copy(update=None)\nd.dict()\n' },
   ];
   const r = await upgradeImpact(noFetch, { eco: 'pypi', name: 'pydantic' }, { repo: 'o/r' }, deps(py));
   assert.equal(r.result.verdict, 'places');
-  assert.deepEqual(r.result.places.map((p) => p.line), [3, 5, 7, 7]);
-  assert.ok(r.result.places.every((p) => p.file === 'app/models.py'));
+  assert.deepEqual(r.result.places.map((p) => `${p.file}:${p.line}`), ['app/models.py:3', 'app/models.py:5', 'app/models.py:7', 'app/models.py:7', 'app/plain.py:3']);
+  // .copy(update=) in a file without the import is not named; a bare .dict() is (it is no dict method; backtest sxm-player)
+  assert.ok(!r.result.places.some((p) => p.file === 'app/plain.py' && p.line === 2));
+  assert.match(r.result.places[0].what, /deprecation warning/);
 });
 
 test('runtimes: Python 3.8 to 3.13 names removed modules and calls; never "nothing breaks"', async () => {
@@ -210,4 +212,25 @@ test('the page: every control has a tooltip and a label, plain words, no model n
   const js = readFileSync(join(root, 'public', 'scan', 'upgrade', 'upgrade.js'), 'utf8');
   assert.doesNotMatch(js, /innerHTML|\bfetch\(/);
   assert.doesNotMatch(html + js, /scrap|claude|gpt-|gemini/i);
+});
+
+test('backtest fixes: Express route syntax, mongoose 6 connect options, numpy ptp, history.push', () => {
+  const run = (spec, path, text) => impactFromFiles(spec, [{ path, text }], 'test').places.map((p) => p.line);
+  const ex = { eco: 'npm', name: 'express', from: '4.22.3', to: '5.0.0' };
+  assert.deepEqual(run(ex, 's.ts', "import express from 'express';\napp.get('*', h);\napp.get('/:id(*)', h);\napp.get('/x/*splat', h);\napp.get('/a/:b?', h);"), [2, 3, 5]);
+  assert.deepEqual(run({ eco: 'npm', name: 'mongoose', from: '5.13.23', to: '8.0.0' }, 's.js', "const mongoose = require('mongoose');\nmongoose.connect(u, {\n  useNewUrlParser: true,\n  poolSize: 5 });"), [3]);
+  assert.deepEqual(run({ eco: 'pypi', name: 'numpy', from: '1.26.0', to: '2.0.0' }, 'a.py', 'import numpy as np\nx.ptp()\nnp.ptp(x, 0)\nnp.in1d(a, b)'), [2, 4]);
+  assert.deepEqual(run({ eco: 'npm', name: 'react-router-dom', from: '5.3.0', to: '6.0.0' }, 'a.jsx', "import { useHistory } from 'react-router-dom';\nconst history = useHistory();\nhistory.push('/');"), [1, 2, 3]);
+});
+
+test('the dead-API scan can be skipped so the time budget reads call sites only (scan: false)', async () => {
+  const { scanTarball } = await import('../guard/lib/tar-scan.js');
+  const enc = new TextEncoder();
+  const entry = (name, body) => { const h = new Uint8Array(512); h.set(enc.encode(name), 0); h.set(enc.encode(body.length.toString(8).padStart(11, '0')), 124); h[156] = 48; h.set(enc.encode('ustar'), 257); const p = new Uint8Array(Math.ceil(body.length / 512) * 512); p.set(enc.encode(body)); return [h, p]; };
+  const parts = [...entry('r/a.js', "fetch('https://api.example.com/v1')"), new Uint8Array(1024)];
+  const tar = new Blob(parts).stream();
+  const seen = [];
+  const out = await scanTarball(tar, { apis: [], packages: [] }, { today: '2026-12-22', gzipped: false, scan: false, visit: (p) => seen.push(p) });
+  assert.deepEqual(seen, ['a.js']);
+  assert.equal(out.findings.length, 0);
 });

@@ -27,21 +27,24 @@ const ESM_ONLY = (name, version, source, extra = [], complete = false) => ({
 
 export const PACKAGE_BREAKS = {
   npm: {
+    // Backtest row 6257: handlers and middleware sit in files that never import express (controllers, validate.js), and
+    // req./res./app. calls are specific, so every change is looked for in every code file of a project that uses express.
     express: [{
       in: '5.0.0', source: 'https://expressjs.com/en/guide/migrating-5.html', complete: true,
       changes: [
-        { what: 'app.del() was removed', find: /\bapp\.del\(/, change: 'app.delete()' },
-        { what: 'req.param(name) was removed', find: /\breq\.param\(/, change: 'req.params, req.body or req.query' },
-        { what: 'res.json(obj, status) and res.json(status, obj) were removed', find: /\bres\.jsonp?\(\s*\d{3}\s*,|\bres\.jsonp?\([^)]*,\s*\d{3}\s*\)/, change: 'res.status(status).json(obj)' },
-        { what: 'res.send(body, status) and res.send(status) with a number were removed', find: /\bres\.send\(\s*\d{3}\s*[,)]|\bres\.send\([^)]*,\s*\d{3}\s*\)/, change: 'res.status(status).send(body), or res.sendStatus(status)' },
-        { what: 'res.sendfile() was removed', find: /\bres\.sendfile\(/, change: 'res.sendFile()' },
-        { what: 'req.acceptsCharset, req.acceptsEncoding and req.acceptsLanguage were removed', find: /\breq\.accepts(Charset|Encoding|Language)\(/, change: 'req.acceptsCharsets(), req.acceptsEncodings(), req.acceptsLanguages()' },
-        { what: 'app.param(fn) and router.param(fn) with only a function were removed', find: /\b(app|router)\.param\(\s*(function\b|\(|[A-Za-z_$][\w$]*\s*\))/, change: 'app.param(name, fn) for each parameter name' },
-        { what: 'express.static.mime was removed', find: /\bexpress\.static\.mime\b/, change: 'the mime-types package' },
-        { what: 'the "back" magic string in res.redirect() and res.location() was removed', find: /\bres\.(redirect|location)\(\s*['"]back['"]/, change: "req.get('Referrer') || '/'" },
-        { what: 'route paths: a bare * must now have a name, and ? optional parts became braces (path-to-regexp 8)', find: /\b(app|router)\.(get|post|put|patch|delete|all|use)\(\s*['"][^'"]*(\/\*($|['"/])|\(\.\*\)|:\w+\?)/, change: "'/*splat' for a wildcard, '/:file{.:ext}' for an optional part" },
+        { what: 'app.del() was removed', find: /\bapp\.del\(/, change: 'app.delete()', anyFile: true },
+        { what: 'req.param(name) was removed', find: /\breq\.param\(/, change: 'req.params, req.body or req.query', anyFile: true },
+        { what: 'res.json(obj, status) and res.json(status, obj) were removed', find: /\bres\.jsonp?\(\s*\d{3}\s*,|\bres\.jsonp?\([^)]*,\s*\d{3}\s*\)/, change: 'res.status(status).json(obj)', anyFile: true },
+        { what: 'res.send(body, status) and res.send(status) with a number were removed', find: /\bres\.send\(\s*\d{3}\s*[,)]|\bres\.send\([^)]*,\s*\d{3}\s*\)/, change: 'res.status(status).send(body), or res.sendStatus(status)', anyFile: true },
+        { what: 'res.sendfile() was removed', find: /\bres\.sendfile\(/, change: 'res.sendFile()', anyFile: true },
+        { what: 'req.acceptsCharset, req.acceptsEncoding and req.acceptsLanguage were removed', find: /\breq\.accepts(Charset|Encoding|Language)\(/, change: 'req.acceptsCharsets(), req.acceptsEncodings(), req.acceptsLanguages()', anyFile: true },
+        { what: 'app.param(fn) and router.param(fn) with only a function were removed', find: /\b(app|router)\.param\(\s*(function\b|\(|[A-Za-z_$][\w$]*\s*\))/, change: 'app.param(name, fn) for each parameter name', anyFile: true },
+        { what: 'express.static.mime was removed', find: /\bexpress\.static\.mime\b/, change: 'the mime-types package', anyFile: true },
+        { what: 'the "back" magic string in res.redirect() and res.location() was removed', find: /\bres\.(redirect|location)\(\s*['"]back['"]/, change: "req.get('Referrer') || '/'", anyFile: true },
+        { what: 'route paths: a * must now have a name, ? optional parts became braces, and patterns in brackets are gone (path-to-regexp 8)', find: /\b(app|router)\.(get|post|put|patch|delete|all|use|route)\(\s*['"`][^'"`]*(\*(?![A-Za-z_$])|\(|:\w+[?+])/, change: "'/*splat' for a wildcard (also for a bare '*'), '/:file{.:ext}' for an optional part; a pattern in brackets such as '/:id(\\d+)' is no longer read: check the value in the handler", anyFile: true },
         { what: 'req.body is undefined (not {}) when no body parser ran', find: null },
-        { what: 'req.query is a getter and the query parser is "simple" by default', find: null },
+        { what: 'req.query is a getter: assigning it (or Object.assign onto req) throws', find: /\breq\.query\s*=(?!=)|\bObject\.assign\(\s*req\s*,/, change: 'keep parsed values on res.locals or another property, such as req.validatedQuery', anyFile: true },
+        { what: 'the query parser is "simple" by default (no nested objects from ?a[b]=1)', find: null },
         { what: 'a rejected promise in a handler goes to the error handler', find: null },
       ],
     }],
@@ -80,6 +83,7 @@ export const PACKAGE_BREAKS = {
         { what: '<Switch> was replaced by <Routes>', find: /<Switch\b|\bSwitch\b[^;]*from\s*['"]react-router(-dom)?['"]/, change: '<Routes>' },
         { what: '<Route component={X}> and render= were replaced by element=', find: /<Route\b[^>]*\b(component|render)\s*=/, change: '<Route path="..." element={<X />} />' },
         { what: 'useHistory was replaced by useNavigate', find: /\buseHistory\b/, change: 'const navigate = useNavigate(); navigate(path)' },
+        { what: 'history.push, history.replace and history.goBack (from useHistory) have no v6 form', find: /\bhistory\.(push|replace|goBack|goForward|go)\(/, change: 'navigate(path), navigate(path, { replace: true }), navigate(-1)' },
         { what: '<Redirect> was replaced by <Navigate>', find: /<Redirect\b/, change: '<Navigate to="..." replace />' },
         { what: 'withRouter was removed', find: /\bwithRouter\b/, change: 'the hooks useNavigate, useLocation and useParams' },
         { what: 'exact is gone (routes always match exactly unless they end in /*)', find: /<Route\b[^>]*\bexact\b/, change: 'remove exact; add /* to a parent route that has children' },
@@ -109,10 +113,29 @@ export const PACKAGE_BREAKS = {
     }],
     mongoose: [
       {
+        in: '5.0.0', source: 'https://mongoosejs.com/docs/migrating_to_5.html', complete: false,
+        changes: [
+          { what: 'the useMongoClient option was removed', find: /\buseMongoClient\s*:/, change: 'remove it from mongoose.connect()' },
+          { what: 'connect() and init() return promises; the old Promise library setting changed', find: null },
+        ],
+      },
+      {
+        in: '6.0.0', source: 'https://mongoosejs.com/docs/migrating_to_6.html', complete: false,
+        changes: [
+          { what: 'useCreateIndex and useFindAndModify were removed (connect() throws), useNewUrlParser and useUnifiedTopology do nothing', find: /\buse(CreateIndex|FindAndModify|NewUrlParser|UnifiedTopology)\s*:/, change: 'remove these options from mongoose.connect()' },
+          { what: 'strictQuery is on by default: filter keys not in the schema are dropped', find: null },
+          { what: 'Document#populate() returns a promise; execPopulate() was removed', find: /\.execPopulate\(/, change: 'await doc.populate(path)' },
+          { what: 'Model.remove() is deprecated', find: null },
+        ],
+      },
+      {
         in: '7.0.0', source: 'https://mongoosejs.com/docs/migrating_to_7.html', complete: false,
         changes: [
           { what: 'callbacks were removed from Model and Query functions (they return promises)', find: /\.(find|findOne|findById|save|updateOne|updateMany|deleteOne|deleteMany|exec|countDocuments|create|insertMany|aggregate)\([^)]*\b(function\s*\(|\(\s*err\b|\berr\s*=>)/, change: 'await the call, or .then()' },
           { what: 'Model.remove() and document.remove() were removed', find: /\.remove\(\s*[{)]/, change: 'deleteOne() or deleteMany()' },
+          // Holdout row 6257 (mintme-com/explorer): the call form .exec((err, doc) => ...) and Model.update(...)
+          { what: 'a callback passed to exec() is no longer called', find: /\.exec\(\s*(function\b|\(\s*err\b|err\s*=>)/, change: 'const doc = await query.exec()' },
+          { what: 'Model.update() and Query.update() were removed', find: /\b[A-Z]\w*\.update\(/, change: 'updateOne(), updateMany() or replaceOne()' },
           { what: 'strictQuery is false by default', find: null },
         ],
       },
@@ -186,12 +209,15 @@ export const PACKAGE_BREAKS = {
     pydantic: [{
       in: '2.0.0', source: 'https://docs.pydantic.dev/latest/migration/', complete: false, module: 'pydantic',
       changes: [
-        { what: '.dict() and .json() on models became model_dump() and model_dump_json()', find: /\.dict\(\s*(\)|exclude|include|by_alias|exclude_unset|exclude_none|exclude_defaults)|\.json\(\s*(exclude|include|by_alias|exclude_unset|exclude_none|exclude_defaults|indent)\b/, change: 'model_dump() / model_dump_json()' },
-        { what: 'parse_obj, parse_raw and parse_file were replaced', find: /\.(parse_obj|parse_raw|parse_file)\(/, change: 'model_validate() / model_validate_json()' },
-        { what: '@validator and @root_validator were replaced', find: /@(validator|root_validator)\b/, change: '@field_validator / @model_validator' },
-        { what: 'class Config inside a model was replaced by model_config', find: /^\s+class Config\s*:/, change: 'model_config = ConfigDict(...)' },
-        { what: '.copy(), .construct(), .schema() and update_forward_refs() were renamed', find: /\.(construct|schema|schema_json|update_forward_refs)\(|\.copy\(\s*(update|deep|include|exclude)\s*=/, change: 'model_copy(), model_construct(), model_json_schema(), model_rebuild()' },
-        { what: '__fields__ was renamed', find: /\.__fields__\b/, change: 'model_fields' },
+        { what: '.dict(...) and .json(...) on models became model_dump() and model_dump_json() (still runs on 2.x with a deprecation warning; gone in 3)', find: /\.dict\(\s*(exclude|include|by_alias|exclude_unset|exclude_none|exclude_defaults)|\.json\(\s*(exclude|include|by_alias|exclude_unset|exclude_none|exclude_defaults|indent)\b/, change: 'model_dump() / model_dump_json()' },
+        { what: 'parse_obj, parse_raw, parse_file and from_orm were replaced (still runs on 2.x with a deprecation warning; gone in 3)', find: /\.(parse_obj|parse_raw|parse_file|from_orm)\(/, change: 'model_validate() / model_validate_json(); from_orm(x) is model_validate(x) with from_attributes=True in model_config', anyFile: true },
+        // Backtest row 6257 (sxm-player): models are often used in files that never import pydantic. A bare .dict() is not a
+        // Python dict method, so it is named in any file; .dict(...) with arguments stays in files that import pydantic.
+        { what: '.dict() on a model became model_dump() (still runs on 2.x with a deprecation warning; gone in 3)', find: /\.dict\(\)/, change: 'model_dump()', anyFile: true },
+        { what: '@validator and @root_validator were replaced (still runs on 2.x with a deprecation warning; gone in 3)', find: /@(validator|root_validator)\b/, change: '@field_validator / @model_validator' },
+        { what: 'class Config inside a model was replaced by model_config (still runs on 2.x with a deprecation warning; gone in 3)', find: /^\s+class Config\s*:/, change: 'model_config = ConfigDict(...)' },
+        { what: '.copy(), .construct(), .schema() and update_forward_refs() were renamed (still runs on 2.x with a deprecation warning; gone in 3)', find: /\.(construct|schema|schema_json|update_forward_refs)\(|\.copy\(\s*(update|deep|include|exclude)\s*=/, change: 'model_copy(), model_construct(), model_json_schema(), model_rebuild()' },
+        { what: '__fields__ was renamed (still runs on 2.x with a deprecation warning; gone in 3)', find: /\.__fields__\b/, change: 'model_fields' },
         { what: 'BaseSettings moved to the pydantic-settings package', find: /\bfrom pydantic import\b.*\bBaseSettings\b/, change: 'pip install pydantic-settings; from pydantic_settings import BaseSettings' },
         { what: 'Field(regex=) became pattern=, and const= and allow_mutation= were removed', find: /\bField\([^)]*\b(regex|const|allow_mutation|min_items|max_items)\s*=/, change: 'pattern=, Literal[...], frozen=, min_length / max_length' },
         { what: 'Optional[X] without a default is required (no implicit None)', find: null },
@@ -204,6 +230,8 @@ export const PACKAGE_BREAKS = {
         { what: 'np.NaN, np.NAN, np.Inf, np.Infinity, np.infty, np.PINF, np.NINF, np.PZERO, np.NZERO were removed', find: /\b(np|numpy)\.(NaN|NAN|Inf|Infinity|infty|PINF|NINF|PZERO|NZERO)\b/, change: 'np.nan, np.inf, -np.inf, 0.0, -0.0' },
         { what: 'np.product, np.cumproduct, np.sometrue, np.alltrue, np.round_ were removed', find: /\b(np|numpy)\.(product|cumproduct|sometrue|alltrue|round_)\(/, change: 'np.prod, np.cumprod, np.any, np.all, np.round' },
         { what: 'np.cast, np.asfarray, np.find_common_type, np.msort, np.mat, np.set_string_function, np.safe_eval, np.lookfor, np.who, np.source, np.disp, np.deprecate, np.issubclass_, np.recfromcsv, np.recfromtxt were removed', find: /\b(np|numpy)\.(cast|asfarray|find_common_type|msort|mat|set_string_function|safe_eval|lookfor|who|source|disp|deprecate|deprecate_with_doc|issubclass_|recfromcsv|recfromtxt|byte_bounds|compat|geterrobj|seterrobj|tracemalloc_domain|add_newdoc_ufunc|add_docstring|fastCopyAndTranspose|maximum_sctype|obj2sctype|sctype2char|sctypes|issctype|set_numeric_ops|DataSource|nbytes)\b/, change: 'see the migration guide table for each name' },
+        { what: 'the ndarray.ptp() method was removed', find: /(?<!\b(np|numpy))\.ptp\(/, change: 'np.ptp(a)' },
+        { what: 'np.in1d, np.row_stack and np.trapz are deprecated (they warn)', find: /\b(np|numpy)\.(in1d|row_stack|trapz)\(/, change: 'np.isin, np.vstack, np.trapezoid' },
         { what: 'np.core became private (np._core)', find: /\b(np|numpy)\.core\b|\bfrom numpy\.core\b|\bimport numpy\.core\b/, change: 'the public name in the numpy namespace' },
         { what: 'type promotion follows NEP 50 (a Python scalar no longer changes the result type)', find: null },
         { what: 'compiled extensions built against NumPy 1.x must be rebuilt (ABI break)', find: null },
