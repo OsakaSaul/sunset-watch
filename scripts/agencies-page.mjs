@@ -9,6 +9,7 @@ import { REGISTRY } from '../src/generated/registry.js';
 import { fleetReport, CATEGORIES, hoursRange } from '../src/lib/fleet.js';
 import { fleetPdf } from '../src/api/fleet.js';
 import { esc } from '../src/emails/common.js';
+import { sitePdf, sampleSite, LIMITS_TEXT } from '../src/lib/agency.js';   // row 6258: client sites
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SAMPLE_DATE = '2026-12-20';
@@ -103,6 +104,21 @@ export function agenciesPage(report) {
 <p class="muted small">Known vulnerabilities come from OSV.dev; the exploited ones from the CISA list.</p>
 </section>
 
+<section class="shows" aria-labelledby="clients-h">
+<h2 id="clients-h">Every client website, checked from the outside</h2>
+<p>Free WordPress plugins check one site at a time, from inside it, and paid plugins mostly go unwatched. Paste your client list once and Scriptsold reads each site from the outside every week, the way a visitor does: no login, nothing installed on the client's site.</p>
+<ul class="ticks">
+<li><strong>WordPress and its visible plugins and themes</strong>, with their versions, and the ones closed or not updated for 2 years at WordPress.org.</li>
+<li><strong>Old libraries and server software</strong>: jQuery, AngularJS, PHP, nginx and the rest, past end of life or with known security holes.</li>
+<li><strong>The certificate</strong>, from the public certificate logs, before it runs out.</li>
+<li><strong>Dead links and tags</strong>: app store links that lead nowhere, and tags that stopped working (Universal Analytics, Google Optimize, AddThis).</li>
+<li><strong>One screen sorted by what needs doing first</strong>, with "3 clients have the same problem" groups, so you fix it once and roll it out.</li>
+<li><strong>A client report per site</strong> under your name and logo: what was found, what to fix first, a rough time for each fix and what changed since last month. You download it and send it; we never email your clients.</li>
+</ul>
+${LIMITS_TEXT.map((t) => `<p class="muted small">${esc(t)}</p>`).join('\n')}
+<p class="cta-row"><a class="cta-ghost" href="/for-agencies/sample-client-report.pdf" download title="Download a sample client report PDF (a made-up site)">Sample client report (PDF)</a></p>
+</section>
+
 <section class="sample" aria-labelledby="sample-h">
 <p class="badge">SAMPLE: made-up clients, real dated records</p>
 <h2 id="sample-h">Sample Fleet report: ${esc(STUDIO)}</h2>
@@ -140,5 +156,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   mkdirSync(join(root, 'public', 'for-agencies'), { recursive: true });
   const pdf = fleetPdf(report, { company: STUDIO, accent: '#7c3aed', logo: null }, { sample: true });
   writeFileSync(join(root, 'public', 'for-agencies', 'sample-fleet-report.pdf'), pdf);
+  const site = sitePdf(sampleSite(SAMPLE_DATE), { company: STUDIO, accent: '#7c3aed', logo: null }, SAMPLE_DATE, { sample: true });
+  writeFileSync(join(root, 'public', 'for-agencies', 'sample-client-report.pdf'), site);
   console.log(`for-agencies.html and sample-fleet-report.pdf (${pdf.length} bytes) written`);
 }

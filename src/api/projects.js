@@ -38,6 +38,7 @@ import { setRuntimeKey, signalsByProject } from './runtime.js';
 import { projectRisk, openFindings } from '../lib/project-risk.js';
 import { projectFutures, futuresHtml } from '../lib/project-futures.js';   // row 6067
 import { routeFleet, brandForPdf } from './fleet.js';
+import { routeAgency } from './agency.js';   // row 6258
 import { billingStatus, changeTeam, openPortal, startCheckout, stripeWebhook } from './billing.js';
 import { registerRows, registerCsv } from '../lib/exit-pack.js';
 import { getCompliance, saveCompliance, packInputs, recordPack, exportRegister, exportRegisterAll } from './compliance.js';   // row 6227
@@ -453,6 +454,9 @@ export async function routeProjects(ctx, request, path, account) {
   // Row 6043: the Fleet report, white-label settings and the fleet share link (src/api/fleet.js).
   const f = await routeFleet(ctx, request, path);
   if (f) return f;
+  // Row 6258: the agency view (client sites, shared problems, one PDF per client, a pasted list of sites).
+  const ag = await routeAgency(ctx, request, path);
+  if (ag) return ag;
   if (path.startsWith('/projects/api/')) return apiError(404, 'There is no such address.');
   return null;
 }

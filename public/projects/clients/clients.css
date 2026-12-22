@@ -1,0 +1,27 @@
+/* Row 6258: the agency view (client sites). Built on /scan/styles.css, /scan/scan.css and /projects/projects.css. */
+#sites { margin: 0; }
+textarea#site-list { width: 100%; max-width: 36rem; font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem; }
+.cl-totals { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 14px 0; }
+.cl-totals div { min-width: 7rem; }
+.cl-totals .n { font-size: 1.5rem; font-weight: 700; display: block; }
+.cl-group { border: 1px solid var(--line); border-left: 4px solid var(--amber, #b45309); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.cl-group h3 { margin: 0 0 4px; font-size: 1rem; overflow-wrap: anywhere; }
+.cl-group p { margin: 2px 0; overflow-wrap: anywhere; }
+.cl-site { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 12px 0; }
+.cl-site h3 { margin: 0 0 4px; font-size: 1.05rem; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.cl-score { font-size: 0.9rem; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--bg-soft, #f6f8fa); }
+.cl-score.bad { color: var(--red, #b91c1c); }
+.cl-score.mid { color: var(--amber, #b45309); }
+.cl-site ol { margin: 6px 0; padding-left: 1.3rem; }
+.cl-site li { margin: 0 0 6px; overflow-wrap: anywhere; }
+.cl-site .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 0; }
+.cl-site .tools a.btn-quiet, .cl-site .tools a.btn { text-decoration: none; }
+.cl-site details { margin: 6px 0 0; }
+.cl-site summary { cursor: pointer; color: var(--muted, #555); }
+.cl-filter { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.cl-limits summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 480px) {
+  .cl-site, .cl-group { padding: 10px 12px; }
+  .cl-totals { gap: 6px 14px; }
+  .cl-totals div { min-width: 6rem; }
+}
