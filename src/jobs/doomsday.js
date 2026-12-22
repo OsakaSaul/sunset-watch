@@ -56,6 +56,7 @@ export async function nextToComplete(ctx, n = PER_RUN, records = true) {
   }
   return out;
 }
+export const dailyMax = (env = {}) => { const n = Math.floor(Number(env.DOOMSDAY_DAILY_MAX)); return Number.isFinite(n) && n >= 0 ? n : 30; };   // row 6207, as doomsdayLimits
 export const weeklyMax = (env = {}) => { const n = Math.floor(Number(env.DOOMSDAY_WEEKLY_MAX)); return Number.isFinite(n) && n >= 0 ? n : 100; };
 
 // The next well-known domain to look up: never looked up first (in list order), then the oldest; none fresher than a week.
@@ -76,12 +77,19 @@ export const doomsdayJob = {
   async run(ctx, row) {
     const state = row ? JSON.parse(row.state_json || '{}') : {};
     const usedOf = async () => Number(await ctx.db.prepare("SELECT count(*) AS n FROM vendor_risk_calls WHERE source = 'doomsday_weekly' AND created_at > ?").bind(minusHours(ctx, 7 * 24)).first('n')) || 0;
+    // Row 6207: a visitor's queued lookup may also use what is left of the page's own daily budget (DOOMSDAY_DAILY_MAX,
+    // source 'doomsday', the same cap src/api/doomsday.js spends from). The weekly refresh keeps its own budget full, so
+    // queued lookups waited days for a free weekly slot. No new spend: both caps stay as they are.
+    const dailyLeft = async () => dailyMax(ctx.env) - (Number(await ctx.db.prepare("SELECT count(*) AS n FROM vendor_risk_calls WHERE source = 'doomsday' AND created_at > ?").bind(minusHours(ctx, 24)).first('n')) || 0);
+    const queuedNow = new Set((await ctx.db.prepare("SELECT domain FROM vendor_risk WHERE error = 'queued' ORDER BY checked_at LIMIT ?").bind(PER_RUN).all()).results.map((r) => r.domain));
+    const list = (await usedOf()) < weeklyMax(ctx.env) ? await nextToComplete(ctx, PER_RUN, true) : [...queuedNow, ...(await nextToComplete(ctx, PER_RUN, false))];
     const done = [];
-    for (const domain of await nextToComplete(ctx, PER_RUN, (await usedOf()) < weeklyMax(ctx.env))) {
+    for (const domain of [...new Set(list)].slice(0, PER_RUN)) {
       const m = await missing(ctx, domain);
       if (m.status) await storeStatus(ctx, await readStatus(ctx, domain), nowIso(ctx)).catch(() => {});
       if (m.pages) await readPagesNow(ctx, domain).catch(() => {});
       if (m.records && (await usedOf()) < weeklyMax(ctx.env)) await lookupAndStore(ctx, { domain, name: domain }, 'doomsday_weekly');
+      else if (m.records && queuedNow.has(domain) && (await dailyLeft()) > 0) await lookupAndStore(ctx, { domain, name: domain }, 'doomsday');
       done.push(domain);
     }
     if (done.length) return { state, completed: done };

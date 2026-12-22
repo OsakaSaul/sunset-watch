@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { handle } from '../src/worker.js';
-import { resolveCompany, doomsdayLimits, carryTags, untilText, nextDoom } from '../src/api/doomsday.js';
+import { resolveCompany, doomsdayLimits, carryTags, untilText, nextDoom, movedTo } from '../src/api/doomsday.js';
 import { doomsdayJob, nextDomain } from '../src/jobs/doomsday.js';
 import { WELL_KNOWN, WELL_KNOWN_LIST } from '../src/lib/doomsday-domains.js';
 import { VENDOR_API, vendorsOfResult } from '../src/lib/vendor-risk.js';
@@ -44,6 +44,13 @@ test('doomsday: a company name or a website becomes one domain', () => {
   assert.deepEqual(resolveCompany('notion.so'), { domain: 'notion.so' });
   assert.ok(resolveCompany('zzqqxx').error.includes('Type its domain'));
   assert.ok(resolveCompany('').error);
+  // row 6207: odd input from the launch rehearsal
+  assert.deepEqual(resolveCompany('saul@stripe.com'), { domain: 'stripe.com' });
+  assert.equal(resolveCompany('Stirpe').suggest, 'stripe.com');
+  assert.match(resolveCompany('Stirpe').error, /Did you mean stripe\.com\?/);
+  assert.equal(resolveCompany('a'.repeat(300)).error, 'Type one company name or its website, for example stripe.com.');
+  assert.ok(resolveCompany('\u{1F98A}').error.includes('Type one company'));
+  assert.deepEqual(resolveCompany('stripe. com'), { domain: 'stripe.com' });
   assert.equal(WELL_KNOWN.size, 500);
   assert.equal(new Set(WELL_KNOWN_LIST).size, 500);
 });
@@ -393,4 +400,14 @@ test('doomsday (row 6195): its Discord shows with the GroupFinds claim advice wh
   await put(base);
   html = await (await get(t, '/doomsday/stripe.com')).text();
   assert.doesNotMatch(html, /id="community"/, 'no Discord link, no section');
+});
+
+test('row 6207: a domain that moved for good is checked at its new website; other redirects are not', async () => {
+  const fake = (status, location) => ({ fetch: async () => new Response(null, { status, headers: location ? { location } : {} }) });
+  assert.equal(await movedTo(fake(308, 'https://neon.com/'), 'neon.tech'), 'neon.com');
+  assert.equal(await movedTo(fake(301, 'https://railway.com/'), 'railway.app'), 'railway.com');
+  assert.equal(await movedTo(fake(307, 'https://www.framer.com/'), 'framer.com'), null);
+  assert.equal(await movedTo(fake(301, 'https://www.example-co.com/'), 'example-co.com'), null);
+  assert.equal(await movedTo(fake(200), 'example-co.com'), null);
+  assert.equal(await movedTo({ fetch: async () => { throw new Error('dns'); } }, 'nope-zz9.com'), null);
 });

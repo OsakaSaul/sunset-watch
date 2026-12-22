@@ -175,7 +175,7 @@ export async function packCheckout(ctx, request, domain) {
     customer_creation: 'if_required',
     metadata: { app: APP, kind: 'exit_pack', domain: d },
     payment_intent_data: { metadata: { app: APP, kind: 'exit_pack', domain: d }, description: `Scriptsold exit-plan pack: ${d}` },
-    custom_text: CHECKOUT_TERMS,
+    custom_text: { submit: { message: `This pack is for ${d}. ${CHECKOUT_TERMS.submit.message}` } },   // row 6207: the payment page named no company
   });
   if (r.status !== 200 || !r.data?.url) return htmlResponse(`<!doctype html><meta charset="utf-8"><title>Not available</title><p>The payment page could not be opened. <a href="/doomsday/${esc(d)}">Back</a></p>`, 502);
   await ctx.db.prepare('INSERT INTO pack_purchases (session_id, domain, token_hash, created_at) VALUES (?, ?, ?, ?)').bind(r.data.id, d, await sha256Hex(token), nowIso(ctx)).run();

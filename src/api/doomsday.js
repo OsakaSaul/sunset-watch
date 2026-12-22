@@ -49,10 +49,29 @@ const KNOWN_NAMES = (() => {
 })();
 // What the visitor typed -> { domain } or { error }. A domain or URL is used as it is; a name is matched to a well-known
 // company ("Stripe" -> stripe.com); anything else asks for the website.
+// Row 6207: edit distance, for "Did you mean" on a typo (Stirpe -> Stripe). Small strings only.
+function editDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  // optimal string alignment: a swap of two letters (Stirpe) counts as one edit
+  let pp = null, prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (pp && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], pp[j - 2] + 1);
+    }
+    pp = prev; prev = cur;
+  }
+  return prev[b.length];
+}
 export function resolveCompany(input, registry) {
-  const q = String(input || '').trim().slice(0, MAX_Q);
+  let q = String(input || '').trim().slice(0, MAX_Q);
   if (!q) return { error: 'Type a company name or its website, for example stripe.com.' };
-  if (/[.]/.test(q)) {
+  // Row 6207: an email address means its company's website (saul@stripe.com -> stripe.com)
+  const em = /^[^\s@]+@([^\s@]+\.[^\s@]+)$/.exec(q);
+  if (em) q = em[1];
+  if (/[.]/.test(q) && /\s/.test(q) && cleanVendorDomain(q.replace(/\s+/g, ''))) q = q.replace(/\s+/g, '');   // "stripe. com"
+  if (/[.]/.test(q) && !/\s/.test(q)) {
     const d = cleanVendorDomain(q);
     return d ? { domain: d } : { error: 'That does not look like a website. Try something like stripe.com.' };
   }
@@ -60,8 +79,31 @@ export function resolveCompany(input, registry) {
   if (KNOWN_NAMES.has(key)) return { domain: KNOWN_NAMES.get(key) };
   const api = (registry?.apis || []).find((a) => String(a.name || '').toLowerCase().replace(/[^a-z0-9]/g, '').startsWith(key) && (a.hosts || []).length);
   if (api && key.length >= 3) { const d = cleanVendorDomain(api.hosts[0]); if (d) return { domain: d }; }
-  return { error: `We do not know which website "${q}" is. Type its domain instead, for example ${key || 'company'}.com.` };
+  // Row 6207: a near miss of a company we know gets a suggestion; a long or odd entry gets a short plain answer
+  if (key.length >= 4 && key.length <= 30) {
+    let best = null;
+    for (const [k, d] of KNOWN_NAMES) { const n = editDistance(key, k); if (n <= (key.length >= 9 ? 2 : 1) && (!best || n < best.n)) best = { n, d }; }
+    if (best) return { error: `We do not know which website "${q}" is. Did you mean ${best.d}? Type that, or the company's own domain.`, suggest: best.d };
+  }
+  if (!key || key.length > 30) return { error: 'Type one company name or its website, for example stripe.com.' };
+  return { error: `We do not know which website "${q}" is. Type its domain instead, for example ${key}.com.` };
 }
+
+// Row 6207: a domain that now answers from another website (neon.tech -> neon.com, railway.app -> railway.com) is checked
+// as that website: the old domain has no status page, pages or company records of its own, so it read as "Unknown".
+// A permanent redirect (301/308) of the home page to another registered domain only, one hop, at most 2.5 seconds.
+const MOVE_UA = 'scriptsold-doomsday/0.1 (+https://scriptsold.com/doomsday)';
+export async function movedTo(ctx, domain) {
+  if (!ctx.fetch) return null;
+  try {
+    const r = await ctx.fetch(`https://${domain}/`, { redirect: 'manual', headers: { 'user-agent': MOVE_UA }, signal: AbortSignal.timeout(2500) });
+    try { r.body?.cancel?.(); } catch { /* nothing to cancel */ }
+    if (r.status !== 301 && r.status !== 308) return null;
+    const to = cleanVendorDomain(new URL(r.headers.get('location') || '', `https://${domain}/`).hostname);
+    return to && to !== domain ? to : null;
+  } catch { return null; }
+}
+const movedPath = async (ctx, domain) => { const to = await movedTo(ctx, domain); return to ? `${BASE}/${to}?from=${encodeURIComponent(domain)}` : `${BASE}/${domain}`; };
 
 // ── What we know ─────────────────────────────────────────────────────────────────────────────────────────────────────
 const nameOf = (domain, registry) => {
@@ -403,7 +445,7 @@ const HOW = [
 ];
 const midCard = (x, nowMs) => `<a href="${BASE}/${esc(x.domain)}" style="--c:${COLORS[x.doom.tier]}" title="Open ${esc(x.name)}'s threat dossier: ${esc(x.doom.label)}, ${x.doom.n} warning ${x.doom.n === 1 ? 'sign' : 'signs'}"><span class="l">${esc(x.doom.label)}</span><b>${esc(x.name)}</b>${x.name !== x.domain ? ` <span class="muted small">${esc(x.domain)}</span>` : ''}<p>${x.doom.findings[0] ? esc(x.doom.findings[0].text) : 'Nothing worrying in the four places we checked'}</p>${x.next ? `<p>Doomsday for ${esc(x.next.name)}: ${esc(x.next.date)}, in ${countdown(x.next.date, nowMs, x.next.name)}</p>` : x.doom.n > 0 ? `<p>${NO_DATE}</p>` : ''}</a>`;
 
-async function landing(ctx, { q = '', error = null, status = 200, ph = false } = {}) {
+async function landing(ctx, { q = '', error = null, suggest = null, status = 200, ph = false } = {}) {
   const mid = await closestToMidnight(ctx);
   const tries = mid.filter((x) => x.doom.n > 0).slice(0, 3);
   const nowMs = ctx.now();
@@ -416,7 +458,7 @@ async function landing(ctx, { q = '', error = null, status = 200, ph = false } =
 <h1>Avengers: Doomsday is in theaters; your stack is in trouble.</h1>
 <p class="lead">Type a company your product depends on. We show you every warning sign we find, each with its date and a link. Free. No sign-up.</p>
 ${boxHtml(q, true)}
-${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
+${error ? `<p class="err" role="alert">${esc(error)}${suggest ? ` <a href="${BASE}/${esc(suggest)}" title="Check ${esc(suggest)}">Check ${esc(suggest)}</a>` : ''}</p>` : ''}
 ${tries.length ? `<p class="ex">Try: ${tries.map((x) => `<a href="${BASE}/${esc(x.domain)}" title="Open ${esc(x.name)}'s result">${esc(x.domain)}</a>`).join('')}</p>` : ''}
 </div></section>
 <h2>(Most of) what the check does</h2>
@@ -439,7 +481,9 @@ ${f.sub && f.sub.length ? `<ul class="sub">${f.sub.map((s) => `<li>${s.url ? `<a
 ${f.url ? `<br><a href="${esc(f.url)}" rel="noopener nofollow" target="_blank" title="Open the page this finding comes from">Where we found it</a>` : ''}${f.url2 ? ` · <a href="${esc(f.url2)}" rel="noopener nofollow" target="_blank" title="Open the company filing">The company filing</a>` : ''}</div></li>`;
 }
 
-function resultBody(d, notice = null, nowMs = Date.now(), today = new Date(nowMs).toISOString().slice(0, 10)) {
+function resultBody(d, notice = null, nowMs = Date.now(), today = new Date(nowMs).toISOString().slice(0, 10), from = null) {
+  // Row 6207: the visitor typed an old domain that now sends people here
+  const moved = from ? `<p class="muted small" title="Its old address forwards here">${esc(from)} now forwards to ${esc(d.domain)}, so this is ${esc(d.domain)}'s dossier.</p>` : '';
   const { doom } = d;
   const t = doom.tier;
   const next = nextDoom(d.graveyard, today);
@@ -466,7 +510,7 @@ function resultBody(d, notice = null, nowMs = Date.now(), today = new Date(nowMs
 <noscript><form method="post" action="${BASE}/${esc(d.domain)}" style="margin:18px 0 0"><button type="submit" title="Run the check now (free, a few a day per network)">Check it now</button></form></noscript></div>`;
     return `<p class="kicker">Threat dossier</p>
 <h1>${esc(d.name)}${d.name !== d.domain ? ` <span class="muted" style="font-size:.5em">${esc(d.domain)}</span>` : ''}</h1>
-${notice ? `<p class="err" role="alert">${esc(notice)}</p>` : ''}${live}
+${moved}${notice ? `<p class="err" role="alert">${esc(notice)}</p>` : ''}${live}
 <h2>Check another company</h2>${boxHtml()}`;
   }
   const unfinished = (d.parts.unfinished || []).map((p) => PART_NAMES[p].toLowerCase());
@@ -479,7 +523,7 @@ ${notice ? `<p class="err" role="alert">${esc(notice)}</p>` : ''}${live}
   const grave = d.graveyard.length ? `<h2 id="replacements">What's coming, and when: APIs of ${esc(d.name)} that are ending or ended</h2><ul class="finds">${d.graveyard.map((a) => `<li>${icon('plug')}<div><span class="t">${esc(a.name)}</span> <span class="d">${esc(a.status === 'scheduled' ? 'ending' : a.status)}${a.date ? ` ${esc(a.date)}` : ''}</span>${a.status === 'scheduled' && a.date ? ` ${countdown(a.date, nowMs, a.name)}` : ''}${a.url ? `<br><a href="${esc(a.url)}" rel="noopener nofollow" target="_blank" title="The company's own notice">The notice</a>` : ''} · <a href="${WATCH}/graveyard/${esc(a.id)}/" title="How to move off ${esc(a.name)}">How to move off it</a>${a.options.length ? `<br>Your exit: ${a.options.map((o) => `${(o.labels || []).length ? `${esc(o.labels.join(', '))}: ` : ''}<a href="${esc(o.url)}" rel="noopener nofollow" target="_blank" title="Open ${esc(o.name)}">${esc(o.name)}</a>${o.size ? ` (effort ${esc(o.size)})` : ''}${o.migration_url ? ` <a href="${esc(o.migration_url)}" rel="noopener nofollow" target="_blank" title="How to move to ${esc(o.name)}">guide</a>` : ''}${o.pricing_url ? ` <a href="${esc(o.pricing_url)}" rel="noopener nofollow" target="_blank" title="${esc(o.name)} pricing, on its own site">pricing</a>` : ''}${o.warning ? ` <span class="muted">Watch out: ${esc(o.warning)}</span>` : ''}`).join('; ')}` : ' <span class="muted">No good replacement is recorded yet.</span>'}</div></li>`).join('')}</ul>` : '';
   return `<p class="kicker">Threat dossier</p>
 <h1>${esc(d.name)}${d.name !== d.domain ? ` <span class="muted" style="font-size:.5em">${esc(d.domain)}</span>` : ''}</h1>
-${notice ? `<p class="err" role="alert">${esc(notice)}</p>` : ''}
+${moved}${notice ? `<p class="err" role="alert">${esc(notice)}</p>` : ''}
 <div class="card"><div class="verdict"><div>${gauge(t, doom.label)}</div><div>
 <p class="tier" style="color:${COLORS[t]}" title="Threat level: how many warning signs we found at once">Threat level: ${esc(doom.label)}</p>
 <p class="count">${t === 'unknown' ? 'Nothing we could read' : `${doom.n} warning ${doom.n === 1 ? 'sign' : 'signs'}`}</p>
@@ -540,14 +584,14 @@ function communityHtml(c, name) {
 ${adv.advice ? `<p>${esc(adv.advice)}</p><p class="actions"><a class="btn" href="${esc(adv.url)}" rel="noopener" target="_blank" title="${esc(adv.tip)}">${esc(adv.button)}</a> <a href="https://www.groupfinds.com" rel="noopener" target="_blank" title="GroupFinds: the Discord directory and analytics bot">What GroupFinds is</a></p>` : ''}`;
 }
 
-async function result(ctx, domain, { notice = null, status = 200, ph = false, tried = false } = {}) {
+async function result(ctx, domain, { notice = null, status = 200, ph = false, tried = false, from = null } = {}) {
   const d = await doomOf(ctx, domain, { tried });
   const t = d.parts.complete ? d.doom.tier : 'unknown';   // row 6151: still checking reads as unknown for the title and cache
   const idx = indexable(d) && !notice && d.parts.complete;
   const title = t === 'unknown' ? `Doomsday Check: ${d.domain}` : `${d.name} on the doomsday clock: ${d.doom.label}, ${d.n} warning ${d.n === 1 ? 'sign' : 'signs'}`;
   const top = d.doom.findings.slice(0, 2).map((f) => f.text).join('. ');
   const desc = t === 'unknown' ? `Is the end coming for ${d.domain}? See every warning sign we find, dated and linked. Free, no sign-up.` : `${d.name}: ${d.doom.label.toLowerCase()}, ${d.n} warning ${d.n === 1 ? 'sign' : 'signs'}.${top ? ` ${top}.` : ' Nothing worrying in the four places we checked.'}`;
-  return page({ title, desc, canonical: `${SITE}${BASE}/${d.domain}`, index: idx, card: cardOf(d), body: resultBody(d, notice, ctx.now(), isoDate(ctx)), status, ph, phResult: notice ? 'notice' : t, cache: t === 'unknown' || notice ? 'no-store' : 'public, max-age=300' });
+  return page({ title, desc, canonical: `${SITE}${BASE}/${d.domain}`, index: idx, card: cardOf(d), body: resultBody(d, notice, ctx.now(), isoDate(ctx), from), status, ph, phResult: notice ? 'notice' : t, cache: t === 'unknown' || notice ? 'no-store' : 'public, max-age=300' });
 }
 
 async function sitemap(ctx) {
@@ -586,7 +630,7 @@ export async function doomsday(ctx, request, path) {
   if (path === BASE || path === `${BASE}/`) {
     if (m !== 'GET' && m !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     const q = new URL(request.url).searchParams.get('q');
-    if (q != null) { const r = resolveCompany(q, ctx.registry); return r.domain ? see(withTags(`${BASE}/${r.domain}`, request)) : landing(ctx, { q, error: r.error, status: 400 }); }
+    if (q != null) { const r = resolveCompany(q, ctx.registry); return r.domain ? see(withTags(await movedPath(ctx, r.domain), request)) : landing(ctx, { q, error: r.error, suggest: r.suggest, status: 400, ph: fromProductHunt(request) }); }
     return landing(ctx, { ph: fromProductHunt(request) });
   }
   if (path === `${BASE}/sitemap.xml`) return sitemap(ctx);
@@ -594,8 +638,8 @@ export async function doomsday(ctx, request, path) {
     if (m !== 'POST') return see(BASE);
     const q = await formQ(request);
     const r = resolveCompany(q, ctx.registry);
-    if (!r.domain) return landing(ctx, { q, error: r.error, status: 400 });
-    return see(withTags(`${BASE}/${r.domain}`, request));   // row 6151: the result page checks it live
+    if (!r.domain) return landing(ctx, { q, error: r.error, suggest: r.suggest, status: 400, ph: fromProductHunt(request) });
+    return see(withTags(await movedPath(ctx, r.domain), request));   // row 6207: a moved domain is checked at its new website   // row 6151: the result page checks it live
   }
   // Row 6169: the one-off exit-plan pack: POST /doomsday/<domain>/pack -> Stripe Checkout; /doomsday/pack/<token> after paying.
   const pk = /^\/doomsday\/pack\/([A-Za-z0-9_-]{43})(\/download)?$/.exec(path);
@@ -620,7 +664,8 @@ export async function doomsday(ctx, request, path) {
   if (domain !== raw.toLowerCase()) return new Response(null, { status: 301, headers: { location: `${BASE}/${domain}` } });
   if (m === 'POST') return checkAndShow(ctx, request, domain);
   if (m !== 'GET' && m !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD, POST' } });
-  return result(ctx, domain, { ph: fromProductHunt(request), tried: new URL(request.url).searchParams.get('tried') === '1' });
+  const from = cleanVendorDomain(new URL(request.url).searchParams.get('from') || '');
+  return result(ctx, domain, { ph: fromProductHunt(request), tried: new URL(request.url).searchParams.get('tried') === '1', from: from && from !== domain ? from : null });
 }
 
 // The "Check it now" button without JavaScript: every part runs here, then the result page.
