@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Client sites | Scriptsold</title>
+<meta name="description" content="Every client website on one screen, sorted by what needs doing first, with a client-ready PDF per site under your own name and logo.">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/scan/scan.css">
+<link rel="stylesheet" href="/projects/projects.css">
+<link rel="stylesheet" href="/projects/clients/clients.css">
+</head>
+<body>
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page" aria-label="Scriptsold: home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul>
+<li><a href="/scan/" title="Scan code, dependency files, a repository or a website" aria-label="Scan: scan code, dependency files, a repository or a website">Scan</a></li>
+<li><a href="/projects/" title="Your saved projects" aria-label="Projects: your saved projects">Projects</a></li>
+<li><a href="/projects/clients/" aria-current="page" title="Every client website on one screen" aria-label="Client sites: every client website on one screen">Client sites</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main-content">
+<h1>Client sites</h1>
+<p class="sub">Every client website on one screen, the one that needs work first at the top. Each site is checked from the outside once a week: WordPress and its visible plugins and themes, old libraries, the server software, the certificate, app store links that lead nowhere and tags that stopped working. Download a report for each client under your own name and logo, and send it yourself.</p>
+
+<p id="status" role="status" class="muted"></p>
+
+<section id="signed-out" class="panel" hidden>
+<h2>Sign in first</h2>
+<p>Client sites are the websites saved in your Scriptsold account. <a href="/projects/" title="Sign in on the Projects page, then come back here">Sign in on the Projects page</a>, then come back.</p>
+<p class="small"><a href="/for-agencies/sample-client-report.pdf" download title="A made-up client report, to see what your clients would get">Download a sample client report (PDF)</a></p>
+</section>
+
+<section id="app" hidden>
+<section class="panel" aria-labelledby="add-h">
+<h2 id="add-h">Add client sites</h2>
+<form id="add-form">
+<p><label for="site-list" class="field-label">Website addresses, one on each line</label>
+<textarea id="site-list" rows="5" spellcheck="false" autocomplete="off" placeholder="clientone.com&#10;https://www.clienttwo.co.uk&#10;clientthree.org" title="Paste one website address on each line, or separated by commas. Up to your plan's number of saved projects; repeats and sites you already have are skipped."></textarea></p>
+<p><label title="Check each site again every week. Your plan sets how many projects can be watched; the rest are saved and can be checked by hand."><input type="checkbox" id="watch" checked title="Check each site again every week"> Check every week</label></p>
+<button type="submit" class="btn" id="add-btn" title="Save these sites. The first checks come back within a few hours, one site every 5 minutes.">Add sites</button>
+<p id="add-result" role="status"></p>
+</form>
+<p id="plan-line" class="muted small"></p>
+</section>
+
+<div id="totals" class="cl-totals" aria-label="Totals across your client sites"></div>
+
+<section aria-labelledby="groups-h" id="groups-box" hidden>
+<h2 id="groups-h">Same problem on several sites</h2>
+<p class="muted small">Fix it once, then roll the same fix out to each of these clients.</p>
+<div id="groups"></div>
+</section>
+
+<section aria-labelledby="sites-h">
+<h2 id="sites-h">What needs doing first</h2>
+<p class="actions">
+<a class="btn-quiet" href="/projects/" title="Set your company name, colour and logo for the reports: open the Fleet report on the Projects page and use Your brand">Set your name and logo</a>
+<label class="cl-filter" title="Show only the sites that have something to fix"><input type="checkbox" id="only-todo" title="Show only the sites that have something to fix"> Only sites with work</label>
+</p>
+<div id="sites" aria-live="polite"></div>
+</section>
+
+<details class="panel cl-limits" id="limits">
+<summary title="What this check can and cannot see from the outside">What this check can and cannot see</summary>
+<div id="limits-text"></div>
+</details>
+</section>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+</main>
+<script type="module" src="/projects/clients/clients.js"></script>
+</body>
+</html>

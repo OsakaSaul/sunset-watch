@@ -1,0 +1,93 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Title (Website check: sample-bakery.example \(sample\)) /Producer (Scriptsold) /Author (Northwind Web Studio \(sample\)) >>
+endobj
+6 0 obj
+<< /Type /Annot /Subtype /Link /Rect [475.0 24 545.0 36] /Border [0 0 0] /A << /S /URI /URI (https://scriptsold.com) >> >>
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R /Annots [6 0 R] >>
+endobj
+8 0 obj
+<< /Length 922 >>
+stream
+q 0.486 0.227 0.929 rg 0 824 595 18 re f Q
+BT /F2 22 Tf 50 730 Td (Northwind Web Studio \(sample\)) Tj ET
+q 0.486 0.227 0.929 rg BT /F2 26 Tf 50 666 Td (Website check: sample-bakery.example \(sample\)) Tj ET Q
+BT /F1 12 Tf 50 630 Td (Prepared by Northwind Web Studio \(sample\) on 2026-12-20.) Tj ET
+BT /F1 12 Tf 50 612 Td (Last checked on 2026-12-20.) Tj ET
+BT /F1 12 Tf 50 594 Td (Health score: 57/100 \(100 = nothing to fix\).) Tj ET
+BT /F1 12 Tf 50 576 Td (4 things to look at. Rough time to fix everything: 4 h to 10 h \(a day is 8) Tj ET
+BT /F1 12 Tf 50 558 Td (hours\).) Tj ET
+BT /F1 12 Tf 50 540 Td (SAMPLE: this site and its findings are made up.) Tj ET
+q 0.486 0.227 0.929 rg 0 0 595 10 re f Q
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (Northwind Web Studio \(sample\) - Website check: sample-bakery.example \(sample\) - page 1 of 2) Tj ET Q
+q 0.4 0.4 0.4 rg BT /F1 7 Tf 475.0 28 Td (Made with Scriptsold) Tj ET Q
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R /Annots [6 0 R] >>
+endobj
+10 0 obj
+<< /Length 2885 >>
+stream
+q 0.486 0.227 0.929 rg BT /F2 14 Tf 50 773 Td (Fix first) Tj ET Q
+BT /F2 11 Tf 50 752 Td (1. Universal Analytics tag: Stopped working \(2023-07-01\)) Tj ET
+BT /F1 9 Tf 50 739 Td (Google stopped collecting data for Universal Analytics properties on July 1, 2023 \(360 properties: July) Tj ET
+BT /F1 9 Tf 50 727 Td (1, 2024\). The tag on this page sends visits nowhere. Replace it with a Google Analytics 4 tag. What to) Tj ET
+BT /F1 9 Tf 50 715 Td (do: remove it. Rough time: 30 min to 1 h. Source:) Tj ET
+BT /F1 9 Tf 50 703 Td (https://developers.google.com/analytics/legacy/universal-analytics?hl=en) Tj ET
+BT /F2 11 Tf 50 682 Td (2. Certificate for sample-bakery.example: Ending soon \(2027-01-01\)) Tj ET
+BT /F1 9 Tf 50 669 Td (The certificate ends on 2027-01-01, in 12 days. Check that it renews automatically. What to do: renew the) Tj ET
+BT /F1 9 Tf 50 657 Td (certificate. Rough time: 30 min to 1 h. Source: https://crt.sh/) Tj ET
+BT /F2 11 Tf 50 636 Td (3. jQuery 1.12.4: Has known security holes) Tj ET
+BT /F1 9 Tf 50 623 Td (4 known vulnerabilities. What to do: update to 3.5.0. Rough time: 1 h to 4 h. Source:) Tj ET
+BT /F1 9 Tf 50 611 Td (https://osv.dev/vulnerability/GHSA-gxr4-xjj5-5px2) Tj ET
+q 0.486 0.227 0.929 rg BT /F2 14 Tf 50 586 Td (Everything else found) Tj ET Q
+BT /F1 9 Tf 50 568 Td (WordPress plugin sample-slider 2.1.0: Abandoned or deprecated. What to do: replace it with a maintained) Tj ET
+BT /F1 9 Tf 50 556 Td (plugin. Rough time: 2 h to 4 h. Source: https://wordpress.org/plugins/) Tj ET
+q 0.486 0.227 0.929 rg BT /F2 14 Tf 50 534 Td (What changed since last month) Tj ET Q
+BT /F1 9 Tf 50 516 Td (2026-12-14: New: Certificate for sample-bakery.example, ending soon \(2027-01-01\).) Tj ET
+BT /F1 9 Tf 50 501 Td (2026-11-30: WordPress plugin contact-form-7 went from 5.7 to 6.1.) Tj ET
+q 0.486 0.227 0.929 rg BT /F2 14 Tf 50 479 Td (What this check can and cannot see) Tj ET Q
+BT /F1 8 Tf 50 462 Td (Everything here is read from the outside, the way any visitor sees the site: the home page, the files it loads, the) Tj ET
+BT /F1 8 Tf 50 451 Td (public WordPress.org directory and the public certificate logs. We never log in, never test for break-ins and obey) Tj ET
+BT /F1 8 Tf 50 440 Td (robots.txt.) Tj ET
+BT /F1 8 Tf 50 426 Td (A plugin that leaves no trace on the page \(no script, no stylesheet, no visible mark\) cannot be seen, so it is not) Tj ET
+BT /F1 8 Tf 50 415 Td (checked. Premium and custom plugins and themes are listed but cannot be judged against WordPress.org.) Tj ET
+BT /F1 8 Tf 50 401 Td (Each check reads the first 5 plugins seen on the page against WordPress.org, at most 2 themes and 3 app store links.) Tj ET
+q 0.45 0.45 0.45 rg BT /F1 8 Tf 50 28 Td (Northwind Web Studio \(sample\) - Website check: sample-bakery.example \(sample\) - page 2 of 2) Tj ET Q
+q 0.4 0.4 0.4 rg BT /F1 7 Tf 475.0 28 Td (Made with Scriptsold) Tj ET Q
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000127 00000 n 
+0000000224 00000 n 
+0000000326 00000 n 
+0000000469 00000 n 
+0000000607 00000 n 
+0000000759 00000 n 
+0000001732 00000 n 
+0000001885 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R /Info 5 0 R >>
+startxref
+4823
+%%EOF

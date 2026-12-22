@@ -198,11 +198,17 @@ export async function checkProject(ctx, project, prev) {
     if (addr.error) return { error: addr.error };
     const row = await ctx.db.prepare('SELECT removed FROM site_scans WHERE domain = ?').bind(addr.domain).first();
     if (row && row.removed) return { error: 'The owner of this site asked us not to scan it.' };
-    const r = await scanSite(ctx, addr.url, addr.domain);
+    const r = await scanSite(ctx, addr.url, addr.domain, { extras: true });   // row 6258: tags, store links, themes, certificate
     if (r.refused) return { error: r.message };
     for (const f of r.findings) items.push({ key: `lib:${f.id}@${f.version || ''}`, kind: 'library', name: f.name, version: f.version || '', status: f.status === 'current' ? 'ok' : f.status, date: f.eolDate || '', note: [f.deprecated, f.vulns?.count ? `${f.vulns.count} known vulnerabilit${f.vulns.count === 1 ? 'y' : 'ies'}` : '', f.guessed ? 'version guessed' : ''].filter(Boolean).join('; '), url: f.sources?.[0]?.[0] || '', npm: f.npm || null, fix: f.fixVersion ? `update to ${f.fixVersion}` : '' });
     for (const p of r.plugins || []) if (p.status !== 'unknown') items.push({ key: `plugin:${p.slug}@${p.version || ''}`, kind: 'library', name: `WordPress plugin ${p.slug}`, version: p.version || '', status: p.status === 'current' ? 'ok' : p.status, date: '', note: p.note || '', url: p.sources?.[0]?.[0] || '', fix: p.fixVersion ? `update to ${p.fixVersion}` : '' });
     notes.push(`Read ${r.url}: ${r.assets_read} of ${r.assets_seen} scripts and stylesheets.`);
+    if (r.extra) {
+      items.push(...r.extra.items);
+      if (r.plugins_more) notes.push(`${r.plugins_more} more plugins were seen on the page; the first 5 are checked each time.`);
+      if (r.extra.store_unknown) notes.push(`${r.extra.store_unknown} app store link${r.extra.store_unknown === 1 ? '' : 's'} could not be checked.`);
+      if (!r.extra.cert_read) notes.push('The certificate could not be read from the public certificate logs this time.');
+    }
   } else if (project.kind === 'repo') {
     const [owner, repo] = String(project.target).split('/');
     if (isGitHubTarget(project.target) && !validName(owner || '', repo || '')) return { error: 'That is not a GitHub repository name.' };

@@ -6,6 +6,7 @@
 import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
 import { get, lookupPackage, runtimeStatus, behindMajor } from './scan-check.js';
 import { kevList, kevMapOf } from './scan-vulns.js';
+import { siteExtras } from '../lib/site-extra.js';   // row 6258
 
 export const SITE_SCAN_VERSION = '0.1.0';
 const UA = 'ScriptsoldScan/0.1 (+https://scriptsold.com/scan/; one page, respects robots.txt)';
@@ -282,7 +283,8 @@ export async function judgePlugin(ctx, p) {
 }
 
 // The whole scan for one address. -> result object (stored and shown)
-export async function scanSite(ctx, url, domain) {
+// Row 6258: extras (saved sites, the agency view): dead tags, store links, themes and the certificate (src/lib/site-extra.js).
+export async function scanSite(ctx, url, domain, { extras = false } = {}) {
   const todayIso = new Date(ctx.now()).toISOString().slice(0, 10);
   const origin = url.origin;
   const robots = await fetchText(ctx, `${origin}/robots.txt`, 200000);
@@ -322,6 +324,7 @@ export async function scanSite(ctx, url, domain) {
     plugins_more: Math.max(0, wp.plugins.length - MAX_PLUGINS),
     themes: wp.themes.slice(0, 5),
     cdn,
+    ...(extras ? { extra: await siteExtras(ctx, { html, base: final.toString(), assets, domain, isWordPress: Boolean(wp.core || wp.plugins.length || wp.themes.length) }) } : {}),
   };
 }
 

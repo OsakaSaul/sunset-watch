@@ -39,3 +39,5 @@
 .agencies .final { margin-top: 40px; text-align: center; padding: 36px 20px; border-radius: 22px; background: linear-gradient(120deg, #2563eb, #7c3aed); color: #fff; }
 .agencies .final h2 { margin-top: 0; color: #fff; }
 .agencies .foot { max-width: 1100px; margin: 0 auto; padding: 0 18px 30px; }
+/* Row 6258: the sample table scrolls inside its box on a phone instead of moving the whole page sideways. */
+.agencies .table-wrap { overflow-x: auto; max-width: 100%; }
