@@ -19,8 +19,16 @@ export function logInsertFailure(tables, error) {
   if (!list.length) return;
   console.error('db_insert_failed', list.join(','), reasonOf(error));
 }
+// Row 6225: one wrapper per binding, so ctx.db is the same object across requests in an isolate (caches key on it).
+const wrappers = new WeakMap();
 export function logInsertErrors(db) {
   if (!db || typeof db !== 'object' || db.__logsInsertErrors) return db;
+  if (wrappers.has(db)) return wrappers.get(db);
+  const made = wrapDb(db);
+  wrappers.set(db, made);
+  return made;
+}
+function wrapDb(db) {
   const raw = new WeakMap(); // wrapped statement -> real statement
   const sqlOf = new WeakMap(); // wrapped statement -> its SQL
   const wrap = (stmt, sql) => {
