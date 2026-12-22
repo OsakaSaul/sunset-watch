@@ -6,6 +6,7 @@
 // a Fox product is named only where the tool switch logic in site-audit.js already chose it on evidence.
 import { communityAdvice } from './site-audit.js';
 import { REPORT_COLORS } from './pdf.js';
+import { recipeFor, recipeSteps } from './fix-recipes.js';   // row 6226: tested fix recipes
 
 const DAY = 86400000;
 const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
@@ -69,12 +70,17 @@ export function companyReport({ domain, name, heading, checked_at, doom = null, 
     const ended = l.status === 'ended';
     const vuln = l.status === 'vulnerable';
     const id = `lib:${l.item}`;
+    const rec = recipeFor({ library: l.item, version: l.version });
     critical.push({
       id, kind: 'library', title: `${l.item} ${l.version}`, what: l.text,
       deadline: ended ? `Passed${l.date ? ` (${l.date})` : ''}` : vuln ? 'Now' : `${l.date}`, date: l.date || '',
-      fix: `Move to a supported ${l.item} release${vuln && l.fix ? ` (fixed in ${l.fix})` : ''}. ${p.note}`,
-      effort: p.effort, owner: p.owner, links: [l.url, p.link].filter(Boolean),
-      steps: p.server || isServerSoftware(l.item) ? serverSteps(l.item, l.version, l.fix) : [
+      fix: `Move to a supported ${l.item} release${vuln && l.fix ? ` (fixed in ${l.fix})` : ''}. ${p.note}${rec ? ` Tested recipe: ${rec.title}.` : ''}`,
+      effort: p.effort, owner: p.owner, links: [l.url, p.link, ...(rec ? rec.links : [])].filter((x, i, all) => x && all.indexOf(x) === i), recipe: rec ? rec.id : '',
+      steps: rec ? [
+        p.server || isServerSoftware(l.item) ? serverSteps(l.item, l.version, l.fix)[0] : `Find every page and template that loads ${l.item} ${l.version} (start from the home page; the evidence link names the version).`,
+        ...recipeSteps(rec),
+        'Run the Doomsday check again: the item should be gone from this report.',
+      ] : p.server || isServerSoftware(l.item) ? serverSteps(l.item, l.version, l.fix) : [
         `Find every page and template that loads ${l.item} ${l.version} (start from the home page; the evidence link names the version).`,
         `Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).${vuln && l.fix ? ` The published fix is in ${l.fix}.` : ''}`,
         p.note,
@@ -86,12 +92,13 @@ export function companyReport({ domain, name, heading, checked_at, doom = null, 
   }
   // the company's own APIs ending (our records)
   for (const g of (graveyard || []).filter((x) => x.status === 'ended' || x.status === 'scheduled')) {
+    const rec = recipeFor({ api: g.id || '' });
     critical.push({
       id: `api:${g.id || g.name}`, kind: 'api', title: g.name, what: `${g.name} ${g.status === 'ended' ? 'ended' : 'ends'}${g.date ? ` ${g.date}` : ''}.`,
       deadline: g.status === 'ended' ? `Passed${g.date ? ` (${g.date})` : ''}` : g.date || 'Announced', date: g.date || '',
       fix: (g.options || []).length ? `Move to ${(g.options || []).map((o) => o.name).slice(0, 3).join(', ')}.` : 'Move to the replacement named in the notice.',
-      effort: 'M', owner: 'Developer who owns the integration', links: [g.url || g.source?.url].filter(Boolean),
-      steps: ['List every call to it in your code and jobs.', 'Pick the replacement and map each call to it.', 'Switch behind a flag, compare results, then remove the old calls before the end date.'],
+      effort: 'M', owner: 'Developer who owns the integration', links: [g.url || g.source?.url, ...(rec ? rec.links : [])].filter((x, i, all) => x && all.indexOf(x) === i), recipe: rec ? rec.id : '',
+      steps: rec ? ['List every call to it in your code and jobs.', ...recipeSteps(rec)] : ['List every call to it in your code and jobs.', 'Pick the replacement and map each call to it.', 'Switch behind a flag, compare results, then remove the old calls before the end date.'],
     });
     add({ w: g.status === 'ended' ? 100 : 90, text: `${g.name} ${g.status === 'ended' ? 'ended' : 'ends'}${g.date ? ` ${g.date}` : ''}.`, why: 'The API stops answering: the feature built on it stops with it.', url: g.url || g.source?.url || '', date: g.date || today, cat: 'tools' });
   }
@@ -100,11 +107,12 @@ export function companyReport({ domain, name, heading, checked_at, doom = null, 
     for (const f of t.flags || []) {
       const dead = /stopped|ended|no longer/i.test(f.text);
       if (dead) {
+        const rec = recipeFor({ tool: t.id, evidence: t.evidence });
         critical.push({
           id: `tool:${t.id}:${f.text}`, kind: 'tool', title: t.name, what: f.text, deadline: f.date ? `Passed (${f.date})` : 'Passed', date: f.date || '',
           fix: (t.alternatives || []).length ? `Replace with ${(t.alternatives || []).map((x) => x.name).join(' or ')}.` : 'Remove it from the site.',
-          effort: t.effort || 'S', owner: 'Developer who owns the site', links: [f.url, ...(t.alternatives || []).map((x) => x.url)].filter(Boolean),
-          steps: [`Find where ${t.name} is loaded (${t.evidence || 'in the page'}).`, (t.alternatives || []).length ? `Set up ${(t.alternatives || [])[0].name} and check it records what you need.` : 'Decide whether you still need what it did.', `Remove ${t.name} from the page.`],
+          effort: t.effort || 'S', owner: 'Developer who owns the site', links: [f.url, ...(t.alternatives || []).map((x) => x.url), ...(rec ? rec.links : [])].filter((x, i, all) => x && all.indexOf(x) === i), recipe: rec ? rec.id : '',
+          steps: rec ? [`Find where ${t.name} is loaded (${t.evidence || 'in the page'}).`, ...recipeSteps(rec)] : [`Find where ${t.name} is loaded (${t.evidence || 'in the page'}).`, (t.alternatives || []).length ? `Set up ${(t.alternatives || [])[0].name} and check it records what you need.` : 'Decide whether you still need what it did.', `Remove ${t.name} from the page.`],
         });
       }
       add({ w: dead ? 85 : 62, text: `${t.name}: ${f.text}`, why: WHY.tool, url: f.url || '', date: f.date || today, cat: 'tools' });

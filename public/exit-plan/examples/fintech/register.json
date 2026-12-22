@@ -201,6 +201,7 @@
         "https://www.npmjs.com/package/jquery",
         "https://jquery.com/upgrade-guide/3.0/"
       ],
+      "recipe": "",
       "steps": [
         "Find every page and template that loads jQuery 3.4.1 (start from the home page; the evidence link names the version).",
         "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below). The published fix is in 3.5.0.",
@@ -216,18 +217,22 @@
       "what": "Bootstrap 4.3.1 is past its end of life (2023-01-01): no more fixes, security ones included.",
       "deadline": "Passed (2023-01-01)",
       "date": "2023-01-01",
-      "fix": "Move to a supported Bootstrap release. Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked.",
+      "fix": "Move to a supported Bootstrap release. Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked. Tested recipe: Bootstrap 4 to 5.3.",
       "effort": "L",
       "owner": "Front-end developer",
       "links": [
         "https://endoflife.date/bootstrap",
         "https://getbootstrap.com/docs/5.3/migration/"
       ],
+      "recipe": "bootstrap-4-to-5",
       "steps": [
         "Find every page and template that loads Bootstrap 4.3.1 (start from the home page; the evidence link names the version).",
-        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).",
-        "Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked.",
-        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Before: <button data-toggle=\"dropdown\"> <div class=\"ml-2 float-right\">",
+        "After: <button data-bs-toggle=\"dropdown\"> <div class=\"ms-2 float-end\">",
+        "What breaks: data-* attributes are data-bs-*; left/right utilities are start/end (ml-* to ms-*, float-right to float-end); jQuery plugins ($().modal()) need the new JavaScript API (bootstrap.Modal); form-group and custom-* form classes changed.",
+        "How to test: Search the templates for data-toggle, ml-/mr-/pl-/pr-, float-left/right and custom- classes; replace; then open every dropdown, modal and form.",
+        "How long: 2 to 5 days for most sites.",
+        "Recipe \"Bootstrap 4 to 5.3\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
         "Run the Doomsday check again: the item should be gone from this report."
       ]
     },
@@ -238,17 +243,23 @@
       "what": "Moment.js 2.24.0 has 2 published vulnerabilities (CVE-2022-24785, CVE-2022-31129); fixed in 2.29.4.",
       "deadline": "Now",
       "date": "",
-      "fix": "Move to a supported Moment.js release (fixed in 2.29.4). Read the release notes between your version and the supported one before you switch.",
+      "fix": "Move to a supported Moment.js release (fixed in 2.29.4). Read the release notes between your version and the supported one before you switch. Tested recipe: Moment.js to 2.29.4 (security fixes), then plan the move off Moment.",
       "effort": "M",
       "owner": "Developer who owns the site",
       "links": [
-        "https://osv.dev/list?ecosystem=npm&q=moment"
+        "https://osv.dev/list?ecosystem=npm&q=moment",
+        "https://github.com/moment/moment/security/advisories/GHSA-wc69-rhjr-hc9g",
+        "https://momentjs.com/docs/#/-project-status/"
       ],
+      "recipe": "moment-2-29-1-to-2-29-4",
       "steps": [
         "Find every page and template that loads Moment.js 2.24.0 (start from the home page; the evidence link names the version).",
-        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below). The published fix is in 2.29.4.",
-        "Read the release notes between your version and the supported one before you switch.",
-        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Before: \"moment\": \"2.29.1\"",
+        "After: \"moment\": \"2.29.4\" (and new code on Intl or date-fns: Moment is in maintenance mode)",
+        "What breaks: Nothing in normal use: 2.29.4 is a patch release; Moment itself is in maintenance mode: no new features; new code should use Intl.DateTimeFormat or date-fns.",
+        "How to test: Bump and run the tests. The fixture runs the published slow-parse attack (CVE-2022-31129): a long string of brackets took seconds to parse before the fix.",
+        "How long: Under an hour for the patch; days to weeks to remove Moment entirely.",
+        "Recipe \"Moment.js to 2.29.4 (security fixes), then plan the move off Moment\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
         "Run the Doomsday check again: the item should be gone from this report."
       ]
     }
@@ -503,6 +514,14 @@
     {
       "url": "https://getbootstrap.com/docs/5.3/migration/",
       "label": "Bootstrap 4.3.1"
+    },
+    {
+      "url": "https://github.com/moment/moment/security/advisories/GHSA-wc69-rhjr-hc9g",
+      "label": "Moment.js 2.24.0"
+    },
+    {
+      "url": "https://momentjs.com/docs/#/-project-status/",
+      "label": "Moment.js 2.24.0"
     },
     {
       "url": "https://getfoxchat.com/compare/vs-drift",

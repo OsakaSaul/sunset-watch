@@ -1,0 +1,612 @@
+{
+ "recipes": {
+  "jquery-1-to-3": {
+   "title": "jQuery 1.x to 3.7",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: product list page (removed jQuery 1 calls)",
+     "kind": "browser",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL error: $(...).size is not a function"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "jquery-2-to-3": {
+   "title": "jQuery 2.x to 3.7",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: gallery that waits for window load",
+     "kind": "browser",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL error: e.indexOf is not a function"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "jquery-ui-1-12-to-1-13": {
+   "title": "jQuery UI 1.12 to 1.13.3 (security fixes)",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: CVE-2021-41184 (.position \"of\" runs HTML)",
+     "kind": "browser",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL the HTML in \"of\" ran"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "bootstrap-3-to-5": {
+   "title": "Bootstrap 3 to 5.3",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: navbar collapse and two-column grid",
+     "kind": "browser",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL grid or collapse did not work"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "bootstrap-4-to-5": {
+   "title": "Bootstrap 4 to 5.3",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: account dropdown menu",
+     "kind": "browser",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL dropdown did not open"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "react-16-17-to-18": {
+   "title": "React 16/17 to 18 (createRoot)",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: counter updated from a timeout, on React 18",
+     "kind": "browser",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL two updates in a timeout rendered twice: the legacy root (ReactDOM.render) does not batch them"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": "The check is automatic batching: with ReactDOM.render React 18 runs in legacy mode, so two state updates in a timeout render twice; with createRoot they render once. ReactDOM.render is removed in React 19."
+    }
+   ]
+  },
+  "vue-2-to-3": {
+   "title": "Vue 2 to Vue 3",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: counter widget",
+     "kind": "browser",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL error: Vue is not a constructor"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "font-awesome-4-to-6": {
+   "title": "Font Awesome 4 to 6",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: delete button icon",
+     "kind": "browser",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL no icon (renamed in v6)"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "universal-analytics-to-ga4": {
+   "title": "Universal Analytics tag to Google Analytics 4",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: page tag and a sign-up event",
+     "kind": "browser",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL no GA4 measurement id: the Universal Analytics tag sends nowhere since 2023-07-01"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "lodash-4-17-15-to-4-17-21": {
+   "title": "Lodash 4.17.x to 4.17.21 (security fixes)",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: CVE-2020-8203 zipObjectDeep prototype pollution",
+     "kind": "node",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL prototype polluted"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "moment-2-29-1-to-2-29-4": {
+   "title": "Moment.js to 2.29.4 (security fixes), then plan the move off Moment",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: CVE-2022-31129 slow RFC 2822 parse",
+     "kind": "node",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL parse took 2098 ms"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS 2 ms"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "node-16-18-to-22-import-assertions": {
+   "title": "Node 16/18 to Node 22: JSON imports",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: config loaded with a JSON import",
+     "kind": "node",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL exit 1: SyntaxError: Unexpected identifier 'assert'"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "node-createcipher-to-createcipheriv": {
+   "title": "Node: crypto.createCipher to createCipheriv (removed in Node 22)",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: encrypt and decrypt a token",
+     "kind": "node",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL exit 1: TypeError: c.createCipher is not a function"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "node-new-buffer-to-buffer-from": {
+   "title": "Node: new Buffer() to Buffer.from / Buffer.alloc",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: base64 helper",
+     "kind": "node",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL exit 1: DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead."
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "python-3-8-to-3-12-distutils": {
+   "title": "Python 3.8 to 3.12+: distutils is gone",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: version gate in a deploy script",
+     "kind": "python",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL exit 1: ModuleNotFoundError: No module named 'distutils'"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "python-collections-abc": {
+   "title": "Python 3.10+: collections.Mapping to collections.abc",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: config merge helper",
+     "kind": "python",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL exit 1: AttributeError: module 'collections' has no attribute 'Mapping'"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "python-imp-to-importlib": {
+   "title": "Python 3.12+: imp to importlib",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: plugin loader",
+     "kind": "python",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL exit 1: ModuleNotFoundError: No module named 'imp'"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "python-asyncio-get-event-loop": {
+   "title": "Python 3.14: asyncio.get_event_loop() to asyncio.run()",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: worker entry point",
+     "kind": "python",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL exit 1: RuntimeError: There is no current event loop in thread 'MainThread'."
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "php-7-4-to-8": {
+   "title": "PHP 7.4 to PHP 8.x",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: cart totals loop",
+     "kind": "php",
+     "standin": false,
+     "before": {
+      "ok": false,
+      "detail": "FAIL exit 255: PHP Fatal error:  Uncaught Error: Call to undefined function each() in main.php:1"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "openai-davinci-to-chat": {
+   "title": "OpenAI text-davinci-003 and other completions models to chat completions",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: summary helper (stand-in for the documented API)",
+     "kind": "standin",
+     "standin": true,
+     "before": {
+      "ok": false,
+      "detail": "FAIL 404 model_not_found"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "anthropic-claude-2-to-messages": {
+   "title": "Anthropic Claude 2 / Claude Instant (Text Completions) to the Messages API",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: reply drafter (stand-in for the documented API)",
+     "kind": "standin",
+     "standin": true,
+     "before": {
+      "ok": false,
+      "detail": "FAIL 404 not_found_error"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "vertex-gemini-1-to-2-5": {
+   "title": "Google Vertex AI Gemini 1.0/1.5 to Gemini 2.5",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: product-description writer (stand-in for the documented API)",
+     "kind": "standin",
+     "standin": true,
+     "before": {
+      "ok": false,
+      "detail": "FAIL 404 NOT_FOUND"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "facebook-graph-version-bump": {
+   "title": "Facebook Graph API v20 and older to a current version",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: profile fetch (stand-in for the documented API)",
+     "kind": "standin",
+     "standin": true,
+     "before": {
+      "ok": false,
+      "detail": "FAIL answered by v21.0, not the version the code asked for (v19.0)"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "stripe-charges-to-paymentintents": {
+   "title": "Stripe Charges and Stripe.js v2 tokens to PaymentIntents",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: one-off order payment (stand-in for the documented API)",
+     "kind": "standin",
+     "standin": true,
+     "before": {
+      "ok": false,
+      "detail": "FAIL 402 authentication_required"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": false,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  },
+  "twilio-authy-to-verify": {
+   "title": "Twilio Authy API to Twilio Verify",
+   "tried": 1,
+   "passed": 1,
+   "failed": 0,
+   "projects": [
+    {
+     "project": "fixture: sign-in code (stand-in for the documented API)",
+     "kind": "standin",
+     "standin": true,
+     "before": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "after": {
+      "ok": true,
+      "detail": "PASS"
+     },
+     "legacy": true,
+     "result": "passed",
+     "note": ""
+    }
+   ]
+  }
+ },
+ "about": "Row 6226: tried / passed / failed per fix recipe, written by scripts/recipe-proof.mjs. A project passes when the recipe's after code passes the project's own check and the before code shows the problem (for an old call that still works for existing accounts, the after code alone, marked legacy). Stand-in = a local server in the provider's documented formats, no live account.",
+ "checked_at": "2026-12-22T04:59:51.032Z",
+ "runtimes": {
+  "node": "v22.22.3",
+  "python": "Python 3.14.5 (clean virtual environment, no setuptools)",
+  "php": "PHP 8.5.11",
+  "browser": "Microsoft Edge (headless)"
+ }
+}

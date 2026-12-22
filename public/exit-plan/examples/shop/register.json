@@ -218,18 +218,23 @@
       "what": "jQuery 1.12.4 is past its end of life: no more fixes, security ones included.",
       "deadline": "Passed",
       "date": "",
-      "fix": "Move to a supported jQuery release. jQuery 3 drops some old behaviour; the upgrade guide and the jQuery Migrate plugin list what changes.",
+      "fix": "Move to a supported jQuery release. jQuery 3 drops some old behaviour; the upgrade guide and the jQuery Migrate plugin list what changes. Tested recipe: jQuery 1.x to 3.7.",
       "effort": "M",
       "owner": "Front-end developer",
       "links": [
         "https://endoflife.date/jquery",
-        "https://jquery.com/upgrade-guide/3.0/"
+        "https://jquery.com/upgrade-guide/3.0/",
+        "https://github.com/jquery/jquery-migrate"
       ],
+      "recipe": "jquery-1-to-3",
       "steps": [
         "Find every page and template that loads jQuery 1.12.4 (start from the home page; the evidence link names the version).",
-        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).",
-        "jQuery 3 drops some old behaviour; the upgrade guide and the jQuery Migrate plugin list what changes.",
-        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Before: $('li').size(); $('#b').bind('click', fn); $(el).andSelf(); $('a').live('click', fn)",
+        "After: $('li').length; $('#b').on('click', fn); $(el).addBack(); $(document).on('click', 'a', fn)",
+        "What breaks: .size(), .andSelf(), .live(), .die() are gone in jQuery 3; .bind()/.unbind()/.delegate() are deprecated (still work, warn with jQuery Migrate); document-ready handlers now run asynchronously; .width()/.height() can return fractions.",
+        "How to test: Load each page with jQuery Migrate 3 (development build) first: it logs every removed or changed call to the console. Fix those, remove Migrate, then click through forms, menus and pop-ups.",
+        "How long: Hours for a small site; 1 to 3 days for a large one with many plugins (each plugin may need its own newer version).",
+        "Recipe \"jQuery 1.x to 3.7\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
         "Run the Doomsday check again: the item should be gone from this report."
       ]
     },
@@ -240,18 +245,23 @@
       "what": "Bootstrap 3.3.7 is past its end of life (2019-07-24): no more fixes, security ones included.",
       "deadline": "Passed (2019-07-24)",
       "date": "2019-07-24",
-      "fix": "Move to a supported Bootstrap release. Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked.",
+      "fix": "Move to a supported Bootstrap release. Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked. Tested recipe: Bootstrap 3 to 5.3.",
       "effort": "L",
       "owner": "Front-end developer",
       "links": [
         "https://endoflife.date/bootstrap",
-        "https://getbootstrap.com/docs/5.3/migration/"
+        "https://getbootstrap.com/docs/5.3/migration/",
+        "https://getbootstrap.com/docs/4.6/migration/"
       ],
+      "recipe": "bootstrap-3-to-5",
       "steps": [
         "Find every page and template that loads Bootstrap 3.3.7 (start from the home page; the evidence link names the version).",
-        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).",
-        "Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked.",
-        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Before: <div class=\"col-xs-6 panel panel-default\"> <button data-toggle=\"collapse\" data-target=\"#m\">",
+        "After: <div class=\"col-6 card\"> <button data-bs-toggle=\"collapse\" data-bs-target=\"#m\">",
+        "What breaks: col-xs-* is col-*; panels, wells and thumbnails became cards; data-* attributes are data-bs-*; jQuery is no longer needed (or used) by Bootstrap's JavaScript; Glyphicons are gone: use Bootstrap Icons or another icon set; Grid and spacing classes changed names (ml-* to ms-*, pull-right to float-end).",
+        "How to test: Rework one page template at a time; for each, check the grid at phone and desktop width and open every menu, collapse, modal and tab.",
+        "How long: 1 to 3 weeks for a whole site: every template changes.",
+        "Recipe \"Bootstrap 3 to 5.3\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
         "Run the Doomsday check again: the item should be gone from this report."
       ]
     },
@@ -262,17 +272,23 @@
       "what": "jQuery UI 1.12.1 has 4 published vulnerabilities (CVE-2021-41182, CVE-2021-41184, CVE-2022-31160); fixed in 1.13.2.",
       "deadline": "Now",
       "date": "",
-      "fix": "Move to a supported jQuery UI release (fixed in 1.13.2). Read the release notes between your version and the supported one before you switch.",
+      "fix": "Move to a supported jQuery UI release (fixed in 1.13.2). Read the release notes between your version and the supported one before you switch. Tested recipe: jQuery UI 1.12 to 1.13.3 (security fixes).",
       "effort": "M",
       "owner": "Developer who owns the site",
       "links": [
-        "https://osv.dev/list?ecosystem=npm&q=jquery-ui"
+        "https://osv.dev/list?ecosystem=npm&q=jquery-ui",
+        "https://blog.jqueryui.com/2021/10/jquery-ui-1-13-0-released/",
+        "https://nvd.nist.gov/vuln/detail/CVE-2021-41184"
       ],
+      "recipe": "jquery-ui-1-12-to-1-13",
       "steps": [
         "Find every page and template that loads jQuery UI 1.12.1 (start from the home page; the evidence link names the version).",
-        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below). The published fix is in 1.13.2.",
-        "Read the release notes between your version and the supported one before you switch.",
-        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Before: <script src=\".../jqueryui/1.12.1/jquery-ui.min.js\">",
+        "After: <script src=\".../jqueryui/1.13.3/jquery-ui.min.js\">",
+        "What breaks: Options that took a selector (position \"of\", datepicker altField, dialog closeText) no longer run text as HTML: pass a selector or element; Requires jQuery 1.8 or newer.",
+        "How to test: Swap the file, then open every datepicker, dialog, autocomplete and sortable on the site. The fixture also checks that the published attack (CVE-2021-41184) no longer runs.",
+        "How long: Under an hour for most sites: it is a drop-in release.",
+        "Recipe \"jQuery UI 1.12 to 1.13.3 (security fixes)\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
         "Run the Doomsday check again: the item should be gone from this report."
       ]
     },
@@ -290,12 +306,18 @@
         "https://support.google.com/analytics/answer/11583528",
         "https://support.google.com/analytics/answer/10089681",
         "https://plausible.io/#pricing",
-        "https://usefathom.com/pricing"
+        "https://usefathom.com/pricing",
+        "https://support.google.com/analytics/answer/9304153"
       ],
+      "recipe": "universal-analytics-to-ga4",
       "steps": [
         "Find where Universal Analytics (old Google Analytics) is loaded (google-analytics.com/analytics.js).",
-        "Set up Google Analytics 4 and check it records what you need.",
-        "Remove Universal Analytics (old Google Analytics) from the page."
+        "Before: ga('create', 'UA-XXXX-Y', 'auto'); ga('send', 'pageview');",
+        "After: <script async src=\"https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX\"></script> gtag('config', 'G-XXXXXXX');",
+        "What breaks: Universal Analytics stopped processing data on 2023-07-01: the old tag collects nothing; Reports and goals do not carry over: set up GA4 events and conversions again; ga() calls in your own code (events) must become gtag('event', ...).",
+        "How to test: In GA4 open Realtime, load the site and see your visit; click a tracked button and see its event. Then delete the old analytics.js snippet and every ga( call.",
+        "How long: 1 to 3 hours for the tag; longer to rebuild reports.",
+        "Recipe \"Universal Analytics tag to Google Analytics 4\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes"
       ]
     }
   ],
@@ -575,8 +597,24 @@
       "label": "jQuery 1.12.4"
     },
     {
+      "url": "https://github.com/jquery/jquery-migrate",
+      "label": "jQuery 1.12.4"
+    },
+    {
       "url": "https://getbootstrap.com/docs/5.3/migration/",
       "label": "Bootstrap 3.3.7"
+    },
+    {
+      "url": "https://getbootstrap.com/docs/4.6/migration/",
+      "label": "Bootstrap 3.3.7"
+    },
+    {
+      "url": "https://blog.jqueryui.com/2021/10/jquery-ui-1-13-0-released/",
+      "label": "jQuery UI 1.12.1"
+    },
+    {
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-41184",
+      "label": "jQuery UI 1.12.1"
     },
     {
       "url": "https://support.google.com/analytics/answer/10089681",
@@ -588,6 +626,10 @@
     },
     {
       "url": "https://usefathom.com/pricing",
+      "label": "Universal Analytics (old Google Analytics)"
+    },
+    {
+      "url": "https://support.google.com/analytics/answer/9304153",
       "label": "Universal Analytics (old Google Analytics)"
     },
     {

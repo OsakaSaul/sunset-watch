@@ -235,18 +235,22 @@
       "what": "Bootstrap 4.6.0 is past its end of life (2023-01-01): no more fixes, security ones included.",
       "deadline": "Passed (2023-01-01)",
       "date": "2023-01-01",
-      "fix": "Move to a supported Bootstrap release. Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked.",
+      "fix": "Move to a supported Bootstrap release. Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked. Tested recipe: Bootstrap 4 to 5.3.",
       "effort": "L",
       "owner": "Front-end developer",
       "links": [
         "https://endoflife.date/bootstrap",
         "https://getbootstrap.com/docs/5.3/migration/"
       ],
+      "recipe": "bootstrap-4-to-5",
       "steps": [
         "Find every page and template that loads Bootstrap 4.6.0 (start from the home page; the evidence link names the version).",
-        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).",
-        "Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked.",
-        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Before: <button data-toggle=\"dropdown\"> <div class=\"ml-2 float-right\">",
+        "After: <button data-bs-toggle=\"dropdown\"> <div class=\"ms-2 float-end\">",
+        "What breaks: data-* attributes are data-bs-*; left/right utilities are start/end (ml-* to ms-*, float-right to float-end); jQuery plugins ($().modal()) need the new JavaScript API (bootstrap.Modal); form-group and custom-* form classes changed.",
+        "How to test: Search the templates for data-toggle, ml-/mr-/pl-/pr-, float-left/right and custom- classes; replace; then open every dropdown, modal and form.",
+        "How long: 2 to 5 days for most sites.",
+        "Recipe \"Bootstrap 4 to 5.3\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
         "Run the Doomsday check again: the item should be gone from this report."
       ]
     },
@@ -257,19 +261,22 @@
       "what": "PHP 7.4.33 is past its end of life (2022-11-28): no more fixes, security ones included.",
       "deadline": "Passed (2022-11-28)",
       "date": "2022-11-28",
-      "fix": "Move to a supported PHP release. Read the release notes between your version and the supported one before you switch.",
+      "fix": "Move to a supported PHP release. Read the release notes between your version and the supported one before you switch. Tested recipe: PHP 7.4 to PHP 8.x.",
       "effort": "M",
       "owner": "Hosting or operations engineer",
       "links": [
-        "https://endoflife.date/php"
+        "https://endoflife.date/php",
+        "https://www.php.net/manual/en/migration80.php"
       ],
+      "recipe": "php-7-4-to-8",
       "steps": [
         "Find which servers run PHP 7.4.33: the evidence link names the version your site's response header shows; check each web server, load balancer and container image behind the site.",
-        "Back up the PHP configuration on each of them (and note the exact package and version installed).",
-        "Install a supported PHP release (8.6.1 or later in a line still supported) on a copy first: a staging server or a new image.",
-        "Test the configuration on the copy (for nginx: nginx -t), then check the site's key pages, redirects and certificates through it.",
-        "Switch traffic to the upgraded servers (or upgrade them one at a time), keeping the old one ready to switch back.",
-        "Check the version header: the site's responses should no longer show PHP 7.4.33. Hide the version too (for nginx: server_tokens off).",
+        "Before: while (list($k, $v) = each($arr)) { ... }  create_function(...)",
+        "After: foreach ($arr as $k => $v) { ... }  fn($x) => ...",
+        "What breaks: each(), create_function() and other long-deprecated functions are gone; String-to-number comparisons changed (\"abc\" == 0 is false); Many warnings became errors (TypeError, ValueError); Old plugins and themes (WordPress) may need updates first; PHP 7.4 is past end of life (2022-11-28).",
+        "How to test: Run the site on PHP 8 on a copy (staging) with errors shown; run PHPCompatibility (phpcs) over the code and plugins; click through checkout and forms.",
+        "How long: 1 to 5 days, mostly old plugins.",
+        "Recipe \"PHP 7.4 to PHP 8.x\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
         "Run the Doomsday check again: the item should be gone from this report."
       ]
     },
@@ -287,12 +294,18 @@
         "https://support.google.com/analytics/answer/11583528",
         "https://support.google.com/analytics/answer/10089681",
         "https://plausible.io/#pricing",
-        "https://usefathom.com/pricing"
+        "https://usefathom.com/pricing",
+        "https://support.google.com/analytics/answer/9304153"
       ],
+      "recipe": "universal-analytics-to-ga4",
       "steps": [
         "Find where Universal Analytics (old Google Analytics) is loaded (google-analytics.com/ga.js).",
-        "Set up Google Analytics 4 and check it records what you need.",
-        "Remove Universal Analytics (old Google Analytics) from the page."
+        "Before: ga('create', 'UA-XXXX-Y', 'auto'); ga('send', 'pageview');",
+        "After: <script async src=\"https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX\"></script> gtag('config', 'G-XXXXXXX');",
+        "What breaks: Universal Analytics stopped processing data on 2023-07-01: the old tag collects nothing; Reports and goals do not carry over: set up GA4 events and conversions again; ga() calls in your own code (events) must become gtag('event', ...).",
+        "How to test: In GA4 open Realtime, load the site and see your visit; click a tracked button and see its event. Then delete the old analytics.js snippet and every ga( call.",
+        "How long: 1 to 3 hours for the tag; longer to rebuild reports.",
+        "Recipe \"Universal Analytics tag to Google Analytics 4\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes"
       ]
     }
   ],
@@ -588,6 +601,10 @@
       "label": "Bootstrap 4.6.0"
     },
     {
+      "url": "https://www.php.net/manual/en/migration80.php",
+      "label": "PHP 7.4.33"
+    },
+    {
       "url": "https://support.google.com/analytics/answer/10089681",
       "label": "Universal Analytics (old Google Analytics)"
     },
@@ -597,6 +614,10 @@
     },
     {
       "url": "https://usefathom.com/pricing",
+      "label": "Universal Analytics (old Google Analytics)"
+    },
+    {
+      "url": "https://support.google.com/analytics/answer/9304153",
       "label": "Universal Analytics (old Google Analytics)"
     },
     {

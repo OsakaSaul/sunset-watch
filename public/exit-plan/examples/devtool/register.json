@@ -200,17 +200,23 @@
       "what": "Vue 2.7.16 is past its end of life (2023-12-31): no more fixes, security ones included.",
       "deadline": "Passed (2023-12-31)",
       "date": "2023-12-31",
-      "fix": "Move to a supported Vue release. Read the release notes between your version and the supported one before you switch.",
+      "fix": "Move to a supported Vue release. Read the release notes between your version and the supported one before you switch. Tested recipe: Vue 2 to Vue 3.",
       "effort": "M",
       "owner": "Developer who owns the site",
       "links": [
-        "https://endoflife.date/vue"
+        "https://endoflife.date/vue",
+        "https://v3-migration.vuejs.org/",
+        "https://v3-migration.vuejs.org/migration-build.html"
       ],
+      "recipe": "vue-2-to-3",
       "steps": [
         "Find every page and template that loads Vue 2.7.16 (start from the home page; the evidence link names the version).",
-        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).",
-        "Read the release notes between your version and the supported one before you switch.",
-        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Before: new Vue({ el: '#app', data: { n: 1 } })",
+        "After: Vue.createApp({ data() { return { n: 1 }; } }).mount('#app')",
+        "What breaks: new Vue() is Vue.createApp(); data must be a function; filters, $on/$off/$once and the event bus pattern are gone; v-model on components uses modelValue; Vue 2 plugins (Vuetify 2, Vuex 3, Vue Router 3) need their Vue 3 versions.",
+        "How to test: Use the migration build (@vue/compat) first: it runs Vue 2 code and warns about each change. Fix warnings component by component, then remove it.",
+        "How long: 1 to 4 weeks depending on component count and plugins.",
+        "Recipe \"Vue 2 to Vue 3\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
         "Run the Doomsday check again: the item should be gone from this report."
       ]
     },
@@ -221,17 +227,23 @@
       "what": "Lodash 4.17.20 has 4 published vulnerabilities (CVE-2020-28500, CVE-2021-23337, CVE-2026-4800); fixed in 4.18.0.",
       "deadline": "Now",
       "date": "",
-      "fix": "Move to a supported Lodash release (fixed in 4.18.0). Read the release notes between your version and the supported one before you switch.",
+      "fix": "Move to a supported Lodash release (fixed in 4.18.0). Read the release notes between your version and the supported one before you switch. Tested recipe: Lodash 4.17.x to 4.17.21 (security fixes).",
       "effort": "M",
       "owner": "Developer who owns the site",
       "links": [
-        "https://osv.dev/list?ecosystem=npm&q=lodash"
+        "https://osv.dev/list?ecosystem=npm&q=lodash",
+        "https://github.com/lodash/lodash/releases/tag/4.17.21",
+        "https://nvd.nist.gov/vuln/detail/CVE-2020-8203"
       ],
+      "recipe": "lodash-4-17-15-to-4-17-21",
       "steps": [
         "Find every page and template that loads Lodash 4.17.20 (start from the home page; the evidence link names the version).",
-        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below). The published fix is in 4.18.0.",
-        "Read the release notes between your version and the supported one before you switch.",
-        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Before: \"lodash\": \"4.17.15\"",
+        "After: \"lodash\": \"4.17.21\"",
+        "What breaks: Nothing in normal use: 4.17.21 is a patch release; Code that relied on _.zipObjectDeep or _.set writing to __proto__ (the attack) stops working, as it should.",
+        "How to test: Bump the version (and the lock file), run the test suite. The fixture also runs the published prototype-pollution attack (CVE-2020-8203).",
+        "How long: Under an hour.",
+        "Recipe \"Lodash 4.17.x to 4.17.21 (security fixes)\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
         "Run the Doomsday check again: the item should be gone from this report."
       ]
     }
@@ -486,6 +498,22 @@
     {
       "url": "https://r6226-devtool.scriptsold.pages.dev/",
       "label": "The footer still says © 2022."
+    },
+    {
+      "url": "https://v3-migration.vuejs.org/",
+      "label": "Vue 2.7.16"
+    },
+    {
+      "url": "https://v3-migration.vuejs.org/migration-build.html",
+      "label": "Vue 2.7.16"
+    },
+    {
+      "url": "https://github.com/lodash/lodash/releases/tag/4.17.21",
+      "label": "Lodash 4.17.20"
+    },
+    {
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-8203",
+      "label": "Lodash 4.17.20"
     },
     {
       "url": "https://www.npmjs.com/package/react",

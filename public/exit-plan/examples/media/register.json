@@ -188,18 +188,22 @@
       "what": "jQuery 2.2.4 is past its end of life: no more fixes, security ones included.",
       "deadline": "Passed",
       "date": "",
-      "fix": "Move to a supported jQuery release. jQuery 3 drops some old behaviour; the upgrade guide and the jQuery Migrate plugin list what changes.",
+      "fix": "Move to a supported jQuery release. jQuery 3 drops some old behaviour; the upgrade guide and the jQuery Migrate plugin list what changes. Tested recipe: jQuery 2.x to 3.7.",
       "effort": "M",
       "owner": "Front-end developer",
       "links": [
         "https://endoflife.date/jquery",
         "https://jquery.com/upgrade-guide/3.0/"
       ],
+      "recipe": "jquery-2-to-3",
       "steps": [
         "Find every page and template that loads jQuery 2.2.4 (start from the home page; the evidence link names the version).",
-        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).",
-        "jQuery 3 drops some old behaviour; the upgrade guide and the jQuery Migrate plugin list what changes.",
-        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Before: $(window).load(function () { ... }); $.parseJSON(text)",
+        "After: $(window).on('load', function () { ... }); JSON.parse(text)",
+        "What breaks: .load(fn), .unload(fn), .error(fn) event shortcuts are gone; $.parseJSON, $.isArray, $.type are deprecated; jQuery.Deferred now follows Promises/A+ (errors in then() are caught, not thrown).",
+        "How to test: As for jQuery 1: run with jQuery Migrate 3 and read the console, then test every page that waits for window load or uses Deferreds.",
+        "How long: Hours for most sites.",
+        "Recipe \"jQuery 2.x to 3.7\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
         "Run the Doomsday check again: the item should be gone from this report."
       ]
     },
@@ -210,17 +214,23 @@
       "what": "Vue 2.6.14 is past its end of life (2022-07-01): no more fixes, security ones included.",
       "deadline": "Passed (2022-07-01)",
       "date": "2022-07-01",
-      "fix": "Move to a supported Vue release. Read the release notes between your version and the supported one before you switch.",
+      "fix": "Move to a supported Vue release. Read the release notes between your version and the supported one before you switch. Tested recipe: Vue 2 to Vue 3.",
       "effort": "M",
       "owner": "Developer who owns the site",
       "links": [
-        "https://endoflife.date/vue"
+        "https://endoflife.date/vue",
+        "https://v3-migration.vuejs.org/",
+        "https://v3-migration.vuejs.org/migration-build.html"
       ],
+      "recipe": "vue-2-to-3",
       "steps": [
         "Find every page and template that loads Vue 2.6.14 (start from the home page; the evidence link names the version).",
-        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).",
-        "Read the release notes between your version and the supported one before you switch.",
-        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Before: new Vue({ el: '#app', data: { n: 1 } })",
+        "After: Vue.createApp({ data() { return { n: 1 }; } }).mount('#app')",
+        "What breaks: new Vue() is Vue.createApp(); data must be a function; filters, $on/$off/$once and the event bus pattern are gone; v-model on components uses modelValue; Vue 2 plugins (Vuetify 2, Vuex 3, Vue Router 3) need their Vue 3 versions.",
+        "How to test: Use the migration build (@vue/compat) first: it runs Vue 2 code and warns about each change. Fix warnings component by component, then remove it.",
+        "How long: 1 to 4 weeks depending on component count and plugins.",
+        "Recipe \"Vue 2 to Vue 3\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes",
         "Run the Doomsday check again: the item should be gone from this report."
       ]
     },
@@ -238,12 +248,18 @@
         "https://support.google.com/analytics/answer/11583528",
         "https://support.google.com/analytics/answer/10089681",
         "https://plausible.io/#pricing",
-        "https://usefathom.com/pricing"
+        "https://usefathom.com/pricing",
+        "https://support.google.com/analytics/answer/9304153"
       ],
+      "recipe": "universal-analytics-to-ga4",
       "steps": [
         "Find where Universal Analytics (old Google Analytics) is loaded (google-analytics.com/analytics.js).",
-        "Set up Google Analytics 4 and check it records what you need.",
-        "Remove Universal Analytics (old Google Analytics) from the page."
+        "Before: ga('create', 'UA-XXXX-Y', 'auto'); ga('send', 'pageview');",
+        "After: <script async src=\"https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX\"></script> gtag('config', 'G-XXXXXXX');",
+        "What breaks: Universal Analytics stopped processing data on 2023-07-01: the old tag collects nothing; Reports and goals do not carry over: set up GA4 events and conversions again; ga() calls in your own code (events) must become gtag('event', ...).",
+        "How to test: In GA4 open Realtime, load the site and see your visit; click a tracked button and see its event. Then delete the old analytics.js snippet and every ga( call.",
+        "How long: 1 to 3 hours for the tag; longer to rebuild reports.",
+        "Recipe \"Universal Analytics tag to Google Analytics 4\": Worked on 1 of 1 test project, checked 2026-12-22. The test projects and their results: https://scriptsold.com/exit-plan#recipes"
       ]
     }
   ],
@@ -503,6 +519,14 @@
       "label": "jQuery 2.2.4"
     },
     {
+      "url": "https://v3-migration.vuejs.org/",
+      "label": "Vue 2.6.14"
+    },
+    {
+      "url": "https://v3-migration.vuejs.org/migration-build.html",
+      "label": "Vue 2.6.14"
+    },
+    {
       "url": "https://support.google.com/analytics/answer/10089681",
       "label": "Universal Analytics (old Google Analytics)"
     },
@@ -512,6 +536,10 @@
     },
     {
       "url": "https://usefathom.com/pricing",
+      "label": "Universal Analytics (old Google Analytics)"
+    },
+    {
+      "url": "https://support.google.com/analytics/answer/9304153",
       "label": "Universal Analytics (old Google Analytics)"
     },
     {
