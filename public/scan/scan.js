@@ -3,7 +3,7 @@
 // The pasted code never leaves this page: detection runs here, on a copy of the Resurrect engine (public/scan/engine,
 // copied from the scriptsold repo, which stays frozen until the Kiroween results). The only request this page makes
 // with user input is "Watch this": the API's id and the email address, nothing else.
-import { detect } from './engine/detect.js';
+import { detect, modelRegistry, MODEL_ONLY_FILE, PLAIN_CONFIG_FILE } from './engine/detect.js';
 import { emitJs, emitPy, emitCurl } from './engine/emit.js';
 import { callApi, loadJson } from '/scan/lib/api.js';
 import { parseManifest } from './manifests.js';
@@ -46,7 +46,7 @@ function group(files) {
   const byApi = new Map();
   for (const f of files) {
     let hits = [];
-    try { hits = detect(f.text, watchRegistry); } catch { hits = []; }
+    try { hits = detect(f.text, f.path && MODEL_ONLY_FILE.test(f.path) ? modelRegistry(watchRegistry) : watchRegistry, { plain: Boolean(f.path && PLAIN_CONFIG_FILE.test(f.path)) }); } catch { hits = []; }   // row 6228: JSON for model ids only
     for (const hit of hits) {
       const g = byApi.get(hit.apiId) || { apiId: hit.apiId, lines: [], locs: [], snips: [], endpointIds: new Set(), evidence: [] };
       if (hit.line !== undefined && hit.line !== null) {

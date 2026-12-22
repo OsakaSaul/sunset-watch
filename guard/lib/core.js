@@ -3,7 +3,9 @@
 // import, so the same code runs in the MCP server, in the hook and in the Worker (the badge).
 import { browserRegistry } from '../../src/lib/browser-registry.js';
 import { replacementState } from '../../src/lib/registry.js';
-import { detect } from '../../public/engine/detect.js';
+// Row 6228: the Scan page's detector (public/engine/detect.js plus AI model ids): the copy kept unchanged from
+// scriptsold/src/detect.js cannot find a retired model, so server scans, the badge and the hook missed every one.
+import { detect } from '../../public/scan/engine/detect.js';
 import { matchPackages, normalizeNpm, normalizePypi, parsePackageJson, parseRequirements, sniff } from '../../public/lib/deps.js';
 // data = { registry, links, view, baseline }: the registry and the checked FoxAPIs links, as plain objects.
 export function makeData(registry, links) {

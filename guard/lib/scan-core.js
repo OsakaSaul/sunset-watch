@@ -1,6 +1,8 @@
 // Finding calls to dead or deprecated APIs in the text of one file, and printing what was found. No file, git or network
 // access here (and no Node-only import), so it runs in the hook and in the Worker.
-import { detect } from '../../public/engine/detect.js';
+// Row 6228: the Scan page's detector (public/engine/detect.js plus AI model ids): the copy kept unchanged from
+// scriptsold/src/detect.js cannot find a retired model, so server scans, the badge and the hook missed every one.
+import { detect, modelRegistry, PLAIN_CONFIG_FILE } from '../../public/scan/engine/detect.js';
 import { matchPackages, parsePackageJson, parseRequirements } from '../../public/lib/deps.js';
 import { describe } from './core.js';
 import { noticeLine, replacementLines } from './format.js';
@@ -45,6 +47,7 @@ export function prefilterFor(data) {
     tokens.add(e.id);
     for (const h of e.hosts || []) tokens.add(h);
     for (const al of e.aliases || []) tokens.add(al);
+    for (const t of e.tokens || []) tokens.add(t);   // row 6228: AI model ids
     for (const list of Object.values(e.packages || {})) for (const p of list) tokens.add(p);
     for (const p of e.sdk || []) {
       // A pattern with no alternatives (no "|") matches only text that contains every one of its literal words, so one
@@ -71,10 +74,12 @@ export function scanText(file, text, data, today, { prefilter = true } = {}) {
   const name = baseName(file);
   if (name === 'package.json') {
     for (const m of matchPackages('package.json', parsePackageJson(text), data.view.apis)) for (const r of m.reasons) hits.push({ line: lineOf(lines, `"${/"([^"]+)"/.exec(r)[1]}"`), id: m.id, reason: r });
+    // Row 6228: model ids in package.json settings (a Raycast or VS Code extension's model list), like any JSON file.
+    for (const h of detect(text, modelRegistry(data.view))) hits.push({ line: Number(h.line) + 1, id: h.apiId, reason: (h.evidence || [h.kind]).join(', ') });
   } else if (/^requirements.*\.(txt|in)$/.test(name)) {
     for (const m of matchPackages('requirements.txt', parseRequirements(text), data.view.apis)) for (const r of m.reasons) hits.push({ line: Number(/line (\d+)/.exec(r)[1]), id: m.id, reason: r });
   } else {
-    for (const h of detect(text, data.view)) hits.push({ line: Number(h.line) + 1, id: h.apiId, reason: (h.evidence || [h.kind]).join(', '), endpointId: h.endpointId, call: h.urlText });
+    for (const h of detect(text, data.view, { plain: PLAIN_CONFIG_FILE.test(file) })) hits.push({ line: Number(h.line) + 1, id: h.apiId, reason: (h.evidence || [h.kind]).join(', '), endpointId: h.endpointId, call: h.urlText });
     lines.forEach((l, i) => {
       const lc = l.toLowerCase();
       for (const e of data.registry.apis) for (const a of e.aliases || []) if (lc.includes(a.toLowerCase())) hits.push({ line: i + 1, id: e.id, reason: `text "${a}"` });

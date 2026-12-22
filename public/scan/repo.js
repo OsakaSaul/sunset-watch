@@ -14,7 +14,7 @@
 import { kindOf } from './manifests.js';
 
 export const LIMITS = { entries: 5000, codeFiles: 800, codeBytes: 300 * 1024, manifests: 40, manifestBytes: 5 * 1024 * 1024, totalBytes: 50 * 1024 * 1024 };
-const CODE_EXT = /\.(m?[jt]sx?|cjs|cts|mts|py|ipynb|sh|bash|zsh|rb|php|go|java|kt|kts|cs|swift|rs|scala|ex|exs|pl|r|lua|dart|vue|svelte|astro|html?|ya?ml|tf|ini|cfg|conf)$/i;   // no .md or .txt: a README that names an API is not a call to it
+const CODE_EXT = /\.(m?[jt]sx?|cjs|cts|mts|py|ipynb|sh|bash|zsh|rb|php|go|java|kt|kts|cs|swift|rs|scala|ex|exs|pl|r|lua|dart|vue|svelte|astro|html?|ya?ml|tf|ini|cfg|conf|toml|properties)$/i;   // no .md or .txt: a README that names an API is not a call to it
 const SKIP_DIR = /(^|\/)(node_modules|vendor|bower_components|third_party|site-packages|__pycache__|\.git|\.next|\.nuxt|dist|build|out|coverage|target|Pods|DerivedData)\//i;
 const SKIP_FILE = /(\.min\.(js|css)|\.map|\.lock|-lock\.json|\.snap|\.svg|\.d\.ts)$/i;
 const NAME = /^[A-Za-z0-9_.-]{1,100}$/;
@@ -147,6 +147,7 @@ export const shareUrl = (r) => (r.host && r.host !== 'github' ? `/scan/?repo=${E
 export function pickFiles(tree, { codeFiles = LIMITS.codeFiles, totalBytes = LIMITS.totalBytes } = {}) {
   const manifests = [];
   const code = [];
+  const json = [];
   const skipped = { big: 0, vendored: 0, over: 0 };
   let bytes = 0;
   for (const t of tree.slice(0, LIMITS.entries)) {
@@ -160,9 +161,17 @@ export function pickFiles(tree, { codeFiles = LIMITS.codeFiles, totalBytes = LIM
       bytes += t.size || 0;
       continue;
     }
+    // Row 6228: a JSON file (config, n8n workflow) is read too, after the code and only in the room code leaves; the Scan
+    // page matches it for AI model ids only.
+    if (/\.json$/i.test(base) && !SKIP_FILE.test(base)) { if ((t.size || 0) <= LIMITS.codeBytes) json.push(t); continue; }
     if (!CODE_EXT.test(base) || SKIP_FILE.test(base)) continue;
     if ((t.size || 0) > LIMITS.codeBytes) { skipped.big += 1; continue; }
     if (code.length >= codeFiles || bytes + (t.size || 0) > totalBytes) { skipped.over += 1; continue; }
+    code.push(t);
+    bytes += t.size || 0;
+  }
+  for (const t of json) {
+    if (code.length >= codeFiles || bytes + (t.size || 0) > totalBytes) break;
     code.push(t);
     bytes += t.size || 0;
   }

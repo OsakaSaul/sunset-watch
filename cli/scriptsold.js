@@ -265,11 +265,12 @@ export async function main(argv, log = console.log) {
   } else if (one) names = [one.split(/[\\/]/).pop()];
   else if (o.files) names = o.files.map((f) => relative(root, resolve(f)).split('\\').join('/')).filter((f) => f && !f.startsWith('..'));
   // A single file named on the command line is read even when its name says nothing (an SBOM saved as export.json).
-  const list = one ? [{ path: names[0], role: fileRole(names[0]) || 'manifest' }] : names ? pickFiles(names, ignore, root, o.staged) : walk(root, ignore);
+  // Row 6228: a named JSON file stays a dependency file (an SBOM by any name); report() reads it for model ids too.
+  const list = one ? [{ path: names[0], role: fileRole(names[0]) === 'code' ? 'code' : 'manifest' }] : names ? pickFiles(names, ignore, root, o.staged) : walk(root, ignore);
   // --staged reads the staged copy (git show :path), so edits not yet added can neither hide nor add a finding.
   const readStaged = (p) => execFileSync('git', ['show', `:${p}`], { cwd: root, encoding: 'utf8', maxBuffer: MAX_FILE_BYTES * 2 });
   const read = (f) => { try { const t = o.staged ? readStaged(f.path) : readFileSync(join(root, f.path), 'utf8'); return t.length > MAX_FILE_BYTES || t.slice(0, 8000).includes('\u0000') ? null : { path: f.path, text: t }; } catch { return null; } };
-  const code = list.filter((f) => f.role === 'code').map(read).filter(Boolean);
+  const code = list.filter((f) => f.role === 'code' || f.role === 'config').map(read).filter(Boolean);
   const mf = list.filter((f) => f.role === 'manifest').map(read).filter(Boolean);
   // Row 6041: the workflow files, for the --fix upgrade preview (node-version, python-version, runs-on).
   let wf = [];
@@ -292,7 +293,7 @@ async function scanRemote(o, t, log) {
     if (!role) continue;
     const text = f.data.toString('utf8');
     if (text.slice(0, 8000).includes('\u0000')) continue;
-    (role === 'code' ? code : mf).push({ path: f.path, text });
+    (role === 'manifest' ? mf : code).push({ path: f.path, text });
   }
   if (!o.repo) o.repo = repoKey(t);
   const wf = got.files.filter((f) => /^\.github\/workflows\/[^/]+\.ya?ml$/i.test(f.path) && f.data.length <= MAX_FILE_BYTES).slice(0, 20).map((f) => ({ path: f.path, text: f.data.toString('utf8') }));
@@ -317,7 +318,8 @@ async function report(o, code, mf, log, remoteLink, workflows = []) {
   const todayIso = new Date().toISOString().slice(0, 10);
   const manifests = readManifests(mf);
   const answers = o.offline ? { packages: [], runtimes: [] } : await check(checkJobs(manifests));
-  const findings = sortFindings([...apiFindings(code, registry, { repo: o.repo }), ...dependencyFindings(manifests, answers, { repo: o.repo })]);
+  // Row 6228: JSON dependency files (package.json) are also read for AI model ids, like any JSON file.
+  const findings = sortFindings([...apiFindings([...code, ...mf.filter((f) => /\.json$/i.test(f.path))], registry, { repo: o.repo }), ...dependencyFindings(manifests, answers, { repo: o.repo })]);
   const failing = new Set(findings.filter((f) => failsBuild(f, o.failOn, o.days, todayIso)));
   const risk = cliRisk(findings, manifests, answers);
   const scanned = { code: code.length, manifests: manifests.length };

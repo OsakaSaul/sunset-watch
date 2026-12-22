@@ -28,7 +28,37 @@ export function factCount(it) {
 }
 export const indexable = (it) => factCount(it) >= 5;
 
-export function toEntry(it) {
+// Row 6228: Anthropic's family aliases. Its notice lists versions (claude-1.0 ... claude-1.3, claude-instant-1.0 ...
+// claude-instant-1.2, claude-2.0, claude-2.1); code often names the family (claude-1, claude-instant-1, claude-1-100k,
+// claude-2), which was served by those same versions. When every listed version of a family has ended, the family
+// name (and, for Claude 1, its -100k form) is matched too, on the entry of its newest version. A family with any version still served
+// gets no alias. -> Map(item id -> [alias, ...])
+export function familyAliases(items) {
+  const fam = new Map();
+  for (const it of items || []) {
+    if (it.vendor !== 'anthropic') continue;
+    for (const id of it.ids || []) {
+      const m = /^(claude-(?:instant-)?\d+)\.\d+$/.exec(id);
+      if (!m) continue;
+      if (!fam.has(m[1])) fam.set(m[1], []);
+      fam.get(m[1]).push(it);
+    }
+  }
+  const out = new Map();
+  const taken = new Set((items || []).flatMap((it) => it.ids || []));
+  for (const [name, list] of fam) {
+    if (!list.every((it) => it.status === 'ended')) continue;
+    // Newest by date, then by version (claude-1.3 over claude-1.0 on the same date).
+    const ver = (it) => Number((/\.(\d+)$/.exec(it.ids[0]) || [])[1] || 0);
+    const newest = [...list].sort((a, b) => (a.date !== b.date ? (a.date < b.date ? 1 : -1) : ver(b) - ver(a)))[0];
+    // The 100k-context names existed for Claude 1 only (claude-1-100k, claude-instant-1-100k).
+    const add = [name, ...(/-1$/.test(name) ? [`${name}-100k`] : [])].filter((a) => !taken.has(a));
+    if (add.length) out.set(newest.id, [...(out.get(newest.id) || []), ...add]);
+  }
+  return out;
+}
+
+export function toEntry(it, aliases = []) {
   const rep = replacementOf(it);
   const word = it.status === 'ended' ? 'was retired on' : 'retires on';
   const others = it.ids.slice(1);
@@ -43,7 +73,7 @@ export function toEntry(it) {
     hosts: [],
     requirePath: false,
     endpoints: [],
-    tokens: [...it.ids],
+    tokens: [...it.ids, ...aliases],
     breaks: [`After ${longDate(it.date)}, requests that name ${orList(it.ids.map(code))} are no longer served by ${it.vendorName}.`],
     steps: [
       `Search your code, config and environment variables for ${orList(it.ids.map(code))}.`,
@@ -51,6 +81,7 @@ export function toEntry(it) {
       'Run your tests and compare answers before the date: a newer model can answer differently.',
     ],
     quote: it.quote,
+    ...(aliases.length ? { familyAliases: [...aliases] } : {}),
     retirement: { vendor: it.vendor, vendorName: it.vendorName, kind: it.kind, ids: [...it.ids], replacement: [...(it.replacement || [])], replacementText: it.replacementText || null, noticeDate: it.noticeDate || null, call: it.call, indexable: indexable(it) },
   };
   if (it.replacement && it.replacement.length) entry.successor = { name: it.replacement[0], url: it.source.url, note: `Named in ${it.vendorName}'s notice as the replacement.` };
@@ -61,6 +92,8 @@ export function toEntry(it) {
 // (the browser copy the scan page, CLI, Action and VS Code read; past retirements are found too).
 export function withRetirements(registry, data, which = 'all') {
   const known = new Set(registry.apis.map((a) => a.id));
-  const items = (data && data.items || []).filter((it) => (which === 'all' || it.status === 'scheduled') && !known.has(it.id));
-  return { ...registry, apis: [...registry.apis, ...items.map(toEntry)] };
+  const all = data && data.items || [];
+  const aliases = familyAliases(all);
+  const items = all.filter((it) => (which === 'all' || it.status === 'scheduled') && !known.has(it.id));
+  return { ...registry, apis: [...registry.apis, ...items.map((it) => toEntry(it, aliases.get(it.id) || []))] };
 }

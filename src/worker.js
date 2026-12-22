@@ -4,11 +4,14 @@ import { REGISTRY as API_REGISTRY, REGISTRY_REV as API_REV } from './generated/r
 import { timelineOn, vendorTimeline } from './lib/vendor-archive.js';   // row 6222
 import { priceChangesApi, priceChangesPage, priceChangesRss } from './api/price-changes.js';   // row 6259
 import { cleanVendorDomain } from './lib/vendor-risk.js';
-import { RETIREMENTS, RETIREMENTS_REV } from './generated/retirements.js';
+import { RETIREMENTS, RETIREMENTS_REV, RETIREMENTS_PAST } from './generated/retirements.js';
 // Row 5992: the API registry plus the upcoming AI model retirements, so they can be watched and are found by server
 // scans and MCP. The revision changes when either does, so the sync job copies new entries to D1.
 const REGISTRY = { ...API_REGISTRY, apis: [...API_REGISTRY.apis, ...RETIREMENTS] };
 const REGISTRY_REV = `${API_REV}+${RETIREMENTS_REV.slice(0, 16)}`;
+// Row 6228: what code scans match (the GitHub App, saved projects and scan_repository): the above plus the AI models
+// already shut down. Not synced to D1 and never watched, so no alert or calendar page comes from it.
+export const SCAN_REGISTRY = { ...REGISTRY, apis: [...REGISTRY.apis, ...RETIREMENTS_PAST] };
 import { confirm, changeWatches, createSessionFromLink, deleteAccount, logout, me, requestService, saveWebhook, testWebhook, whoami } from './api/account.js';
 import { signin, subscribe } from './api/links.js';
 import { rechecks } from './api/rechecks.js';
@@ -36,7 +39,7 @@ import { repoFiles } from './api/repo-files.js';   // row 6046
 import { logInsertErrors } from './lib/db-log.js';
 
 export function makeCtx(env, execCtx) {
-  return { db: logInsertErrors(env.DB), env, fetch: (url, init) => fetch(url, init), now: () => Date.now(), waitUntil: (p) => execCtx.waitUntil(p), registry: REGISTRY, registryRev: REGISTRY_REV, limiter: formLimiter };
+  return { db: logInsertErrors(env.DB), env, fetch: (url, init) => fetch(url, init), now: () => Date.now(), waitUntil: (p) => execCtx.waitUntil(p), registry: REGISTRY, scanRegistry: SCAN_REGISTRY, registryRev: REGISTRY_REV, limiter: formLimiter };
 }
 
 const routes = {

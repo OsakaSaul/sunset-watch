@@ -1,14 +1,14 @@
 // Scriptsold CLI and GitHub Action, the part with no file or network access (row 5906).
 // Findings from: dead and dying API calls in code (the Scan page's detector, run here on the files), and dependency
 // files (the Scan page's parser) whose package names and versions the CLI sends to scriptsold.com/scan/api/check.
-import { detect } from '../public/scan/engine/detect.js';
+import { detect, modelRegistry, MODEL_ONLY_FILE, PLAIN_CONFIG_FILE } from '../public/scan/engine/detect.js';
 import { kindOf, parseManifest, transitiveNote } from '../public/scan/manifests.js';
 import { riskScore, itemsFromAnswers, viaMap, scoreText, lineText, FORMULA } from '../public/scan/score.js';
 import { reasonText } from '../public/scan/forecast.js';   // row 6067
 
 export const VERSION = '0.1.8';   // row 6067: scriptsold forecast
 export const SITE = 'https://scriptsold.com';
-export const CODE_EXT = /\.(m?[jt]sx?|cjs|cts|mts|py|ipynb|sh|bash|zsh|rb|php|go|java|kt|kts|cs|swift|rs|scala|ex|exs|pl|r|lua|dart|vue|svelte|astro|html?|ya?ml|tf|ini|cfg|conf)$/i;
+export const CODE_EXT = /\.(m?[jt]sx?|cjs|cts|mts|py|ipynb|sh|bash|zsh|rb|php|go|java|kt|kts|cs|swift|rs|scala|ex|exs|pl|r|lua|dart|vue|svelte|astro|html?|ya?ml|tf|ini|cfg|conf|toml|properties)$/i;
 export const SKIP_DIR = /(^|\/)(node_modules|vendor|bower_components|third_party|site-packages|__pycache__|\.git|\.next|\.nuxt|dist|build|out|coverage|target|Pods|DerivedData|\.wrangler|\.venv|venv)(\/|$)/i;
 export const SKIP_FILE = /(\.min\.(js|css)|\.map|\.lock|-lock\.json|\.snap|\.svg|\.d\.ts)$/i;
 export const MAX_FILE_BYTES = 1024 * 1024;
@@ -31,6 +31,7 @@ export function fileRole(path) {
   if (SKIP_DIR.test(p)) return null;
   if (kindOf(p, '')) return 'manifest';
   if (SKIP_FILE.test(p)) return null;
+  if (MODEL_ONLY_FILE.test(p)) return 'config';   // row 6228: read for AI model ids only (see apiFindings)
   return CODE_EXT.test(p) ? 'code' : null;
 }
 
@@ -54,12 +55,13 @@ export function moreLink(repo) {
   return repo && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo) ? `${SITE}/repo/${repo}` : `${SITE}/scan/`;
 }
 
-// files: [{ path, text }] (code files) -> API findings.
+// files: [{ path, text }] (code files, and JSON files: config, n8n workflows, package.json) -> API findings.
+// Row 6228: a JSON file is matched against the AI model retirements only (MODEL_ONLY_FILE).
 export function apiFindings(files, registry, { repo } = {}) {
   const out = [];
   for (const f of files) {
     let hits = [];
-    try { hits = detect(f.text, registry); } catch { hits = []; }
+    try { hits = detect(f.text, MODEL_ONLY_FILE.test(f.path) ? modelRegistry(registry) : registry, { plain: PLAIN_CONFIG_FILE.test(f.path) }); } catch { hits = []; }
     const seen = new Set();
     for (const h of hits) {
       const api = registry.apis.find((a) => a.id === h.apiId);
