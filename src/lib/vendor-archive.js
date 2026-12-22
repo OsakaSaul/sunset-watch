@@ -22,6 +22,10 @@ const VOLATILE = [
   /\b\d{1,3}(\.\d+)?\s*%\s*(uptime|availability)\b|\buptime\b.*\d{2}\.\d+\s*%/i,
   /^we use cookies\b|\bcookies? (settings|preferences|policy)\b.{0,80}$|^(accept|reject) (all )?cookies$/i,
   /^[\d\s.,:%+]+$/,   // a bare counter (a date such as 2026-08-01 stays: changelogs are dated that way)
+  // code that leaks into a page's text (framework data, markup inside script strings): it changes with every build
+  /^generated (on|at)\b/i,
+  /\{[a-z-]+\s*:[^}]*;|\[&[>:]|\bdata-astro-cid|\.css-[a-z0-9]{5,}/i,   // CSS and utility-class selectors
+  /self\.__next_f|__NEXT_DATA__|window\.__\w|<\/?[a-z][\w-]*[\s>/]|\bclass="|\bfunction\s*\(|=>\s*\{|^[{[]\s*"|\\u00[0-9a-f]{2}/i,
 ];
 // The page's main text (vendor-pages mainText) -> the text that is hashed and compared.
 export function normalise(text) {
@@ -101,8 +105,22 @@ export function planPrices(text) {
 }
 const FREE_PLAN = /^(free|free plan|free tier|free forever|hobby|hobby \(free\)|developer \(free\)|starter \(free\))$|\bfree (plan|tier|forever)\b|^\$0(\.00)?\b/i;
 export const hasFreePlan = (text) => String(text || '').split('\n').some((l) => FREE_PLAN.test(l.trim()));
+const ENDS = /\b(support|access|availability)\b[^.]{0,80}\b(ends?|ending|will end|stops?|will stop)\b/i;
+const CONDITIONAL = /^(if|when|whether|unless|check|to |before you|after you)\b|\b(if|whether|unless)\b[^.]{0,60}\b(retir|deprecat|sunset|discontinu)|\balone (does|doesn)/i;
 const shape = (l) => l.toLowerCase().replace(/\d[\d,.]*/g, '#').replace(/\s+/g, ' ').trim();
 const firstNumber = (l) => { const m = /(\d[\d,]*(?:\.\d+)?)\s*(k|m)?\b/i.exec(l); if (!m) return null; const n = Number(m[1].replace(/,/g, '')); return m[2] ? n * (m[2].toLowerCase() === 'k' ? 1e3 : 1e6) : n; };
+
+// The page's main currency: the one most of its amounts are in (yen also as 円). -> 'USD' | 'EUR' | ... | null
+export function currencyOf(text) {
+  const n = {};
+  for (const line of String(text || '').split('\n')) {
+    for (const p of pricesIn(line)) n[p.currency] = (n[p.currency] || 0) + 1;
+    const yen = (line.match(/\d\s*円/g) || []).length;
+    if (yen) n.JPY = (n.JPY || 0) + yen;
+  }
+  const top = Object.entries(n).sort((x, y) => y[1] - x[1])[0];
+  return top ? top[0] : null;
+}
 
 // ── Classifying a change ──────────────────────────────────────────────────────────────────────────────────────────────
 // kind: pricing | terms | changelog | docs | status; oldText, newText: normalised texts; today: YYYY-MM-DD.
@@ -112,7 +130,9 @@ export function classifyChange(kind, oldText, newText, today) {
   const ev = [];
   if (kind === 'status' || oldText === newText) return ev;
   const d = diffLines(oldText, newText, 40);
-  if (kind === 'pricing') {
+  // a page shown in another currency (geo pricing: the reader ran from another place) is not a price change
+  const flip = kind === 'pricing' && currencyOf(oldText) !== currencyOf(newText);
+  if (kind === 'pricing' && !flip) {
     const a = planPrices(oldText), b = planPrices(newText);
     for (const [label, o] of a) {
       const n = b.get(label);
@@ -143,7 +163,10 @@ export function classifyChange(kind, oldText, newText, today) {
     }
   }
   if (kind === 'terms') {
-    const real = [...d.added, ...d.removed].filter((l) => l.length >= 40);
+    // lines that read like the terms themselves: a sentence (ends in . ; : or a bracket) or a legal word; a rotating
+    // banner ("Join us today and ...") is neither
+    const LEGAL = /\b(shall|agree|liabilit|warrant|indemn|terminat|governing law|arbitrat|refund|fees?\b|charges?\b|data\b|personal|privacy|licen[cs]e|account|service|notice|third part|intellectual|confidential|jurisdiction|dispute|payment|subscription|cancel)/i;
+    const real = [...d.added, ...d.removed].filter((l) => l.length >= 40 && (/[.;:)]["'”’]?$/.test(l) || LEGAL.test(l)));
     if (real.length) {
       const eff = d.added.map((l) => (/\b(effective|last (updated|revised|modified)|updated on|takes effect|as of)\b/i.test(l) ? datesIn(l)[0] : null)).find(Boolean) || null;
       const confidence = eff && real.length >= 2 ? 'high' : real.length >= 3 ? 'medium' : 'low';
@@ -155,7 +178,10 @@ export function classifyChange(kind, oldText, newText, today) {
     // a retiring word without a date: medium; only "removed": low (pages remove things for many reasons).
     const sign = d.addedCount ? signOf(kind, d.addedAll, today) : null;
     if (sign) {
-      const strong = sign.flags.some((f) => f !== 'removed');
+      // strong: a retiring word, or "support for X ends <date>"; a conditional or general sentence ("If the API confirms
+      // the model has retired ...") is advice, not an announcement: low
+      const ends = ENDS.test(sign.snippet);
+      const strong = (sign.flags.some((f) => f !== 'removed') || (ends && sign.date)) && !CONDITIONAL.test(sign.snippet);
       const confidence = strong && sign.date ? 'high' : strong ? 'medium' : 'low';
       ev.push({ type: 'retiring', confidence, key: `retiring:${shape(sign.snippet).slice(0, 80)}`, date: sign.date, detail: { text: sign.text, snippet: sign.snippet, flags: sign.flags } });
     }
@@ -165,9 +191,33 @@ export function classifyChange(kind, oldText, newText, today) {
 
 // ── A changelog gone quiet ────────────────────────────────────────────────────────────────────────────────────────────
 // The newest date written in a changelog (not after today) and how many distinct dates it has. -> { latest, dates, days }
+const MONS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MON_RE = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+// Dates a changelog writes without a year ("DEC.21", "21 December", "Dec 21"): this year, or last year when that would be
+// after today. Only for a changelog's newest entry: its top entries are the recent ones.
+export function yearlessDates(line, today) {
+  const out = [];
+  const y = Number(today.slice(0, 4));
+  const add = (m, d) => {
+    const mm = MONS.indexOf(m.slice(0, 3).toLowerCase()) + 1;
+    const dd = Number(d);
+    if (mm < 1 || dd < 1 || dd > 31) return;
+    let s = `${y}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+    if (s > today) s = `${y - 1}${s.slice(4)}`;
+    out.push(s);
+  };
+  const l = String(line || '');
+  for (const m of l.matchAll(new RegExp(`\\b${MON_RE}[.\\s]\\s*(\\d{1,2})(?:st|nd|rd|th)?\\b(?![,\\s]*\\d{4})(?![:\\d])`, 'gi'))) add(m[1], m[2]);
+  for (const m of l.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+${MON_RE}\\b(?![,\\s]*\\d{4})`, 'gi'))) add(m[2], m[1]);
+  return out;
+}
 export function changelogLatest(text, today) {
   const all = new Set();
-  for (const line of String(text || '').split('\n')) for (const d of datesIn(line)) if ((d.length === 7 ? `${d}-01` : d) <= today) all.add(d);
+  for (const line of String(text || '').split('\n')) {
+    const full = datesIn(line);
+    for (const d of full) if ((d.length === 7 ? `${d}-01` : d) <= today) all.add(d);
+    if (!full.length && line.length <= 40) for (const d of yearlessDates(line, today)) all.add(d);   // a short heading line only
+  }
   const sorted = [...all].sort((a, b) => (a.length === 7 ? `${a}-28` : a).localeCompare(b.length === 7 ? `${b}-28` : b));
   const latest = sorted.pop() || null;
   if (!latest) return { latest: null, dates: 0, days: null };

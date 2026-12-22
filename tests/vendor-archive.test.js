@@ -218,3 +218,39 @@ test('archive (read): off by default (no route, no tool, no section); on, all th
   const html = await (await handle(on.ctx, new Request('https://scriptsold.com/doomsday/stripe.com', { headers: { 'cf-connecting-ip': '203.0.113.7' } }))).text();
   assert.match(html, /<h2 id="timeline">What Stripe's own pages said, and when<\/h2>[\s\S]*2 readings, each stored with its SHA-256 and chained to the one before \(the chain checks out\)[\s\S]*Price up: Pro from \$29 to \$39 a month/);
 });
+
+test('archive (job): a page that flips back to a version it showed before (an A/B test) is no change', async () => {
+  const t = await makeTestCtx({ env: { VENDOR_PAGES: '1', VENDOR_ARCHIVE: '0' }, registry: { apis: [] } });
+  const a = page(`<h2>Starter</h2><p>$9 / month</p><h2>Pro</h2><p>$29 / month</p>${filler}`);
+  const b = page(`<h2>Standard pricing</h2><p>Get started quickly with simple pricing.</p><h2>Starter</h2><p>$9 / month</p><h2>Pro</h2><p>$29 / month</p>${filler}`);
+  let cur = a;
+  stubWeb(t, { 'https://acme.com/robots.txt': { body: '' }, 'https://acme.com/pricing': () => ({ body: cur }) });
+  const iso = t.clock.iso();
+  await t.db.prepare("INSERT INTO vendor_pages (domain, kind, url, found_via, added_at) VALUES ('acme.com', 'pricing', 'https://acme.com/pricing', 'home page link', ?)").bind(iso).run();
+  const read = async () => checkPage(t.ctx, t.db.rows('SELECT * FROM vendor_pages')[0]);
+  const out = [];
+  for (const v of [a, b, a, b]) { cur = v; out.push((await read()).status); t.clock.days(7); }
+  assert.deepEqual(out, ['baseline', 'changed', 'unchanged', 'unchanged']);
+  assert.equal(t.db.rows("SELECT count(*) AS n FROM vendor_archive WHERE store <> 'none'")[0].n, 2, 'each version is kept once');
+});
+
+test('archive: code in a page\'s text and a rotating banner on the terms page are not changes', () => {
+  assert.equal(normalise('Pricing\nself.__next_f.push([1,"1:..."])\n<div class="x rs-3">\nPro plan'), 'Pricing\nPro plan');
+  const terms = 'You agree to pay the fees for your plan in advance each month.\nWe may suspend the service for unpaid invoices after notice.';
+  const a = `📢 Experience analytics the way they should be\nSign up for Clicky now and transform your analytics\n${terms}`;
+  const b = `📢 Agent-ready Analytics\nJoin Clicky today and let your agent generate reports for you\n${terms}`;
+  assert.deepEqual(classifyChange('terms', a, b, TODAY), []);
+});
+
+test('archive: hand-check fixes (row 6222 local run): yearless changelog dates, conditional sentences, "support ends", another currency', async () => {
+  const { yearlessDates, currencyOf } = await import('../src/lib/vendor-archive.js');
+  assert.deepEqual(yearlessDates('DEC.21 Improvement', TODAY), ['2026-12-21']);
+  assert.deepEqual(yearlessDates('Dec 25', TODAY), ['2025-12-25'], 'a date after today is last year');
+  assert.equal(changelogSilence('DEC.21 Improvement\nIssue timeline preview\nAUG.7 Release\nOld item from 2025-10-30', TODAY), null, 'the newest entry has no year');
+  const base = 'Models\nThe API serves every model.';
+  assert.deepEqual(classifyChange('docs', base, `${base}\nA model_not_found error alone doesn’t confirm retirement. If the API confirms that the model has retired, stop retrying that ID.`, TODAY).map((e) => e.confidence), ['low']);
+  assert.deepEqual(classifyChange('changelog', base, `${base}\nSupport for Intel-based Macs ends January 15, 2027`, TODAY).map((e) => [e.confidence, e.date]), [['high', '2027-01-15']]);
+  assert.equal(currencyOf('Basic\n3,650円 /mo'), 'JPY');
+  assert.deepEqual(classifyChange('pricing', 'Free\n$0 / month\nBasic\n$29 / month\nGrow\n$79 / month', 'Basic\n3,650円 /mo\nGrow\n9,980円 /mo', TODAY), [], 'the page in yen is the same page read from elsewhere');
+  assert.equal(normalise('Generated on 22 Dec 2026\n.css-kxjlgc{display:inline-block;flex-shrink:0;}\nPlans'), 'Plans');
+});

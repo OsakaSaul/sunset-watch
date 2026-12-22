@@ -13,9 +13,10 @@ import { chainOf, changelogSilence, classifyChange, GENESIS, normalise, SHOWN, s
 import { VENDOR_ARCHIVE_LIST } from '../generated/vendor-archive-list.js';
 
 export const EVERY_MINUTES = 10;   // row 6222: 10 (was 15), and several steps a run (VENDOR_PAGES_BATCH)
-export const BATCH = 6;            // pages or home pages read in one run (one Worker invocation: 50 D1 queries, 50 fetches)
+export const BATCH = 5;            // pages or home pages read in one run: about 18 ms CPU (median 3.6 ms a page, row 6222 local run); 50 D1 queries, 50 fetches
 const LIST_CHUNK = 250;            // archive-list rows written in one run (10 statements of 25)
 const LIST_DAYS = 7;               // the archive list is written again once a week
+const FLIP_DAYS = 56;              // a text seen in the last 8 weeks is a version the page flips back to, not a change
 const SYNC_HOURS = 24;
 const STALE_DAYS = 14;   // a vendor no watched project used for 14 days is no longer read
 
@@ -41,7 +42,8 @@ async function readCapped(res, max) {
 export async function fetchPage(ctx, url) {
   let res;
   try {
-    res = await ctx.fetch(url, { headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml;q=0.9,text/plain;q=0.5' }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
+    // row 6222: one language (accept-language), or a page flips between its translations
+    res = await ctx.fetch(url, { headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml;q=0.9,text/plain;q=0.5', 'accept-language': 'en-US,en;q=0.8' }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
   } catch { return { skip: 'error' }; }
   if (!res.ok) { res.body?.cancel?.().catch?.(() => {}); return { skip: `http_${res.status}` }; }
   const type = String(res.headers.get('content-type') || '');
@@ -154,13 +156,13 @@ export async function checkPage(ctx, page) {
     // the first read sets the baseline: never a change, never a sign
     const rec = await archiveRecord(ctx, page, { read_at: iso, status: 'baseline', sha256: hash, text, first: true });
     await ctx.db.prepare("UPDATE vendor_pages SET checked_at = ?, status = 'baseline', hash = ?, text_gz = ?, text_chars = ? WHERE id = ?").bind(iso, hash, await gzipText(text), text.length, page.id).run();
-    const events = await archiveEvents(ctx, page, rec, page.kind === 'changelog' ? [changelogSilence(text, today)].filter(Boolean) : [], iso);
+    const events = await archiveEvents(ctx, page, rec, quietCheck(page) ? [changelogSilence(text, today)].filter(Boolean) : [], iso);
     return { url: page.url, kind: page.kind, status: 'baseline', events };
   }
   if (hash === page.hash) {
     const rec = await archiveRecord(ctx, page, { read_at: iso, status: 'unchanged', sha256: hash, text });
     await ctx.db.prepare("UPDATE vendor_pages SET checked_at = ?, status = 'unchanged' WHERE id = ?").bind(iso, page.id).run();
-    const events = page.kind === 'changelog' ? await archiveEvents(ctx, page, rec, [changelogSilence(text, today)].filter(Boolean), iso) : [];
+    const events = quietCheck(page) ? await archiveEvents(ctx, page, rec, [changelogSilence(text, today)].filter(Boolean), iso) : [];
     return { url: page.url, kind: page.kind, status: 'unchanged', events };
   }
   const old = await gunzipText(page.text_gz);
@@ -168,8 +170,15 @@ export async function checkPage(ctx, page) {
   if (normalise(old) === text) {
     const rec = await archiveRecord(ctx, page, { read_at: iso, status: 'unchanged', sha256: hash, text });
     await ctx.db.prepare("UPDATE vendor_pages SET checked_at = ?, status = 'unchanged', hash = ?, text_gz = ?, text_chars = ? WHERE id = ?").bind(iso, hash, await gzipText(text), text.length, page.id).run();
-    const events = page.kind === 'changelog' ? await archiveEvents(ctx, page, rec, [changelogSilence(text, today)].filter(Boolean), iso) : [];
+    const events = quietCheck(page) ? await archiveEvents(ctx, page, rec, [changelogSilence(text, today)].filter(Boolean), iso) : [];
     return { url: page.url, kind: page.kind, status: 'unchanged', events };
+  }
+  // a page that flips between versions (an A/B test, a rotating block) shows a text it has shown before: no change
+  const seen = await ctx.db.prepare('SELECT id FROM vendor_archive WHERE domain = ? AND kind = ? AND sha256 = ? AND read_at > ? LIMIT 1').bind(page.domain, page.kind, hash, minusHours(ctx, FLIP_DAYS * 24)).first();
+  if (seen) {
+    const rec = await archiveRecord(ctx, page, { read_at: iso, status: 'unchanged', sha256: hash, text });
+    await ctx.db.prepare("UPDATE vendor_pages SET checked_at = ?, status = 'unchanged', hash = ?, text_gz = ?, text_chars = ? WHERE id = ?").bind(iso, hash, await gzipText(text), text.length, page.id).run();
+    return { url: page.url, kind: page.kind, status: 'unchanged', seen_before: rec.id };
   }
   const d = diffLines(old, text);
   const sign = d.addedCount ? signOf(page.kind, d.addedAll, today) : null;
@@ -179,7 +188,7 @@ export async function checkPage(ctx, page) {
   await ctx.db.prepare("UPDATE vendor_pages SET checked_at = ?, status = 'changed', hash = ?, text_gz = ?, text_chars = ?, changed_at = ? WHERE id = ?").bind(iso, hash, await gzipText(text), text.length, iso, page.id).run();
   const rec = await archiveRecord(ctx, page, { read_at: iso, status: 'changed', sha256: hash, text, diff: d });
   const found = classifyChange(page.kind, normalise(old), text, today);
-  if (page.kind === 'changelog') { const q = changelogSilence(text, today); if (q) found.push(q); }
+  if (quietCheck(page)) { const q = changelogSilence(text, today); if (q) found.push(q); }
   const events = await archiveEvents(ctx, page, rec, found, iso);
   if (!sign) return { url: page.url, kind: page.kind, status: 'changed', added: d.addedCount, removed: d.removedCount, events };
   // A proposed graveyard entry, for a person to approve before anything is published.
@@ -188,6 +197,11 @@ export async function checkPage(ctx, page) {
   return { url: page.url, kind: page.kind, status: 'changed', added: d.addedCount, removed: d.removedCount, sign, warned, events };
 }
 
+// A changelog found from the vendor's home page is its list of releases; a graveyard source or a game's news page is one
+// notice, whose dates say nothing about how often the vendor ships.
+const CHANGELOG_INDEX = /\/(change-?log|release-?notes|whats-?new|updates)\/?$/i;
+const quietCheck = (page) => page.kind === 'changelog' && ((page.found_via || 'home page link') === 'home page link' || (() => { try { return CHANGELOG_INDEX.test(new URL(page.url).pathname); } catch { return false; } })());
+
 // ── Row 6222: the archive ─────────────────────────────────────────────────────────────────────────────────────────────
 // One reading -> one hash-chained record of the vendor. Two readers at once (the weekly job and a live Doomsday Check)
 // cannot fork the chain: (domain, prev_chain) is unique, and the loser reads the new head and tries again.
@@ -195,7 +209,7 @@ export async function checkPage(ctx, page) {
 // The first record of a page that has text keeps the whole text, also when the page was read before the archive began.
 export async function archiveRecord(ctx, page, r) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const head = await ctx.db.prepare("SELECT (SELECT chain FROM vendor_archive WHERE domain = ? ORDER BY id DESC LIMIT 1) AS chain, (SELECT count(*) FROM vendor_archive WHERE domain = ? AND kind = ? AND store <> 'none') AS kept").bind(page.domain, page.domain, page.kind).first();
+    const head = await ctx.db.prepare("SELECT (SELECT chain FROM vendor_archive WHERE domain = ? ORDER BY id DESC LIMIT 1) AS chain, EXISTS (SELECT 1 FROM vendor_archive WHERE domain = ? AND kind = ? AND store <> 'none') AS kept").bind(page.domain, page.domain, page.kind).first();
     const firstText = Boolean(r.first) || !head?.kept;
     const mode = !r.sha256 || !r.text ? 'none' : firstText ? storeMode(page.kind, true) : r.status === 'changed' ? storeMode(page.kind, false) : 'none';
     let gz = null;
@@ -267,7 +281,11 @@ export async function nextStep(ctx, state = {}) {
   const live = minusHours(ctx, STALE_DAYS * 24);
   const site = await ctx.db.prepare('SELECT * FROM vendor_sites WHERE discovered_at IS NULL AND (seen_at > ? OR listed = 1) ORDER BY listed, source DESC, domain LIMIT 1').bind(live).first();
   if (site) return { kind: 'discover', site };
-  const page = await ctx.db.prepare('SELECT p.* FROM vendor_pages p JOIN vendor_sites s ON s.domain = p.domain WHERE (s.seen_at > ? OR s.listed = 1) AND (p.checked_at IS NULL OR p.checked_at < ?) ORDER BY p.checked_at IS NOT NULL, p.checked_at, p.id LIMIT 1').bind(live, minusHours(ctx, PAGE_DAYS * 24)).first();
+  // row 6222: two index walks (never read, then read longest ago) that stop at the first live page, so a step reads a
+  // few rows, not all ~4,000 pages (D1's free plan counts rows read: 5 million a day)
+  const liveSite = 'EXISTS (SELECT 1 FROM vendor_sites s WHERE s.domain = p.domain AND (s.seen_at > ? OR s.listed = 1))';
+  const page = await ctx.db.prepare(`SELECT p.* FROM vendor_pages p WHERE p.checked_at IS NULL AND ${liveSite} ORDER BY p.id LIMIT 1`).bind(live).first()
+    || await ctx.db.prepare(`SELECT p.* FROM vendor_pages p WHERE p.checked_at < ? AND ${liveSite} ORDER BY p.checked_at, p.id LIMIT 1`).bind(minusHours(ctx, PAGE_DAYS * 24), live).first();
   return page ? { kind: 'page', page } : null;
 }
 
