@@ -264,6 +264,12 @@ export const STORED = [
   ['runtime_candidates', 'Each API host and path first seen with such a signal in anyone\'s traffic, with the header text and dates, held for a person to check against the vendor\'s own notice before anything is added to the list. Not linked to any project or person.'],
   ['brands', 'If you set up the Fleet report under your own name: the company name, the accent colour, the size of the logo and, while you share it, the random part of the Fleet report link. The logo itself is kept as a PNG and a JPEG made in your browser, in a separate store, under your account number. Shown on your PDFs and on the shared Fleet page only. Deleted when you remove the logo, or with your account.'],
   ['webhooks', 'If you add a webhook on your list page: its address (which may hold a secret, as a Slack webhook address does), when you saved it, and how the last deliveries went (the HTTP status and a short fixed error text, never what the other side answered). Shown only to you. Deleted when you remove it or delete your account.'],
+  // Row 6225: notices posted by vendors.
+  ['vendor_claims', 'If you post notices for a company on scriptsold.com/announce: the domain you claimed, the random proof value we gave you, whether and how you proved it (DNS record or file) and when, and whether that domain looks like one we list. Linked to your account and deleted with it; notices you already published stay, as public statements of that domain.'],
+  ['vendor_notices', 'Each notice a vendor posted: the domain, the notice itself (title, dates, endpoints, packages, links), its fingerprint, whether it waits for review, is published, held or withdrawn, and how many reports it got. Public once published. Nothing about the person who posted it is shown.'],
+  ['vendor_notice_reach', 'For a published vendor notice: the account numbers of the people who watch that API and the numbers of the saved projects that use it, kept only to count how many have since moved. The vendor sees totals only, never who. Removed when the account or project is deleted.'],
+  ['vendor_notice_reports', 'A report about a vendor notice: which notice, the reason chosen, when, and a keyed one-way hash of the network address (so one network counts once). No email address is asked for or stored.'],
+  ['standards_signals', 'For the APIs we watch: Sunset and Deprecation headers their own servers send, and operations their public OpenAPI files mark as deprecated, with where and when they were read. Nothing about you.'],
   ['jobs', 'When the scheduled work last ran. Nothing about you.'],
   ['team_members', 'If a Team plan owner adds you to their team: your email address, which team, and when. Deleted when the owner removes you or deletes their account.'],
   ['pack_purchases', 'If you buy a one-off exit-plan pack: the company it is for, the email address the payment service gives us for the payment, its payment number, when it was paid, and a one-way hash of the download link (the link itself is not kept).'],
@@ -272,6 +278,7 @@ export const STORED = [
 function privacyPage() {
   const rows = STORED.map(([name, text]) => `<li><code>${esc(name)}</code>: ${esc(text)}</li>`).join('\n');
   const body = `<p>This page says what Scriptsold stores about you and what it does not. It is the same list as the database tables, one line each.</p>
+<p><strong>Updated 23 December 2026:</strong> companies can post notices about their own APIs on scriptsold.com/announce. What that stores is in the list below (<code>vendor_claims</code>, <code>vendor_notices</code>, <code>vendor_notice_reach</code>, <code>vendor_notice_reports</code>, <code>standards_signals</code>).</p>
 <p><strong>Updated 21 December 2026:</strong> scriptsold.com now counts page visits and a few steps on its pages with PostHog. See <a href="#analytics" title="What the visit counts record and how to turn them off" aria-label="Visit counts: What the visit counts record and how to turn them off">Visit counts</a>.</p>
 <h2>What is stored</h2>
 <ul class="compact" id="stored">

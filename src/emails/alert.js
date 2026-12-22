@@ -12,6 +12,8 @@ export function headline(event) {
   const { kind, old, new: nw } = event;
   if (kind === 'reminder') return `ends in ${nw.days} ${nw.days === 1 ? 'day' : 'days'} (${nw.date})`;
   if (kind === 'source_moved') return 'the notice moved to a new address';
+  // Row 6225: a notice the vendor posted itself (domain verified).
+  if (kind === 'vendor_notice') return `the vendor posted a notice: ${nw.status === 'moved' ? 'moved' : nw.status === 'ended' ? `ended ${nw.date}` : `ends ${nw.date}`}`;
   if (kind === 'new') {
     if (nw.status === 'scheduled') return `end date announced: ${nw.date}`;
     if (nw.status === 'ended') return `already ended ${nw.date}`;
@@ -57,6 +59,7 @@ function itemBlocks({ service: s, event }, { today, stopUrl, options }) {
     { p: `Status: ${statusPhrase(state)}.` },
     { p: ['Source: ', { href: sourceUrl, label: sourceUrl }, ` (notice read ${readOn}).`] },
   ];
+  if (event.kind === 'vendor_notice' && nw.notice_url) blocks.push({ p: [`Posted by the vendor: ${nw.posted_by_vendor} proved it controls that domain. `, { href: nw.notice_url, label: 'Read the notice on Scriptsold' }, '.'] });
   blocks.push(quote ? { quote } : { p: 'No quote from the notice is recorded for this service.' });
   if (state.status === 'scheduled' && state.date >= today) {
     const n = daysLeft(state.date, today);
