@@ -305,7 +305,9 @@ function endingNext(registry, today, max = 6) {
     .sort((a, b) => a.date.localeCompare(b.date)).slice(0, max)
     .map((a) => ({ id: a.id, name: a.name, date: a.date, domain: cleanVendorDomain(a.hosts[0]) }));
 }
-const NO_DATE = 'No date yet. The signs are already here.';
+// Row 6212 (Saul 2026-12-22): two calm lines for a company with signs but no announced end date.
+const NO_DATE = { watch: 'Nothing ending. Worth keeping an eye on.', at_risk: 'No end date announced. Know your way out.' };
+const noDate = (tier) => (tier === 'watch' ? NO_DATE.watch : NO_DATE.at_risk);
 const STYLE = `
 :root{color-scheme:dark;--bg:#0d0b0a;--fg:#f4ece0;--mut:#b3a796;--card:#17130f;--line:#352b22;--link:#ffb35c;--acc:#ff9a1f;--red:#e0442e}
 *{box-sizing:border-box}html{background:#0d0b0a}body{margin:0;font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:transparent;color:var(--fg);position:relative;z-index:0}
@@ -443,7 +445,7 @@ const HOW = [
   ['page', 'Its own pages', 'Pricing, docs and changelog, read weekly for words like deprecate or retire.'],
   ['clock', 'Neglect and its tools', 'Code past its end of life, no sign of updates, and the tools its site runs on, with what to switch to.'],   // row 6194
 ];
-const midCard = (x, nowMs) => `<a href="${BASE}/${esc(x.domain)}" style="--c:${COLORS[x.doom.tier]}" title="Open ${esc(x.name)}'s threat dossier: ${esc(x.doom.label)}, ${x.doom.n} warning ${x.doom.n === 1 ? 'sign' : 'signs'}"><span class="l">${esc(x.doom.label)}</span><b>${esc(x.name)}</b>${x.name !== x.domain ? ` <span class="muted small">${esc(x.domain)}</span>` : ''}<p>${x.doom.findings[0] ? esc(x.doom.findings[0].text) : 'Nothing worrying in the four places we checked'}</p>${x.next ? `<p>Doomsday for ${esc(x.next.name)}: ${esc(x.next.date)}, in ${countdown(x.next.date, nowMs, x.next.name)}</p>` : x.doom.n > 0 ? `<p>${NO_DATE}</p>` : ''}</a>`;
+const midCard = (x, nowMs) => `<a href="${BASE}/${esc(x.domain)}" style="--c:${COLORS[x.doom.tier]}" title="Open ${esc(x.name)}'s threat dossier: ${esc(x.doom.label)}, ${x.doom.n} warning ${x.doom.n === 1 ? 'sign' : 'signs'}"><span class="l">${esc(x.doom.label)}</span><b>${esc(x.name)}</b>${x.name !== x.domain ? ` <span class="muted small">${esc(x.domain)}</span>` : ''}<p>${x.doom.findings[0] ? esc(x.doom.findings[0].text) : 'Nothing worrying in the four places we checked'}</p>${x.next ? `<p>Doomsday for ${esc(x.next.name)}: ${esc(x.next.date)}, in ${countdown(x.next.date, nowMs, x.next.name)}</p>` : x.doom.n > 0 ? `<p>${noDate(x.doom.tier)}</p>` : ''}</a>`;
 
 async function landing(ctx, { q = '', error = null, suggest = null, status = 200, ph = false } = {}) {
   const mid = await closestToMidnight(ctx);
@@ -493,7 +495,7 @@ function resultBody(d, notice = null, nowMs = Date.now(), today = new Date(nowMs
     .sort((a, b) => b.date.localeCompare(a.date))[0];
   const when = next ? `<p class="when">When: ${esc(next.name)} ends ${esc(next.date)}, in ${countdown(next.date, nowMs, next.name)}.</p>`
     : ended ? `<p class="when">When: ${esc(ended.name)} already ended on ${esc(ended.date)}.</p>`
-    : t === 'at_risk' || t === 'watch' ? `<p class="when">When: ${NO_DATE}</p>` : '';
+    : t === 'at_risk' || t === 'watch' ? `<p class="when">${noDate(t)}</p>` : '';
   const checkedOn = [d.row?.checked_at, d.status?.checked_at].filter(Boolean).map((x) => String(x).slice(0, 10)).sort().pop();
   const checkBtn = '';
   // Row 6151: until every part has answered, the card is the live progress list (public/doomsday/live.js runs the parts

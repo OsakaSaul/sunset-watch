@@ -297,7 +297,7 @@ test('doomsday v1.1: countdowns in days and hours, the nearest end date ahead, n
   assert.equal(nextDoom([g[0]], '2026-12-21'), null);
 });
 
-test('doomsday v1.1: the landing page names the film, runs the device and lists the dates already set; a dossier says when or "no date yet"', async () => {
+test('doomsday v1.1: the landing page names the film, runs the device and lists the dates already set; a dossier says when or a calm no-date line', async () => {
   const t = await makeTestCtx();
   await stored(t, 'dropbox.com', 3);
   const html = await (await get(t, '/doomsday')).text();
@@ -311,7 +311,8 @@ test('doomsday v1.1: the landing page names the film, runs the device and lists 
   assert.match(drop, /Threat dossier/);
   assert.match(drop, /Threat level: At risk/);
   assert.match(drop, /<h2>Evidence<\/h2>/);
-  assert.match(drop, /When: (No date yet\. The signs are already here\.|.* ends \d{4}-\d\d-\d\d, in <span class="cd" data-end="\d{4}-\d\d-\d\dT00:00:00Z"|.* already ended on )/);
+  assert.doesNotMatch(drop, /The signs are already here/); // row 6212
+  assert.match(drop, /(No end date announced\. Know your way out\.|Nothing ending\. Worth keeping an eye on\.|When: .* ends \d{4}-\d\d-\d\d, in <span class="cd" data-end="\d{4}-\d\d-\d\dT00:00:00Z"|.* already ended on )/);
   assert.doesNotMatch(drop, /already ended on 20(0\d|1\d|2[0-4])-/); // row 6205: an end more than 365 days ago never sits in the When line
   assert.ok(existsSync('public/doomsday/countdown.js'));
 });
