@@ -371,7 +371,7 @@ async function runRepo(input) {
   if (manifests.length) {
     const status = el('p', { class: 'muted', role: 'status' });
     out.append(status);
-    const dep = await dependencyResults(manifests, watchRegistry, (t) => { status.textContent = t; }, { replacements: optionTable });
+    const dep = await dependencyResults(manifests, watchRegistry, (t) => { status.textContent = t; }, { replacements: optionTable, repo: String(input || '').trim() });   // row 6257: upgrade links
     depFindings = dep.findings;
     depAnswers = dep.answers;
     // One "Fix these first" for the whole repository (at the top), not a second one for the dependencies.

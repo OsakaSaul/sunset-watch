@@ -50,10 +50,10 @@ test('initialize, tools/list, notifications and GET', async () => {
   const note = await mcp(ctx, post({ jsonrpc: '2.0', method: 'notifications/initialized' }));
   assert.equal(note.status, 202);
   const list = await (await mcp(ctx, post(rpc('tools/list', {})))).json();
-  assert.deepEqual(list.result.tools.map((t) => t.name), ['api_status', 'get_replacement', 'rewrite_call', 'scan_dependencies', 'watch', 'scan_repository', 'scan_sbom', 'vendor_health', 'price_changes', 'forecast']);   // price_changes: row 6259
+  assert.deepEqual(list.result.tools.map((t) => t.name), ['api_status', 'get_replacement', 'rewrite_call', 'scan_dependencies', 'watch', 'scan_repository', 'scan_sbom', 'vendor_health', 'price_changes', 'forecast', 'upgrade_impact']);   // price_changes: row 6259
   // descriptions name no model and no data source. Row 6032: scan_repository names GitHub and GitLab, because those are
   // the addresses it takes; every other source word is still refused there.
-  const all = JSON.stringify(list.result.tools.map((t) => (t.name === 'scan_repository' || t.name === 'forecast' ? { ...t, description: t.description.replace(/github|gitlab/gi, 'HOST'), inputSchema: JSON.parse(JSON.stringify(t.inputSchema).replace(/github|gitlab/gi, 'HOST')) } : t)));
+  const all = JSON.stringify(list.result.tools.map((t) => (t.name === 'scan_repository' || t.name === 'forecast' || t.name === 'upgrade_impact' ? { ...t, description: t.description.replace(/github|gitlab/gi, 'HOST'), inputSchema: JSON.parse(JSON.stringify(t.inputSchema).replace(/github|gitlab/gi, 'HOST')) } : t)));
   assert.ok(!/claude|gpt|gemini|openai|anthropic|endoflife|osv\.dev|npmjs|pypi\.org|github/i.test(all), 'a tool description names a source');
   assert.match(list.result.tools.find((t) => t.name === 'rewrite_call').description, /Only the snippet you send is read/);
   assert.equal((await mcp(ctx, new Request('https://scriptsold.com/mcp'))).status, 405);

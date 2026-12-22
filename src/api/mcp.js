@@ -31,8 +31,10 @@ import { isoDate, minusHours } from '../lib/time.js';
 import { checkProject } from '../lib/project-check.js';
 import { parseRepoTarget, repoWebUrl, scanPageUrl } from '../lib/repo-host.js';
 import { forecast, fromProject, METHOD, pct } from '../../public/scan/forecast.js';   // row 6067
+import { upgradeImpact } from '../lib/upgrade-impact.js';   // row 6257
+import { readRepository } from '../lib/project-check.js';
 
-export const MCP_VERSION = '0.5.0';   // row 6067: forecast (Prescience); row 6032: scan_repository; row 6041: upgrade estimates in its answer; row 6042: scan_sbom; row 6047: vendor_health; row 6046: Bitbucket and Azure DevOps
+export const MCP_VERSION = '0.7.0';   // release 12-23: price_changes (row 6259); row 6257: upgrade_impact   // row 6067: forecast (Prescience); row 6032: scan_repository; row 6041: upgrade estimates in its answer; row 6042: scan_sbom; row 6047: vendor_health; row 6046: Bitbucket and Azure DevOps
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const MAX_BODY = 200_000;
 const MAX_CODE = 100_000;
@@ -199,6 +201,26 @@ const tools = [
         file_name: { type: 'string', description: 'With text: the file name, for example package.json or bom.json', maxLength: 200 },
         text: { type: 'string', description: 'A dependency file or a CycloneDX or SPDX JSON SBOM', maxLength: MAX_BODY - 10_000 },
       },
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  },
+  {
+    // Row 6257
+    name: 'upgrade_impact',
+    title: 'What breaks if I upgrade?',
+    description:
+      'Before moving one package (npm or PyPI) or runtime (nodejs or python) to a newer version: which of the breaking changes its maintainers published for the versions crossed touch this code, with file and line, what to write instead, how long it usually takes, and which tested Scriptsold recipe covers it. Send a public repository address in repo (GitHub, GitLab, Bitbucket or Azure DevOps), or up to 50 files, 190 KB together, in files ([{ path, text }]: the files that use the package, plus package.json or requirements.txt). kind is npm, pypi or runtime; name the package (or nodejs / python); from is the version used now (read from the dependency files when left out); to is the version to move to (the newest when left out, for packages). The answer is one of three: "These N places need a change" (places, each with its source), "Nothing we know of breaks here" (said only when every version crossed has a complete record of ours and the whole repository was read), or "We cannot tell, read this" (cannot_tell gives the reasons; sources links the maintainer\'s migration guide, release notes and changelog). check_by_hand lists changes in behaviour code does not show. Covered so far: express, react, react-dom, react-router-dom, vue, next, eslint, jest, mongoose, mongodb, glob, uuid, chalk and other packages that became ES modules only, pydantic, numpy, pandas, SQLAlchemy, Django, Flask, urllib3, the Python library of an AI vendor, and Node.js and Python release lines; for other npm packages, the names the new version no longer exports (from its type definitions). The code is not stored. Shares the 30-an-hour limit of scan_repository.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        repo: { type: 'string', description: 'A public GitHub, GitLab, Bitbucket or Azure DevOps repository address', maxLength: 500 },
+        files: { type: 'array', maxItems: 50, items: { type: 'object', properties: { path: { type: 'string', maxLength: 300 }, text: { type: 'string', maxLength: MAX_BODY - 10_000 } }, required: ['path', 'text'] }, description: 'Instead of repo: the files to check, each with its path' },
+        kind: { type: 'string', enum: ['npm', 'pypi', 'runtime'], description: 'npm, pypi, or runtime (Node.js or Python itself)' },
+        name: { type: 'string', description: 'The package name, or nodejs / python for a runtime', maxLength: 214 },
+        from: { type: 'string', description: 'The version used now, for example 4.18.2 (optional with repo: read from the dependency files)', maxLength: 40 },
+        to: { type: 'string', description: 'The version to move to, for example 5.1.0 or 3.13 (optional for packages: the newest)', maxLength: 40 },
+      },
+      required: ['kind', 'name'],
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
   },
@@ -589,6 +611,26 @@ async function vendorHealth(ctx, args, request) {
 // Row 6067: Prescience. The saved-project check (a repository, or a dependency file as a 'manifest' project) and the
 // forecast of public/scan/forecast.js, the same as the project page, the Fleet report and scriptsold.com/prescience.
 const forecastOut = (i) => ({ name: i.name, ...(i.version ? { version: i.version } : {}), kind: i.kind, chance: { m6: i.m6, m12: i.m12, m24: i.m24, text: `${pct(i.m6)} in 6 months, ${pct(i.m12)} in 12, ${pct(i.m24)} in 24` }, breaks_on: i.breaks_on || null, reasons: i.reasons, fix: i.fix || null, ...(i.where ? { found_in: i.where } : {}) });
+// Row 6257: upgrade_impact. The same answer as /api/upgrade-impact and the upgrade page (src/lib/upgrade-impact.js).
+async function upgradeImpactTool(ctx, args, request) {
+  let source;
+  if (Array.isArray(args.files) && args.files.length) {
+    const total = args.files.reduce((n, f) => n + String(f?.text || '').length, 0);
+    if (total > MAX_BODY) return toolError('The files are too large together: send the files that use the package, or a repository address.');
+    source = { files: args.files.slice(0, 50).map((f) => ({ path: String(f?.path || 'file').slice(0, 300), text: String(f?.text || '') })) };
+  } else {
+    const target = parseRepoTarget(args.repo);
+    if (!target) return toolError('Send a public repository address in repo, or the files in files.');
+    const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+    if (!(ctx.repoScanLimiter || repoScanLimiter).hit(ip, ctx.now())) return toolError('30 repository scans an hour from one network. Try again in an hour.');
+    source = { repo: target };
+  }
+  const deps = ctx.impactDeps || { readRepository, lookupPackage, parseManifest };
+  const r = await upgradeImpact(ctx, { eco: args.kind, name: args.name, from: args.from, to: args.to }, source, deps);
+  if (r.error) return toolError(r.error);
+  return text({ ...(source.repo ? { repository: repoWebUrl(source.repo) } : {}), ...r.result, page: `https://scriptsold.com/scan/upgrade/?${new URLSearchParams({ ...(source.repo ? { repo: source.repo } : {}), kind: r.result.upgrade.kind, name: args.name, from: r.result.upgrade.from, to: r.result.upgrade.to })}` });
+}
+
 async function forecastTool(ctx, args, request) {
   const repoArg = String(args.repo || '').trim();
   const body = String(args.text || '');
@@ -647,7 +689,7 @@ async function vendorTimelineTool(ctx, args) {
   return text(t);
 }
 
-const HANDLERS = { price_changes: priceChangesTool, vendor_timeline: vendorTimelineTool, api_status: apiStatus, get_replacement: getReplacement, rewrite_call: rewriteCall, scan_dependencies: scanDependencies, watch, scan_repository: scanRepository, scan_sbom: scanSbom, vendor_health: vendorHealth, forecast: forecastTool };
+const HANDLERS = { price_changes: priceChangesTool, upgrade_impact: upgradeImpactTool, vendor_timeline: vendorTimelineTool, api_status: apiStatus, get_replacement: getReplacement, rewrite_call: rewriteCall, scan_dependencies: scanDependencies, watch, scan_repository: scanRepository, scan_sbom: scanSbom, vendor_health: vendorHealth, forecast: forecastTool };
 
 // ── JSON-RPC ────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const rpcError = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
@@ -729,5 +771,5 @@ export const mcp = makeMcpServer({
   limiter: mcpLimiter,
   docs: 'https://scriptsold.com/scan/',
   serverInfo: { name: 'scriptsold', title: 'Scriptsold: dead API checks', version: MCP_VERSION },
-  instructions: 'Check whether a third-party API, endpoint or SDK has been shut down or is retiring (api_status), get what replaces it (get_replacement), rewrite the old call (rewrite_call), check a dependency file for end-of-life runtimes and deprecated packages (scan_dependencies), scan a whole public GitHub, GitLab, Bitbucket or Azure DevOps repository (scan_repository), check a CycloneDX or SPDX SBOM (scan_sbom), get an early warning on the company behind an API (vendor_health), and forecast what in a project dies first and when (forecast). Free, no key.',
+  instructions: 'Check whether a third-party API, endpoint or SDK has been shut down or is retiring (api_status), get what replaces it (get_replacement), rewrite the old call (rewrite_call), check a dependency file for end-of-life runtimes and deprecated packages (scan_dependencies), scan a whole public GitHub, GitLab, Bitbucket or Azure DevOps repository (scan_repository), check a CycloneDX or SPDX SBOM (scan_sbom), get an early warning on the company behind an API (vendor_health), forecast what in a project dies first and when (forecast), and see what breaks before an upgrade (upgrade_impact). Free, no key.',
 });

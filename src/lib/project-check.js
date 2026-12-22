@@ -121,7 +121,8 @@ async function dependencyItems(ctx, { packages, runtimes }, prevItems, cursor, l
   return { items, nextCursor: sorted.length ? (start + n) % sorted.length : 0 };
 }
 
-async function readRepository(ctx, target) {
+// Row 6257: exported for the upgrade-impact check, which passes visit to see each code file (see guard/lib/tar-scan.js).
+export async function readRepository(ctx, target, { visit = null, scan = true } = {}) {
   const host = repoHostName(target);
   let ignoreText = null;
   try {
@@ -143,7 +144,7 @@ async function readRepository(ctx, target) {
     if (!body) return { error: 'The repository is not found or not public.' };
   }
   const out = await scanTarball(body, guardData(ctx.scanRegistry || ctx.registry),   // row 6228: past model retirements too
-    { today: new Date(ctx.now()).toISOString().slice(0, 10), ignoreText, collect: isManifestPath, gzipped: !archiveIsZip(target) });
+    { today: new Date(ctx.now()).toISOString().slice(0, 10), ignoreText, collect: isManifestPath, gzipped: !archiveIsZip(target), visit, scan });   // row 6257: visit, scan
   return { out };
 }
 

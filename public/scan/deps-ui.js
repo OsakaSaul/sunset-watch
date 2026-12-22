@@ -79,7 +79,15 @@ async function checkAll(packages, runtimes, onProgress) {
 }
 
 // manifests: [{ file, kind, packages, runtimes }] -> a DOM section
-export async function dependencyResults(manifests, watchRegistry, setStatus, { replacements = null } = {}) {
+// Row 6257: a package behind its latest major, or a runtime past or near its end, links to the upgrade check
+// (/scan/upgrade/), with the repository when one was scanned, so "what breaks if I upgrade?" is one click away.
+export function upgradeHref(u, repo) {
+  const q = new URLSearchParams();
+  if (repo) q.set('repo', repo);
+  for (const k of ['kind', 'name', 'from', 'to']) if (u[k]) q.set(k, u[k]);
+  return `/scan/upgrade/?${q}`;
+}
+export async function dependencyResults(manifests, watchRegistry, setStatus, { replacements = null, repo = null } = {}) {
   const section = el('section', { class: 'deps', 'aria-labelledby': 'deps-h' });
   section.append(el('h2', { id: 'deps-h' }, 'Dependencies'));
   const allPk = [];
@@ -103,7 +111,7 @@ export async function dependencyResults(manifests, watchRegistry, setStatus, { r
     for (const r of m.runtimes) {
       const i = rtInfo.get(`${r.product}:${r.version}`);
       if (!i || !['ended', 'scheduled'].includes(i.status)) continue;
-      findings.push({ file: m.file, estimateKey: `rt:${r.product}@${r.version}`, estimate: estimateRuntime({ product: r.product, version: r.version, latestCycle: i.latestCycle || i.cycle, target: i.upgrade?.cycle || null, status: i.status, eol: i.eol || null, files: [m.file] }, res.checkedOn), rank: i.status === 'ended' ? RANK.runtimeEnded : RANK.runtimeScheduled, label: i.status, what: `${PRODUCT_NAMES[r.product] || r.product} ${i.cycle}`, version: r.version, date: i.eol || '', note: `${r.from}.${i.next ? ` Move to ${PRODUCT_NAMES[r.product] || r.product} ${i.next.cycle}${i.next.lts ? ' (LTS)' : ''}${i.next.latest ? `, latest ${i.next.latest}` : ''}, ${i.next.eol ? `supported until ${i.next.eol}` : 'no end date set yet'}.` : i.latestCycle && i.latestCycle !== i.cycle ? ` Newest release line: ${i.latestCycle}.` : ''}`, sources: [[i.url, 'endoflife.date'], ...(i.link ? [[i.link, 'release notes']] : [])] });
+      findings.push({ file: m.file, estimateKey: `rt:${r.product}@${r.version}`, estimate: estimateRuntime({ product: r.product, version: r.version, latestCycle: i.latestCycle || i.cycle, target: i.upgrade?.cycle || null, status: i.status, eol: i.eol || null, files: [m.file] }, res.checkedOn), rank: i.status === 'ended' ? RANK.runtimeEnded : RANK.runtimeScheduled, label: i.status, ...(['nodejs', 'python'].includes(r.product) && (i.upgrade?.cycle || i.latestCycle) ? { upgrade: { kind: 'runtime', name: r.product, from: r.version, to: String(i.upgrade?.cycle || i.latestCycle) } } : {}), what: `${PRODUCT_NAMES[r.product] || r.product} ${i.cycle}`, version: r.version, date: i.eol || '', note: `${r.from}.${i.next ? ` Move to ${PRODUCT_NAMES[r.product] || r.product} ${i.next.cycle}${i.next.lts ? ' (LTS)' : ''}${i.next.latest ? `, latest ${i.next.latest}` : ''}, ${i.next.eol ? `supported until ${i.next.eol}` : 'no end date set yet'}.` : i.latestCycle && i.latestCycle !== i.cycle ? ` Newest release line: ${i.latestCycle}.` : ''}`, sources: [[i.url, 'endoflife.date'], ...(i.link ? [[i.link, 'release notes']] : [])] });
     }
     for (const d of deadApis(m, watchRegistry)) {
       findings.push({ file: m.file, estimateKey: `api:${d.api.id}`, estimate: estimateApi({ status: d.api.status, date: d.api.date || null, options: replacements?.apis?.[d.api.id] || [], files: [m.file] }, res.checkedOn), rank: RANK.deadApi, label: d.api.status, what: `${d.pkg.name} (${d.api.name} API)`, version: d.pkg.version, date: d.api.date || '', note: d.api.summary || '', sources: [[d.api.source.url, 'vendor notice']] });
@@ -112,7 +120,7 @@ export async function dependencyResults(manifests, watchRegistry, setStatus, { r
       const i = pkInfo.get(`${p.eco}:${p.name}:${p.version}`);
       if (!i || i.error) continue;
       if (i.deprecated) findings.push({ file: m.file, estimateKey: `pkg:${p.eco}:${p.name}@${p.version}`, estimate: estimatePackage({ status: 'deprecated', version: p.version, latest: i.latest, replacement: i.deprecated.replacement || null, notes: i.notes || null, files: [m.file] }), rank: RANK.deprecated, label: 'deprecated', what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `${i.deprecated.message}${/[.!?]\s*$/.test(String(i.deprecated.message || '')) ? '' : '.'} ${successorNote(p.name, i.deprecated.successor)}${transitiveNote(p) ? ` ${transitiveNote(p)}` : ''}`, sources: [[i.deprecated.source || i.url, ECO_NAMES[p.eco]], ...(i.deprecated.successor?.source && i.deprecated.successor.source !== (i.deprecated.source || i.url) ? [[i.deprecated.successor.source, 'replacement source']] : [])] });
-      else if (i.behindMajor) findings.push({ file: m.file, estimateKey: `pkg:${p.eco}:${p.name}@${p.version}`, estimate: estimatePackage({ status: 'behind', version: p.version, latest: i.latest, notes: i.notes || null, files: [m.file] }), rank: RANK.behind, label: 'behind', what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `Latest is ${i.latest}. Not a problem by itself.`, sources: [[i.url, ECO_NAMES[p.eco]]] });
+      else if (i.behindMajor) findings.push({ file: m.file, estimateKey: `pkg:${p.eco}:${p.name}@${p.version}`, estimate: estimatePackage({ status: 'behind', version: p.version, latest: i.latest, notes: i.notes || null, files: [m.file] }), rank: RANK.behind, label: 'behind', ...(['npm', 'pypi'].includes(p.eco) ? { upgrade: { kind: p.eco, name: p.name, from: p.version, to: i.latest } } : {}), what: `${p.name} (${ECO_NAMES[p.eco]})`, version: p.version, date: res.checkedOn, dateNote: 'as of', note: `Latest is ${i.latest}. Not a problem by itself.`, sources: [[i.url, ECO_NAMES[p.eco]]] });
     }
   }
   findings.sort((a, b) => a.rank - b.rank || String(a.date).localeCompare(String(b.date)));
@@ -161,6 +169,7 @@ export async function dependencyResults(manifests, watchRegistry, setStatus, { r
       tdL.append(badge(f.label));
       const tdS = el('td');
       f.sources.forEach(([href, text], i) => { if (i) tdS.append(document.createTextNode(' · ')); tdS.append(link(href, text)); });
+      if (f.upgrade) { tdS.append(document.createTextNode(' · ')); tdS.append(el('a', { href: upgradeHref(f.upgrade, repo), title: `See which lines of ${repo ? 'this repository' : 'your code'} the changes from ${f.upgrade.from} to ${f.upgrade.to} touch` }, 'What breaks if I upgrade?')); }
       tr.append(tdL, el('td', {}, f.what), el('td', { class: 'mono' }, f.version || '-'), el('td', { class: 'mono', title: f.dateNote ? 'The day the registry was checked' : 'The date the source gives' }, f.date ? `${f.dateNote ? `${f.dateNote} ` : ''}${f.date}` : '-'), el('td', {}, f.note), tdS);
       const tdE = el('td');
       const eb = estimateBlock(f.estimate);

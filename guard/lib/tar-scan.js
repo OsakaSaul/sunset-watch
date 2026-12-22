@@ -61,8 +61,11 @@ function paxPath(bytes) {
 // Row 5919: collect(rel) -> true keeps that file's text in `collected` (dependency files for Scriptsold projects), at most
 // COLLECT.files files of COLLECT.fileBytes each. Optional: the badge and the CLI do not pass it, and nothing changes for them.
 export const COLLECT = { files: 40, fileBytes: 1024 * 1024 };
+// Row 6257: visit(rel, text) sees every code file the scanner reads (same files, same limits, its time counted in the
+// scan budget): the upgrade-impact check reads call sites from it. Optional; nothing changes for callers that omit it.
+// scan: false skips the dead-API scan (scanText) so the budget goes to visit alone; the upgrade check needs no findings.
 // Row 6046: gzipped: false reads a plain tar (an Azure DevOps zip turned into a tar in memory; no gzip round trip).
-export async function scanTarball(body, data, { today, ignoreText = null, scanBudgetMs = DEFAULT_SCAN_MS, clock = () => performance.now(), collect = null, gzipped = true } = {}) {
+export async function scanTarball(body, data, { today, ignoreText = null, scanBudgetMs = DEFAULT_SCAN_MS, clock = () => performance.now(), collect = null, gzipped = true, visit = null, scan = true } = {}) {
   const collected = [];
   let spent = 0;
   let skippedLarge = 0;
@@ -117,7 +120,9 @@ export async function scanTarball(body, data, { today, ignoreText = null, scanBu
       if (scannedBytes > LIMITS.scannedBytes) throw new Limit('scanned');
       scannedFiles += 1;
       const t0 = clock();
-      findings.push(...scanText(rel, text8.decode(bytes), data, today));
+      const body = text8.decode(bytes);
+      if (scan) findings.push(...scanText(rel, body, data, today));
+      if (visit) visit(rel, body);
       spent += clock() - t0;
       if (spent > scanBudgetMs) throw new Limit('time');
     }
