@@ -401,6 +401,7 @@ async function appsOf(ctx, domain, links, name, nowMs) {
     const days = daysSince(d, nowMs);
     items.push({ kind: 'apps', icon: 'clock', text: `Its iPhone app ${a.trackName} was last updated ${d}${days > 365 ? `, ${ago(days)}` : ''} (version ${a.version}${a.userRatingCount ? `, ${a.userRatingCount} ratings` : ''}).`, date: d, url: a.trackViewUrl ? String(a.trackViewUrl).split('?')[0] : `https://apps.apple.com/app/id${a.trackId}`, sign: days > 365 });
   }
+  const playName = (t) => (t.length >= 30 && !/[.!?)]$/.test(t) ? `${t}…` : t);
   for (const id of play) {
     const url = `https://play.google.com/store/apps/details?id=${id}&hl=en_US`;
     const r = await fetchText(ctx, url, 2_000_000);
@@ -413,7 +414,8 @@ async function appsOf(ctx, domain, links, name, nowMs) {
     if (!d) { unread = true; continue; }
     const days = daysSince(d, nowMs);
     const title = (/<meta property="og:title" content="([^"]+?)(?: - Apps on Google Play)?"/i.exec(r.text)?.[1] || /<title[^>]*>([^<]+?)(?: - Apps on Google Play)?<\/title>/i.exec(r.text)?.[1] || id).replace(/&amp;/g, '&');
-    items.push({ kind: 'apps', icon: 'clock', text: `Its Android app ${title} was last updated ${d}${days > 365 ? `, ${ago(days)}` : ''}.`, date: d, url: url.replace('&hl=en_US', ''), sign: days > 365 });
+    // Row 6231: Google Play shows at most 30 characters of a name; a name that long is marked as cut, never shown as if whole
+    items.push({ kind: 'apps', icon: 'clock', text: `Its Android app ${playName(title)} was last updated ${d}${days > 365 ? `, ${ago(days)}` : ''}.`, date: d, url: url.replace('&hl=en_US', ''), sign: days > 365 });
   }
   return { items, unread };
 }

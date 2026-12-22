@@ -65,3 +65,36 @@ test('row 6197: a paid pack uses the same report, headed Exit plan: <company>', 
   assert.equal(blocks[0].heading, 'Exit plan: Acme');
   assert.ok(blocks.some((b) => b.type === 'table'));
 });
+
+// Row 6231: server software is not loaded by pages: it gets server steps. Store-cut names are shown in full in the sample.
+test('row 6231: nginx and other server software get server steps, never "find every page that loads"', async () => {
+  const { isServerSoftware } = await import('../src/lib/company-report.js');
+  for (const n of ['nginx', 'Apache', 'Microsoft-IIS', 'PHP', 'OpenSSL']) assert.ok(isServerSoftware(n), n);
+  for (const n of ['jQuery', 'Bootstrap', 'React']) assert.ok(!isServerSoftware(n), n);
+  const m = model();
+  const ng = m.critical.find((c) => c.title.startsWith('nginx'));
+  assert.ok(ng, 'the sample has the nginx item');
+  const steps = ng.steps.join(' ');
+  assert.doesNotMatch(steps, /page and template that loads/);
+  for (const w of [/which servers run nginx/, /Back up the nginx configuration/, /on a copy/, /nginx -t/, /Switch traffic/, /version header/]) assert.match(steps, w);
+  assert.equal(ng.owner, 'Hosting or operations engineer');
+  const audit = { neglect: [], tools: [], libraries: [{ kind: 'library', sign: true, status: 'ended', item: 'Apache', version: '2.2.34', text: 'Apache 2.2.34 is past its end of life.', url: 'https://endoflife.date/apache', date: '2017-07-11' }] };
+  const ap = companyReport({ domain: 'x.example', name: 'x.example', checked_at: '2026-12-22T00:00:00Z', audit }).critical.find((c) => c.title.startsWith('Apache'));
+  assert.match(ap.steps.join(' '), /which servers run Apache/);
+  assert.equal(ap.owner, 'Hosting or operations engineer');
+  const jq = m.critical.find((c) => c.title.startsWith('jQuery'));
+  assert.match(jq.steps[0], /page and template that loads jQuery/, 'front-end libraries keep their page steps');
+});
+
+test('row 6231: the sample shows RiteForge\'s full name; findings, dates and the score are unchanged', async () => {
+  const { companySampleInput } = await import('../scripts/exit-plan-page.mjs');
+  const c = companySampleInput();
+  const all = JSON.stringify(c);
+  assert.doesNotMatch(all.replace(/"display_names":\{[^}]*\}/, ''), /Media Schedul\b(?!er)/);
+  assert.match(all, /RiteForge Social Media Scheduler was last updated 2018-10-06/);
+  const before = companyReport({ domain: sample.domain, name: sample.name, checked_at: sample.checked_at, doom: sample.doom, graveyard: sample.graveyard, audit: sample.audit });
+  const after = companyReport({ domain: c.domain, name: c.name, checked_at: c.checked_at, doom: c.doom, graveyard: c.graveyard, audit: c.audit });
+  assert.equal(after.score, before.score);
+  assert.equal(after.critical.length, before.critical.length);
+  assert.deepEqual(after.critical.map((x) => x.date), before.critical.map((x) => x.date));
+});

@@ -128,7 +128,7 @@
     {
       "kind": "apps",
       "icon": "clock",
-      "text": "Its Android app RiteForge Social Media Schedul was last updated 2018-10-06, 8 years ago.",
+      "text": "Its Android app RiteForge Social Media Scheduler was last updated 2018-10-06, 8 years ago.",
       "date": "2018-10-06",
       "url": "https://play.google.com/store/apps/details?id=com.ritekit.riteforge",
       "sign": true
@@ -410,10 +410,12 @@
         "https://nginx.org/en/download.html"
       ],
       "steps": [
-        "Find every page and template that loads nginx 1.18.0 (start from the home page; the evidence link names the version).",
-        "Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).",
-        "Install a supported nginx release from your system packages or nginx.org; the configuration usually carries over.",
-        "Upgrade on a copy of the site, click through the key pages and forms, then release.",
+        "Find which servers run nginx 1.18.0: the evidence link names the version your site's response header shows; check each web server, load balancer and container image behind the site.",
+        "Back up the nginx configuration on each of them (and note the exact package and version installed).",
+        "Install a supported nginx release (1.31.11 or later in a line still supported) on a copy first: a staging server or a new image.",
+        "Test the configuration on the copy (for nginx: nginx -t), then check the site's key pages, redirects and certificates through it.",
+        "Switch traffic to the upgraded servers (or upgrade them one at a time), keeping the old one ready to switch back.",
+        "Check the version header: the site's responses should no longer show nginx 1.18.0. Hide the version too (for nginx: server_tokens off).",
         "Run the Doomsday check again: the item should be gone from this report."
       ]
     },
@@ -480,8 +482,8 @@
     {
       "id": "app:https://play.google.com/store/apps/details?id=com.ritekit.riteforge",
       "kind": "app",
-      "title": "Android app RiteForge Social Media Schedul",
-      "what": "Its Android app RiteForge Social Media Schedul was last updated 2018-10-06, 8 years ago.",
+      "title": "Android app RiteForge Social Media Scheduler",
+      "what": "Its Android app RiteForge Social Media Scheduler was last updated 2018-10-06, 8 years ago.",
       "deadline": "Passed",
       "date": "2018-10-06",
       "fix": "Release an update that targets the Android version Google Play now asks for, or take the app and its link down.",
@@ -904,11 +906,11 @@
     },
     {
       "url": "https://play.google.com/store/apps/details?id=com.ritekit.riteforge",
-      "label": "Android app RiteForge Social Media Schedul"
+      "label": "Android app RiteForge Social Media Scheduler"
     },
     {
       "url": "https://support.google.com/googleplay/android-developer/answer/11926878",
-      "label": "Android app RiteForge Social Media Schedul"
+      "label": "Android app RiteForge Social Media Scheduler"
     },
     {
       "url": "https://play.google.com/store/apps/details?id=com.ritekit.riteboost",

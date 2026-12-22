@@ -27,7 +27,13 @@ export function apiOptions() {
 }
 // Row 6194: the company sample (ritekit.com, Saul OK'd): data/exit-plan-company-sample.json, made by scripts/company-sample.mjs.
 export function companySampleInput() {
-  return JSON.parse(readFileSync(join(root, 'data', 'exit-plan-company-sample.json'), 'utf8'));
+  const c = JSON.parse(readFileSync(join(root, 'data', 'exit-plan-company-sample.json'), 'utf8'));
+  // Row 6231: display_names gives a name in full where the store cut it (Google Play keeps 30 characters); only the
+  // name changes, every finding, date and score stays as saved.
+  const names = Object.entries(c.display_names || {});
+  if (!names.length) return c;
+  const fix = (v) => (typeof v === 'string' ? names.reduce((s, [a, b]) => s.split(a).join(b), v) : Array.isArray(v) ? v.map(fix) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'url' ? x : fix(x)])) : v);
+  return { ...fix(c), display_names: c.display_names };
 }
 export const companyZip = (c) => `${DIR}/sample-${c.domain.replace(/[^a-z0-9.-]/g, '-')}.zip`;
 export const companyDir = (c) => `${DIR}/${c.domain.replace(/[^a-z0-9.-]/g, '-')}`;

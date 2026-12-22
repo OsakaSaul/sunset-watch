@@ -15,34 +15,34 @@
     },
     {
       "name": "register.json",
-      "bytes": 37853,
-      "sha256": "c504c1dfaf5c432f8264301a3a2b1568d9c1401a602fe2de55dcee07c68a4862",
-      "chain": "3d078491f5f59d28542c8a415533eabcb7437a1c8bdf89be58ed99cc2c9d3219"
+      "bytes": 38259,
+      "sha256": "c56a6322317ab328ba632499686fb1e193c053a90ee82ba25648ffb207f6fa29",
+      "chain": "10e873cb6039c23a7bea8c9279a345885789d0d9751cf8ff5c2d05424a53a1d8"
     },
     {
       "name": "neglect-signs.csv",
-      "bytes": 3172,
-      "sha256": "573c7a51de757fb2bd84791420451de63b10699a63752dc203ee7206b5366425",
-      "chain": "52ecb4f6446b5ea35453760897e6223d99ba423e5a7351dc332de1cbe9120926"
+      "bytes": 3174,
+      "sha256": "ca0f9a52a5e1e154732448c35fda7c297afa54a0da2c1e68600f4e8f2dfa894b",
+      "chain": "fe3da53934de223e18f2150c97f0cfc03965c918697cf3c66938ada8ba6ad567"
     },
     {
       "name": "tool-stack.csv",
       "bytes": 2050,
       "sha256": "efc1233e93114aabeca955843155f4d966f8feab36048d648e10d6ce7f44bc44",
-      "chain": "46cab40625ca48b769fb42853c2a43d2bed6db01064102bfe0577b25be50f42b"
+      "chain": "5d342390e40e6a71773b15175e7458d6fed5a707ba2e0a34c1aed50d53b487eb"
     },
     {
       "name": "exit-plan.pdf",
-      "bytes": 75686,
-      "sha256": "34460cc638c2dc40bfb10d8c8a31d111fe473106d2680091e95abc9cbfb391ab",
-      "chain": "db1b8cb3a29b72cddaaa83c2c7b628400ee356d15c79c6f6d6913f26003c0a1f"
+      "bytes": 76237,
+      "sha256": "7eeef22e30dfe853cf265a618a1408491f0de07445ebe6f62faa3f8d315ad85f",
+      "chain": "176d6d4d7dc8d8d4e9d07f252993e4f379e6471560d024c90cec4ce66a97f15f"
     },
     {
       "name": "README.txt",
       "bytes": 2126,
       "sha256": "73777c48ad5feae5310911528e7d25696468423d358afdeaae26d11367a0f4bb",
-      "chain": "8b39cbccc2e76ae4adae0e3c0ca00c6482507ea9579feb3fb817ca408a37b89f"
+      "chain": "b4a49e1329af35ece176b63a721584584f11d55535dae886cf79ea10f3e3c5f8"
     }
   ],
-  "pack_hash": "8b39cbccc2e76ae4adae0e3c0ca00c6482507ea9579feb3fb817ca408a37b89f"
+  "pack_hash": "b4a49e1329af35ece176b63a721584584f11d55535dae886cf79ea10f3e3c5f8"
 }

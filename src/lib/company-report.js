@@ -16,8 +16,20 @@ export const ANDROID_POLICY = 'https://support.google.com/googleplay/android-dev
 const LIB_PLAN = {
   jquery: { effort: 'M', owner: 'Front-end developer', note: 'jQuery 3 drops some old behaviour; the upgrade guide and the jQuery Migrate plugin list what changes.', link: 'https://jquery.com/upgrade-guide/3.0/' },
   bootstrap: { effort: 'L', owner: 'Front-end developer', note: 'Bootstrap 5 changes the grid and many class names and no longer needs jQuery: each page template is reworked.', link: 'https://getbootstrap.com/docs/5.3/migration/' },
-  nginx: { effort: 'S', owner: 'Hosting or operations engineer', note: 'Install a supported nginx release from your system packages or nginx.org; the configuration usually carries over.', link: 'https://nginx.org/en/download.html' },
+  nginx: { effort: 'S', owner: 'Hosting or operations engineer', note: 'Install a supported nginx release from your system packages or nginx.org; the configuration usually carries over.', link: 'https://nginx.org/en/download.html', server: true },
 };
+// Row 6231: server software (seen in a response header, not loaded by any page) gets server steps, never "find every page".
+const SERVER_SOFTWARE = /^(nginx|openresty|apache|apache http server|httpd|iis|microsoft-iis|lighttpd|litespeed|openlitespeed|caddy|tomcat|apache tomcat|jetty|gunicorn|php|openssl)$/i;
+export const isServerSoftware = (name) => SERVER_SOFTWARE.test(String(name || '').trim());
+export const serverSteps = (item, version, target) => [
+  `Find which servers run ${item} ${version}: the evidence link names the version your site's response header shows; check each web server, load balancer and container image behind the site.`,
+  `Back up the ${item} configuration on each of them (and note the exact package and version installed).`,
+  `Install ${target ? `a supported ${item} release (${target} or later in a line still supported)` : `a supported ${item} release`} on a copy first: a staging server or a new image.`,
+  `Test the configuration on the copy (for nginx: nginx -t), then check the site's key pages, redirects and certificates through it.`,
+  'Switch traffic to the upgraded servers (or upgrade them one at a time), keeping the old one ready to switch back.',
+  `Check the version header: the site's responses should no longer show ${item} ${version}. Hide the version too (for nginx: server_tokens off).`,
+  'Run the Doomsday check again: the item should be gone from this report.',
+];
 const libPlan = (name) => LIB_PLAN[String(name || '').toLowerCase()] || { effort: 'M', owner: 'Developer who owns the site', note: 'Read the release notes between your version and the supported one before you switch.', link: '' };
 
 const WHY = {
@@ -52,7 +64,8 @@ export function companyReport({ domain, name, heading, checked_at, doom = null, 
 
   // libraries past end of life, vulnerable, or ending
   for (const l of (a.libraries || []).filter((x) => x.sign)) {
-    const p = libPlan(l.item);
+    const p0 = libPlan(l.item);
+    const p = isServerSoftware(l.item) && !LIB_PLAN[String(l.item).toLowerCase()] ? { ...p0, owner: 'Hosting or operations engineer', server: true } : p0;
     const ended = l.status === 'ended';
     const vuln = l.status === 'vulnerable';
     const id = `lib:${l.item}`;
@@ -61,7 +74,7 @@ export function companyReport({ domain, name, heading, checked_at, doom = null, 
       deadline: ended ? `Passed${l.date ? ` (${l.date})` : ''}` : vuln ? 'Now' : `${l.date}`, date: l.date || '',
       fix: `Move to a supported ${l.item} release${vuln && l.fix ? ` (fixed in ${l.fix})` : ''}. ${p.note}`,
       effort: p.effort, owner: p.owner, links: [l.url, p.link].filter(Boolean),
-      steps: [
+      steps: p.server || isServerSoftware(l.item) ? serverSteps(l.item, l.version, l.fix) : [
         `Find every page and template that loads ${l.item} ${l.version} (start from the home page; the evidence link names the version).`,
         `Pick the target release: a line that endoflife.date or the maintainer still supports (linked below).${vuln && l.fix ? ` The published fix is in ${l.fix}.` : ''}`,
         p.note,
