@@ -1,6 +1,7 @@
 // Scriptsold Scan v0.3.0 (row 5886): the website half. Sends only the address to /scan/api/site and draws the answer.
 import { callApi } from '/scan/lib/api.js';
 import { reportView } from '/scan/report-ui.js';   // row 6556: the one report, four sections and a ranked to-do list
+import { shareBox } from '/scan/share-ui.js';   // row 6588
 
 const WORDS = {
   ended: ['Ended', 'st-ended'],
@@ -72,6 +73,7 @@ export async function websiteResults(address, setStatus) {
   s.append(p);
   const report = reportView(res, { pack: `/doomsday/${res.domain}` });
   s.append(report);
+  s.append(shareBox(address, res.domain));   // row 6588: opt-in public report card
   s.append(el('h3', {}, 'Every version found'));
   if (findings.length) s.append(table(findings));
   else s.append(el('p', {}, 'No library or server version could be read from this page. Many sites bundle their code without version marks.'));

@@ -21,6 +21,7 @@ import { scanStart } from './api/scan-start.js';
 import { siteScan, siteGeo } from './api/site-scan.js';
 import { libsCheck } from './api/libs-check.js';
 import { sitePage } from './api/site-page.js';
+import { shareCard, listCard, cardPage } from './api/report-card.js';   // row 6588
 import { scanVulns } from './api/scan-vulns.js';
 import { handleUnsubscribe } from './api/unsubscribe.js';
 import { addVendorNotices, mcp } from './api/mcp.js';
@@ -68,6 +69,9 @@ const routes = {
   // Row 5886: the website scan and its shareable page /site/<domain>.
   'POST /scan/api/site': siteScan,
   'POST /scan/api/geo': siteGeo,   // row 6460
+  // Row 6588: the opt-in public report card /report/<domain> and its listing check.
+  'POST /scan/api/report-card': shareCard,
+  'POST /scan/api/report-card/list': listCard,
   // Row 5894: known vulnerabilities (OSV.dev + CISA KEV) for exact package versions; names and versions only.
   'POST /scan/api/vulns': scanVulns,
   // Row 6046: a public Bitbucket repository's files for the Scan page (read from Bitbucket's archive in memory; not stored).
@@ -214,6 +218,8 @@ export async function handle(ctx, request) {
     }
     const site = /^\/site\/([^/]+)\/?$/.exec(path);
     if (site && (request.method === 'GET' || request.method === 'HEAD')) return await sitePage(ctx, request, decodeURIComponent(site[1]));
+    const card = /^\/report\/([^/]+)(?:\/(badge\.svg))?\/?$/.exec(path);   // row 6588
+    if (card && (request.method === 'GET' || request.method === 'HEAD')) return await cardPage(ctx, request, decodeURIComponent(card[1]), card[2]);
     if (REPO_PATH.test(path) && ctx.env.ASSETS && (request.method === 'GET' || request.method === 'HEAD')) return await repoPage(ctx, request);
     if (path.startsWith('/repo/')) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
     const b = /^\/badge\/([^/]+)\/([^/]+)\.svg$/.exec(path);
