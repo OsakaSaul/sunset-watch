@@ -12,6 +12,8 @@
 //   cost: 1 a line to remove or paste, 2 an update or a setting, 3 a bigger move (a new major version, rebuilding pages).
 //   todo: false for lines that only offer a comparison (other options for a tool that has nothing wrong).
 
+import { fromLinks } from './links-model.js';   // row 6597: broken links and images
+
 export const SECTIONS = [
   { id: 'broken', title: 'Broken now', blurb: 'Things that do not work today, secret keys any visitor can read, or software past its end that gets no more fixes.' },
   { id: 'dying', title: 'About to end', blurb: 'Software, vendors and certificates with an end date, or a vendor showing warning signs.' },
@@ -148,13 +150,14 @@ export function rank(items) {
   return [...items].sort((a, b) => b.harm - a.harm || a.cost - b.cost || ORDER[a.section] - ORDER[b.section] || a.title.localeCompare(b.title));
 }
 
-export function buildReport(scan, geo = null, extra = null) {
+export function buildReport(scan, geo = null, extra = null, links = null) {   // links: row 6597, /scan/api/links `links`
   const items = [];
   for (const f of scan?.findings || []) { const i = fromFinding(f); if (i) items.push(i); }
   for (const p of scan?.plugins || []) { const i = fromPlugin(p); if (i) items.push(i); }
   for (const x of extra?.items || []) { const i = fromExtra(x); if (i) items.push(i); }
   for (const t of extra?.tools || []) items.push(...fromTool(t));
   items.push(...fromExposure(scan?.exposure));
+  items.push(...fromLinks(links));   // row 6597
   for (const f of geo?.top || []) items.push(fromGeo(f));
   const sections = SECTIONS.map((s) => ({ ...s, items: rank(items.filter((i) => i.section === s.id)) }));
   const ai = sections.find((s) => s.id === 'ai');

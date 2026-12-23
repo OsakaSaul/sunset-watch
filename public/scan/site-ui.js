@@ -2,6 +2,7 @@
 import { callApi } from '/scan/lib/api.js';
 import { reportView } from '/scan/report-ui.js?v=0.3.0';   // row 6596: versioned so a cached copy from before the price lines is not used; row 6556: the one report, four sections and a ranked to-do list
 import { shareBox } from '/scan/share-ui.js';   // row 6588
+import { linksLine } from '/scan/links-model.js';   // row 6597
 
 const WORDS = {
   ended: ['Ended', 'st-ended'],
@@ -80,7 +81,19 @@ export async function websiteResults(address, setStatus) {
   if (res.plugins?.length) { s.append(el('h3', {}, 'WordPress plugins')); s.append(table(res.plugins)); }
   if (res.cdn?.length) s.append(el('p', {}, `In front of the site: ${res.cdn.map((c) => c.name).join(', ')}.`));
   s.append(geoSection(address, report));
+  s.append(linksSection(address, report));   // row 6597
   return s;
+}
+
+// Row 6597: broken links and images on this page and up to 3 of its own pages; the items join the report's "Broken now".
+function linksSection(address, report) {
+  const line = el('p', { class: 'muted', role: 'status', id: 'links-check' }, 'Links and images: checking this page and up to 3 of its own pages...');
+  callApi(window, 'POST', '/scan/api/links', { url: address }).then((r) => {
+    if (!r.ok) { line.textContent = `Links and images: not checked (${r.error})`; return; }
+    report.links(r.data.links);
+    line.textContent = linksLine(r.data.links);
+  }).catch(() => { line.textContent = 'Links and images: the check did not finish.'; });
+  return line;
 }
 
 // Row 6460: AI-search readiness, the fourth group. Free: the count, the top three and every check, passed or failed.

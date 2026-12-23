@@ -54,7 +54,7 @@ export function reportView(scan, { pack = '', pricing = '/pricing' } = {}) {
   const root = el('section', { class: 'report', 'aria-labelledby': 'report-h' });
   let state = { geo: null, extra: null, geoFailed: false };
   function draw() {
-    const r = buildReport(scan, state.geo, state.extra);
+    const r = buildReport(scan, state.geo, state.extra, state.links);
     const titles = Object.fromEntries(r.sections.map((s) => [s.id, s.title]));
     root.replaceChildren();
     root.append(el('h2', { id: 'report-h' }, `Your report: ${r.counts.todo ? `${r.counts.todo} thing${r.counts.todo === 1 ? '' : 's'} to fix` : 'nothing to fix found'}${r.pending.geo && !state.geoFailed ? ' so far' : ''}`));
@@ -88,6 +88,7 @@ export function reportView(scan, { pack = '', pricing = '/pricing' } = {}) {
   }
   draw();
   root.update = (geo, extra) => { state = { ...state, geo: geo || null, extra: extra || null }; draw(); };
+  root.links = (links) => { state = { ...state, links: links || null }; draw(); };   // row 6597
   root.failed = () => { state = { ...state, geoFailed: true }; draw(); };
   return root;
 }

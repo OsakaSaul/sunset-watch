@@ -19,6 +19,7 @@ import { handleBadge } from './api/badge.js';
 import { scanCheck } from './api/scan-check.js';
 import { scanStart } from './api/scan-start.js';
 import { siteScan, siteGeo } from './api/site-scan.js';
+import { siteLinks } from './api/site-links.js';   // row 6597
 import { libsCheck } from './api/libs-check.js';
 import { sitePage } from './api/site-page.js';
 import { shareCard, listCard, cardPage } from './api/report-card.js';   // row 6588
@@ -69,6 +70,7 @@ const routes = {
   // Row 5886: the website scan and its shareable page /site/<domain>.
   'POST /scan/api/site': siteScan,
   'POST /scan/api/geo': siteGeo,   // row 6460
+  'POST /scan/api/links': siteLinks,   // row 6597
   // Row 6588: the opt-in public report card /report/<domain> and its listing check.
   'POST /scan/api/report-card': shareCard,
   'POST /scan/api/report-card/list': listCard,
