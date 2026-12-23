@@ -13,8 +13,12 @@ export const DIGEST_DAYS = 7;
 export const DIGEST_PAGE = 5;
 
 // Checks one project and records it; returns the changes found (also used by the Re-scan button).
+// Row 6436: a check that runs out of time or memory kills the Worker before any catch, so nothing was recorded and the card
+// said "Last check: Not yet" for ever. The words are written first and cleared when the check finishes.
+export const CUT_SHORT = 'it stopped part way, because there was too much to read in one go. Press Re-scan to try again.';
 export async function recheckAndRecord(ctx, project) {
   const prev = project.result_json ? JSON.parse(project.result_json) : null;
+  await ctx.db.prepare('UPDATE projects SET check_error = ? WHERE id = ?').bind(CUT_SHORT, project.id).run();
   const got = await checkProject(ctx, project, prev);
   const iso = nowIso(ctx);
   if (got.error) {

@@ -1,7 +1,7 @@
 // Row 5919: "Save as project" under a scan result. Signed in (on this site's /projects/), it saves the repository, the
 // website, or the dependency files' names with their package names and versions (never code); signed out, it links the
 // Projects page to sign in.
-import { callApi } from '/scan/lib/api.js';
+import { callApi, cutShort, CUT_SHORT_SAVE } from '/scan/lib/api.js';
 
 let me = null;
 const signedIn = () => (me ||= callApi(window, 'GET', '/projects/api/me').then((r) => r.ok));
@@ -28,7 +28,8 @@ export function saveBlock(body, label) {
       out.textContent = ' Saving and checking...';
       const r = await callApi(window, 'POST', '/projects/api/projects', body);
       out.textContent = ' ';
-      if (r.ok) out.append(document.createTextNode('Saved. '), el('a', { href: '/projects/', title: 'Open your projects' }, 'Open your projects'));
+      if (cutShort(r)) out.append(document.createTextNode(`${CUT_SHORT_SAVE} `), el('a', { href: '/projects/', title: 'Open your projects' }, 'Open your projects'));   // row 6436
+      else if (r.ok) out.append(document.createTextNode('Saved. '), el('a', { href: '/projects/', title: 'Open your projects' }, 'Open your projects'));
       else { out.textContent = ` ${r.error}`; btn.disabled = false; }
     });
     box.append(btn, out);

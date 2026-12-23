@@ -2,7 +2,7 @@
 // lists the projects, adds one, scans again, turns Watch and the share link on and off, and links the exports.
 // Row 6010: Runtime Watch: the runtime key and "Seen in your live traffic".
 // Dependency files are read in this page with the Scan page's own parser; only names and versions are sent.
-import { callApi } from '/scan/lib/api.js';
+import { callApi, cutShort, CUT_SHORT_SAVE } from '/scan/lib/api.js';
 import { parseManifest } from '/scan/manifests.js';
 import { renderFutures } from '/scan/futures-ui.js';   // row 6067: Prescience
 import { sayResult, startCheckout, upgradeLine } from '/projects/upgrade.js';   // row 6169: plans
@@ -435,6 +435,7 @@ function repoOffer(signedIn) {
     yes.disabled = true;
     st.textContent = 'Saving and checking... this can take up to a minute.';
     const res = await callApi(window, 'POST', `${API}/projects`, { kind: 'repo', target: r, watch: true });
+    if (cutShort(res)) { forgetRepo(); box.querySelector('.actions')?.remove(); st.textContent = CUT_SHORT_SAVE; load(); return; }   // row 6436
     if (!res.ok && res.status !== 409) { say(st, res); yes.disabled = false; return; }
     forgetRepo();
     box.querySelector('.actions')?.remove();
@@ -658,6 +659,7 @@ $('add-form').addEventListener('submit', async (ev) => {
   $('add-result').textContent = 'Saving and checking... this can take up to a minute.';
   const r = await callApi(window, 'POST', `${API}/projects`, body);
   $('add-btn').disabled = false;
+  if (cutShort(r)) { $('add-result').textContent = CUT_SHORT_SAVE; $('target').value = ''; load(); return; }   // row 6436
   if (!r.ok) say($('add-result'), r);
   else { $('add-result').textContent = `Saved ${r.data.project.name}.${r.data.watch_note ? ` ${r.data.watch_note}` : r.data.project.watched ? ' Watching it: an email only when something new appears.' : ''}`; noteUpgrade($('add-result'), r); }
   if (r.ok) { $('target').value = ''; $('files').value = ''; load(); }

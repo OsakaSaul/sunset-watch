@@ -16,6 +16,10 @@ export async function callApi(win, method, path, body) {
   try { data = await res.json(); } catch { /* an empty or non-JSON answer */ }
   return { ok: res.ok, status: res.status, data, error: res.ok ? null : data.error || 'Something went wrong. Try again in a minute.' };
 }
+// Row 6436: a 5xx answer with no JSON is our Worker stopped mid-request (out of time or memory on a large repository),
+// not a refusal. A project save has already stored the project before its first check runs, so say that plainly.
+export const cutShort = (r) => !r.ok && r.status >= 500 && !(r.data && r.data.error);
+export const CUT_SHORT_SAVE = 'Saved, but its first check stopped before it finished (a large repository can take more than one request can do). It is in your projects: press Re-scan to try again.';
 export async function loadJson(win, path) {
   const res = await win.fetch(path, { credentials: 'same-origin' });
   if (!res.ok) throw new Error('load failed');
