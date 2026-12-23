@@ -1,4 +1,4 @@
-// Scriptsold website report v0.1.2 (row 6556, the first build of the suite plan in report 6581): one report in four
+// Scriptsold website report v0.2.0 (row 6568: keys and back ends; row 6556, the first build of the suite plan in report 6581): one report in four
 // sections and a ranked to-do list, built only from what the scan, the AI-search check and their extra checks found.
 // Pure: no page, no network, so the tests run it as is. Never a bare score; every line says what we saw, why it matters
 // (with its source when we have one) and the fix.
@@ -13,9 +13,9 @@
 //   todo: false for lines that only offer a comparison (other options for a tool that has nothing wrong).
 
 export const SECTIONS = [
-  { id: 'broken', title: 'Broken now', blurb: 'Things that do not work today, or are past their end and get no more fixes.' },
+  { id: 'broken', title: 'Broken now', blurb: 'Things that do not work today, secret keys any visitor can read, or software past its end that gets no more fixes.' },
   { id: 'dying', title: 'About to end', blurb: 'Software, vendors and certificates with an end date, or a vendor showing warning signs.' },
-  { id: 'better', title: 'Could be better or cheaper', blurb: 'Versions behind the latest, and other options for the tools the page loads, each with its own pricing page. We link prices; we never copy them.' },
+  { id: 'better', title: 'Could be better or cheaper', blurb: 'Settings worth checking, versions behind the latest, and other options for the tools the page loads, each with its own pricing page. We link prices; we never copy them.' },
   { id: 'ai', title: 'Not ready for AI search', blurb: 'What AI search services can read and need. No check can make an assistant name a site.' },
 ];
 const ORDER = Object.fromEntries(SECTIONS.map((s, i) => [s.id, i]));
@@ -78,6 +78,54 @@ function fromTool(t) {
   return out;
 }
 
+// Row 6568: keys and back-end settings read from the page's own scripts (src/lib/exposure.js). Read only: nothing was
+// tried against the site's database, so a back end is a setting to check, never a claim that data is open.
+const SUPA_RLS = 'https://supabase.com/docs/guides/database/postgres/row-level-security';
+const SUPA_ADVISOR = 'https://supabase.com/docs/guides/database/database-advisors';
+const FIREBASE_RULES = 'https://firebase.google.com/docs/rules';
+const list = (a, n = 8) => `${a.slice(0, n).join(', ')}${a.length > n ? ` and ${a.length - n} more` : ''}`;
+export function fromExposure(x) {
+  if (!x) return [];
+  const out = [];
+  for (const s of x.secrets || []) {
+    out.push({
+      section: 'broken', harm: 3, cost: 1, todo: true,
+      title: `${/^[AEIOU]/.test(s.name) ? 'An' : 'A'} ${s.name} is in the page's JavaScript`,
+      seen: `${s.masked} in ${s.file}`,
+      why: 'Every visitor\'s browser downloads this file, so anyone can copy the key and use it as you: spend on your account, read or change your data, or send as you. We show only its first and last characters.',
+      why_url: s.url,
+      fix: `Revoke it and make a new one in ${s.where} now, then move the call that needs it to your server or a server function, so the new key never reaches the browser.`,
+    });
+  }
+  const sb = x.supabase;
+  if (sb) {
+    const reads = (sb.tables || []).length ? ` The code reads these tables from the browser: ${list(sb.tables)}.` : '';
+    const calls = (sb.rpcs || []).length ? ` It calls these database functions: ${list(sb.rpcs, 5)}.` : '';
+    out.push({
+      section: 'better', harm: 2, cost: 2, todo: true,
+      title: `The page talks to Supabase${sb.project ? ` (project ${sb.project})` : ''} from the browser: check row level security on every table`,
+      seen: `${sb.project ? `${sb.project}.supabase.co` : 'a Supabase key'}${sb.anon_key ? ' and its public key' : ''} in the page's scripts.${reads}${calls}`,
+      why: 'The public key is meant to be in the browser, so the only thing between a visitor and your data is row level security. A table without it can be read, and often changed, by anyone. We did not try: we only read the code.',
+      why_url: SUPA_RLS,
+      fix: 'In Supabase, open Advisors, Security Advisor, and fix every "RLS disabled" or "policy" warning. Give each table a policy that lets a user reach only their own rows.',
+      links: [{ text: 'Security Advisor', url: SUPA_ADVISOR }],
+    });
+  }
+  const fb = x.firebase;
+  if (fb) {
+    const parts = [fb.firestore && 'Firestore', fb.rtdb && 'Realtime Database', fb.storage && 'Storage'].filter(Boolean);
+    out.push({
+      section: 'better', harm: 2, cost: 2, todo: true,
+      title: `The page uses Firebase (project ${fb.project}) from the browser: check its security rules`,
+      seen: `A Firebase web config for ${fb.project}${parts.length ? `, using ${parts.join(', ')}` : ''}, in the page's scripts.`,
+      why: 'The Firebase web key is public by design; the security rules decide who can read and write. Rules left in test mode, or "allow read, write: if true", let anyone in. We did not try: we only read the code.',
+      why_url: FIREBASE_RULES,
+      fix: 'In the Firebase console, open the Rules tab of each service the app uses and allow reads and writes only to signed-in users, for their own data. Check the Rules Playground before you publish.',
+    });
+  }
+  return out;
+}
+
 function fromGeo(f) {
   const harm = f.effect_word === 'High' ? 2 : 1;
   return { section: 'ai', harm, cost: 2, title: f.title, seen: f.page || '', why: `${f.effect_word || 'Some'} effect on what AI search services can read.`, why_url: f.why_url || '', fix: 'The page, the line seen and the fix ready to paste are in the exit-plan pack.', todo: true };
@@ -93,6 +141,7 @@ export function buildReport(scan, geo = null, extra = null) {
   for (const p of scan?.plugins || []) { const i = fromPlugin(p); if (i) items.push(i); }
   for (const x of extra?.items || []) { const i = fromExtra(x); if (i) items.push(i); }
   for (const t of extra?.tools || []) items.push(...fromTool(t));
+  items.push(...fromExposure(scan?.exposure));
   for (const f of geo?.top || []) items.push(fromGeo(f));
   const sections = SECTIONS.map((s) => ({ ...s, items: rank(items.filter((i) => i.section === s.id)) }));
   const ai = sections.find((s) => s.id === 'ai');
@@ -104,5 +153,6 @@ export function buildReport(scan, geo = null, extra = null) {
     counts: { todo: todo.length, broken: sections[0].items.length, ai_total: geo ? geo.count || 0 : null },
     pending: { geo: !geo, extra: !extra },
     extra_read: Boolean(extra && extra.read),
+    keys_checked: scan?.exposure ? { scripts: scan.exposure.scripts_read, found: (scan.exposure.secrets || []).length } : null,
   };
 }

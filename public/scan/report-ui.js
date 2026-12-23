@@ -1,7 +1,7 @@
 // Scriptsold website report view v0.1.0 (row 6556): draws public/scan/report-model.js. The to-do list comes first
 // (most harm first, cheapest fix first within the same harm), then the four sections. Redrawn in place when the
 // AI-search check and its extra checks arrive.
-import { buildReport } from '/scan/report-model.js?v=0.1.2';   // the query: the edge kept a 404 for the bare path from before the deploy
+import { buildReport } from '/scan/report-model.js?v=0.2.0';   // the query: the edge kept a 404 for the bare path from before the deploy
 
 const HARM = { 3: ['Broken', 'st-ended'], 2: ['Soon', 'st-scheduled'], 1: ['Could be better', 'st-behind'] };
 const COST = { 1: 'a quick fix', 2: 'an update or a setting', 3: 'a bigger move' };
@@ -61,6 +61,11 @@ export function reportView(scan, { pack = '', pricing = '/pricing' } = {}) {
       if (s.items.length) det.setAttribute('open', '');
       det.append(el('summary', {}, `${s.title}: ${s.items.length || 'nothing found'}${s.id === 'ai' && s.more ? `, and ${s.more} more in the pack` : ''}`));
       det.append(el('p', { class: 'muted' }, s.blurb));
+      // Row 6568: say what the key check read, so "nothing found" is not read as "not checked".
+      if (s.id === 'broken' && r.keys_checked && !r.keys_checked.found) {
+        const n = Math.max(0, r.keys_checked.scripts - 1);
+        det.append(el('p', { class: 'muted', title: 'Known secret key formats (payment, email, cloud, code hosting, AI and database keys) in the page and the scripts it serves from its own address. Scripts from other addresses are not read.' }, `No secret keys found in the page and ${n} of its own script${n === 1 ? '' : 's'} and stylesheets.`));
+      }
       if (s.items.length) { const ul = el('ul', { class: 'r-list' }); for (const i of s.items) ul.append(line(i)); det.append(ul); }
       else if ((s.id === 'ai' && r.pending.geo) || (s.id !== 'ai' && s.id !== 'broken' && r.pending.extra)) det.append(el('p', { class: 'muted' }, state.geoFailed ? 'Not checked this time.' : 'Still checking.'));
       root.append(det);
