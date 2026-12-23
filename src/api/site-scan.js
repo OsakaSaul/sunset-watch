@@ -6,7 +6,7 @@
 import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
 import { get, lookupPackage, runtimeStatus, behindMajor } from './scan-check.js';
 import { kevList, kevMapOf } from './scan-vulns.js';
-import { detectTools } from '../lib/site-audit.js';   // row 6256: the outside tools the page loads, from the same page (no extra fetch)
+import { detectTools, flagTools, alternativesFor } from '../lib/site-audit.js';   // row 6256: the outside tools the page loads, from the same page (no extra fetch); row 6556: their flags and other options
 import { siteExtras } from '../lib/site-extra.js';   // row 6258
 import { geoCheck, geoFree } from '../lib/geo-check.js';   // row 6460
 
@@ -338,9 +338,33 @@ async function hmacHex(secret, text) {
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// Row 6556: the one report (public/scan/report-model.js) needs what the free scan leaves out: tags that stopped working,
+// app store links that lead nowhere, WordPress themes and the certificate (src/lib/site-extra.js, at most 7 outside reads),
+// and the outside tools the page loads with their flags (registry endings, Doomsday warning signs) and other options.
+// It runs on the AI-search request, not the scan's, so neither request goes past the Workers limit of 50 outside reads,
+// and it is kept with the AI-search result for the same 24 hours.
+export async function reportExtra(ctx, scan) {
+  const out = { read: false, items: [], tools: [] };
+  try {
+    const page = await fetchText(ctx, scan.url, MAX_HTML);
+    if (page.status === 200 && page.text) {
+      const final = new URL(page.finalUrl || scan.url);
+      const { assets } = readHtml(page.text, final);
+      const isWordPress = Boolean((scan.plugins || []).length || (scan.themes || []).length || (scan.findings || []).some((f) => f.id === 'wordpress'));
+      const x = await siteExtras(ctx, { html: page.text, base: final.toString(), assets, domain: scan.domain, isWordPress });
+      out.items = x.items;
+      out.read = true;
+    }
+  } catch { /* the report says these checks were not read */ }
+  const tools = (scan.tools || []).map((t) => ({ ...t, flags: [] }));
+  const chat = tools.some((t) => t.cat === 'chat');
+  out.tools = (await flagTools(ctx, tools, ctx.registry)).map((t) => ({ ...t, alternatives: alternativesFor(t, { chat }) }));
+  return out;
+}
+
 // Row 6460: POST /scan/api/geo { url } -> the AI-search readiness of a site scanned in the last 24 hours: the count, the
 // top three and every check (passed or failed). It needs that scan (so it spends no extra free scan) and is kept 24 hours.
-// The full list and the ready-to-paste files are in the $19 exit-plan pack.
+// The full list and the ready-to-paste files are in the $19 exit-plan pack. Row 6556: it also answers `extra` (above).
 export async function siteGeo(ctx, request) {
   if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Scriptsold site.');
   const body = await readJson(request, 2000);
@@ -348,15 +372,21 @@ export async function siteGeo(ctx, request) {
   const addr = checkAddress(body.value.url);
   if (addr.error) return apiError(400, addr.error);
   const since = ctx.now() - FRESH_HOURS * 3600 * 1000;
-  const scan = await ctx.db.prepare('SELECT scanned_at, removed FROM site_scans WHERE domain = ?').bind(addr.domain).first();
+  const scan = await ctx.db.prepare('SELECT scanned_at, result_json, removed FROM site_scans WHERE domain = ?').bind(addr.domain).first();
   if (scan && scan.removed) return apiError(410, 'The owner of this site asked us not to scan it or show a page for it.');
   if (!scan || Date.parse(scan.scanned_at) <= since) return apiError(409, 'Scan the website first; the AI-search check follows it.');
+  const keep = (g) => ctx.db.prepare('INSERT INTO geo_checks (domain, checked_at, result_json) VALUES (?, ?, ?) ON CONFLICT (domain) DO UPDATE SET checked_at = excluded.checked_at, result_json = excluded.result_json').bind(addr.domain, g.checked_at, JSON.stringify(g)).run();
   const row = await ctx.db.prepare('SELECT checked_at, result_json FROM geo_checks WHERE domain = ?').bind(addr.domain).first();
-  if (row && Date.parse(row.checked_at) > since) return json({ cached: true, pack: `/doomsday/${addr.domain}`, geo: geoFree(JSON.parse(row.result_json)) });
+  if (row && Date.parse(row.checked_at) > since) {
+    const kept = JSON.parse(row.result_json);
+    if (!kept.report_extra) { kept.report_extra = await reportExtra(ctx, JSON.parse(scan.result_json)); await keep(kept); }   // kept before row 6556
+    return json({ cached: true, pack: `/doomsday/${addr.domain}`, geo: geoFree(kept), extra: kept.report_extra });
+  }
   const g = await geoCheck(ctx, `${addr.url.origin}/`);
   if (g.refused) return apiError(422, g.message);
-  await ctx.db.prepare('INSERT INTO geo_checks (domain, checked_at, result_json) VALUES (?, ?, ?) ON CONFLICT (domain) DO UPDATE SET checked_at = excluded.checked_at, result_json = excluded.result_json').bind(addr.domain, g.checked_at, JSON.stringify(g)).run();
-  return json({ cached: false, pack: `/doomsday/${addr.domain}`, geo: geoFree(g) });
+  g.report_extra = await reportExtra(ctx, JSON.parse(scan.result_json));
+  await keep(g);
+  return json({ cached: false, pack: `/doomsday/${addr.domain}`, geo: geoFree(g), extra: g.report_extra });
 }
 
 export async function siteScan(ctx, request) {

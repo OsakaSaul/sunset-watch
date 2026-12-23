@@ -1,0 +1,103 @@
+// Scriptsold website report v0.1.0 (row 6556, the first build of the suite plan in report 6581): one report in four
+// sections and a ranked to-do list, built only from what the scan, the AI-search check and their extra checks found.
+// Pure: no page, no network, so the tests run it as is. Never a bare score; every line says what we saw, why it matters
+// (with its source when we have one) and the fix.
+//
+// buildReport(scan, geo, extra) -> { sections: [{ id, title, blurb, items }], todo: [item], counts }
+//   scan  = /scan/api/site result (findings, plugins, domain)
+//   geo   = /scan/api/geo `geo` (free view: count, top three) or null while it loads
+//   extra = /scan/api/geo `extra` ({ read, items, tools }) or null
+// item  = { section, harm, cost, title, seen, why, why_url, fix, links?, todo }
+//   harm: 3 broken now, 2 about to break or weakening how AI search reads the site, 1 could be better.
+//   cost: 1 a line to remove or paste, 2 an update or a setting, 3 a bigger move (a new major version, rebuilding pages).
+//   todo: false for lines that only offer a comparison (other options for a tool that has nothing wrong).
+
+export const SECTIONS = [
+  { id: 'broken', title: 'Broken now', blurb: 'Things that do not work today, or are past their end and get no more fixes.' },
+  { id: 'dying', title: 'About to end', blurb: 'Software, vendors and certificates with an end date, or a vendor showing warning signs.' },
+  { id: 'better', title: 'Could be better or cheaper', blurb: 'Versions behind the latest, and other options for the tools the page loads, each with its own pricing page. We link prices; we never copy them.' },
+  { id: 'ai', title: 'Not ready for AI search', blurb: 'What AI search services can read and need. No check can make an assistant name a site.' },
+];
+const ORDER = Object.fromEntries(SECTIONS.map((s, i) => [s.id, i]));
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const first = (a) => (Array.isArray(a) ? a[0] : a) || '';
+
+function fromFinding(f) {
+  const name = `${f.name || f.slug}${f.version ? ` ${f.version}` : ''}`;
+  const src = (f.sources || [])[0] || [];
+  const seen = first(f.evidence);
+  const upgrade = f.fixVersion ? `Update to ${f.fixVersion} or later.` : 'Move to a supported version.';
+  const base = { seen, why_url: src[0] || '', todo: true };
+  const kev = (f.vulns?.kev || []).length;
+  switch (f.status) {
+    case 'ended':
+      return { ...base, section: 'broken', harm: 3, cost: 2, title: `${name} is past its end of life${f.eolDate ? ` (${f.eolDate})` : ''}`, why: f.note || 'It gets no more security fixes.', fix: upgrade };
+    case 'vulnerable':
+      return { ...base, section: 'broken', harm: 3, cost: f.fixVersion ? 1 : 2, title: `${name} has ${plural(f.vulns?.count || 1, 'known vulnerability', 'known vulnerabilities')}${kev ? `, ${kev} exploited by attackers` : ''}`, why: (f.vulns?.ids || []).slice(0, 3).join(', ') || 'Published security advisories for this version.', fix: upgrade };
+    case 'scheduled':
+      return { ...base, section: 'dying', harm: 2, cost: 2, title: `${name} reaches its end of life${f.eolDate ? ` on ${f.eolDate}` : ''}`, why: f.note || 'After that date it gets no more security fixes.', fix: upgrade };
+    case 'deprecated':
+      return { ...base, section: 'dying', harm: 2, cost: 2, title: `${name} is deprecated`, why: f.deprecated || f.note || 'Its maintainers marked it deprecated.', fix: 'Move to the package its maintainers name, or a maintained one.' };
+    case 'behind':
+      return { ...base, section: 'better', harm: 1, cost: 3, title: `${name} is behind the latest major version`, why: f.note || 'Older majors stop getting fixes first.', fix: f.fixVersion ? `Plan the move to ${f.fixVersion}.` : 'Plan the move to the current major version.' };
+    default:
+      return null;
+  }
+}
+
+function fromPlugin(p) {
+  const name = `WordPress plugin ${p.name || p.slug}${p.version ? ` ${p.version}` : ''}`;
+  const src = (p.sources || [])[0] || [];
+  const base = { seen: first(p.evidence), why_url: src[0] || p.url || '', todo: true };
+  if (p.status === 'deprecated') return { ...base, section: 'dying', harm: 2, cost: 2, title: `${name} is closed or abandoned`, why: p.note || 'Closed or not updated on WordPress.org.', fix: 'Replace it with a maintained plugin, then remove it.' };
+  if (p.status === 'vulnerable') return { ...base, section: 'broken', harm: 3, cost: 1, title: `${name} has known vulnerabilities`, why: p.note || 'Published security advisories for this version.', fix: p.fixVersion ? `Update to ${p.fixVersion} or later.` : 'Update or replace it.' };
+  if (p.status === 'behind') return { ...base, section: 'better', harm: 1, cost: 2, title: `${name} is behind the latest version`, why: p.note || '', fix: 'Update it from the WordPress dashboard.' };
+  return null;
+}
+
+function fromExtra(x) {
+  const base = { seen: x.version ? `${x.name} ${x.version}` : x.name, why: x.note || '', why_url: x.url || '', todo: true };
+  const cheap = /remove|renew/i.test(x.fix || '');
+  if (x.status === 'ended') return { ...base, section: 'broken', harm: 3, cost: cheap ? 1 : 2, title: `${x.name}${x.date ? ` stopped working on ${x.date}` : ' leads nowhere'}`, fix: x.fix ? `${x.fix[0].toUpperCase()}${x.fix.slice(1)}.` : '' };
+  if (x.status === 'scheduled') return { ...base, section: 'dying', harm: 2, cost: cheap ? 1 : 2, title: `${x.name} ends${x.date ? ` on ${x.date}` : ' soon'}`, fix: x.fix ? `${x.fix[0].toUpperCase()}${x.fix.slice(1)}.` : '' };
+  if (x.status === 'deprecated') return { ...base, section: 'dying', harm: 2, cost: 2, title: `${x.name} is abandoned`, fix: x.fix || 'Move to a maintained one.' };
+  if (x.status === 'behind') return { ...base, section: 'better', harm: 1, cost: 2, title: `${x.name} is behind the latest version`, fix: x.fix || 'Update it.' };
+  return null;
+}
+
+function fromTool(t) {
+  const links = (t.alternatives || []).map((a) => ({ text: a.name, url: a.url }));
+  const others = links.length ? `Other options, each with its own pricing page: ${links.map((l) => l.text).join(', ')}.` : '';
+  const out = (t.flags || []).map((fl) => ({ section: 'dying', harm: 2, cost: 2, title: `${t.name}: ${fl.text.replace(/\.$/, '')}`, seen: t.evidence || t.dom || '', why: `The page loads ${t.name}${t.cat ? ` (${t.cat})` : ''}.`, why_url: fl.url || '', fix: others || 'Plan a replacement before the date.', links, todo: true }));
+  if (!out.length && links.length) out.push({ section: 'better', harm: 1, cost: 2, title: `${t.name}${t.cat ? ` (${t.cat})` : ''}: other options to compare`, seen: t.evidence || t.dom || '', why: 'Nothing is wrong with it; this is a comparison if you are paying for it.', why_url: '', fix: others, links, todo: false });
+  return out;
+}
+
+function fromGeo(f) {
+  const harm = f.effect_word === 'High' ? 2 : 1;
+  return { section: 'ai', harm, cost: 2, title: f.title, seen: f.page || '', why: `${f.effect_word || 'Some'} effect on what AI search services can read.`, why_url: f.why_url || '', fix: 'The page, the line seen and the fix ready to paste are in the exit-plan pack.', todo: true };
+}
+
+export function rank(items) {
+  return [...items].sort((a, b) => b.harm - a.harm || a.cost - b.cost || ORDER[a.section] - ORDER[b.section] || a.title.localeCompare(b.title));
+}
+
+export function buildReport(scan, geo = null, extra = null) {
+  const items = [];
+  for (const f of scan?.findings || []) { const i = fromFinding(f); if (i) items.push(i); }
+  for (const p of scan?.plugins || []) { const i = fromPlugin(p); if (i) items.push(i); }
+  for (const x of extra?.items || []) { const i = fromExtra(x); if (i) items.push(i); }
+  for (const t of extra?.tools || []) items.push(...fromTool(t));
+  for (const f of geo?.top || []) items.push(fromGeo(f));
+  const sections = SECTIONS.map((s) => ({ ...s, items: rank(items.filter((i) => i.section === s.id)) }));
+  const ai = sections.find((s) => s.id === 'ai');
+  ai.more = geo ? Math.max(0, (geo.count || 0) - (geo.top || []).length) : 0;
+  const todo = rank(items.filter((i) => i.todo));
+  return {
+    sections,
+    todo,
+    counts: { todo: todo.length, broken: sections[0].items.length, ai_total: geo ? geo.count || 0 : null },
+    pending: { geo: !geo, extra: !extra },
+    extra_read: Boolean(extra && extra.read),
+  };
+}

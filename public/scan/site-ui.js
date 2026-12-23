@@ -1,5 +1,6 @@
 // Scriptsold Scan v0.3.0 (row 5886): the website half. Sends only the address to /scan/api/site and draws the answer.
 import { callApi } from '/scan/lib/api.js';
+import { reportView } from '/scan/report-ui.js';   // row 6556: the one report, four sections and a ranked to-do list
 
 const WORDS = {
   ended: ['Ended', 'st-ended'],
@@ -69,24 +70,28 @@ export async function websiteResults(address, setStatus) {
   const p = el('p', { class: 'status-line' }, `${r.data.cached ? 'Scanned in the last 24 hours' : 'Scanned now'}: one page and ${res.assets_read} of its own scripts and stylesheets. ${findings.length} versions found, ${problems} need attention. `);
   p.append(el('a', { href: r.data.page, title: 'A page with this result you can share; not shown in search engines' }, 'Shareable result page'));
   s.append(p);
+  const report = reportView(res, { pack: `/doomsday/${res.domain}` });
+  s.append(report);
+  s.append(el('h3', {}, 'Every version found'));
   if (findings.length) s.append(table(findings));
   else s.append(el('p', {}, 'No library or server version could be read from this page. Many sites bundle their code without version marks.'));
   if (res.plugins?.length) { s.append(el('h3', {}, 'WordPress plugins')); s.append(table(res.plugins)); }
   if (res.cdn?.length) s.append(el('p', {}, `In front of the site: ${res.cdn.map((c) => c.name).join(', ')}.`));
-  s.append(geoSection(address));
+  s.append(geoSection(address, report));
   return s;
 }
 
 // Row 6460: AI-search readiness, the fourth group. Free: the count, the top three and every check, passed or failed.
 // It loads after the scan (up to 13 pages read), so the scan result shows at once.
-function geoSection(address) {
+function geoSection(address, report) {
   const g = el('div', { class: 'geo', id: 'ai-search' });
   g.append(el('h3', {}, 'AI search readiness'));
   const line = el('p', { class: 'muted', role: 'status' }, 'Reading robots.txt, the sitemap and up to 12 main pages...');
   g.append(line);
   callApi(window, 'POST', '/scan/api/geo', { url: address }).then((r) => {
-    if (!r.ok) { line.textContent = `Not read: ${r.error}`; return; }
+    if (!r.ok) { line.textContent = `Not read: ${r.error}`; report.failed(); return; }
     const d = r.data.geo;
+    report.update(d, r.data.extra);
     line.textContent = `${d.pages} page${d.pages === 1 ? '' : 's'} read: ${d.passed} checks passed, ${d.failed} failed, ${d.count} finding${d.count === 1 ? '' : 's'}. No check can make an assistant name a site; these show what AI search services can read and need.`;
     if (d.top.length) {
       const ol = el('ol');
@@ -113,6 +118,6 @@ function geoSection(address) {
       p.append(document.createTextNode('.'));
       g.append(p);
     }
-  }).catch(() => { line.textContent = 'Not read: the check did not finish.'; });
+  }).catch(() => { line.textContent = 'Not read: the check did not finish.'; report.failed(); });
   return g;
 }
