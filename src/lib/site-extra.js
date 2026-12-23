@@ -2,6 +2,9 @@
 // tags that stopped working, app and extension store links that lead nowhere, WordPress themes with their versions, and
 // the certificate. Outside reading only: the page already fetched, at most 3 store pages, 2 theme lookups and 1
 // certificate lookup (the Workers free plan allows 50 outside requests a run). Nothing is logged in to or probed.
+// Row 6589: plus 1 domain registry (RDAP) lookup: the registration end date as an item, and the record (name servers)
+// handed back for the weekly watch of a saved site (src/lib/site-upkeep.js).
+import { domainItem, domainRecord } from './site-upkeep.js';   // row 6589
 // The page's link addresses, absolute (its own small reader: site-audit.js imports the site scan, which imports this).
 function hrefsOf(html, base) {
   const out = [];
@@ -147,5 +150,8 @@ export async function siteExtras(ctx, { html, base, assets, domain, isWordPress 
     const status = days < 0 ? 'ended' : days <= 30 ? 'scheduled' : 'ok';
     items.push({ key: `cert:${domain}`, kind: 'library', name: `Certificate for ${domain}`, version: '', status, date: cert.expires, note: status === 'ok' ? `Valid until ${cert.expires} (public certificate logs).` : status === 'ended' ? `The longest-lasting certificate in the public logs ended on ${cert.expires}. Visitors may see a security warning.` : `The certificate ends on ${cert.expires}, in ${days} days. Check that it renews automatically.`, url: cert.url, fix: status === 'ok' ? '' : 'renew the certificate' });
   }
-  return { items, store_links: links.length, store_unknown: states.filter((s) => s === 'unknown').length, themes_read: themes.length, cert_read: cert.read };
+  const rec = await domainRecord(ctx, domain);   // row 6589
+  const dom = domainItem(rec, nowMs);
+  if (dom) items.push(dom);
+  return { items, store_links: links.length, store_unknown: states.filter((s) => s === 'unknown').length, themes_read: themes.length, cert_read: cert.read, domain_read: Boolean(rec.read && rec.expires), domain_rec: rec.read ? { domain: rec.domain, expires: rec.expires, ns: rec.ns, url: rec.url, read: true } : null };
 }

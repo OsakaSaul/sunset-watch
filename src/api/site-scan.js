@@ -9,6 +9,7 @@ import { kevList, kevMapOf } from './scan-vulns.js';
 import { detectTools, flagTools, alternativesFor } from '../lib/site-audit.js';   // row 6256: the outside tools the page loads, from the same page (no extra fetch); row 6556: their flags and other options
 import { siteExtras } from '../lib/site-extra.js';   // row 6258
 import { geoCheck, geoFree } from '../lib/geo-check.js';   // row 6460
+import { robotsFingerprint } from '../lib/site-upkeep.js';   // row 6589: robots.txt compared week to week on a saved site
 import { exposureOf } from '../lib/exposure.js';   // row 6568: keys and back-end settings in the page's own scripts (no extra request)
 
 export const SITE_SCAN_VERSION = '0.2.0';   // 0.2.0 row 6568: exposure (keys in the page's scripts, Supabase or Firebase from the code)
@@ -329,6 +330,7 @@ export async function scanSite(ctx, url, domain, { extras = false } = {}) {
     cdn,
     tools: detectTools(html, assets).filter((x) => x.cat !== 'tags').map((x) => ({ id: x.id, name: x.name, cat: x.cat, dom: x.dom || '', evidence: x.evidence || '' })),   // row 6256
     exposure: exposureOf(sources),   // row 6568
+    ...(extras ? { robots_print: await robotsFingerprint(robots.status, robotsText) } : {}),   // row 6589: saved sites only
     ...(extras ? { extra: await siteExtras(ctx, { html, base: final.toString(), assets, domain, isWordPress: Boolean(wp.core || wp.plugins.length || wp.themes.length) }) } : {}),
   };
 }

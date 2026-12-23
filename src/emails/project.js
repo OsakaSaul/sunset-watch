@@ -44,6 +44,8 @@ export function changeLine(c) {
   if (c.type === 'runtime') return `Seen in your live traffic: ${c.what} answered with ${c.detail}${c.date ? ` (date given: ${c.date})` : ''}. The API itself is telling you it is going away.`;
   // Row 6259: a price or plan change on a tool the project uses, read twice on the vendor's own pricing page.
   if (c.type === 'price') return `${c.what}: ${c.text}. It was so on ${c.before}, changed by ${c.after} and read the same again on ${c.confirmed}. Pricing page: ${c.url}`;
+  // Row 6589: a website setting changed between two weekly checks (name servers, robots.txt).
+  if (c.type === 'setting') return `${c.what} changed since the last weekly check: was ${c.from_version || 'not set'}, now ${c.version || 'not set'}. ${c.note || ''}${c.url ? ` Check it: ${c.url}` : ''}`.trim();
   if (c.type === 'gone') return `${c.what}: no longer found (was ${WORDS[c.from] || c.from}).`;
   // Row 6260: a move the team tracks reaches 60, 30 or 7 days before its end date, and this project still has it.
   if (c.type === 'move') return `${c.what}: ${c.days} day${c.days === 1 ? '' : 's'} left (ends ${c.date}). This project still has it in ${c.places} place${c.places === 1 ? '' : 's'} at its last scan${c.state === 'pr_open' ? '; a Fix-it pull request is open' : c.state === 'merged' ? '; the Fix-it pull request is merged and the next scan will confirm it' : ''}. The Moves page lists every project of the team.`;

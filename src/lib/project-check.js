@@ -4,6 +4,8 @@
 //   runtime   a runtime or framework version pinned in a dependency file     ended | scheduled | ok | unknown
 //   package   a package and version from a dependency file                   deprecated | behind | ok | unknown
 //   library   a library, server or CMS version a website shows               ended | scheduled | deprecated | vulnerable | behind | ok | unknown
+//             (also a website's certificate and, row 6589, its domain registration, by their end dates)
+//   setting   a website's name servers or robots.txt (row 6589), its value in version   ok (a change is mailed)
 // Nothing here stores code: a repository is read from its host's archive in memory (GitHub, GitLab, Bitbucket, Azure DevOps), the same way as the badge, and only
 // dependency names and versions and the API ids found are kept in the result.
 import { behindMajor, cycleFor, get, lookupPackage, runtimeStatus } from '../api/scan-check.js';
@@ -19,6 +21,7 @@ import { tarFromFiles, unzip } from '../../cli/archive.js';
 import { COLLECT, MAX_BADGE_FILE } from '../../guard/lib/tar-scan.js';
 import { shouldSkip } from '../../guard/lib/scan-core.js';
 import { gameItem } from './aftergame.js';   // row 6095
+import { settingItems } from './site-upkeep.js';   // row 6589
 
 export const ATTENTION = new Set(['ended', 'scheduled', 'moved', 'deprecated', 'vulnerable']);
 export const STATUS_ORDER = ['ended', 'scheduled', 'vulnerable', 'deprecated', 'moved', 'behind', 'unknown', 'ok'];
@@ -214,7 +217,10 @@ export async function checkProject(ctx, project, prev) {
       if (r.plugins_more) notes.push(`${r.plugins_more} more plugins were seen on the page; the first 5 are checked each time.`);
       if (r.extra.store_unknown) notes.push(`${r.extra.store_unknown} app store link${r.extra.store_unknown === 1 ? '' : 's'} could not be checked.`);
       if (!r.extra.cert_read) notes.push('The certificate could not be read from the public certificate logs this time.');
+      if (!r.extra.domain_read) notes.push('The domain registration could not be read from the domain registry this time.');
     }
+    // Row 6589: name servers and robots.txt, compared with the last weekly check (a change is mailed; see diffItems).
+    items.push(...settingItems({ rec: r.extra?.domain_rec, host: addr.domain, robots: r.robots_print || '' }));
   } else if (project.kind === 'repo') {
     const [owner, repo] = String(project.target).split('/');
     if (isGitHubTarget(project.target) && !validName(owner || '', repo || '')) return { error: 'That is not a GitHub repository name.' };
@@ -275,6 +281,12 @@ export function diffItems(prevItems, nextItems) {
   const moved = new Set();
   for (const [k, n] of next) {
     const p = prev.get(k);
+    // Row 6589: a website setting (name servers, robots.txt) is never a fault; its value changing is the news. The first
+    // check only sets the baseline, and a value not read this time makes no item, so it cannot send a false change.
+    if (n.kind === 'setting') {
+      if (p && p.kind === 'setting' && p.version && n.version && p.version !== n.version) out.push({ type: 'setting', key: k, what: n.name, from_version: p.version, version: n.version, url: n.url || '', note: n.note || '' });
+      continue;
+    }
     const was = !p && libBase(n) ? prevLib.get(libBase(n)) : null;
     if (was && was.version !== n.version && n.status !== 'unknown') {
       moved.add(was.key);

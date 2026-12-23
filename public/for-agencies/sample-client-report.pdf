@@ -42,7 +42,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R /Annots [6 0 R] >>
 endobj
 10 0 obj
-<< /Length 2885 >>
+<< /Length 2906 >>
 stream
 q 0.486 0.227 0.929 rg BT /F2 14 Tf 50 773 Td (Fix first) Tj ET Q
 BT /F2 11 Tf 50 752 Td (1. Universal Analytics tag: Stopped working \(2023-07-01\)) Tj ET
@@ -64,8 +64,8 @@ BT /F1 9 Tf 50 516 Td (2026-12-14: New: Certificate for sample-bakery.example, e
 BT /F1 9 Tf 50 501 Td (2026-11-30: WordPress plugin contact-form-7 went from 5.7 to 6.1.) Tj ET
 q 0.486 0.227 0.929 rg BT /F2 14 Tf 50 479 Td (What this check can and cannot see) Tj ET Q
 BT /F1 8 Tf 50 462 Td (Everything here is read from the outside, the way any visitor sees the site: the home page, the files it loads, the) Tj ET
-BT /F1 8 Tf 50 451 Td (public WordPress.org directory and the public certificate logs. We never log in, never test for break-ins and obey) Tj ET
-BT /F1 8 Tf 50 440 Td (robots.txt.) Tj ET
+BT /F1 8 Tf 50 451 Td (public WordPress.org directory, the public certificate logs and the domain registry. We never log in, never test for) Tj ET
+BT /F1 8 Tf 50 440 Td (break-ins and obey robots.txt.) Tj ET
 BT /F1 8 Tf 50 426 Td (A plugin that leaves no trace on the page \(no script, no stylesheet, no visible mark\) cannot be seen, so it is not) Tj ET
 BT /F1 8 Tf 50 415 Td (checked. Premium and custom plugins and themes are listed but cannot be judged against WordPress.org.) Tj ET
 BT /F1 8 Tf 50 401 Td (Each check reads the first 5 plugins seen on the page against WordPress.org, at most 2 themes and 3 app store links.) Tj ET
@@ -89,5 +89,5 @@ xref
 trailer
 << /Size 11 /Root 1 0 R /Info 5 0 R >>
 startxref
-4823
+4844
 %%EOF

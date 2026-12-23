@@ -112,6 +112,7 @@ ${mainNav('', { noPricing: true })}</div></header>
 <li><strong>WordPress and its visible plugins and themes</strong>, with their versions, and the ones closed or not updated for 2 years at WordPress.org.</li>
 <li><strong>Old libraries and server software</strong>: jQuery, AngularJS, PHP, nginx and the rest, past end of life or with known security holes.</li>
 <li><strong>The certificate</strong>, from the public certificate logs, before it runs out.</li>
+<li><strong>The domain</strong>: its registration end date from the domain registry, and a note when its name servers or its robots.txt change from one week to the next.</li>
 <li><strong>Dead links and tags</strong>: app store links that lead nowhere, and tags that stopped working (Universal Analytics, Google Optimize, AddThis).</li>
 <li><strong>One screen sorted by what needs doing first</strong>, with "3 clients have the same problem" groups, so you fix it once and roll it out.</li>
 <li><strong>A client report per site</strong> under your name and logo: what was found, what to fix first, a rough time for each fix and what changed since last month. You download it and send it; we never email your clients.</li>

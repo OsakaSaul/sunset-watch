@@ -39,7 +39,7 @@ const hText = ([lo, hi]) => { const f = (n) => (n < 1 ? `${Math.round(n * 60)} m
 
 // What can and cannot be seen from outside: on the screen, on every PDF and in the report.
 export const LIMITS_TEXT = [
-  'Everything here is read from the outside, the way any visitor sees the site: the home page, the files it loads, the public WordPress.org directory and the public certificate logs. We never log in, never test for break-ins and obey robots.txt.',
+  'Everything here is read from the outside, the way any visitor sees the site: the home page, the files it loads, the public WordPress.org directory, the public certificate logs and the domain registry. We never log in, never test for break-ins and obey robots.txt.',
   'A plugin that leaves no trace on the page (no script, no stylesheet, no visible mark) cannot be seen, so it is not checked. Premium and custom plugins and themes are listed but cannot be judged against WordPress.org.',
   'Each check reads the first 5 plugins seen on the page against WordPress.org, at most 2 themes and 3 app store links.',
 ];
@@ -127,10 +127,11 @@ export function clientsView(projects, changes, today) {
   return { generated_on: today, sites, groups, totals, waiting: sites.filter((s) => !s.checked_at).length };
 }
 
-const CHANGE_WORDS = { new: 'New', status: 'Changed', date: 'New date', version: 'Updated', gone: 'Fixed or gone' };
+const CHANGE_WORDS = { new: 'New', status: 'Changed', date: 'New date', version: 'Updated', gone: 'Fixed or gone', setting: 'Setting changed' };
 function changeLine(c) {
   const to = STATUS[c.to] || c.to || '';
   if (c.type === 'version') return `${c.on}: ${c.what} went from ${c.from_version || 'an unknown version'} to ${c.version || 'an unknown version'}${c.to && c.to !== 'ok' ? ` (${to.toLowerCase()})` : ''}.`;
+  if (c.type === 'setting') return `${c.on}: ${c.what} changed from ${c.from_version || 'not set'} to ${c.version || 'not set'}. Check that someone on the team made this change.`;   // row 6589
   if (c.type === 'gone') return `${c.on}: ${c.what} is no longer a problem (fixed or removed).`;
   if (c.type === 'status') return `${c.on}: ${c.what} changed from ${(STATUS[c.from] || c.from || '').toLowerCase()} to ${to.toLowerCase()}.`;
   if (c.type === 'date') return `${c.on}: ${c.what} has a new date, ${c.date}.`;

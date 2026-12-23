@@ -84,14 +84,14 @@ function fakeWeb() {
   return { fetch, calls };
 }
 
-test('siteExtras: a dead tag, a gone app, an abandoned theme and a certificate ending soon, in 3 outside requests', async () => {
+test('siteExtras: a dead tag, a gone app, an abandoned theme and a certificate ending soon, in 4 outside requests', async () => {
   const web = fakeWeb();
   const ctx = { now: () => NOW, fetch: web.fetch };
   const html = await (await web.fetch('https://client.example.com/')).text();
   web.calls.length = 0;
   const x = await siteExtras(ctx, { html, base: 'https://client.example.com/', assets: [], domain: 'client.example.com', isWordPress: true });
   assert.deepEqual(x.items.map((i) => `${i.key}=${i.status}`).sort(), ['api:store:https://apps.apple.com/us/app/client/id1111111111=ended', 'api:tag-universal-analytics=ended', 'cert:client.example.com=scheduled', 'theme:oldtheme@1.0.0=deprecated']);
-  assert.equal(web.calls.length, 3, 'one store page, one theme lookup, one certificate lookup');
+  assert.equal(web.calls.length, 4, 'one store page, one theme lookup, one certificate lookup, one domain registry lookup (row 6589; not answered here, so no item)');
 });
 
 async function signUp(t, email) {
