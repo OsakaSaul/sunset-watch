@@ -39,7 +39,7 @@ const hText = ([lo, hi]) => { const f = (n) => (n < 1 ? `${Math.round(n * 60)} m
 
 // What can and cannot be seen from outside: on the screen, on every PDF and in the report.
 export const LIMITS_TEXT = [
-  'Everything here is read from the outside, the way any visitor sees the site: the home page, the files it loads, the public WordPress.org directory, the public certificate logs and the domain registry. We never log in, never test for break-ins and obey robots.txt.',
+  'Everything here is read from the outside, the way any visitor sees the site: the home page, the files it loads, the addresses its forms send to (opened, never sent to), the public WordPress.org directory, the public certificate logs and the domain registry. We never log in, never test for break-ins and obey robots.txt.',
   'A plugin that leaves no trace on the page (no script, no stylesheet, no visible mark) cannot be seen, so it is not checked. Premium and custom plugins and themes are listed but cannot be judged against WordPress.org.',
   'Each check reads the first 5 plugins seen on the page against WordPress.org, at most 2 themes and 3 app store links.',
 ];

@@ -344,7 +344,8 @@ async function hmacHex(secret, text) {
 }
 
 // Row 6556: the one report (public/scan/report-model.js) needs what the free scan leaves out: tags that stopped working,
-// app store links that lead nowhere, WordPress themes and the certificate (src/lib/site-extra.js, at most 7 outside reads),
+// app store links that lead nowhere, WordPress themes, the certificate, the domain (row 6589) and forms that send nowhere (row 6598)
+// (src/lib/site-extra.js, at most 11 outside reads; the form checks go last and an over-limit read counts as not read),
 // and the outside tools the page loads with their flags (registry endings, Doomsday warning signs) and other options.
 // It runs on the AI-search request, not the scan's, so neither request goes past the Workers limit of 50 outside reads,
 // and it is kept with the AI-search result for the same 24 hours.

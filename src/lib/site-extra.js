@@ -4,7 +4,9 @@
 // certificate lookup (the Workers free plan allows 50 outside requests a run). Nothing is logged in to or probed.
 // Row 6589: plus 1 domain registry (RDAP) lookup: the registration end date as an item, and the record (name servers)
 // handed back for the weekly watch of a saved site (src/lib/site-upkeep.js).
+// Row 6598: plus at most 3 GETs of the addresses the page's forms send to (src/lib/site-forms.js); nothing is sent.
 import { domainItem, domainRecord } from './site-upkeep.js';   // row 6589
+import { formItems } from './site-forms.js';   // row 6598: forms that send nowhere (at most 3 GETs, nothing sent)
 // The page's link addresses, absolute (its own small reader: site-audit.js imports the site scan, which imports this).
 function hrefsOf(html, base) {
   const out = [];
@@ -153,5 +155,7 @@ export async function siteExtras(ctx, { html, base, assets, domain, isWordPress 
   const rec = await domainRecord(ctx, domain);   // row 6589
   const dom = domainItem(rec, nowMs);
   if (dom) items.push(dom);
-  return { items, store_links: links.length, store_unknown: states.filter((s) => s === 'unknown').length, themes_read: themes.length, cert_read: cert.read, domain_read: Boolean(rec.read && rec.expires), domain_rec: rec.read ? { domain: rec.domain, expires: rec.expires, ns: rec.ns, url: rec.url, read: true } : null };
+  const forms = await formItems(ctx, html, base);   // row 6598
+  items.push(...forms.items);
+  return { items, forms_seen: forms.seen, forms_unknown: forms.unknown, store_links: links.length, store_unknown: states.filter((s) => s === 'unknown').length, themes_read: themes.length, cert_read: cert.read, domain_read: Boolean(rec.read && rec.expires), domain_rec: rec.read ? { domain: rec.domain, expires: rec.expires, ns: rec.ns, url: rec.url, read: true } : null };
 }
