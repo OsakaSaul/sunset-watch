@@ -48,7 +48,7 @@ export async function subscribe(ctx, request) {
   const known = new Set(ctx.registry.apis.map((a) => a.id));
   const serviceIds = [...new Set(ids)];
   if (serviceIds.some((id) => typeof id !== 'string' || !known.has(id))) return apiError(400, 'One of those services is not on the list. Reload the page and choose again.');
-  return startOrSignIn(ctx, email, serviceIds, linkOrigin(ctx, request));
+  return startOrSignIn(ctx, email, serviceIds, linkOrigin(ctx, request), null, signupSource(pre.body.source));
 }
 // Row 5919: a form on scriptsold.com (Projects) gets its links back to scriptsold.com/projects; every other form to the
 // Sunset Watch pages. Only these two origins are ever used in a link.
@@ -56,7 +56,24 @@ export const PROJECTS_ORIGIN = 'https://scriptsold.com';
 export const linkOrigin = (ctx, request) => (request.headers.get('origin') === PROJECTS_ORIGIN ? PROJECTS_ORIGIN : null);
 // The one path both forms end in. A confirmed address gets a sign-in link (its list is never changed without signing
 // in, 3.6); anyone else who may be mailed gets a confirmation link. serviceIds null keeps a pending list as it is.
-async function startOrSignIn(ctx, email, serviceIds, origin = null, next = null) {
+// Row 6617: where a new account came from (public/scan/lib/came-from.js), checked again here: host names and short plain tags only.
+const SRC_HOST = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+const SRC_TAG = /^[a-z0-9][a-z0-9._-]{0,39}$/;
+const SRC_PATH = /^\/[A-Za-z0-9._~\/-]{0,119}$/;
+export function signupSource(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const str = (v) => (typeof v === 'string' ? v.trim() : '');
+  const ref = str(raw.ref).toLowerCase();
+  const out = {
+    referrer: SRC_HOST.test(ref) && ref.length <= 80 ? ref : null,
+    utm_source: SRC_TAG.test(str(raw.utm_source).toLowerCase()) ? str(raw.utm_source).toLowerCase() : null,
+    utm_medium: SRC_TAG.test(str(raw.utm_medium).toLowerCase()) ? str(raw.utm_medium).toLowerCase() : null,
+    utm_campaign: SRC_TAG.test(str(raw.utm_campaign).toLowerCase()) ? str(raw.utm_campaign).toLowerCase() : null,
+    landing: SRC_PATH.test(str(raw.landing)) ? str(raw.landing) : null,
+  };
+  return out.referrer || out.utm_source || out.utm_medium || out.utm_campaign || out.landing ? out : null;
+}
+async function startOrSignIn(ctx, email, serviceIds, origin = null, next = null, source = null) {
   // An address that unsubscribed may sign up again (a new, explicit request, with a new double opt-in).
   // One that said "this was not me", bounced or complained is never mailed.
   if (BLOCKS_EVERYTHING.includes(await suppressionReason(ctx, email))) return accepted(ctx, null);
@@ -68,6 +85,13 @@ async function startOrSignIn(ctx, email, serviceIds, origin = null, next = null)
   if (!sub) {
     const r = await ctx.db.prepare("INSERT INTO subscribers (email, status, created_at, pending_until) VALUES (?, 'pending', ?, ?) RETURNING id").bind(email, iso, plusDays(ctx, 7)).all();
     sub = { id: r.results[0].id, status: 'pending' };
+    // Row 6617: only a new row gets its source, and a failure here never stops the sign-up (logged, then on as before).
+    if (source) {
+      try {
+        await ctx.db.prepare('UPDATE subscribers SET signup_referrer = ?, signup_utm_source = ?, signup_utm_medium = ?, signup_utm_campaign = ?, signup_landing = ? WHERE id = ?')
+          .bind(source.referrer, source.utm_source, source.utm_medium, source.utm_campaign, source.landing, sub.id).run();
+      } catch (e) { console.error('signup source not kept', sub.id, String(e && e.message || e).slice(0, 200)); }
+    }
   }
   const keep = serviceIds === null && sub.status === 'pending';
   const list = keep ? (await ctx.db.prepare('SELECT service_id FROM watches WHERE subscriber_id = ?').bind(sub.id).all()).results.map((w) => w.service_id) : (serviceIds || []);
@@ -104,5 +128,5 @@ export async function signin(ctx, request) {
   // Row 6095: next 'game:<slug>' or 'game:<name slug>@<publisher page>' (Aftergame's "Warn me before the servers close").
   // Row 6225: 'announce' sends a vendor back to scriptsold.com/announce after signing in.
   const next = n === 'fleet' || n === 'announce' ? n : /^company:[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(n) && n.length <= 120 ? n : GAME_NEXT.test(n) && n.length <= 260 ? n : /^plan:(pro|team)_(monthly|annual)$/.test(n) ? n : repoNext(n);   // row 6169: plan:<plan>_<cycle> from /pricing
-  return startOrSignIn(ctx, email, null, origin, origin ? next : null);
+  return startOrSignIn(ctx, email, null, origin, origin ? next : null, signupSource(pre.body.source));
 }

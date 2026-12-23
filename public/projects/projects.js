@@ -3,6 +3,7 @@
 // Row 6010: Runtime Watch: the runtime key and "Seen in your live traffic".
 // Dependency files are read in this page with the Scan page's own parser; only names and versions are sent.
 import { callApi, cutShort, CUT_SHORT_SAVE } from '/scan/lib/api.js';
+import { cameFrom } from '/scan/lib/came-from.js';   // row 6617: where the visitor came from, kept with a new account
 import { parseManifest } from '/scan/manifests.js';
 import { renderFutures } from '/scan/futures-ui.js';   // row 6067: Prescience
 import { sayResult, startCheckout, upgradeLine } from '/projects/upgrade.js';   // row 6169: plans
@@ -645,7 +646,8 @@ $('signin-form').addEventListener('submit', async (ev) => {
   // Row 6043: "Start free" on /for-agencies: the link in the email opens the Fleet report after sign-up.
   const open = new URLSearchParams(location.search).get('open');
   const next = open === 'fleet' || open === 'announce' ? open : companyWish() ? `company:${companyWish()}` : gameWish() ? gameNext(gameWish()) : repoWish() ? `repo:${repoWish()}` : planWish() ? `plan:${planWish()}` : undefined;
-  const r = await callApi(window, 'POST', `${API}/signin`, next ? { email, next } : { email });
+  const source = cameFrom(window);   // row 6617
+  const r = await callApi(window, 'POST', `${API}/signin`, { email, ...(next ? { next } : {}), ...(Object.keys(source).length ? { source } : {}) });
   $('signin-result').textContent = r.ok ? r.data.message : r.error;
 });
 for (const r of document.querySelectorAll('input[name="kind"]')) r.addEventListener('change', kindChanged);

@@ -4,6 +4,8 @@
 // link keeps the wish (next "company:<domain>"), and the Projects page saves it on arrival, so the person lands on it.
 // Without scripts the link still works: it opens Projects in a new tab with ?watch_company=<domain>.
 import { callApi } from '/scan/lib/api.js';
+import { cameFrom, carry } from '/scan/lib/came-from.js';   // row 6617
+carry(document, window);
 import { upgradeLine } from '/projects/upgrade.js';
 
 const a = document.querySelector('a[data-watch]');
@@ -34,7 +36,8 @@ if (a && box) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { st.textContent = 'Enter a valid email address, for example name@example.com.'; return; }
       go.disabled = true;
       st.textContent = 'Sending...';
-      const r = await callApi(window, 'POST', '/projects/api/signin', { email, next: `company:${domain}` });
+      const source = cameFrom(window);   // row 6617
+      const r = await callApi(window, 'POST', '/projects/api/signin', { email, next: `company:${domain}`, ...(Object.keys(source).length ? { source } : {}) });
       go.disabled = false;
       st.textContent = r.ok ? r.data.message : r.error;
     });

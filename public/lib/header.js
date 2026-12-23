@@ -1,6 +1,7 @@
 // The header of every page: "Sign in" and "Sign up" open small dialogs that send a link by email (no passwords);
 // when signed in, the header shows the address and "Sign out" instead. Without scripts, both links go to /signin.
 import { callApi, clearError, showError } from './api.js';
+import { cameFrom, carry } from '../scan/lib/came-from.js';   // row 6617
 export function openDialog(doc, id) {
   const d = doc.getElementById(id);
   if (!d) return null;
@@ -45,8 +46,11 @@ export function initHeader(doc, win, options = {}) {
       result.focus();
     });
   }
-  wire('signup', '/api/subscribe', (email) => ({ email, services: services() }));
-  wire('signin', '/api/signin', (email) => ({ email }));
+  // Row 6617: where the visitor came from rides with a sign-up or sign-in (kept only on a new account), and sign-up links carry it.
+  const src = () => { const s = cameFrom(win); return Object.keys(s).length ? { source: s } : {}; };
+  carry(doc, win);
+  wire('signup', '/api/subscribe', (email) => ({ email, services: services(), ...src() }));
+  wire('signin', '/api/signin', (email) => ({ email, ...src() }));
   const opener = (id, dialogId, before) => {
     const a = $(id);
     if (!a) return;
