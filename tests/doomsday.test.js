@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { handle } from '../src/worker.js';
-import { resolveCompany, doomsdayLimits, carryTags, untilText, nextDoom, movedTo } from '../src/api/doomsday.js';
+import { resolveCompany, doomsdayLimits, carryTags, untilText, nextDoom, movedTo, exitHref } from '../src/api/doomsday.js';
 import { doomsdayJob, nextDomain } from '../src/jobs/doomsday.js';
 import { WELL_KNOWN, WELL_KNOWN_LIST } from '../src/lib/doomsday-domains.js';
 import { VENDOR_API, vendorsOfResult } from '../src/lib/vendor-risk.js';
@@ -144,8 +144,37 @@ test('doomsday: an API of the company in our graveyard is listed with its notice
   await stored(t, domain, 0);
   const html = await (await get(t, `/doomsday/${domain}`)).text();
   assert.match(html, /that are ending or ended/);
-  assert.match(html, new RegExp(`href="https://watch\\.scriptsold\\.com/graveyard/${api.id}/"`));
+  assert.match(html, new RegExp(`href="https://watch\\.scriptsold\\.com/(graveyard|service)/${api.id}/"`));
   assert.ok(html.includes(api.name.replace(/&/g, '&amp;')), api.name);
+});
+
+// Row 6308: a graveyard page exists only for an API with a recorded replacement; the others link their /service/ page, never a 404.
+test('doomsday: "How to move off it" links a page that exists', () => {
+  assert.equal(exitHref({ id: 'x-v11-search', options: [] }, null), 'https://watch.scriptsold.com/service/x-v11-search/');
+  assert.equal(exitHref({ id: 'bing-search', options: [{ name: 'x' }] }, null), 'https://watch.scriptsold.com/graveyard/bing-search/');
+  assert.equal(exitHref({ id: 'bing-search', options: [{ name: 'x' }] }, new Set()), 'https://watch.scriptsold.com/service/bing-search/');
+  assert.equal(exitHref({ id: 'pinterest-v3-v4', options: [] }, new Set(['pinterest-v3-v4'])), 'https://watch.scriptsold.com/graveyard/pinterest-v3-v4/');
+});
+
+// Row 6308: one plain page says where the signs come from, how often they are read again and what the check cannot see.
+test('doomsday: How we check is one plain page, linked from every result, with the code\'s own numbers', async () => {
+  const t = await makeTestCtx();
+  const r = await get(t, '/doomsday/how-we-check');
+  assert.equal(r.status, 200);
+  const h = await r.text();
+  assert.match(h, /<h1>How we check<\/h1>/);
+  assert.match(h, /What it cannot see/);
+  assert.match(h, /again after 24 hours/);
+  assert.match(h, /once every 7 days/);
+  assert.match(h, /index, follow/);
+  assert.doesNotMatch(h, /FoxAPIs|foxapis|Bright Data|EDGAR|WARNTracker/i);
+  await stored(t, 'dropbox.com', 1);
+  const res = await (await get(t, '/doomsday/dropbox.com')).text();
+  assert.match(res, /href="\/doomsday\/how-we-check"/);
+  // Row 6308: the $19 pack is named near the top of a result, with the sample
+  assert.match(res, /class="packline"[^]*\$19 one-off[^]*exit-plan#company-sample/);
+  assert.ok(res.indexOf('class="packline"') < res.indexOf('What we checked'));
+  assert.match(await (await get(t, '/doomsday/sitemap.xml')).text(), /doomsday\/how-we-check/);
 });
 
 // Row 6151: a typed company is checked live. The box only resolves and redirects (free); the result page shows the progress
@@ -157,7 +186,11 @@ test('doomsday: a GET never spends; the box never spends; the records part spend
   await stored(t, 'dropbox.com', 1);
   // GET of a company nobody checked: the live progress list, no lookup, never "Not checked" or "looks fine"
   const g = await (await get(t, '/doomsday/notion.so')).text();
-  assert.match(g, /Checking Notion now[\s\S]*data-part="records" data-state="todo"[\s\S]*checking…/);
+  // Row 6308: the server sends no loading state (a crawler or a visitor without scripts saw "checking…" forever); it says
+  // what is true now, and live.js switches to the running words (kept in data-running) when it starts the parts.
+  assert.match(g, /id="live-kicker" data-running="Checking Notion now"[^>]*>Not fully checked yet: Notion<[\s\S]*data-part="records" data-state="todo"[\s\S]*not read yet/);
+  assert.doesNotMatch(g.replace(/data-running="[^"]*"/g, ''), /checking…|reading…|Checking Notion now|updates by itself/);
+  assert.match(g, /href="\/doomsday\/how-we-check"/);
   assert.match(g, /data-part="apis" data-state="done"/);
   assert.match(g, /<script type="module" src="\/doomsday\/live\.js"><\/script>/);
   assert.doesNotMatch(g, /Not checked|No answer yet|looks fine/);

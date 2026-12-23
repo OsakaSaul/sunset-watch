@@ -17,6 +17,11 @@ import { callApi } from '/scan/lib/api.js';   // routed on scriptsold.com (alias
   var rows = Array.prototype.slice.call(box.querySelectorAll('li[data-part]'));
   var pending = rows.filter(function (li) { return li.getAttribute('data-state') === 'todo'; });
   if (!pending.length) return;
+  // Row 6308: the page arrives in a plain "not read yet" state; switch to the running words now that the check really runs.
+  var kicker = document.getElementById('live-kicker');
+  if (kicker && kicker.getAttribute('data-running')) kicker.textContent = kicker.getAttribute('data-running');
+  if (head && head.getAttribute('data-running')) head.textContent = head.getAttribute('data-running');
+  pending.forEach(function (li) { var el = li.querySelector('.pl'); if (el) el.textContent = /^(pages|stack)$/.test(li.getAttribute('data-part')) ? 'reading…' : 'checking…'; });
   var left = pending.length;
   function line(li, text, state) {
     var el = li.querySelector('.pl');

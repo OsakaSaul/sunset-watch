@@ -135,6 +135,19 @@ function replacementBlock(a) {
   if (r.state === 'unverified') return `<p>A FoxAPIs replacement is listed but not confirmed (${esc(r.note)}). ${link(r.url, 'See what is known', `Open the page about the unconfirmed replacement for ${a.name}`)}.</p>`;
   return '<p>No FoxAPIs equivalent is known.</p>';
 }
+// Row 6308: no service page is a dead end. The nearest replacement we can source (the successor the vendor's own notice
+// names, when the options above do not already show it), then always the Doomsday Check, the scan and the calendar.
+export function whereNext(a, options) {
+  const s = a.successor && /^https:\/\//.test(a.successor.url || '') && !(options || []).some((o) => o.url === a.successor.url) ? a.successor : null;
+  const lead = s ? `<p>The nearest replacement, named in ${esc(a.name)}'s own notice: ${link(s.url, s.name, `${s.name}, the replacement the notice names`, 'rel="noopener"')}.</p>\n`
+    : a.replacement?.state === 'none' && !(options || []).length ? `<p>No replacement for ${esc(a.name)} is recorded yet. ${link(`mailto:hello@scriptsold.com?subject=${encodeURIComponent(`Replacement for ${a.name}`)}`, 'Tell us one you know', 'Write to the person who runs Scriptsold')} and we add it once its source checks out.</p>\n` : '';
+  return `<h2>Where to go now</h2>
+${lead}<ul class="next-steps">
+<li>${link('https://scriptsold.com/doomsday', 'Doomsday Check', 'Type any company you depend on and see its warning signs, each dated and linked (free, no sign-up)')}: is another company you depend on about to end something?</li>
+<li>${link('https://scriptsold.com/scan/', 'Scan your code', 'Find every API, SDK and package your code depends on, and which are ending')}: which dead or dying APIs your code still calls.</li>
+<li>${link('/calendar/', 'API Sunset Calendar', 'Every recorded end date, with what breaks and what to move to')}: every end date we have recorded.</li>
+</ul>`;
+}
 // Row 6136: options = the replacement table's options for this API (labelled, with effort, pricing and migration links).
 function servicePage(a, options) {
   const body = `<p class="status-line">${statusCell(a)}</p>
@@ -146,7 +159,8 @@ ${a.quote ? `<blockquote>${esc(a.quote)}</blockquote>\n` : ''}<p>${link(a.source
 <h2>A replacement</h2>
 ${replacementBlock(a)}
 ${a.status === 'moved' && !options?.length ? '' : replaceWithHtml(options, a.name, { heading: 'Replace it with', level: 3 })}
-<p class="actions">${link(`/#watch=${a.id}`, 'Watch this service', `Choose ${a.name} on the home page and get an email when its notice changes`, 'class="btn"')}${guideFor(a.id) ? ` ${link(guideHref(guideFor(a.id)), 'Migration guide', `Code before and after for moving off ${a.name}`)}` : ''}${hasCalendarPage(a) ? ` ${link(`/calendar/${a.id}/`, 'What to do before the shutdown', `The shutdown date, what breaks and the migration steps for ${a.name}`)}` : ''}</p>`;
+<p class="actions">${link(`/#watch=${a.id}`, 'Watch this service', `Choose ${a.name} on the home page and get an email when its notice changes`, 'class="btn"')}${guideFor(a.id) ? ` ${link(guideHref(guideFor(a.id)), 'Migration guide', `Code before and after for moving off ${a.name}`)}` : ''}${hasCalendarPage(a) ? ` ${link(`/calendar/${a.id}/`, 'What to do before the shutdown', `The shutdown date, what breaks and the migration steps for ${a.name}`)}` : ''}</p>
+${whereNext(a, options)}`;
   return shell({ title: `${a.name}: status and dates | ${SITE_NAME}`, description: `${a.name}: ${statusLabel(a)}, from its own notice.`, heading: a.name, body, script: '/service.js' });
 }
 // ---- home ----
