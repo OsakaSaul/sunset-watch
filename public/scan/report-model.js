@@ -1,4 +1,4 @@
-// Scriptsold website report v0.1.1 (row 6556, the first build of the suite plan in report 6581): one report in four
+// Scriptsold website report v0.1.2 (row 6556, the first build of the suite plan in report 6581): one report in four
 // sections and a ranked to-do list, built only from what the scan, the AI-search check and their extra checks found.
 // Pure: no page, no network, so the tests run it as is. Never a bare score; every line says what we saw, why it matters
 // (with its source when we have one) and the fix.
@@ -72,7 +72,7 @@ function fromExtra(x) {
 
 function fromTool(t) {
   const links = (t.alternatives || []).map((a) => ({ text: a.name, url: a.url }));
-  const others = links.length ? `Other options, each with its own pricing page: ${links.map((l) => l.text).join(', ')}.` : '';
+  const others = links.length ? `Other options, each with its own pricing page:` : '';   // the view links each name after it
   const out = (t.flags || []).map((fl) => ({ section: 'dying', harm: 2, cost: 2, title: `${t.name}: ${fl.text.replace(/\.$/, '')}`, seen: t.evidence || t.dom || '', why: `The page loads ${t.name}${t.cat ? ` (${t.cat})` : ''}.`, why_url: fl.url || '', fix: others || 'Plan a replacement before the date.', links, todo: true }));
   if (!out.length && links.length) out.push({ section: 'better', harm: 1, cost: 2, title: `${t.name}${t.cat ? ` (${t.cat})` : ''}: other options to compare`, seen: t.evidence || t.dom || '', why: 'Nothing is wrong with it; this is a comparison if you are paying for it.', why_url: '', fix: others, links, todo: false });
   return out;
