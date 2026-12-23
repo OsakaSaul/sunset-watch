@@ -88,6 +88,47 @@ test('a tick runs at most one job besides the outbox', async () => {
   assert.equal(names[0], 'sync');
 });
 
+test('row 6577: from vendor-pages on, a job overdue by 20 minutes goes first, the longest wait first; the head keeps its place', async () => {
+  const { tickOrder, STARVED_MINUTES } = await import('../src/jobs/tick.js');
+  const t = await makeTestCtx({ seed: false });
+  const ago = (m) => new Date(t.clock.now() - m * 60000).toISOString();
+  const byName = new Map([
+    ['vendor-pages', { name: 'vendor-pages', next_due_at: ago(5) }],
+    ['doomsday-refresh', { name: 'doomsday-refresh', next_due_at: ago(STARVED_MINUTES - 1) }],
+    ['moves', { name: 'moves', next_due_at: ago(25) }],
+    ['price-history-known', { name: 'price-history-known', next_due_at: ago(40) }],
+    ['sync', { name: 'sync', next_due_at: null }],
+    ['reminders', { name: 'reminders', next_due_at: ago(60) }],
+  ]);
+  const names = JOBS.map((j) => j.name);
+  const h = names.indexOf('vendor-pages');
+  const order = tickOrder(t.ctx, byName).map((j) => j.name);
+  assert.deepEqual(order.slice(0, h), names.slice(0, h), 'sync, the daily jobs and the project jobs are never displaced');
+  assert.deepEqual(order.slice(h, h + 2), ['price-history-known', 'moves']);
+  assert.deepEqual(order.slice(h + 2), names.slice(h).filter((n) => n !== 'price-history-known' && n !== 'moves'), 'the rest keep the JOBS order');
+  assert.equal(order.length, JOBS.length);
+  // nothing starved: exactly the JOBS order
+  assert.deepEqual(tickOrder(t.ctx, new Map()).map((j) => j.name), JOBS.map((j) => j.name));
+});
+
+test('row 6577: three 10-minute jobs no longer starve a later one', async () => {
+  // The live state of 12-23: the three always-due jobs took every 5-minute tick in turn. Stand-ins with the same names
+  // and schedules; the later job must get a tick within the starve window plus one tick.
+  const { tickOrder } = await import('../src/jobs/tick.js');
+  const t = await makeTestCtx({ seed: false });
+  const rows = new Map(['vendor-pages', 'doomsday-refresh', 'doomsday-status', 'price-history-known'].map((n) => [n, { name: n, next_due_at: t.clock.iso() }]));
+  const ran = [];
+  for (let tick = 0; tick < 24; tick += 1) {
+    const now = t.clock.iso();
+    const job = tickOrder(t.ctx, rows).find((j) => rows.get(j.name)?.next_due_at <= now);
+    if (job) { ran.push([tick, job.name]); rows.get(job.name).next_due_at = new Date(t.clock.now() + 10 * 60000).toISOString(); }
+    t.clock.minutes(5);
+  }
+  const later = ran.filter(([, n]) => n === 'price-history-known').map(([k]) => k);
+  assert.ok(later.length >= 3, `price-history-known ran at ticks ${later.join(', ')} in 2 hours`);
+  assert.ok(later[0] <= 5, 'first run within 25 minutes');
+});
+
 test('jobs get their next due time from their schedule', async () => {
   const t = await makeTestCtx();
   await runTick(t.ctx);

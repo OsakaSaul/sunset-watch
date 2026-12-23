@@ -26,6 +26,22 @@ import { nowIso, plusMinutes } from '../lib/time.js';
 // Row 6225: vendor-notices (approved notices, due only while one waits) after sync; standards (weekly) before the re-check.
 export const JOBS = [syncJob, vendorNoticesJob, remindersJob, alertsJob, cleanupJob, dailyCheckJob, recheckDigestJob, projectDigestJob, projectWatchJob, vendorRiskJob, githubAppStatusJob, vendorPagesJob, doomsdayJob, doomsdayStatusJob, standardsJob, movesJob, priceHistoryKnownJob, recheckJob];   // row 6064: doomsday-refresh, one lookup at most every 30 minutes
 export const LEASE_MINUTES = 10;
+// Row 6577: a tick runs one job, and vendor-pages, doomsday-refresh and doomsday-status are each due every 10 minutes:
+// 0.3 runs a minute against 0.2 ticks, so every job after them in JOBS (standards, moves, price-history-known, recheck)
+// never got a tick. From vendor-pages on (the jobs that step every few minutes and the ones after them), a job overdue by
+// STARVED_MINUTES goes first, the most overdue first. The jobs before vendor-pages (sync, the daily mail jobs, the
+// project jobs) keep their place at the head: they are never displaced.
+export const STARVED_MINUTES = 20;
+
+// JOBS in the order a tick tries them.
+export function tickOrder(ctx, byName) {
+  const head = JOBS.slice(0, JOBS.indexOf(vendorPagesJob));
+  const tail = JOBS.slice(head.length);
+  const cutoff = new Date(ctx.now() - STARVED_MINUTES * 60000).toISOString();
+  const waited = (j) => byName.get(j.name)?.next_due_at;
+  const starved = tail.filter((j) => waited(j) && waited(j) <= cutoff).sort((a, b) => (waited(a) < waited(b) ? -1 : waited(a) > waited(b) ? 1 : 0));
+  return [...head, ...starved, ...tail.filter((j) => !starved.includes(j))];
+}
 
 export async function loadJobs(ctx) {
   const rows = (await ctx.db.prepare('SELECT * FROM jobs').all()).results;
@@ -73,7 +89,7 @@ export async function runTick(ctx) {
   try {
     const rows = await loadJobs(ctx);
     const byName = new Map(rows.map((r) => [r.name, r]));
-    for (const job of JOBS) {
+    for (const job of tickOrder(ctx, byName)) {
       const row = byName.get(job.name);
       if (row && (await isDue(ctx, job, row))) {
         out[job.name] = await runJob(ctx, job, row);
