@@ -1,4 +1,4 @@
-// Scriptsold website report v0.1.0 (row 6556, the first build of the suite plan in report 6581): one report in four
+// Scriptsold website report v0.1.1 (row 6556, the first build of the suite plan in report 6581): one report in four
 // sections and a ranked to-do list, built only from what the scan, the AI-search check and their extra checks found.
 // Pure: no page, no network, so the tests run it as is. Never a bare score; every line says what we saw, why it matters
 // (with its source when we have one) and the fix.
@@ -26,7 +26,12 @@ function fromFinding(f) {
   const name = `${f.name || f.slug}${f.version ? ` ${f.version}` : ''}`;
   const src = (f.sources || [])[0] || [];
   const seen = first(f.evidence);
-  const upgrade = f.fixVersion ? `Update to ${f.fixVersion} or later.` : 'Move to a supported version.';
+  // fixVersion is the lowest version that clears the advisories when there are any (it may itself be past its end),
+  // else the latest release. A version past or near its end needs a supported one, not only that patch.
+  const ending = f.status === 'ended' || f.status === 'scheduled';
+  const upgrade = !f.fixVersion ? 'Move to a supported version.'
+    : ending && f.vulns?.count ? `Move to a supported version. ${f.fixVersion} is the lowest that clears the published advisories; check its own end date.`
+      : ending ? `Move to ${f.fixVersion} or another supported version.` : `Update to ${f.fixVersion} or later.`;
   const base = { seen, why_url: src[0] || '', todo: true };
   const kev = (f.vulns?.kev || []).length;
   switch (f.status) {

@@ -56,6 +56,13 @@ test('four sections in the plan order, each item placed by what it is', () => {
   assert.ok(!titles('dying').some((t) => /^Certificate ends/.test(t)), 'a valid certificate is not an item');
 });
 
+test('a version past its end is told to move to a supported one, not only to the advisory patch', () => {
+  const r = buildReport({ findings: [{ name: 'Bootstrap', version: '3.3.7', status: 'ended', eolDate: '2019-07-24', fixVersion: '3.4.1', vulns: { count: 6, ids: [] }, evidence: ['x'] }] });
+  assert.equal(r.todo[0].fix, 'Move to a supported version. 3.4.1 is the lowest that clears the published advisories; check its own end date.');
+  const v = buildReport({ findings: [{ name: 'jQuery', version: '3.4.0', status: 'vulnerable', fixVersion: '3.5.0', vulns: { count: 2, ids: [] }, evidence: ['x'] }] });
+  assert.equal(v.todo[0].fix, 'Update to 3.5.0 or later.');
+});
+
 test('the to-do list: most harm first, the cheapest fix first among equals, comparisons left out', () => {
   const r = buildReport(SCAN, GEO, EXTRA);
   const harms = r.todo.map((i) => i.harm);
