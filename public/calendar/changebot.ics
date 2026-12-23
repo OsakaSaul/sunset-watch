@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Changebot (changelog\, widget and API) shutdown
+BEGIN:VEVENT
+UID:changebot@watch.scriptsold.com
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Changebot (changelog\, widget and API) shuts down
+DESCRIPTION:Official notice: https://www.changebot.ai/ (read 2026-12-23)\nD
+ etails: https://watch.scriptsold.com/calendar/changebot/
+URL:https://watch.scriptsold.com/calendar/changebot/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Changebot (changelog\, widget and API) shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

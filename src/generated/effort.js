@@ -1018,5 +1018,21 @@ export const EFFORT = {
       "effort_why": "intents and entities are rewritten in Rasa's training data format and served from your own server",
       "missing": []
     }
+  ],
+  "changebot": [
+    {
+      "name": "FoxPlug (made by the Scriptsold team)",
+      "effort": "rewrite",
+      "effort_why": "a different tool: the widget embed and any script that pushed updates to Changebot are replaced, not edited",
+      "missing": []
+    }
+  ],
+  "drift-api": [
+    {
+      "name": "1Mind (named by Salesloft for Drift chat)",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
   ]
 };

@@ -8,6 +8,7 @@ import { validateRegistry } from '../src/lib/registry.js';
 const root = join(fileURLToPath(import.meta.url), '..', '..');
 const real = JSON.parse(readFileSync(join(root, 'data', 'registry.json'), 'utf8'));
 const TODAY = '2026-12-01';
+const NO_SUCCESSOR_NAMED = ['changebot']; // row 6429: the shutdown notice names no replacement
 const withEntry = (id, change) => {
   const r = structuredClone(real);
   change(r.apis.find((a) => a.id === id));
@@ -17,24 +18,27 @@ const withEntry = (id, change) => {
 test('the real registry has 120 entries and passes every rule, with one warning', () => {
   const { problems, warnings } = validateRegistry(real, { today: TODAY });
   assert.deepEqual(problems, []);
-  assert.equal(real.apis.length, 120); // row 6144: + CQA and CLU // row 6022: 19 more vendor-notice entries
+  assert.equal(real.apis.length, 122); // row 6429: + Drift API, Changebot; row 6144: + CQA and CLU // row 6022: 19 more vendor-notice entries
   assert.deepEqual(warnings.map((w) => w.id), ['lusha-person-v2']); // row 6136: the 4 Azure services confirmed ended from their own notices (read 2026-12-21)
 });
 
 test('every announced shutdown carries its notice facts: official source, what breaks, steps, a replacement', () => {
   const scheduled = real.apis.filter((a) => a.status === 'scheduled');
-  assert.equal(scheduled.length, 18); // row 6136: 4 Azure services ended; row 6144: + CQA and CLU
+  assert.equal(scheduled.length, 20); // row 6429: + Drift API, Changebot; row 6136: 4 Azure services ended; row 6144: + CQA and CLU
   for (const a of scheduled) {
     assert.equal(a.source.official, true, `${a.id}: official`);
     assert.ok(a.breaks.length >= 1 && a.steps.length >= 2, `${a.id}: breaks and steps`);
-    assert.ok(a.successor && a.successor.url.startsWith('https://'), `${a.id}: successor`);
+    // Row 6429: `successor` is only what the vendor's own notice names. Changebot's notice names none, so it has no successor
+    // (its options come from data/replacements.json, never labelled "Official successor").
+    if (NO_SUCCESSOR_NAMED.includes(a.id)) assert.equal(a.successor, undefined, `${a.id}: no successor invented`);
+    else assert.ok(a.successor && a.successor.url.startsWith('https://'), `${a.id}: successor`);
     assert.ok(a.quote || real.copied.baseline_ids.includes(a.id), `${a.id}: a new entry has a quote`);
   }
 });
 
 test('an entry added with an override says why, and the reason is kept', () => {
   const overridden = real.apis.filter((a) => a.source.override_reason);
-  assert.deepEqual(overridden.map((a) => a.id).sort(), ['aws-elastic-transcoder', 'aws-elemental-mediastore', 'aws-inspector-classic', 'aws-iot-analytics', 'aws-iot-events', 'aws-lookout-for-vision', 'aws-proton', 'aws-qldb', 'aws-robomaker', 'fcm-device-groups', 'fcm-instanceid-server-apis', 'google-container-registry', 'google-fusion-tables', 'newrelic-rest-v2-deployments', 'sheerid-static-tokens']);
+  assert.deepEqual(overridden.map((a) => a.id).sort(), ['aws-elastic-transcoder', 'aws-elemental-mediastore', 'aws-inspector-classic', 'aws-iot-analytics', 'aws-iot-events', 'aws-lookout-for-vision', 'aws-proton', 'aws-qldb', 'aws-robomaker', 'drift-api', 'fcm-device-groups', 'fcm-instanceid-server-apis', 'google-container-registry', 'google-fusion-tables', 'newrelic-rest-v2-deployments', 'sheerid-static-tokens']);
   for (const a of overridden) assert.ok(a.source.override_reason.length >= 40, a.id);
   for (const a of overridden.filter((x) => ['newrelic-rest-v2-deployments', 'sheerid-static-tokens'].includes(x.id))) assert.match(a.source.override_reason, /rendered copy of the page on 2026-12-01/);
 });

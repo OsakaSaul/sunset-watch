@@ -30,7 +30,7 @@ test('the committed calendar files are what the build writes', async () => {
 test('announced shutdowns are listed soonest first, then the ones that happened, most recent first', () => {
   const a = announced(reg).map((x) => x.date);
   assert.deepEqual(a, [...a].sort());
-  assert.equal(a.length, 18);
+  assert.equal(a.length, 20); // row 6429: + Drift API, Changebot
   assert.ok(announced(reg).every((x) => x.status === 'scheduled'));
   const h = happened(reg).map((x) => x.date);
   assert.deepEqual(h, [...h].sort().reverse());
@@ -43,7 +43,7 @@ test('announced shutdowns are listed soonest first, then the ones that happened,
 });
 
 test('one page per announced shutdown that has an official notice or a replacement, and none for one that has neither', () => {
-  assert.equal(shutdownFiles.length, 18);
+  assert.equal(shutdownFiles.length, 20); // row 6429
   assert.deepEqual(shutdownFiles.map((f) => f.split('/')[1]).sort(), announced(reg).map((x) => x.id).sort());
   const bare = { id: 'x', name: 'X API', status: 'scheduled', date: '2027-05-01', summary: 'S', source: { url: 'https://example.com/a', read_on: '2026-12-01', official: false }, replacement: { state: 'none' } };
   assert.equal(hasPage(bare), false);
@@ -65,7 +65,9 @@ test('each page is titled "<name> shuts down on <date>: what to do" and carries 
     assert.ok(html.includes(`<dt>Notice read on</dt><dd><time datetime="${a.source.read_on}">`), `${a.id}: read date`);
     assert.ok(html.includes('Official notice'), `${a.id}: official label`);
     assert.equal((html.match(/<ul>\n<li>[\s\S]*?<\/ul>/) ? 1 : 0), 1);
-    assert.ok(html.includes('<h2>What stops working</h2>') && html.includes('<h2>Migration steps</h2>') && html.includes('<h2>Replacement</h2>'), a.id);
+    assert.ok(html.includes('<h2>What stops working</h2>') && html.includes('<h2>Migration steps</h2>'), a.id);
+    // Row 6429: a notice that names no replacement (Changebot) gets no Replacement section: left out, not filled.
+    assert.equal(html.includes('<h2>Replacement</h2>'), Boolean(a.successor || a.replacement_url), `${a.id}: replacement section only when the notice names one`);
     assert.equal([...html.matchAll(/<ol>[\s\S]*?<\/ol>/g)][0][0].match(/<li>/g).length, a.steps.length, `${a.id}: every step`);
     for (const s of a.breaks) assert.ok(html.includes(rich(s)), `${a.id}: break "${s.slice(0, 30)}"`);
     if (a.successor) assert.ok(html.includes(`href="${a.successor.url}"`), `${a.id}: replacement link`);
@@ -165,10 +167,10 @@ function checkIcs(text, expectEvents) {
   return events;
 }
 test('calendar.ics is a valid iCal file with one all-day event per announced shutdown, and each per-event file has exactly one', () => {
-  const events = checkIcs(assets['calendar.ics'], 18);
+  const events = checkIcs(assets['calendar.ics'], 20);
   assert.ok(events.some((e) => e.includes('DTSTART;VALUE=DATE:20270101')));
   for (const a of announced(reg)) checkIcs(assets[`calendar/${a.id}.ics`], 1);
-  assert.deepEqual(Object.keys(assets).filter((k) => k.endsWith('.ics')).length, 19);
+  assert.deepEqual(Object.keys(assets).filter((k) => k.endsWith('.ics')).length, 21); // row 6429
   assert.equal(calendarAssets(reg)['calendar.ics'], assets['calendar.ics'], 'the same registry gives the same file');
 });
 
@@ -196,7 +198,7 @@ test('feed.xml is well-formed RSS 2.0 with one item per announced shutdown, soon
   checkXml(x);
   assert.match(x, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<rss version="2.0"/);
   const items = [...x.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
-  assert.equal(items.length, 18);
+  assert.equal(items.length, 20); // row 6429
   const dates = items.map((i) => /shuts down on ([A-Za-z]+ \d+, \d{4})/.exec(i)[1]);
   const asIso = dates.map((d) => new Date(`${d} UTC`).toISOString().slice(0, 10));
   assert.deepEqual(asIso, announced(reg).map((a) => a.date));
@@ -210,7 +212,7 @@ test('feed.xml is well-formed RSS 2.0 with one item per announced shutdown, soon
     assert.match(/<pubDate>([^<]+)<\/pubDate>/.exec(i)[1], /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} 00:00:00 GMT$/);
   }
   assert.equal(rfc822('2026-12-01'), 'Tue, 01 Dec 2026 00:00:00 GMT');
-  assert.match(x, /<lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT<\/lastBuildDate>/); // newest notice read (row 5994; row 6144: CQA and CLU read 2026-12-21)
+  assert.match(x, /<lastBuildDate>Wed, 23 Dec 2026 00:00:00 GMT<\/lastBuildDate>/); // newest notice read (row 5994; row 6144: CQA and CLU read 2026-12-21)
   assert.equal(rss(reg), x, 'deterministic');
   const esc = rss({ apis: [{ id: 'a', name: 'A & B <C>', status: 'scheduled', date: '2027-01-01', summary: 'x < y & "z"', source: { url: 'https://example.com', read_on: '2026-12-01', official: true } }] });
   checkXml(esc);
@@ -261,8 +263,8 @@ test('_headers gives the calendar and feed files their content types', () => {
 });
 
 test('the calendar html and ics files: counts the report quotes', () => {
-  assert.equal(Object.keys(calendarPages(reg)).length, 19);
-  assert.equal(Object.keys(assets).length, 20); // row 6136: 4 Azure services ended; row 6144: +2 (CQA, CLU)
+  assert.equal(Object.keys(calendarPages(reg)).length, 21); // row 6429
+  assert.equal(Object.keys(assets).length, 22); // row 6429: + Drift API, Changebot; row 6136: 4 Azure services ended; row 6144: +2 (CQA, CLU)
 });
 
 test('the Lusha page shows its status note and the others show none', () => {

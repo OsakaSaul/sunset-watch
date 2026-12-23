@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Drift API shutdown
+BEGIN:VEVENT
+UID:drift-api@watch.scriptsold.com
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:Drift API shuts down
+DESCRIPTION:Official notice: https://help.salesloft.com/s/article/Drift-Sun
+ set-FAQ (read 2026-12-23)\nReplacement: 1Mind (named by Salesloft for Drif
+ t chat)\, https://www.1mind.com/\nDetails: https://watch.scriptsold.com/ca
+ lendar/drift-api/
+URL:https://watch.scriptsold.com/calendar/drift-api/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Drift API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

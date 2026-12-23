@@ -5,6 +5,7 @@
   <url><loc>https://watch.scriptsold.com/privacy</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/lusha-person-v2/</loc></url>
+  <url><loc>https://watch.scriptsold.com/calendar/changebot/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/circleci-graphql-unstable/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/google-custom-search/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-tts/</loc></url>
@@ -28,6 +29,7 @@
   <url><loc>https://watch.scriptsold.com/calendar/anthropic-claude-opus-4-5-20251101/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/vertex-gemini-3-6-flash/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/vertex-gemini-3-7-flash/</loc></url>
+  <url><loc>https://watch.scriptsold.com/calendar/drift-api/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/sheerid-static-tokens/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-5-5-cyber-preview/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-image-2/</loc></url>
@@ -179,6 +181,8 @@
   <url><loc>https://watch.scriptsold.com/service/google-places-sdk-legacy/</loc></url>
   <url><loc>https://watch.scriptsold.com/service/azure-custom-question-answering/</loc></url>
   <url><loc>https://watch.scriptsold.com/service/azure-conversational-language-understanding/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/changebot/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/drift-api/</loc></url>
   <url><loc>https://watch.scriptsold.com/migrate/</loc></url>
   <url><loc>https://watch.scriptsold.com/migrate/circleci-graphql-unstable-to-circleci-v3-rest/</loc></url>
   <url><loc>https://watch.scriptsold.com/migrate/google-custom-search-to-agent-search/</loc></url>

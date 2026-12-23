@@ -727,5 +727,17 @@ export const REPLACEMENT_OPTIONS = {
    "name": "Rasa Open Source",
    "url": "https://rasa.com/docs/rasa/"
   }
+ ],
+ "changebot": [
+  {
+   "name": "FoxPlug (made by the Scriptsold team)",
+   "url": "https://foxplug.com/"
+  }
+ ],
+ "drift-api": [
+  {
+   "name": "1Mind (named by Salesloft for Drift chat)",
+   "url": "https://www.1mind.com/"
+  }
  ]
 };

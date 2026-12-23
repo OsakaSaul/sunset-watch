@@ -23,6 +23,22 @@ TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:changebot@watch.scriptsold.com
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Changebot (changelog\, widget and API) shuts down
+DESCRIPTION:Official notice: https://www.changebot.ai/ (read 2026-12-23)\nD
+ etails: https://watch.scriptsold.com/calendar/changebot/
+URL:https://watch.scriptsold.com/calendar/changebot/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Changebot (changelog\, widget and API) shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:mistral-codestral-2508@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20261231
@@ -453,6 +469,24 @@ TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Google Vertex AI gemini-3.7-flash retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:drift-api@watch.scriptsold.com
+DTSTAMP:20261223T000000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:Drift API shuts down
+DESCRIPTION:Official notice: https://help.salesloft.com/s/article/Drift-Sun
+ set-FAQ (read 2026-12-23)\nReplacement: 1Mind (named by Salesloft for Drif
+ t chat)\, https://www.1mind.com/\nDetails: https://watch.scriptsold.com/ca
+ lendar/drift-api/
+URL:https://watch.scriptsold.com/calendar/drift-api/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Drift API shuts down in 7 days
 TRIGGER:-P7D
 END:VALARM
 END:VEVENT

@@ -1,8 +1,8 @@
 {
  "counts": {
-  "total": 120,
+  "total": 122,
   "ended": 96,
-  "scheduled": 18,
+  "scheduled": 20,
   "moved": 6
  },
  "foxapis_key_url": "https://foxapis.com/signup?from=scriptsold",
@@ -5399,6 +5399,97 @@
     "state": "none",
     "url": null,
     "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "changebot",
+   "name": "Changebot (changelog, widget and API)",
+   "status": "scheduled",
+   "date": "2026-12-31",
+   "summary": "Changebot's own home page carries a sunset notice dated November 2026: the team is shutting Changebot down, billing stopped in November, and everything is to be turned off by 31 December 2026.",
+   "source": {
+    "url": "https://www.changebot.ai/",
+    "read_on": "2026-12-23",
+    "official": true
+   },
+   "breaks": [
+    "After 31 December 2026 the Changebot service closes, so its hosted changelog pages, the embedded widget and updates pushed through its API or MCP stop working.",
+    "Billing stopped in November 2026, per the notice."
+   ],
+   "steps": [
+    "Find every place that loads or calls changebot.ai: the widget embed in your app, changelog links, and any script or agent that pushes updates through the Changebot API or MCP.",
+    "Export or copy your published updates before 31 December 2026; the notice names no export date after that.",
+    "Move the changelog to another tool, point your links and widget at it, and remove the Changebot embed."
+   ],
+   "successor": null,
+   "aliases": [
+    "Changebot widget",
+    "Changebot changelog"
+   ],
+   "status_note": null,
+   "foxapis": [],
+   "quote": "We've made the difficult decision to shut down Changebot. Billing is stopped as of November, and our goal is to have everything completely turned off by December 31, 2026.",
+   "hosts": [
+    "changebot.ai",
+    "updates.changebot.ai"
+   ],
+   "requirePath": false,
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "none",
+    "url": null,
+    "note": null,
+    "hasPage": false
+   }
+  },
+  {
+   "id": "drift-api",
+   "name": "Drift API",
+   "status": "scheduled",
+   "date": "2027-01-31",
+   "summary": "Salesloft's Drift Sunset FAQ says Drift is retired on 31 January 2027 (or at the end of your contract, if that comes first), and that custom integrations built on the Drift API stop working with it.",
+   "source": {
+    "url": "https://help.salesloft.com/s/article/Drift-Sunset-FAQ",
+    "read_on": "2026-12-23",
+    "official": true,
+    "override_reason": "Salesloft's help centre did not answer for robots.txt, so this tool cannot read it. The Drift Sunset FAQ was read on 2026-12-23 (created and last published 10/26/2026); the quoted sentence is on that page."
+   },
+   "breaks": [
+    "From 31 January 2027, or the end of your Drift contract if that is earlier, calls to the Drift API stop working, along with the Drift chat widget and Drift Email.",
+    "Data still held after the sunset is kept offline until 30 April 2027 and deleted on 1 May 2027, so export it before then."
+   ],
+   "steps": [
+    "List every place your code calls the Drift API (hosts driftapi.com and dev.drift.com) and what each call does: contacts, conversations, accounts or users.",
+    "Export the Drift data you need before the end date; the FAQ says data held after the sunset is deleted on 1 May 2027.",
+    "Move chat to a new tool and rebuild each integration against that tool's API. The FAQ names 1Mind for chat and allGood for Drift Email; it names no replacement for the Drift API itself."
+   ],
+   "successor": {
+    "name": "1Mind (named by Salesloft for Drift chat)",
+    "url": "https://www.1mind.com/",
+    "note": "Salesloft's FAQ names 1Mind for chat and allGood for Drift Email as recommended replacements. It names no replacement API."
+   },
+   "aliases": [
+    "Drift chat API",
+    "Drift REST API"
+   ],
+   "status_note": null,
+   "foxapis": [],
+   "quote": "Custom API integrations built on the Drift API will stop functioning as well.",
+   "hosts": [
+    "driftapi.com"
+   ],
+   "requirePath": false,
+   "authHeaders": [
+    "Authorization:\\s*Bearer"
+   ],
+   "packages": null,
+   "endpoints": [],
+   "replacement": {
+    "state": "mapped",
+    "url": "https://help.salesloft.com/s/article/Drift-Sunset-FAQ",
+    "note": "Salesloft names 1Mind for chat and allGood for Drift Email; there is no named replacement for the API.",
     "hasPage": false
    }
   },

@@ -754,6 +754,22 @@
     "checked": "2026-12-21",
     "evidence": "GitHub RasaHQ/rasa: not archived, Apache-2.0, latest release 3.6.21 2025-01-14"
    }
+  ],
+  "changebot": [
+   {
+    "kind": "vendor",
+    "name": "FoxPlug (made by the Scriptsold team)",
+    "url": "https://foxplug.com/",
+    "covers": "Reads a GitHub repository or changelog, writes each update for you and hosts the changelog; nothing is posted until you approve it. Changebot's notice names no replacement, so this is one option among many changelog tools.",
+    "input": "a GitHub repository or an existing changelog",
+    "fields": [],
+    "missing": [],
+    "effort": "rewrite",
+    "effort_why": "a different tool: the widget embed and any script that pushed updates to Changebot are replaced, not edited",
+    "checked": "2026-12-23",
+    "evidence": "foxplug.com home and pricing pages read 2026-12-23 (row 6354): one project with a public changelog is free; nothing posted until approved",
+    "size": "M"
+   }
   ]
  }
 }

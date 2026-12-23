@@ -5,7 +5,7 @@
     <link>https://watch.scriptsold.com/calendar/</link>
     <description>Announced API shutdown dates, soonest first, sourced from official notices.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://watch.scriptsold.com/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>Lusha Person API v2 shuts down on November 30, 2026</title>
@@ -13,6 +13,13 @@
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/lusha-person-v2/</guid>
       <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
       <description>The vendor's guide says the v2 person call carries a Sunset header since 18 May 2026 and is retired after a six-month overlap. The vendor's announced retirement date is 30 November 2026.</description>
+    </item>
+    <item>
+      <title>Changebot (changelog, widget and API) shuts down on December 31, 2026</title>
+      <link>https://watch.scriptsold.com/calendar/changebot/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/changebot/</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Changebot's own home page carries a sunset notice dated November 2026: the team is shutting Changebot down, billing stopped in November, and everything is to be turned off by 31 December 2026.</description>
     </item>
     <item>
       <title>Mistral AI codestral-2508 retires on December 31, 2026</title>
@@ -181,6 +188,13 @@
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/vertex-gemini-3-7-flash/</guid>
       <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
       <description>Google Vertex AI lists gemini-3.7-flash on its deprecations page: it retires on January 28, 2027. The replacement it names is gemini-4-hydrogen.</description>
+    </item>
+    <item>
+      <title>Drift API shuts down on January 31, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/drift-api/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/drift-api/</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Salesloft's Drift Sunset FAQ says Drift is retired on 31 January 2027 (or at the end of your contract, if that comes first), and that custom integrations built on the Drift API stop working with it.</description>
     </item>
     <item>
       <title>SheerID static API access tokens shuts down on January 31, 2027</title>
