@@ -10,6 +10,7 @@ import { VENDOR_ARCHIVE_LIST } from '../src/generated/vendor-archive-list.js';
 import { mainText, discoverPages, robotsRules, robotsAllows, UA } from '../src/lib/vendor-pages.js';
 import { normalise } from '../src/lib/vendor-archive.js';
 import { priceHistory, priceSnapshot } from '../src/lib/price-history.js';
+import { KNOWN } from '../src/lib/price-history-known.js';
 
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const N = Number(arg('--n', 60));
@@ -104,19 +105,7 @@ if (ONLY !== 'known') {
   }
 }
 
-// Ten changes the vendors announced, with the window before and after (YYYYMMDD) and what should be found.
-const KNOWN = [
-  { name: 'Heroku free dynos ended 2022-11-28', url: 'https://www.heroku.com/pricing', before: ['20220901', '20221020'], after: ['20221215', '20230228'], expect: ['free_plan_cut', 'plan_removed'] },
-  { name: 'GitLab Premium $19 to $29, 2023-04-03', url: 'https://about.gitlab.com/pricing/', before: ['20230101', '20230301'], after: ['20230415', '20230615'], expect: ['price_up'] },
-  { name: 'Docker subscriptions up, 2024-12-10', url: 'https://www.docker.com/pricing/', before: ['20240901', '20241120'], after: ['20241215', '20250228'], expect: ['price_up'] },
-  { name: 'PlanetScale Hobby plan removed, 2024-04-08', url: 'https://planetscale.com/pricing', before: ['20240101', '20240305'], after: ['20240415', '20240615'], expect: ['free_plan_cut', 'plan_removed'] },
-  { name: 'Slack Pro $6.67 to $7.25, 2022-09-01', url: 'https://slack.com/pricing', before: ['20220601', '20220820'], after: ['20220910', '20221130'], expect: ['price_up'] },
-  { name: 'Railway free plan replaced by a trial, 2023-08', url: 'https://railway.app/pricing', before: ['20230501', '20230720'], after: ['20230901', '20231130'], expect: ['free_plan_cut', 'plan_removed'] },
-  { name: 'Basecamp to per-user pricing, 2022-10', url: 'https://basecamp.com/pricing', before: ['20220701', '20220920'], after: ['20221110', '20230131'], expect: ['billing_unit_changed', 'price_up', 'price_down', 'plan_removed'] },
-  { name: 'SendGrid free plan replaced by a trial, 2025-05', url: 'https://sendgrid.com/en-us/pricing', before: ['20250201', '20250420'], after: ['20250601', '20250831'], expect: ['free_plan_cut', 'plan_removed'] },
-  { name: 'Figma seat prices changed, 2025-03-11', url: 'https://www.figma.com/pricing/', before: ['20241201', '20250225'], after: ['20250320', '20250531'], expect: ['price_up', 'billing_unit_changed'] },
-  { name: 'Fly.io free allowances ended for new organisations, 2024-10', url: 'https://fly.io/docs/about/pricing/', before: ['20240701', '20240920'], after: ['20241101', '20250131'], expect: ['free_plan_cut', 'limit_lowered', 'plan_removed'] },
-];
+// The ten announced changes: src/lib/price-history-known.js (row 6569; the Worker job runs the same list).
 if (ONLY !== 'vendors') {
   for (const k of KNOWN) {
     const b = await wayback(k.url, k.before[0], k.before[1]);

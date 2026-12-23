@@ -79,3 +79,7 @@ DOOMSDAY_WEEKLY_MAX = "100"
 # actions read and the check_suite event, accepted by Saul on installation 195083869 at 17:44 JST; the github-app-status
 # job read fixit.token_granted = true at 18:15 JST. "0" turns it off again (docs/fixit.md).
 FIXIT_ENABLED = "1"
+# Row 6569: the known-changes test of the price history (src/jobs/price-history-known.js), one web archive request at most
+# every 10 minutes with back-off on 429. "0" stops it; raising PRICE_HISTORY_KNOWN_RUN starts a fresh run (old rows stay).
+PRICE_HISTORY_KNOWN = "1"
+PRICE_HISTORY_KNOWN_RUN = "1"
