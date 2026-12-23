@@ -32,17 +32,29 @@
       "chain": "2256008fb63a590dc173b1dec3fe92f31b682d1ea9cdc946314b709600989073"
     },
     {
+      "name": "ai-search-findings.txt",
+      "bytes": 8295,
+      "sha256": "cabd305905a5c6fa8680078e86fadf03a4d4e4220cca722b296f76d9c849e8ca",
+      "chain": "57186bfd27be42f6215d2792946a6eee3871777f3e60d646f4b4cbc52f792b51"
+    },
+    {
+      "name": "ai-search-organization.html",
+      "bytes": 464,
+      "sha256": "afc3036517a72873faf4a66665ea7ab02adaddfd53659044c04a19cf5a348076",
+      "chain": "9a6a9522b5fb6b2d8efa09deaae555f9a1ecf0f7fcef8c6722e7da776217d9d1"
+    },
+    {
       "name": "exit-plan.pdf",
-      "bytes": 81475,
-      "sha256": "bb83b6005149f279d97e8c7d3b9446b8b32d5dc42b0cd960acbbb46a8f041420",
-      "chain": "f1420ce0813c24019006529ef4c6ee05d41d5b5b16c074b05777e4c9187feb7d"
+      "bytes": 89609,
+      "sha256": "4ebf1b1bf21573e341f5ae99a0d5ee5a15e3444fca7984d84dbcd0f441b04990",
+      "chain": "ceccc87f07c2d804ab873a258cc445451fb7a6295d2ce91c9ecd4948f9d99d39"
     },
     {
       "name": "README.txt",
-      "bytes": 2126,
-      "sha256": "73777c48ad5feae5310911528e7d25696468423d358afdeaae26d11367a0f4bb",
-      "chain": "f5cfeb2385c806317724db0922a41490a878eca714fe20a975b2e4bfbe630b4f"
+      "bytes": 2394,
+      "sha256": "9afe35fd44d352ab4c546153c9d8f44766ef6801b6b1370efca4edc3d9167c07",
+      "chain": "294dcef7a70d984cceeb4bbcd4c0417cebf4957ad84034377a4d8906f811decc"
     }
   ],
-  "pack_hash": "f5cfeb2385c806317724db0922a41490a878eca714fe20a975b2e4bfbe630b4f"
+  "pack_hash": "294dcef7a70d984cceeb4bbcd4c0417cebf4957ad84034377a4d8906f811decc"
 }

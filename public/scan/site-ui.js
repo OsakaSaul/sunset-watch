@@ -73,5 +73,46 @@ export async function websiteResults(address, setStatus) {
   else s.append(el('p', {}, 'No library or server version could be read from this page. Many sites bundle their code without version marks.'));
   if (res.plugins?.length) { s.append(el('h3', {}, 'WordPress plugins')); s.append(table(res.plugins)); }
   if (res.cdn?.length) s.append(el('p', {}, `In front of the site: ${res.cdn.map((c) => c.name).join(', ')}.`));
+  s.append(geoSection(address));
   return s;
+}
+
+// Row 6460: AI-search readiness, the fourth group. Free: the count, the top three and every check, passed or failed.
+// It loads after the scan (up to 13 pages read), so the scan result shows at once.
+function geoSection(address) {
+  const g = el('div', { class: 'geo', id: 'ai-search' });
+  g.append(el('h3', {}, 'AI search readiness'));
+  const line = el('p', { class: 'muted', role: 'status' }, 'Reading robots.txt, the sitemap and up to 12 main pages...');
+  g.append(line);
+  callApi(window, 'POST', '/scan/api/geo', { url: address }).then((r) => {
+    if (!r.ok) { line.textContent = `Not read: ${r.error}`; return; }
+    const d = r.data.geo;
+    line.textContent = `${d.pages} page${d.pages === 1 ? '' : 's'} read: ${d.passed} checks passed, ${d.failed} failed, ${d.count} finding${d.count === 1 ? '' : 's'}. No check can make an assistant name a site; these show what AI search services can read and need.`;
+    if (d.top.length) {
+      const ol = el('ol');
+      for (const f of d.top) {
+        const li = el('li');
+        li.append(el('b', {}, `${f.effect_word}: `), document.createTextNode(`${f.title} `));
+        if (f.page) li.append(el('span', { class: 'muted' }, `(${f.page}) `));
+        li.append(el('a', { href: f.why_url, target: '_blank', rel: 'noopener nofollow', title: 'Why it matters, in the search service\'s own words (new tab)' }, 'why'));
+        ol.append(li);
+      }
+      g.append(ol);
+    }
+    const det = el('details');
+    det.append(el('summary', {}, 'Every check'));
+    const ul = el('ul');
+    for (const c of d.checks) ul.append(el('li', {}, `${c.passed ? 'Passed' : c.passed === null ? 'Not judged' : 'Failed'}: ${c.label}`));
+    det.append(ul);
+    g.append(det);
+    if (d.count) {
+      const more = d.count - d.top.length;
+      const p = el('p');
+      p.append(document.createTextNode(`${more > 0 ? `${more} more finding${more === 1 ? '' : 's'}, and the` : 'The'} page, the line seen and the fix ready to paste for each are in the `));
+      p.append(el('a', { href: r.data.pack, title: 'The exit-plan pack for this site, with the AI-search findings and the files to paste' }, 'exit-plan pack'));
+      p.append(document.createTextNode('.'));
+      g.append(p);
+    }
+  }).catch(() => { line.textContent = 'Not read: the check did not finish.'; });
+  return g;
 }

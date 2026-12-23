@@ -10,6 +10,7 @@ import { ACTIVE_STATES, PLAN_LIMITS, PLAN_NAMES, limitsOf, planForPrice, planOf,
 import { stripeCall, verifyStripeSignature } from '../lib/stripe.js';
 import { cleanVendorDomain } from '../lib/vendor-risk.js';
 import { buildExitPack } from '../lib/exit-pack.js';
+import { geoCheck } from '../lib/geo-check.js';   // row 6460
 import { auditFresh, runAudit, topRisks } from '../lib/site-audit.js';   // row 6194
 import { esc } from '../emails/common.js';
 
@@ -213,14 +214,16 @@ export async function packPage(ctx, request, token, { download = false, doomOf }
   const head = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' };
   if (!row) return new Response('Not found', { status: 404, headers: head });
   if (row.unpaid) return htmlResponse(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Payment not finished</title></head><body><p>This payment is not finished yet. If you just paid, reload this page in a few seconds.</p><p><a href="/doomsday/${esc(row.domain)}">Back to ${esc(row.domain)}</a></p></body></html>`, 402, head);
-  if (!download) return htmlResponse(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your exit-plan pack for ${esc(row.domain)}</title></head><body style="font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem"><h1>Your exit-plan pack for ${esc(row.domain)}</h1><p>Thank you. The pack is a zip: the exit plan as a PDF report (risk score, top risks, critical items, tools to upgrade, an exit plan for each critical item, neglect signs, tool stack with a switch plan, register and exit plans), the same as CSV and JSON, and a manifest with the SHA-256 of every file. It is made fresh from today's check each time you download it.</p><p><a href="/doomsday/pack/${esc(token)}/download" download style="display:inline-block;background:#e8590c;color:#fff;padding:.6rem 1.1rem;border-radius:6px;text-decoration:none">Download the pack</a></p><p>Keep this page's address: it is your download link.</p><p><a href="/doomsday/${esc(row.domain)}">Back to ${esc(row.domain)}</a></p></body></html>`, 200, head);
+  if (!download) return htmlResponse(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your exit-plan pack for ${esc(row.domain)}</title></head><body style="font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem"><h1>Your exit-plan pack for ${esc(row.domain)}</h1><p>Thank you. The pack is a zip: the exit plan as a PDF report (risk score, top risks, critical items, tools to upgrade, an exit plan for each critical item, neglect signs, tool stack with a switch plan, register and exit plans, and an AI-search readiness check of the site), the same as CSV and JSON, ready-to-paste fixes for AI search, and a manifest with the SHA-256 of every file. It is made fresh from today's check each time you download it.</p><p><a href="/doomsday/pack/${esc(token)}/download" download style="display:inline-block;background:#e8590c;color:#fff;padding:.6rem 1.1rem;border-radius:6px;text-decoration:none">Download the pack</a></p><p>Keep this page's address: it is your download link.</p><p><a href="/doomsday/${esc(row.domain)}">Back to ${esc(row.domain)}</a></p></body></html>`, 200, head);
   const d = await doomOf(ctx, row.domain);
   // Row 6194: the site audit goes in the pack; read it now when this week's is missing (a paid download, once a week).
   let audit = d.audit && auditFresh(d.audit, ctx.now()) ? d.audit : null;
   if (!audit) audit = await runAudit(ctx, row.domain, d.name || null).catch(() => d.audit || null);
   const p = { kind: 'vendor', name: d.name || row.domain, target: row.domain };
+  // Row 6460: AI-search readiness, read fresh for the paid download (robots.txt respected); a failure leaves it out.
+  const geo = await geoCheck(ctx, `https://${row.domain}/`).catch(() => null);
   const pack = await buildExitPack(p, { checked_at: nowIso(ctx), items: companyItems(d) }, { apiOptions: Object.fromEntries((d.graveyard || []).map((a) => [a.id, a.options || []])), audit: audit || { domain: row.domain, checked_at: nowIso(ctx), neglect: [], tools: [], unread: ['its website (no answer)'] }, risks: topRisks({ doom: d.doom, graveyard: d.graveyard, audit }),
     // Row 6197: the same report as the free sample, headed "Exit plan: <company>".
-    doom: d.doom, graveyard: d.graveyard || [], domain: row.domain, companyName: d.name || row.domain, heading: `Exit plan: ${d.name || row.domain}` });
+    doom: d.doom, graveyard: d.graveyard || [], domain: row.domain, companyName: d.name || row.domain, heading: `Exit plan: ${d.name || row.domain}`, geo });
   return new Response(pack.zip, { headers: { ...head, 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${row.domain.replace(/[^a-z0-9.-]/g, '-')}-exit-pack.zip"`, 'x-pack-hash': pack.pack_hash } });
 }

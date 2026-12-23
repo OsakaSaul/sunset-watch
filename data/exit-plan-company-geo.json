@@ -1,0 +1,409 @@
+{
+  "version": "0.1.0",
+  "domain": "ritekit.com",
+  "origin": "https://ritekit.com",
+  "checked_at": "2026-12-23T03:24:04.992Z",
+  "robots_found": false,
+  "sitemap": "https://ritekit.com/sitemap.xml",
+  "sitemap_count": 11,
+  "pages": [
+    {
+      "url": "https://ritekit.com/",
+      "title": "RiteKit",
+      "words": 429
+    },
+    {
+      "url": "https://ritekit.com/api-demo/auto-hashtag",
+      "title": "Auto-Hashtag API | RiteKit",
+      "words": 375
+    },
+    {
+      "url": "https://ritekit.com/api-demo/hashtag-suggestions",
+      "title": "Hashtag Generator for text API | RiteKit",
+      "words": 377
+    },
+    {
+      "url": "https://ritekit.com/api-demo/hashtag-stats",
+      "title": "Hashtag Stats API | RiteKit",
+      "words": 365
+    },
+    {
+      "url": "https://ritekit.com/api-demo/trending-hashtags",
+      "title": "Trending Hashtags API | RiteKit",
+      "words": 353
+    },
+    {
+      "url": "https://ritekit.com/api-demo/emoji-suggestions",
+      "title": "Emoji Suggestions API | RiteKit",
+      "words": 397
+    },
+    {
+      "url": "https://ritekit.com/api-demo/auto-emojify",
+      "title": "Auto-Emojify (text to emoji) API | RiteKit",
+      "words": 359
+    },
+    {
+      "url": "https://ritekit.com/api-demo/create-quote-image",
+      "title": "Text to image API | RiteKit",
+      "words": 3730
+    },
+    {
+      "url": "https://ritekit.com/api-demo/shorten-link",
+      "title": "Shorten Link API | RiteKit",
+      "words": 344
+    },
+    {
+      "url": "https://ritekit.com/api-demo/list-ctas",
+      "title": "List of Link Ads API | RiteKit",
+      "words": 353
+    }
+  ],
+  "pages_failed": [
+    {
+      "url": "https://ritekit.com/api-demo/hashtag-history",
+      "failed": "answered 404"
+    },
+    {
+      "url": "https://ritekit.com/api-demo/influencers-for-hashtag",
+      "failed": "answered 404"
+    }
+  ],
+  "first_answer_ms": 395,
+  "crawlers": [
+    {
+      "name": "OAI-SearchBot",
+      "owner": "OpenAI",
+      "search": true,
+      "why": "ChatGPT search",
+      "link": "https://developers.openai.com/api/docs/bots",
+      "robots": "allowed",
+      "rule": null,
+      "group": "none",
+      "firewall": "answered"
+    },
+    {
+      "name": "ChatGPT-User",
+      "owner": "OpenAI",
+      "search": true,
+      "why": "pages ChatGPT opens when a person asks",
+      "link": "https://developers.openai.com/api/docs/bots",
+      "robots": "allowed",
+      "rule": null,
+      "group": "none",
+      "firewall": "not tested"
+    },
+    {
+      "name": "GPTBot",
+      "owner": "OpenAI",
+      "search": false,
+      "why": "training OpenAI models",
+      "link": "https://developers.openai.com/api/docs/bots",
+      "robots": "allowed",
+      "rule": null,
+      "group": "none",
+      "firewall": "answered"
+    },
+    {
+      "name": "Claude-SearchBot",
+      "owner": "Anthropic",
+      "search": true,
+      "why": "Claude search results",
+      "link": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "robots": "allowed",
+      "rule": null,
+      "group": "none",
+      "firewall": "not tested"
+    },
+    {
+      "name": "Claude-User",
+      "owner": "Anthropic",
+      "search": true,
+      "why": "pages Claude opens when a person asks",
+      "link": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "robots": "allowed",
+      "rule": null,
+      "group": "none",
+      "firewall": "not tested"
+    },
+    {
+      "name": "ClaudeBot",
+      "owner": "Anthropic",
+      "search": false,
+      "why": "training Anthropic models",
+      "link": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "robots": "allowed",
+      "rule": null,
+      "group": "none",
+      "firewall": "answered"
+    },
+    {
+      "name": "PerplexityBot",
+      "owner": "Perplexity",
+      "search": true,
+      "why": "Perplexity answers",
+      "link": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+      "robots": "allowed",
+      "rule": null,
+      "group": "none",
+      "firewall": "answered"
+    },
+    {
+      "name": "Googlebot",
+      "owner": "Google",
+      "search": true,
+      "why": "Google Search, including AI Overviews and AI Mode",
+      "link": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+      "robots": "allowed",
+      "rule": null,
+      "group": "none",
+      "firewall": "not tested"
+    },
+    {
+      "name": "Google-Extended",
+      "owner": "Google",
+      "search": false,
+      "why": "Gemini training and grounding (not Google Search)",
+      "link": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+      "robots": "allowed",
+      "rule": null,
+      "group": "none",
+      "firewall": "not tested"
+    },
+    {
+      "name": "Bingbot",
+      "owner": "Microsoft",
+      "search": true,
+      "why": "Bing and Copilot answers",
+      "link": "https://www.bing.com/webmasters/help/which-crawlers-does-bing-use-8c184ec0",
+      "robots": "allowed",
+      "rule": null,
+      "group": "none",
+      "firewall": "not tested"
+    },
+    {
+      "name": "Applebot-Extended",
+      "owner": "Apple",
+      "search": false,
+      "why": "training Apple models (not Siri or Spotlight results)",
+      "link": "https://support.apple.com/en-us/119829",
+      "robots": "allowed",
+      "rule": null,
+      "group": "none",
+      "firewall": "not tested"
+    }
+  ],
+  "llms_txt": false,
+  "checks": [
+    {
+      "id": "crawlers-robots",
+      "label": "AI search crawlers may read the site (robots.txt)",
+      "passed": true,
+      "detail": "7 search crawlers allowed"
+    },
+    {
+      "id": "crawlers-firewall",
+      "label": "The firewall answers requests that name an AI crawler",
+      "passed": true,
+      "detail": "4 tested, all answered"
+    },
+    {
+      "id": "text",
+      "label": "The text is in the page without running scripts",
+      "passed": true,
+      "detail": "10 pages read, each has its text in the HTML"
+    },
+    {
+      "id": "title",
+      "label": "Every page has a title",
+      "passed": true,
+      "detail": "10 of 10"
+    },
+    {
+      "id": "h1",
+      "label": "One clear H1 per page",
+      "passed": false,
+      "detail": "https://ritekit.com/: 2 H1"
+    },
+    {
+      "id": "lead",
+      "label": "A plain opening paragraph after the main heading (a sentence of 8 words or more)",
+      "passed": true,
+      "detail": "every page with text has one"
+    },
+    {
+      "id": "dates",
+      "label": "Articles carry a machine-readable date",
+      "passed": true,
+      "detail": "no article among the pages read"
+    },
+    {
+      "id": "sources",
+      "label": "Articles of 300+ words link to an outside source",
+      "passed": true,
+      "detail": "no article of 300+ words among the pages read"
+    },
+    {
+      "id": "identity",
+      "label": "The site says who is behind it (Organization or Person JSON-LD)",
+      "passed": false,
+      "detail": "none found"
+    },
+    {
+      "id": "sd-valid",
+      "label": "Structured data (JSON-LD) parses",
+      "passed": true,
+      "detail": "0 blocks read"
+    },
+    {
+      "id": "sd-match",
+      "label": "Structured data names this site",
+      "passed": true,
+      "detail": "yes"
+    },
+    {
+      "id": "structure",
+      "label": "Long pages break facts into lists or tables",
+      "passed": true,
+      "detail": "yes, or no page that long"
+    },
+    {
+      "id": "canonical",
+      "label": "Each page names its canonical address on this site",
+      "passed": false,
+      "detail": "0 of 10 name one"
+    },
+    {
+      "id": "titles-unique",
+      "label": "Titles are different from page to page",
+      "passed": true,
+      "detail": "10 different titles"
+    },
+    {
+      "id": "indexable",
+      "label": "Pages may be shown in search (no noindex)",
+      "passed": true,
+      "detail": "yes"
+    },
+    {
+      "id": "speed",
+      "label": "The home page starts answering within 800 ms",
+      "passed": true,
+      "detail": "395 ms (the faster of two requests from our checker)"
+    },
+    {
+      "id": "fresh",
+      "label": "Something on the site was updated in the last year",
+      "passed": false,
+      "detail": "newest date seen 2017-07-24"
+    },
+    {
+      "id": "sitemap",
+      "label": "A sitemap lists the pages",
+      "passed": true,
+      "detail": "11 addresses"
+    },
+    {
+      "id": "sitemap-live",
+      "label": "The sitemap pages we opened answer",
+      "passed": false,
+      "detail": "2 did not"
+    },
+    {
+      "id": "orphans",
+      "label": "Sitemap pages are linked from the 10 pages read",
+      "passed": true,
+      "detail": "all linked"
+    },
+    {
+      "id": "llms",
+      "label": "llms.txt (optional)",
+      "passed": true,
+      "detail": "absent: optional. Google Search says it does not use llms.txt files, and no other large search service has said it does."
+    }
+  ],
+  "findings": [
+    {
+      "suggestion": false,
+      "paste": "",
+      "id": "sitemap-dead",
+      "effect": 2,
+      "title": "The sitemap lists 2 pages that do not answer",
+      "pages": [
+        "https://ritekit.com/api-demo/hashtag-history",
+        "https://ritekit.com/api-demo/influencers-for-hashtag"
+      ],
+      "line": "https://ritekit.com/api-demo/hashtag-history: answered 404\nhttps://ritekit.com/api-demo/influencers-for-hashtag: answered 404",
+      "why": "Crawlers that follow the sitemap find dead pages, and a sitemap with dead entries is trusted less.",
+      "why_url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+      "fix": "Take these addresses out of the sitemap, or bring the pages back (or redirect them to the page that replaced them).",
+      "effect_word": "Medium"
+    },
+    {
+      "suggestion": false,
+      "paste": "",
+      "id": "h1",
+      "effect": 2,
+      "title": "1 page has no H1 or more than one",
+      "pages": [
+        "https://ritekit.com/"
+      ],
+      "line": "https://ritekit.com/: <h1>It's harder now to get heard on social media</h1> + <h1>RiteKit products are featured in</h1>",
+      "why": "One main heading tells a reader, and a machine, what the page is about.",
+      "why_url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+      "fix": "Keep exactly one <h1> per page, saying the page's subject; turn the others into <h2>.",
+      "effect_word": "Medium"
+    },
+    {
+      "suggestion": true,
+      "paste": "<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Organization\",\n  \"name\": \"RiteKit\",\n  \"url\": \"https://ritekit.com/\",\n  \"logo\": \"https://ritekit.com/assets/img/ritekit/android-icon-192x192.png\",\n  \"sameAs\": [\n    \"https://www.twitter.com/Rite_Tag\",\n    \"https://www.facebook.com/RiteKit\"\n  ]\n}\n</script>",
+      "id": "identity",
+      "effect": 2,
+      "title": "No Organization or Person data says who runs the site",
+      "page": "https://ritekit.com/",
+      "line": "0 JSON-LD blocks on the home page, none naming the company or person",
+      "why": "Search services use this to connect the site to the company, its logo and its profiles elsewhere.",
+      "why_url": "https://developers.google.com/search/docs/appearance/structured-data/organization",
+      "fix": "Put this in the <head> of the home page. It is built from your own page (name, address, icon, description, profiles linked on it): check every value before you publish it.",
+      "effect_word": "Medium"
+    },
+    {
+      "suggestion": false,
+      "paste": "https://ritekit.com/\n<link rel=\"canonical\" href=\"https://ritekit.com/\">\n\nhttps://ritekit.com/api-demo/auto-hashtag\n<link rel=\"canonical\" href=\"https://ritekit.com/api-demo/auto-hashtag\">\n\nhttps://ritekit.com/api-demo/hashtag-suggestions\n<link rel=\"canonical\" href=\"https://ritekit.com/api-demo/hashtag-suggestions\">\n\nhttps://ritekit.com/api-demo/hashtag-stats\n<link rel=\"canonical\" href=\"https://ritekit.com/api-demo/hashtag-stats\">\n\nhttps://ritekit.com/api-demo/trending-hashtags\n<link rel=\"canonical\" href=\"https://ritekit.com/api-demo/trending-hashtags\">\n\nhttps://ritekit.com/api-demo/emoji-suggestions\n<link rel=\"canonical\" href=\"https://ritekit.com/api-demo/emoji-suggestions\">\n\nhttps://ritekit.com/api-demo/auto-emojify\n<link rel=\"canonical\" href=\"https://ritekit.com/api-demo/auto-emojify\">\n\nhttps://ritekit.com/api-demo/create-quote-image\n<link rel=\"canonical\" href=\"https://ritekit.com/api-demo/create-quote-image\">\n\nhttps://ritekit.com/api-demo/shorten-link\n<link rel=\"canonical\" href=\"https://ritekit.com/api-demo/shorten-link\">\n\nhttps://ritekit.com/api-demo/list-ctas\n<link rel=\"canonical\" href=\"https://ritekit.com/api-demo/list-ctas\">",
+      "id": "canonical",
+      "effect": 1,
+      "title": "10 of 10 pages name no canonical address",
+      "pages": [
+        "https://ritekit.com/",
+        "https://ritekit.com/api-demo/auto-hashtag",
+        "https://ritekit.com/api-demo/hashtag-suggestions",
+        "https://ritekit.com/api-demo/hashtag-stats",
+        "https://ritekit.com/api-demo/trending-hashtags",
+        "https://ritekit.com/api-demo/emoji-suggestions",
+        "https://ritekit.com/api-demo/auto-emojify",
+        "https://ritekit.com/api-demo/create-quote-image",
+        "https://ritekit.com/api-demo/shorten-link",
+        "https://ritekit.com/api-demo/list-ctas"
+      ],
+      "line": "no <link rel=\"canonical\">",
+      "why": "Without it, copies of a page (with and without www, with tracking parameters) compete with each other.",
+      "why_url": "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls",
+      "fix": "Add to each page's <head>: <link rel=\"canonical\" href=\"<the page's own full address>\">",
+      "effect_word": "Low"
+    },
+    {
+      "suggestion": false,
+      "paste": "",
+      "id": "fresh",
+      "effect": 1,
+      "title": "The newest date anywhere we read is 2017-07-24",
+      "page": "https://ritekit.com/",
+      "line": "newest of 11 dates in the pages and the sitemap's lastmod",
+      "why": "Services that answer about current facts prefer pages that show they are kept up to date.",
+      "why_url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+      "fix": "Update the pages whose facts changed, and let the sitemap's lastmod follow real changes only.",
+      "effect_word": "Low"
+    }
+  ],
+  "passed": 16,
+  "failed": 5
+}

@@ -8,6 +8,7 @@ import { get, lookupPackage, runtimeStatus, behindMajor } from './scan-check.js'
 import { kevList, kevMapOf } from './scan-vulns.js';
 import { detectTools } from '../lib/site-audit.js';   // row 6256: the outside tools the page loads, from the same page (no extra fetch)
 import { siteExtras } from '../lib/site-extra.js';   // row 6258
+import { geoCheck, geoFree } from '../lib/geo-check.js';   // row 6460
 
 export const SITE_SCAN_VERSION = '0.1.0';
 const UA = 'ScriptsoldScan/0.1 (+https://scriptsold.com/scan/; one page, respects robots.txt)';
@@ -335,6 +336,27 @@ async function hmacHex(secret, text) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text));
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Row 6460: POST /scan/api/geo { url } -> the AI-search readiness of a site scanned in the last 24 hours: the count, the
+// top three and every check (passed or failed). It needs that scan (so it spends no extra free scan) and is kept 24 hours.
+// The full list and the ready-to-paste files are in the $19 exit-plan pack.
+export async function siteGeo(ctx, request) {
+  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Scriptsold site.');
+  const body = await readJson(request, 2000);
+  if (body.response) return body.response;
+  const addr = checkAddress(body.value.url);
+  if (addr.error) return apiError(400, addr.error);
+  const since = ctx.now() - FRESH_HOURS * 3600 * 1000;
+  const scan = await ctx.db.prepare('SELECT scanned_at, removed FROM site_scans WHERE domain = ?').bind(addr.domain).first();
+  if (scan && scan.removed) return apiError(410, 'The owner of this site asked us not to scan it or show a page for it.');
+  if (!scan || Date.parse(scan.scanned_at) <= since) return apiError(409, 'Scan the website first; the AI-search check follows it.');
+  const row = await ctx.db.prepare('SELECT checked_at, result_json FROM geo_checks WHERE domain = ?').bind(addr.domain).first();
+  if (row && Date.parse(row.checked_at) > since) return json({ cached: true, pack: `/doomsday/${addr.domain}`, geo: geoFree(JSON.parse(row.result_json)) });
+  const g = await geoCheck(ctx, `${addr.url.origin}/`);
+  if (g.refused) return apiError(422, g.message);
+  await ctx.db.prepare('INSERT INTO geo_checks (domain, checked_at, result_json) VALUES (?, ?, ?) ON CONFLICT (domain) DO UPDATE SET checked_at = excluded.checked_at, result_json = excluded.result_json').bind(addr.domain, g.checked_at, JSON.stringify(g)).run();
+  return json({ cached: false, pack: `/doomsday/${addr.domain}`, geo: geoFree(g) });
 }
 
 export async function siteScan(ctx, request) {

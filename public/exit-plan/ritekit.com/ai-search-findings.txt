@@ -1,0 +1,126 @@
+AI-search readiness: ritekit.com, read 2026-12-23 03:24 UTC (10 pages). 16 checks passed, 5 failed.
+
+These checks show what AI search services can read and what they need to trust a page. No check can make an assistant name your site: that depends on the question and on other sites too.
+
+1. [Medium] The sitemap lists 2 pages that do not answer
+   Page: https://ritekit.com/api-demo/hashtag-history
+   Page: https://ritekit.com/api-demo/influencers-for-hashtag
+   Seen: https://ritekit.com/api-demo/hashtag-history: answered 404
+   Seen: https://ritekit.com/api-demo/influencers-for-hashtag: answered 404
+   Why: Crawlers that follow the sitemap find dead pages, and a sitemap with dead entries is trusted less. (https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+   Fix: Take these addresses out of the sitemap, or bring the pages back (or redirect them to the page that replaced them).
+
+2. [Medium] 1 page has no H1 or more than one
+   Page: https://ritekit.com/
+   Seen: https://ritekit.com/: <h1>It's harder now to get heard on social media</h1> + <h1>RiteKit products are featured in</h1>
+   Why: One main heading tells a reader, and a machine, what the page is about. (https://developers.google.com/search/docs/fundamentals/seo-starter-guide)
+   Fix: Keep exactly one <h1> per page, saying the page's subject; turn the others into <h2>.
+
+3. [Medium] No Organization or Person data says who runs the site (a suggestion built from your own words: check it)
+   Page: https://ritekit.com/
+   Seen: 0 JSON-LD blocks on the home page, none naming the company or person
+   Why: Search services use this to connect the site to the company, its logo and its profiles elsewhere. (https://developers.google.com/search/docs/appearance/structured-data/organization)
+   Fix: Put this in the <head> of the home page. It is built from your own page (name, address, icon, description, profiles linked on it): check every value before you publish it.
+   Paste:
+     <script type="application/ld+json">
+     {
+       "@context": "https://schema.org",
+       "@type": "Organization",
+       "name": "RiteKit",
+       "url": "https://ritekit.com/",
+       "logo": "https://ritekit.com/assets/img/ritekit/android-icon-192x192.png",
+       "sameAs": [
+         "https://www.twitter.com/Rite_Tag",
+         "https://www.facebook.com/RiteKit"
+       ]
+     }
+     </script>
+
+4. [Low] 10 of 10 pages name no canonical address
+   Page: https://ritekit.com/
+   Page: https://ritekit.com/api-demo/auto-hashtag
+   Page: https://ritekit.com/api-demo/hashtag-suggestions
+   Page: https://ritekit.com/api-demo/hashtag-stats
+   Page: https://ritekit.com/api-demo/trending-hashtags
+   Page: https://ritekit.com/api-demo/emoji-suggestions
+   Page: https://ritekit.com/api-demo/auto-emojify
+   Page: https://ritekit.com/api-demo/create-quote-image
+   Page: https://ritekit.com/api-demo/shorten-link
+   Page: https://ritekit.com/api-demo/list-ctas
+   Seen: no <link rel="canonical">
+   Why: Without it, copies of a page (with and without www, with tracking parameters) compete with each other. (https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)
+   Fix: Add to each page's <head>: <link rel="canonical" href="<the page's own full address>">
+   Paste:
+     https://ritekit.com/
+     <link rel="canonical" href="https://ritekit.com/">
+     
+     https://ritekit.com/api-demo/auto-hashtag
+     <link rel="canonical" href="https://ritekit.com/api-demo/auto-hashtag">
+     
+     https://ritekit.com/api-demo/hashtag-suggestions
+     <link rel="canonical" href="https://ritekit.com/api-demo/hashtag-suggestions">
+     
+     https://ritekit.com/api-demo/hashtag-stats
+     <link rel="canonical" href="https://ritekit.com/api-demo/hashtag-stats">
+     
+     https://ritekit.com/api-demo/trending-hashtags
+     <link rel="canonical" href="https://ritekit.com/api-demo/trending-hashtags">
+     
+     https://ritekit.com/api-demo/emoji-suggestions
+     <link rel="canonical" href="https://ritekit.com/api-demo/emoji-suggestions">
+     
+     https://ritekit.com/api-demo/auto-emojify
+     <link rel="canonical" href="https://ritekit.com/api-demo/auto-emojify">
+     
+     https://ritekit.com/api-demo/create-quote-image
+     <link rel="canonical" href="https://ritekit.com/api-demo/create-quote-image">
+     
+     https://ritekit.com/api-demo/shorten-link
+     <link rel="canonical" href="https://ritekit.com/api-demo/shorten-link">
+     
+     https://ritekit.com/api-demo/list-ctas
+     <link rel="canonical" href="https://ritekit.com/api-demo/list-ctas">
+
+5. [Low] The newest date anywhere we read is 2017-07-24
+   Page: https://ritekit.com/
+   Seen: newest of 11 dates in the pages and the sitemap's lastmod
+   Why: Services that answer about current facts prefer pages that show they are kept up to date. (https://developers.google.com/search/docs/fundamentals/creating-helpful-content)
+   Fix: Update the pages whose facts changed, and let the sitemap's lastmod follow real changes only.
+
+Checks
+  [passed] AI search crawlers may read the site (robots.txt): 7 search crawlers allowed
+  [passed] The firewall answers requests that name an AI crawler: 4 tested, all answered
+  [passed] The text is in the page without running scripts: 10 pages read, each has its text in the HTML
+  [passed] Every page has a title: 10 of 10
+  [FAILED] One clear H1 per page: https://ritekit.com/: 2 H1
+  [passed] A plain opening paragraph after the main heading (a sentence of 8 words or more): every page with text has one
+  [passed] Articles carry a machine-readable date: no article among the pages read
+  [passed] Articles of 300+ words link to an outside source: no article of 300+ words among the pages read
+  [FAILED] The site says who is behind it (Organization or Person JSON-LD): none found
+  [passed] Structured data (JSON-LD) parses: 0 blocks read
+  [passed] Structured data names this site: yes
+  [passed] Long pages break facts into lists or tables: yes, or no page that long
+  [FAILED] Each page names its canonical address on this site: 0 of 10 name one
+  [passed] Titles are different from page to page: 10 different titles
+  [passed] Pages may be shown in search (no noindex): yes
+  [passed] The home page starts answering within 800 ms: 395 ms (the faster of two requests from our checker)
+  [FAILED] Something on the site was updated in the last year: newest date seen 2017-07-24
+  [passed] A sitemap lists the pages: 11 addresses
+  [FAILED] The sitemap pages we opened answer: 2 did not
+  [passed] Sitemap pages are linked from the 10 pages read: all linked
+  [passed] llms.txt (optional): absent: optional. Google Search says it does not use llms.txt files, and no other large search service has said it does.
+
+AI crawlers
+  OAI-SearchBot (OpenAI, ChatGPT search): robots.txt allowed; firewall answered
+  ChatGPT-User (OpenAI, pages ChatGPT opens when a person asks): robots.txt allowed; firewall not tested
+  GPTBot (OpenAI, training OpenAI models): robots.txt allowed; firewall answered
+  Claude-SearchBot (Anthropic, Claude search results): robots.txt allowed; firewall not tested
+  Claude-User (Anthropic, pages Claude opens when a person asks): robots.txt allowed; firewall not tested
+  ClaudeBot (Anthropic, training Anthropic models): robots.txt allowed; firewall answered
+  PerplexityBot (Perplexity, Perplexity answers): robots.txt allowed; firewall answered
+  Googlebot (Google, Google Search, including AI Overviews and AI Mode): robots.txt allowed; firewall not tested
+  Google-Extended (Google, Gemini training and grounding (not Google Search)): robots.txt allowed; firewall not tested
+  Bingbot (Microsoft, Bing and Copilot answers): robots.txt allowed; firewall not tested
+  Applebot-Extended (Apple, training Apple models (not Siri or Spotlight results)): robots.txt allowed; firewall not tested
+
+llms.txt is optional. Google's guide on AI in Search (read 2026-12-23) lists "LLMS.txt files and other special markup" under things you can ignore, as Google Search does not use them (https://developers.google.com/search/docs/fundamentals/ai-optimization-guide); no other large search service has said it uses the file.

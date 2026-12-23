@@ -11,6 +11,7 @@ import { companyReport, reportBlocks } from './company-report.js';
 import { repoWebUrl } from './repo-host.js';
 import { zipStore, toBytes } from './zip.js';
 import { complianceFiles, planInfo, COMPLIANCE_VERSION } from './compliance-pack.js';   // row 6227
+import { geoFiles, geoBlocks } from './geo-check.js';   // row 6460: AI-search readiness
 
 export const PACK_SCHEMA = 'scriptsold-exit-pack/1';
 export const PACK_VERSION = '0.3.0';   // 0.3.0 row 6197: the company report (cover, score, charts, top risks, critical items, tools to upgrade, exit plans, also checked, sources). 0.2.0: row 6195: API version, mobile apps, job posts, extensions, Discord community
@@ -208,7 +209,13 @@ function readme(meta) {
       '  evidence/exit-plan-tests.ics        calendar reminders to test each exit plan (import into your calendar)',
       `  evidence/changes-since-last-pack.txt   what changed since the last quarter\'s pack (${meta.compliance.quarter})`,
     ] : []),
-    ...(meta.moves ? ['  moves.json        the dated records of finished moves this project was part of (Team move tracker), each hash-chained to the team\'s previous record'] : []),
+    ...(meta.geo ? [
+      '  ai-search-findings.txt   AI-search readiness: each finding with the page, the line seen, why it matters (linked) and the fix; every check, passed or failed',
+      ...(meta.geo.includes('ai-search-robots.txt') ? ['  ai-search-robots.txt     lines to add to robots.txt'] : []),
+      ...(meta.geo.includes('ai-search-organization.html') ? ['  ai-search-organization.html   Organization JSON-LD built from your own home page (a suggestion: check it)'] : []),
+      ...(meta.geo.includes('ai-search-first-lines.txt') ? ['  ai-search-first-lines.txt     suggested opening paragraphs from your own meta descriptions'] : []),
+    ] : []),
+    ...(meta.moves ? ['  moves.json       the dated records of finished moves this project was part of (Team move tracker), each hash-chained to the team\'s previous record'] : []),
   '  manifest.json     SHA-256 of every file above and the hash chain that ends in the pack hash',
     '',
     'How to check nothing was changed',
@@ -222,7 +229,7 @@ function readme(meta) {
 
 function planPdf(meta, rows, plans, hashes, extra = null) {
   if (extra?.report) {
-    return textPdf({ title: extra.report.heading, footer: `${extra.report.heading} - Scriptsold exit-plan report, ${extra.report.today}`, blocks: reportBlocks(extra.report, { hashes, disclaimer: DISCLAIMER, register: rows }) });
+    return textPdf({ title: extra.report.heading, footer: `${extra.report.heading} - Scriptsold exit-plan report, ${extra.report.today}`, blocks: [...reportBlocks(extra.report, { hashes, disclaimer: DISCLAIMER, register: rows }), ...geoBlocks(extra.geo)] });
   }
   const n = { high: 0, medium: 0, low: 0 };
   for (const r of rows) n[r.suggested_criticality] += 1;
@@ -280,10 +287,14 @@ export async function buildExitPack(p, result, opts = {}) {
   const risks = report ? report.risks.map((r) => ({ text: r.text, why: r.why, date: r.date, url: r.url })) : null;
   const json = JSON.stringify({ schema: PACK_SCHEMA, version: PACK_VERSION, ...meta, ...(comp ? { compliance_version: COMPLIANCE_VERSION, register_check: comp.check.summary } : {}), disclaimer: DISCLAIMER, ...(opts.audit ? { top_risks: risks, neglect_signs: opts.audit.neglect || [], not_readable: opts.audit.unread || [], tool_stack: plan, risk_score: report.score, risk_word: report.word, critical_items: report.critical, tools_to_upgrade: report.tools, also_checked: report.checked, sources: report.sources, community: opts.audit.community ? { ...opts.audit.community, ...communityAdvice(opts.audit.community) } : null } : {}), register: rows, exit_plans: plans }, null, 2) + '\n';
   // Row 6260: opts.extraFiles (moves.json, the finished moves' dated records) go into the manifest and hash chain too.
-  const extraFiles = [...(opts.audit ? [{ name: 'neglect-signs.csv', data: neglectCsv(opts.audit, meta) }, { name: 'tool-stack.csv', data: toolsCsv(plan, meta) }] : []), ...(opts.extraFiles || []).filter((f) => f && /^[a-z0-9.-]{1,40}$/.test(f.name) && typeof f.data === 'string')];
+  // Row 6460: with opts.geo (a geo-check.js result) a company pack adds the AI-search findings and the ready-to-paste files.
+  const geo = opts.audit && opts.geo && opts.geo.findings ? opts.geo : null;
+  const gFiles = geo ? geoFiles(geo) : [];
+  if (geo) meta.geo = gFiles.map((f) => f.name);
+  const extraFiles = [...(opts.audit ? [{ name: 'neglect-signs.csv', data: neglectCsv(opts.audit, meta) }, { name: 'tool-stack.csv', data: toolsCsv(plan, meta) }] : []), ...gFiles, ...(opts.extraFiles || []).filter((f) => f && /^[a-z0-9.-]{1,40}$/.test(f.name) && typeof f.data === 'string')];
   const hashes = { 'register.csv': await sha256Hex(csv), 'register.json': await sha256Hex(json) };
   for (const f of extraFiles) hashes[f.name] = await sha256Hex(f.data);
-  const pdf = planPdf(meta, rows, plans, hashes, report ? { report } : null);
+  const pdf = planPdf(meta, rows, plans, hashes, report ? { report, geo } : null);
   const files = [
     { name: 'register.csv', data: csv },
     { name: 'register.json', data: json },

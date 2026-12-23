@@ -30,6 +30,8 @@ export function apiOptions() {
 // Row 6194: the company sample (ritekit.com, Saul OK'd): data/exit-plan-company-sample.json, made by scripts/company-sample.mjs.
 export function companySampleInput() {
   const c = JSON.parse(readFileSync(join(root, 'data', 'exit-plan-company-sample.json'), 'utf8'));
+  // Row 6460: the AI-search readiness check of ritekit.com (src/lib/geo-check.js), saved so a rebuild writes the same bytes.
+  c.geo = JSON.parse(readFileSync(join(root, 'data', 'exit-plan-company-geo.json'), 'utf8'));
   // Row 6231: display_names gives a name in full where the store cut it (Google Play keeps 30 characters); only the
   // name changes, every finding, date and score stays as saved.
   const names = Object.entries(c.display_names || {});
@@ -56,7 +58,7 @@ export const companyZip = (c) => `${DIR}/sample-${c.domain.replace(/[^a-z0-9.-]/
 export const companyDir = (c) => `${DIR}/${c.domain.replace(/[^a-z0-9.-]/g, '-')}`;
 // Row 6197: the sample is the same report a buyer gets, headed "The company sample: <domain>".
 export const companyHeading = (c) => `The company sample: ${c.domain}`;
-const companyOpts = (c) => ({ generatedAt: c.checked_at, apiOptions: c.api_options || {}, audit: c.audit, risks: c.risks, doom: c.doom, graveyard: c.graveyard || [], domain: c.domain, companyName: c.name || c.domain, heading: c.heading || companyHeading(c) });
+const companyOpts = (c) => ({ generatedAt: c.checked_at, apiOptions: c.api_options || {}, audit: c.audit, risks: c.risks, doom: c.doom, graveyard: c.graveyard || [], domain: c.domain, companyName: c.name || c.domain, heading: c.heading || companyHeading(c), geo: c.geo || null });
 export async function companyPack(c) {
   return buildExitPack({ kind: 'vendor', name: `${c.domain} (sample)`, target: c.domain }, { checked_at: c.checked_at, items: c.items }, companyOpts(c));
 }
@@ -171,6 +173,7 @@ ${recipesSection()}
 <ul class="parts">
 <li><strong>The register</strong> (register.csv and register.json): one line per outside API, service, package and runtime, with its version, status, end date and days left, the link to the notice, a suggested criticality with the reason, named replacements, and where it is used.</li>
 <li><strong>Exit plans</strong> (exit-plan.pdf): one per critical item. When to leave, what to move to, and the steps: where it is used, the contract terms to check, the replacement to test, the switch-over and the way back. Owner, contract reference, last test and next review are left blank for your team to fill in and sign off.</li>
+<li><strong>AI search readiness</strong> (company packs, ai-search files): whether the AI search crawlers may read the site, whether its pages say plainly what they are and who is behind them, each finding with the page, the line seen, why it matters and a fix ready to paste. It shows what AI search can read; nothing can promise an assistant will name you.</li>
 <li><strong>Proof nothing was changed</strong> (manifest.json): the SHA-256 of every file, linked in a hash chain that ends in one pack hash. Change one byte and the pack hash changes. Keep the pack hash in your ticket or audit log; the next pack can name it, so your packs form one chain over time.</li>
 </ul>
 </section>

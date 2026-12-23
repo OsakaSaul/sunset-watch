@@ -288,6 +288,7 @@ loop.run_until_complete(main())</code></p>
 <ul class="parts">
 <li><strong>The register</strong> (register.csv and register.json): one line per outside API, service, package and runtime, with its version, status, end date and days left, the link to the notice, a suggested criticality with the reason, named replacements, and where it is used.</li>
 <li><strong>Exit plans</strong> (exit-plan.pdf): one per critical item. When to leave, what to move to, and the steps: where it is used, the contract terms to check, the replacement to test, the switch-over and the way back. Owner, contract reference, last test and next review are left blank for your team to fill in and sign off.</li>
+<li><strong>AI search readiness</strong> (company packs, ai-search files): whether the AI search crawlers may read the site, whether its pages say plainly what they are and who is behind them, each finding with the page, the line seen, why it matters and a fix ready to paste. It shows what AI search can read; nothing can promise an assistant will name you.</li>
 <li><strong>Proof nothing was changed</strong> (manifest.json): the SHA-256 of every file, linked in a hash chain that ends in one pack hash. Change one byte and the pack hash changes. Keep the pack hash in your ticket or audit log; the next pack can name it, so your packs form one chain over time.</li>
 </ul>
 </section>

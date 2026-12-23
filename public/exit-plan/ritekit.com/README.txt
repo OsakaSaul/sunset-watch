@@ -11,6 +11,8 @@ Files
   exit-plan.pdf     the report: risk score, top risks, critical items, tools to upgrade, an exit plan per critical item, everything checked, sources and hashes
   neglect-signs.csv signs that nobody looks after the site and code: old libraries, no updates, an API left on v1, stale mobile apps and browser extensions, job posts disappearing, each dated and linked
   tool-stack.csv    the outside tools its site and email records show, with flags and a switch plan (replace with, effort S/M/L, links)
+  ai-search-findings.txt   AI-search readiness: each finding with the page, the line seen, why it matters (linked) and the fix; every check, passed or failed
+  ai-search-organization.html   Organization JSON-LD built from your own home page (a suggestion: check it)
   manifest.json     SHA-256 of every file above and the hash chain that ends in the pack hash
 
 How to check nothing was changed

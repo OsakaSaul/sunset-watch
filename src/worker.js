@@ -18,7 +18,7 @@ import { rechecks } from './api/rechecks.js';
 import { handleBadge } from './api/badge.js';
 import { scanCheck } from './api/scan-check.js';
 import { scanStart } from './api/scan-start.js';
-import { siteScan } from './api/site-scan.js';
+import { siteScan, siteGeo } from './api/site-scan.js';
 import { libsCheck } from './api/libs-check.js';
 import { sitePage } from './api/site-page.js';
 import { scanVulns } from './api/scan-vulns.js';
@@ -67,6 +67,7 @@ const routes = {
   'POST /scan/api/start': scanStart,
   // Row 5886: the website scan and its shareable page /site/<domain>.
   'POST /scan/api/site': siteScan,
+  'POST /scan/api/geo': siteGeo,   // row 6460
   // Row 5894: known vulnerabilities (OSV.dev + CISA KEV) for exact package versions; names and versions only.
   'POST /scan/api/vulns': scanVulns,
   // Row 6046: a public Bitbucket repository's files for the Scan page (read from Bitbucket's archive in memory; not stored).
