@@ -1,7 +1,7 @@
 // Scriptsold website report view v0.1.0 (row 6556): draws public/scan/report-model.js. The to-do list comes first
 // (most harm first, cheapest fix first within the same harm), then the four sections. Redrawn in place when the
 // AI-search check and its extra checks arrive.
-import { buildReport } from '/scan/report-model.js?v=0.3.0';   // the query: the edge kept a 404 for the bare path from before the deploy
+import { buildReport } from '/scan/report-model.js?v=0.3.1';   // the query: the edge kept a 404 for the bare path from before the deploy
 
 const HARM = { 3: ['Broken', 'st-ended'], 2: ['Soon', 'st-scheduled'], 1: ['Could be better', 'st-behind'] };
 const COST = { 1: 'a quick fix', 2: 'an update or a setting', 3: 'a bigger move' };
