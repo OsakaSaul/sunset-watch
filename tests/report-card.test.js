@@ -81,6 +81,13 @@ test('share flow: nothing public before the button; card page, badge, noindex, n
   assert.equal(await svg.text(), badgeSvg('2026-12-22'));
 });
 
+test('wrangler: /report/* runs the Worker first and is routed on scriptsold.com (else static assets answer a 404)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const toml = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  assert.match(toml, /run_worker_first = \[[^\]]*"\/report\/\*"/);
+  assert.match(toml, /pattern = "scriptsold\.com\/report\/\*"/);
+});
+
 test('share refuses without a scan, from another origin, and for a site whose owner removed it', async () => {
   const t = await makeTestCtx();
   assert.equal((await shareCard(t.ctx, post('/scan/api/report-card', 'nothing.example.org'))).status, 409);
