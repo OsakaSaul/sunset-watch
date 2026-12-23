@@ -178,7 +178,7 @@ test('privacy: every table of the schema is described, and nothing else is claim
   for (const phrase of ['email address', 'services you chose to watch', 'when you confirmed', 'one-way hash', 'record shown as']) assert.ok(html.includes(phrase), phrase);
   // no column for an address of a network or a browser exists
   assert.ok(!/\b(ip|user_agent|ua)\b/i.test(sql), 'the schema has no column for an IP address or a user agent');
-  assert.ok(html.includes('Naka-ku Hatta Kita-cho 10-31-16-410, Sakai City, Osaka 599-8262, JAPAN'));
+  assert.ok(html.includes('10-31 Handa Kita-cho, 16-410, Sakai City, Osaka 599-8262, JAPAN'));
 });
 
 test('_headers: the policy is the Worker policy, links that carry tokens are never cached', () => {

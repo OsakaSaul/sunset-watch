@@ -2,7 +2,7 @@
 // and the HTML part, so the two always say the same thing and carry the same links.
 //   { h: 'Heading' }   { p: parts }   { ul: [parts, ...] }   { quote: 'text' }   { small: parts }
 // A part is a string, or { href, label } for a link. HTML escapes every string. No remote images.
-export const POSTAL_ADDRESS = 'Naka-ku Hatta Kita-cho 10-31-16-410, Sakai City, Osaka 599-8262, JAPAN';
+export const POSTAL_ADDRESS = '10-31 Handa Kita-cho, 16-410, Sakai City, Osaka 599-8262, JAPAN';
 export const DISCLAIMER = 'Not affiliated with, endorsed by or sponsored by the services named here.';
 export const FOXAPIS_KEY_URL = 'https://foxapis.com/signup?from=scriptsold';
 

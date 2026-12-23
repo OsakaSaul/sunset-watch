@@ -165,7 +165,7 @@ These are the rules in scriptsold/.kiro/steering that still make sense here. The
 11.1 THE system SHALL store only: the email address, the confirmed watch list, consent and sign-in times, the outbox and the tokens (hashed). It SHALL NOT store pasted code, IP addresses, or user agents. Rate limiting SHALL use a short-lived counter and not a log of addresses.
 11.2 UNCONFIRMED subscriptions SHALL be deleted after 7 days (proposed). Sent outbox rows SHALL keep the service, event and time but SHALL be deleted with the account.
 11.3 THE form SHALL be limited per address (proposed: 3 confirmation or sign-in emails per address per 24 hours) and per network address (proposed: 10 per hour), with a global cap, so that the form cannot be used to mail strangers or to run up the SES bill. A bot check is not added at first (D10); the limits above are the only guard.
-11.4 EVERY email footer SHALL say who sent it and why ("you asked to be told about the services you chose"), carry the unsubscribe link, and link the privacy page. THE footer SHALL carry the owner's postal address: Naka-ku Hatta Kita-cho 10-31-16-410, Sakai City, Osaka 599-8262, JAPAN.
+11.4 EVERY email footer SHALL say who sent it and why ("you asked to be told about the services you chose"), carry the unsubscribe link, and link the privacy page. THE footer SHALL carry the owner's postal address: 10-31 Handa Kita-cho, 16-410, Sakai City, Osaka 599-8262, JAPAN.
 11.5 THE site SHALL have a privacy page that states exactly what 11.1 and 11.2 say, in plain words.
 11.6 NO cookies SHALL be set except the session cookie of a signed-in subscriber. No analytics script and no third-party request SHALL be made by any page.
 
