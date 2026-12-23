@@ -1,6 +1,6 @@
 // Scriptsold Scan v0.3.0 (row 5886): the website half. Sends only the address to /scan/api/site and draws the answer.
 import { callApi } from '/scan/lib/api.js';
-import { reportView } from '/scan/report-ui.js?v=0.3.1';   // row 6597: 0.3.1 broken links; row 6596: versioned so a cached copy from before the price lines is not used; row 6556: the one report, four sections and a ranked to-do list
+import { reportView } from '/scan/report-ui.js?v=0.3.2';   // row 6609: 0.3.2 security lines; row 6597: 0.3.1 broken links; row 6596: versioned so a cached copy from before the price lines is not used; row 6556: the one report, four sections and a ranked to-do list
 import { shareBox } from '/scan/share-ui.js';   // row 6588
 import { linksLine } from '/scan/links-model.js';   // row 6597
 

@@ -64,6 +64,8 @@ function fromPlugin(p) {
 
 function fromExtra(x) {
   const base = { seen: x.version ? `${x.name} ${x.version}` : x.name, why: x.note || '', why_url: x.url || '', todo: true };
+  // Row 6609: security headers, HTTPS, mixed content and email DNS carry their own title, section and weight.
+  if (x.kind === 'security' && x.title && ['broken', 'dying', 'better'].includes(x.section)) return { ...base, seen: x.seen || base.seen, section: x.section, harm: x.harm || 1, cost: x.cost || 1, title: x.title, fix: x.fix || '' };
   const cheap = /remove|renew/i.test(x.fix || '');
   if (x.status === 'ended') return { ...base, section: 'broken', harm: 3, cost: cheap ? 1 : 2, title: `${x.name}${x.date ? ` stopped working on ${x.date}` : ' leads nowhere'}`, fix: x.fix ? `${x.fix[0].toUpperCase()}${x.fix.slice(1)}.` : '' };
   if (x.status === 'scheduled') return { ...base, section: 'dying', harm: 2, cost: cheap ? 1 : 2, title: `${x.name} ends${x.date ? ` on ${x.date}` : ' soon'}`, fix: x.fix ? `${x.fix[0].toUpperCase()}${x.fix.slice(1)}.` : '' };

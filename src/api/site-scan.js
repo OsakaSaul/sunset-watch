@@ -9,6 +9,7 @@ import { kevList, kevMapOf } from './scan-vulns.js';
 import { withPrices } from '../lib/price-quotes.js';   // row 6596: dated prices for the other options
 import { detectTools, flagTools, alternativesFor } from '../lib/site-audit.js';   // row 6256: the outside tools the page loads, from the same page (no extra fetch); row 6556: their flags and other options
 import { siteExtras } from '../lib/site-extra.js';   // row 6258
+import { securityItems } from '../lib/site-security.js';   // row 6609: headers, HTTPS, mixed content, email DNS (report only)
 import { geoCheck, geoFree } from '../lib/geo-check.js';   // row 6460
 import { robotsFingerprint } from '../lib/site-upkeep.js';   // row 6589: robots.txt compared week to week on a saved site
 import { exposureOf } from '../lib/exposure.js';   // row 6568: keys and back-end settings in the page's own scripts (no extra request)
@@ -360,6 +361,13 @@ export async function reportExtra(ctx, scan) {
       const x = await siteExtras(ctx, { html: page.text, base: final.toString(), assets, domain: scan.domain, isWordPress });
       out.items = x.items;
       out.read = true;
+      // Row 6609: security headers, HTTPS, mixed content and email DNS (1 http read + 3 DNS lookups). Report only: the
+      // weekly watch and the agency view take siteExtras' items, not these.
+      try {
+        const sec = await securityItems(ctx, { headers: page.headers, finalUrl: final.toString(), html: page.text, domain: scan.domain });
+        out.items.push(...sec.items);
+        out.security = sec.read;
+      } catch { /* not judged */ }
     }
   } catch { /* the report says these checks were not read */ }
   const tools = (scan.tools || []).map((t) => ({ ...t, flags: [] }));
