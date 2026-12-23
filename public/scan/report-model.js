@@ -1,4 +1,4 @@
-// Scriptsold website report v0.2.0 (row 6568: keys and back ends; row 6556, the first build of the suite plan in report 6581): one report in four
+// Scriptsold website report v0.3.0 (row 6596: dated prices for the other options; row 6568: keys and back ends; row 6556, the first build of the suite plan in report 6581): one report in four
 // sections and a ranked to-do list, built only from what the scan, the AI-search check and their extra checks found.
 // Pure: no page, no network, so the tests run it as is. Never a bare score; every line says what we saw, why it matters
 // (with its source when we have one) and the fix.
@@ -15,7 +15,7 @@
 export const SECTIONS = [
   { id: 'broken', title: 'Broken now', blurb: 'Things that do not work today, secret keys any visitor can read, or software past its end that gets no more fixes.' },
   { id: 'dying', title: 'About to end', blurb: 'Software, vendors and certificates with an end date, or a vendor showing warning signs.' },
-  { id: 'better', title: 'Could be better or cheaper', blurb: 'Settings worth checking, versions behind the latest, and other options for the tools the page loads, each with its own pricing page. We link prices; we never copy them.' },
+  { id: 'better', title: 'Could be better or cheaper', blurb: 'Settings worth checking, versions behind the latest, and other options for the tools the page loads. An option\'s price is quoted only as its own pricing page showed it when we last read it, with that date (some pages show the monthly price of yearly billing); otherwise we link the page. Check theirs before you switch.' },
   { id: 'ai', title: 'Not ready for AI search', blurb: 'What AI search services can read and need. No check can make an assistant name a site.' },
 ];
 const ORDER = Object.fromEntries(SECTIONS.map((s, i) => [s.id, i]));
@@ -70,11 +70,24 @@ function fromExtra(x) {
   return null;
 }
 
+// Row 6596: a quoted price reads "free plan; paid from $15 a month, as its pricing page showed it on 2026-12-22".
+export const priceNote = (p) => (p && p.text ? `${p.text}, as its pricing page showed it on ${p.read_on}` : '');
 function fromTool(t) {
-  const links = (t.alternatives || []).map((a) => ({ text: a.name, url: a.url }));
-  const others = links.length ? `Other options, each with its own pricing page:` : '';   // the view links each name after it
-  const out = (t.flags || []).map((fl) => ({ section: 'dying', harm: 2, cost: 2, title: `${t.name}: ${fl.text.replace(/\.$/, '')}`, seen: t.evidence || t.dom || '', why: `The page loads ${t.name}${t.cat ? ` (${t.cat})` : ''}.`, why_url: fl.url || '', fix: others || 'Plan a replacement before the date.', links, todo: true }));
-  if (!out.length && links.length) out.push({ section: 'better', harm: 1, cost: 2, title: `${t.name}${t.cat ? ` (${t.cat})` : ''}: other options to compare`, seen: t.evidence || t.dom || '', why: 'Nothing is wrong with it; this is a comparison if you are paying for it.', why_url: '', fix: others, links, todo: false });
+  const links = (t.alternatives || []).map((a) => ({ text: a.name, url: a.url, ...(a.price ? { note: priceNote(a.price) } : {}) }));
+  const priced = links.some((l) => l.note);
+  const others = !links.length ? '' : priced ? 'Other options, with the price their own pricing page shows where we have read it:' : 'Other options, each with its own pricing page:';   // the view links each name after it
+  const own = t.price ? ` Its own pricing page: ${priceNote(t.price)}.` : '';
+  const free = (t.alternatives || []).filter((a) => a.price?.free).map((a) => a.name);
+  const out = (t.flags || []).map((fl) => ({ section: 'dying', harm: 2, cost: 2, title: `${t.name}: ${fl.text.replace(/\.$/, '')}`, seen: t.evidence || t.dom || '', why: `The page loads ${t.name}${t.cat ? ` (${t.cat})` : ''}.${own}`, why_url: fl.url || '', fix: others || 'Plan a replacement before the date.', links, todo: true }));
+  if (!out.length && links.length) {
+    out.push({
+      section: 'better', harm: 1, cost: 2,
+      title: `${t.name}${t.cat ? ` (${t.cat})` : ''}: ${free.length ? `${free.join(' and ')} ${free.length === 1 ? 'has' : 'have'} a free plan` : priced ? 'other options, with their prices' : 'other options to compare'}`,
+      seen: t.evidence || t.dom || '',
+      why: `Nothing is wrong with it; this is a comparison if you are paying for it.${own}`,
+      why_url: '', fix: others, links, todo: false,
+    });
+  }
   return out;
 }
 

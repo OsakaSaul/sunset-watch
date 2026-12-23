@@ -6,6 +6,7 @@
 import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
 import { get, lookupPackage, runtimeStatus, behindMajor } from './scan-check.js';
 import { kevList, kevMapOf } from './scan-vulns.js';
+import { withPrices } from '../lib/price-quotes.js';   // row 6596: dated prices for the other options
 import { detectTools, flagTools, alternativesFor } from '../lib/site-audit.js';   // row 6256: the outside tools the page loads, from the same page (no extra fetch); row 6556: their flags and other options
 import { siteExtras } from '../lib/site-extra.js';   // row 6258
 import { geoCheck, geoFree } from '../lib/geo-check.js';   // row 6460
@@ -363,6 +364,7 @@ export async function reportExtra(ctx, scan) {
   const tools = (scan.tools || []).map((t) => ({ ...t, flags: [] }));
   const chat = tools.some((t) => t.cat === 'chat');
   out.tools = (await flagTools(ctx, tools, ctx.registry)).map((t) => ({ ...t, alternatives: alternativesFor(t, { chat }) }));
+  out.tools = await withPrices(ctx, out.tools);   // row 6596: the price each option's own page states, dated (no outside read)
   return out;
 }
 

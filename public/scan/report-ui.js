@@ -1,7 +1,7 @@
 // Scriptsold website report view v0.1.0 (row 6556): draws public/scan/report-model.js. The to-do list comes first
 // (most harm first, cheapest fix first within the same harm), then the four sections. Redrawn in place when the
 // AI-search check and its extra checks arrive.
-import { buildReport } from '/scan/report-model.js?v=0.2.0';   // the query: the edge kept a 404 for the bare path from before the deploy
+import { buildReport } from '/scan/report-model.js?v=0.3.0';   // the query: the edge kept a 404 for the bare path from before the deploy
 
 const HARM = { 3: ['Broken', 'st-ended'], 2: ['Soon', 'st-scheduled'], 1: ['Could be better', 'st-behind'] };
 const COST = { 1: 'a quick fix', 2: 'an update or a setting', 3: 'a bigger move' };
@@ -33,7 +33,17 @@ function line(i, { withSection = false } = {}) {
   if (i.fix) {
     const p = el('p', { class: 'r-fix' });
     p.append(el('span', { class: 'muted' }, 'Fix: '), document.createTextNode(`${i.fix} `));
-    (i.links || []).forEach((l, n) => { if (n) p.append(document.createTextNode(' · ')); p.append(out(l.url, l.text, `${l.text}'s own pricing page, in a new tab`)); });
+    const links = i.links || [];
+    const tip = (l) => `${l.text}'s own pricing page, in a new tab`;
+    if (links.some((l) => l.note)) {
+      // row 6596: with a dated price, one option a line: the name links its pricing page, the price follows
+      li.append(p);
+      const ul = el('ul', { class: 'r-options' });
+      for (const l of links) { const o = el('li'); o.append(out(l.url, l.text, tip(l))); if (l.note) o.append(document.createTextNode(`: ${l.note}`)); ul.append(o); }
+      li.append(ul);
+      return li;
+    }
+    links.forEach((l, n) => { if (n) p.append(document.createTextNode(' · ')); p.append(out(l.url, l.text, tip(l))); });
     li.append(p);
   }
   return li;

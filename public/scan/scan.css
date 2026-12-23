@@ -101,3 +101,4 @@
 .report .r-section { margin: 0.6rem 0; border-top: 1px solid var(--line); padding-top: 0.4rem; }
 .report .r-section summary { cursor: pointer; font-weight: 600; }
 .report .r-buy { margin-top: 1rem; }
+.report .r-options { margin: 0.15rem 0 0; padding-left: 1.2rem; font-size: 0.92rem; }
