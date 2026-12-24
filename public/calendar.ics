@@ -544,6 +544,23 @@ TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:usgs-waterservices@watch.scriptsold.com
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270222
+DTEND;VALUE=DATE:20270223
+SUMMARY:USGS WaterServices shuts down
+DESCRIPTION:Official notice: https://waterservices.usgs.gov/ (read 2026-12-
+ 24)\nReplacement: USGS Water Data APIs\, https://api.waterdata.usgs.gov/\n
+ Details: https://watch.scriptsold.com/calendar/usgs-waterservices/
+URL:https://watch.scriptsold.com/calendar/usgs-waterservices/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:USGS WaterServices shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:openai-gpt-4o-mini-transcribe@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20270226

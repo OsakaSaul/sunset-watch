@@ -211,7 +211,7 @@ test('public/registry.json is current, has no mapping data, and carries the repl
   assert.equal(apis.filter((a) => a.retirement).length, retirements.items.length);
   assert.ok(!file.includes('"mapping"'));
   const b = JSON.parse(file);
-  assert.deepEqual(b.counts, { total: 122, ended: 96, scheduled: 20, moved: 6 }, 'row 6429: + Drift API and Changebot; row 6144: + CQA and CLU; row 6136: 4 Azure services ended; 22 starting entries, 6 announced shutdowns, 71 graveyard entries (row 5994), 19 more (row 6022)');
+  assert.deepEqual(b.counts, { total: 134, ended: 107, scheduled: 21, moved: 6 }, 'row 6669: + 12 research services and library calls; row 6429: + Drift API and Changebot; row 6144: + CQA and CLU; row 6136: 4 Azure services ended; 22 starting entries, 6 announced shutdowns, 71 graveyard entries (row 5994), 19 more (row 6022)');
   assert.equal(b.apis.find((a) => a.id === 'alexa-awis').replacement.state, 'unverified');
   assert.deepEqual(b.apis.find((a) => a.id === 'proxycurl').packages, { npm: ['proxycurl'], pypi: ['proxycurl'] });
 });

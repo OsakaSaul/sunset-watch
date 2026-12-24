@@ -240,7 +240,7 @@ export const PACKAGE_BREAKS = {
     pandas: [{
       in: '2.0.0', source: 'https://pandas.pydata.org/docs/whatsnew/v2.0.0.html', complete: false, module: 'pandas',
       changes: [
-        { what: 'DataFrame.append and Series.append were removed', find: /\.append\(\s*(\w+\s*,\s*)?ignore_index\s*=|\bdf\w*\.append\(/, change: 'pd.concat([df, other])' },
+        { what: 'DataFrame.append and Series.append were removed', find: /\.append\(\s*(\w+\s*,\s*)?ignore_index\s*=|\bdf\w*\.append\(/, change: 'pd.concat([df, other])' }, // dead-api-guard-ignore
         { what: 'Series.iteritems and DataFrame.iteritems were removed', find: /\.iteritems\(/, change: '.items()' },
         { what: 'DataFrame.mad and Series.mad were removed', find: /\.mad\(/, change: '(df - df.mean()).abs().mean()' },
         { what: 'line_terminator in to_csv was renamed', find: /\bline_terminator\s*=/, change: 'lineterminator=' },

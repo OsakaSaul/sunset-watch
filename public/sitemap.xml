@@ -33,6 +33,7 @@
   <url><loc>https://watch.scriptsold.com/calendar/sheerid-static-tokens/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-5-5-cyber-preview/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-image-2/</loc></url>
+  <url><loc>https://watch.scriptsold.com/calendar/usgs-waterservices/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-transcribe/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-4o-transcribe/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-4o-transcribe-diarize/</loc></url>
@@ -183,6 +184,18 @@
   <url><loc>https://watch.scriptsold.com/service/azure-conversational-language-understanding/</loc></url>
   <url><loc>https://watch.scriptsold.com/service/changebot/</loc></url>
   <url><loc>https://watch.scriptsold.com/service/drift-api/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/clinicaltrials-gov-classic-api/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/biopython-bio-alphabet/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/rcsb-pdb-legacy-web-services/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/usgs-waterservices/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/numpy-builtin-type-aliases/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/scipy-integrate-simps-trapz/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/pandas-dataframe-append/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/pfam-website/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/microsoft-academic-api/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/r-rgdal-rgeos-maptools/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/copernicus-open-access-hub/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/noaa-integrated-surface-data-download/</loc></url>
   <url><loc>https://watch.scriptsold.com/migrate/</loc></url>
   <url><loc>https://watch.scriptsold.com/migrate/circleci-graphql-unstable-to-circleci-v3-rest/</loc></url>
   <url><loc>https://watch.scriptsold.com/migrate/google-custom-search-to-agent-search/</loc></url>

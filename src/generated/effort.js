@@ -1034,5 +1034,101 @@ export const EFFORT = {
       "effort_why": "the vendor's own next version; its guide maps the old calls",
       "missing": []
     }
+  ],
+  "clinicaltrials-gov-classic-api": [
+    {
+      "name": "ClinicalTrials.gov API version 2.0",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "biopython-bio-alphabet": [
+    {
+      "name": "Seq without an alphabet, with the molecule type kept on the record",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "rcsb-pdb-legacy-web-services": [
+    {
+      "name": "RCSB PDB Data API",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "usgs-waterservices": [
+    {
+      "name": "USGS Water Data APIs",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "numpy-builtin-type-aliases": [
+    {
+      "name": "Python's int, float, object, complex and str, or a sized NumPy type",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "scipy-integrate-simps-trapz": [
+    {
+      "name": "simpson, trapezoid and the cumulative trapezoid function",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "pandas-dataframe-append": [
+    {
+      "name": "pandas.concat",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "pfam-website": [
+    {
+      "name": "InterPro",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "microsoft-academic-api": [
+    {
+      "name": "OpenAlex, CrossRef, Semantic Scholar and others",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "r-rgdal-rgeos-maptools": [
+    {
+      "name": "sf or terra",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "copernicus-open-access-hub": [
+    {
+      "name": "Copernicus Data Space Ecosystem",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "noaa-integrated-surface-data-download": [
+    {
+      "name": "GHCN-hourly, or the same ISD files at NOAA Open Data Dissemination",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
   ]
 };

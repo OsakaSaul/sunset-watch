@@ -739,5 +739,77 @@ export const REPLACEMENT_OPTIONS = {
    "name": "1Mind (named by Salesloft for Drift chat)",
    "url": "https://www.1mind.com/"
   }
+ ],
+ "clinicaltrials-gov-classic-api": [
+  {
+   "name": "ClinicalTrials.gov API version 2.0",
+   "url": "https://clinicaltrials.gov/data-api/about-api/api-migration"
+  }
+ ],
+ "biopython-bio-alphabet": [
+  {
+   "name": "Seq without an alphabet, with the molecule type kept on the record",
+   "url": "https://biopython.org/wiki/Alphabet"
+  }
+ ],
+ "rcsb-pdb-legacy-web-services": [
+  {
+   "name": "RCSB PDB Data API",
+   "url": "https://data.rcsb.org/migration-guide.html"
+  }
+ ],
+ "usgs-waterservices": [
+  {
+   "name": "USGS Water Data APIs",
+   "url": "https://api.waterdata.usgs.gov/"
+  }
+ ],
+ "numpy-builtin-type-aliases": [
+  {
+   "name": "Python's int, float, object, complex and str, or a sized NumPy type",
+   "url": "https://numpy.org/doc/stable/release/1.20.0-notes.html"
+  }
+ ],
+ "scipy-integrate-simps-trapz": [
+  {
+   "name": "simpson, trapezoid and the cumulative trapezoid function",
+   "url": "https://docs.scipy.org/doc/scipy/release/1.14.0-notes.html"
+  }
+ ],
+ "pandas-dataframe-append": [
+  {
+   "name": "pandas.concat",
+   "url": "https://pandas.pydata.org/docs/reference/api/pandas.concat.html"
+  }
+ ],
+ "pfam-website": [
+  {
+   "name": "InterPro",
+   "url": "https://www.ebi.ac.uk/interpro/"
+  }
+ ],
+ "microsoft-academic-api": [
+  {
+   "name": "OpenAlex, CrossRef, Semantic Scholar and others",
+   "url": "https://www.microsoft.com/en-us/research/articles/microsoft-academic-to-expand-horizons-with-community-driven-approach/"
+  }
+ ],
+ "r-rgdal-rgeos-maptools": [
+  {
+   "name": "sf or terra",
+   "url": "https://r-spatial.org/r/2023/05/15/evolution4.html"
+  }
+ ],
+ "copernicus-open-access-hub": [
+  {
+   "name": "Copernicus Data Space Ecosystem",
+   "url": "https://dataspace.copernicus.eu/"
+  }
+ ],
+ "noaa-integrated-surface-data-download": [
+  {
+   "name": "GHCN-hourly, or the same ISD files at NOAA Open Data Dissemination",
+   "url": "https://www.nesdis.noaa.gov/news/service-location-change-integrated-surface-data-global-hourly"
+  }
  ]
 };

@@ -5,7 +5,7 @@
     <link>https://watch.scriptsold.com/calendar/</link>
     <description>Announced API shutdown dates, soonest first, sourced from official notices.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 23 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://watch.scriptsold.com/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>Lusha Person API v2 shuts down on November 30, 2026</title>
@@ -216,6 +216,13 @@
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-image-2/</guid>
       <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
       <description>OpenAI lists gpt-image-2 (also gpt-image-2-2026-04-21) on its deprecations page: it retires on February 10, 2027. The replacement it names is gpt-image-2.6-sunburst or gpt-image-2.6-flare.</description>
+    </item>
+    <item>
+      <title>USGS WaterServices shuts down on February 22, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/usgs-waterservices/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/usgs-waterservices/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
+      <description>The US Geological Survey shuts down waterservices.usgs.gov on 22 February 2027. Requests are slowed down and planned outages begin in January 2027. The USGS Water Data APIs replace it.</description>
     </item>
     <item>
       <title>OpenAI gpt-4o-mini-transcribe retires on February 26, 2027</title>

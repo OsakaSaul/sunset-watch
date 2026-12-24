@@ -3432,6 +3432,294 @@
      "Official successor"
     ]
    }
+  ],
+  "clinicaltrials-gov-classic-api": [
+   {
+    "kind": "successor",
+    "name": "ClinicalTrials.gov API version 2.0",
+    "url": "https://clinicaltrials.gov/data-api/about-api/api-migration",
+    "covers": "NLM's notice of March 2024 names version 2.0 and its migration guide. Read on 2026-12-24.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "biopython-bio-alphabet": [
+   {
+    "kind": "successor",
+    "name": "Seq without an alphabet, with the molecule type kept on the record",
+    "url": "https://biopython.org/wiki/Alphabet",
+    "covers": "Biopython's page shows the old and the new form side by side. Read on 2026-12-24.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "rcsb-pdb-legacy-web-services": [
+   {
+    "kind": "successor",
+    "name": "RCSB PDB Data API",
+    "url": "https://data.rcsb.org/migration-guide.html",
+    "covers": "The guide maps each legacy service to the new API. Read on 2026-12-24.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "usgs-waterservices": [
+   {
+    "kind": "successor",
+    "name": "USGS Water Data APIs",
+    "url": "https://api.waterdata.usgs.gov/",
+    "covers": "The notice says users must migrate to this address. Read on 2026-12-24.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "numpy-builtin-type-aliases": [
+   {
+    "kind": "successor",
+    "name": "Python's int, float, object, complex and str, or a sized NumPy type",
+    "url": "https://numpy.org/doc/stable/release/1.20.0-notes.html",
+    "covers": "The 1.20 notes list each alias with what to write instead. Read on 2026-12-24.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "scipy-integrate-simps-trapz": [
+   {
+    "kind": "successor",
+    "name": "simpson, trapezoid and the cumulative trapezoid function",
+    "url": "https://docs.scipy.org/doc/scipy/release/1.14.0-notes.html",
+    "covers": "Named in the SciPy 1.14.0 release notes. Read on 2026-12-24.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "pandas-dataframe-append": [
+   {
+    "kind": "successor",
+    "name": "pandas.concat",
+    "url": "https://pandas.pydata.org/docs/reference/api/pandas.concat.html",
+    "covers": "Named in the pandas 2.0.0 notes. Read on 2026-12-24.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "pfam-website": [
+   {
+    "kind": "successor",
+    "name": "InterPro",
+    "url": "https://www.ebi.ac.uk/interpro/",
+    "covers": "The Pfam team's notice moves users to InterPro. Read on 2026-12-24.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "microsoft-academic-api": [
+   {
+    "kind": "successor",
+    "name": "OpenAlex, CrossRef, Semantic Scholar and others",
+    "url": "https://www.microsoft.com/en-us/research/articles/microsoft-academic-to-expand-horizons-with-community-driven-approach/",
+    "covers": "Microsoft's notice lists eight services and prefers none. Read on 2026-12-24.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "r-rgdal-rgeos-maptools": [
+   {
+    "kind": "successor",
+    "name": "sf or terra",
+    "url": "https://r-spatial.org/r/2023/05/15/evolution4.html",
+    "covers": "CRAN names both; the r-spatial project explains the retirement. Read on 2026-12-24.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "copernicus-open-access-hub": [
+   {
+    "kind": "successor",
+    "name": "Copernicus Data Space Ecosystem",
+    "url": "https://dataspace.copernicus.eu/",
+    "covers": "The same page names it as the new system for Sentinel data. Read on 2026-12-24.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "noaa-integrated-surface-data-download": [
+   {
+    "kind": "successor",
+    "name": "GHCN-hourly, or the same ISD files at NOAA Open Data Dissemination",
+    "url": "https://www.nesdis.noaa.gov/news/service-location-change-integrated-surface-data-global-hourly",
+    "covers": "The notice strongly encourages GHCN-hourly. Read on 2026-12-24.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
   ]
  }
 }

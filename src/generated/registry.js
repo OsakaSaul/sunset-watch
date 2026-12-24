@@ -5047,7 +5047,486 @@ export const REGISTRY = {
       "replacement_url": "https://help.salesloft.com/s/article/Drift-Sunset-FAQ",
       "replacement_note": "Salesloft names 1Mind for chat and allGood for Drift Email; there is no named replacement for the API.",
       "endpoints": []
+    },
+    {
+      "id": "clinicaltrials-gov-classic-api",
+      "name": "ClinicalTrials.gov classic API",
+      "status": "ended",
+      "date": "2024-06-25",
+      "summary": "The US National Library of Medicine retired the classic ClinicalTrials.gov website and its API on 25 June 2024. The modernized API, version 2.0, replaces it.",
+      "source": {
+        "url": "https://www.nlm.nih.gov/pubs/techbull/mj24/mj24_Modern_Clinical_Trials_Website.html",
+        "read_on": "2026-12-24",
+        "official": true
+      },
+      "quote": "Effective today, the classic ClinicalTrials.gov website and its application programming interface (API) are retired and no longer available.",
+      "breaks": [
+        "Calls under clinicaltrials.gov/api/query/ and /api/info/ (full_studies, study_fields, field_values) belong to the retired API.",
+        "Version 2.0 has other addresses, other parameters and another JSON layout, so changing the address alone is not enough."
+      ],
+      "steps": [
+        "Replace /api/query/ calls with GET https://clinicaltrials.gov/api/v2/studies, or /api/v2/studies/{nctId} for one study.",
+        "Rewrite the search parameters and the field names with NLM's API migration guide.",
+        "Follow nextPageToken for more results instead of the old rank numbers."
+      ],
+      "successor": {
+        "name": "ClinicalTrials.gov API version 2.0",
+        "url": "https://clinicaltrials.gov/data-api/about-api/api-migration",
+        "note": "NLM's notice of March 2024 names version 2.0 and its migration guide. Read on 2026-12-24."
+      },
+      "aliases": [
+        "classic.clinicaltrials.gov",
+        "classic ClinicalTrials.gov API"
+      ],
+      "hosts": [
+        "clinicaltrials.gov"
+      ],
+      "requirePath": true,
+      "hostPathHint": "^/api/(query|info)(/|$)",
+      "replacement_url": "https://www.nlm.nih.gov/pubs/techbull/ma24/ma24_clinicaltrials_api.html",
+      "replacement_note": "NLM's notice of the new API, which links the migration guide.",
+      "endpoints": [
+        {
+          "id": "full-studies",
+          "name": "Full studies query",
+          "method": "GET",
+          "oldPath": "/api/query/full_studies",
+          "pathPattern": "^/api/query/full_studies/?$",
+          "mapping": null,
+          "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
+        },
+        {
+          "id": "study-fields",
+          "name": "Study fields query",
+          "method": "GET",
+          "oldPath": "/api/query/study_fields",
+          "pathPattern": "^/api/query/study_fields/?$",
+          "mapping": null,
+          "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
+        },
+        {
+          "id": "field-values",
+          "name": "Field values query",
+          "method": "GET",
+          "oldPath": "/api/query/field_values",
+          "pathPattern": "^/api/query/field_values/?$",
+          "mapping": null,
+          "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
+        }
+      ]
+    },
+    {
+      "id": "biopython-bio-alphabet",
+      "name": "Bio.Alphabet (Biopython)",
+      "status": "ended",
+      "date": "2020-09-04",
+      "summary": "Biopython removed the Bio.Alphabet module in release 1.78, of 4 September 2020. A sequence no longer takes an alphabet; the molecule type is kept as an annotation of the record.",
+      "source": {
+        "url": "https://biopython.org/wiki/Alphabet",
+        "read_on": "2026-12-24",
+        "official": true
+      },
+      "quote": "This page is intended to help people updating existing code using Biopython to cope with the removal of the Bio.Alphabet module in Biopython 1.78 (September 2020).",
+      "breaks": [
+        "From Biopython 1.78, importing Bio.Alphabet (generic_dna, generic_protein, IUPAC) fails.",
+        "Seq no longer accepts an alphabet as its second argument."
+      ],
+      "steps": [
+        "Remove the Bio.Alphabet import and the second argument of Seq.",
+        "Where a file format needs the molecule type, set annotations={\"molecule_type\": \"DNA\"} on the SeqRecord.",
+        "Where SeqIO.convert took an alphabet, pass the molecule type as text, for example \"DNA\"."
+      ],
+      "successor": {
+        "name": "Seq without an alphabet, with the molecule type kept on the record",
+        "url": "https://biopython.org/wiki/Alphabet",
+        "note": "Biopython's page shows the old and the new form side by side. Read on 2026-12-24."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "\\b(from|import)\\s+Bio\\.Alphabet\\b",
+        "\\bfrom\\s+Bio\\s+import\\s+[^#]*\\bAlphabet\\b",
+        "\\bBio\\.Alphabet\\b",
+        "\\bSeq\\([^#]*\\b(generic_dna|generic_rna|generic_protein|generic_nucleotide)\\b",
+        "\\bSeq\\([^#]*\\bIUPAC\\.\\w+"
+      ],
+      "endpoints": []
+    },
+    {
+      "id": "rcsb-pdb-legacy-web-services",
+      "name": "RCSB PDB legacy web services (/pdb/rest)",
+      "status": "ended",
+      "date": "2020-12-09",
+      "summary": "RCSB PDB shut down its Legacy Fetch API web service on 9 December 2020. The Data API (REST and GraphQL) replaces it.",
+      "source": {
+        "url": "https://data.rcsb.org/migration-guide.html",
+        "read_on": "2026-12-24",
+        "official": true
+      },
+      "quote": "Legacy Fetch API Web Service will be shutdown on December 9th, 2020",
+      "breaks": [
+        "Calls under www.rcsb.org/pdb/rest/ (describePDB, describeMol, customReport and the like) fail.",
+        "The Data API answers in JSON only; the old XML answers are gone."
+      ],
+      "steps": [
+        "Fetch entries from https://data.rcsb.org/rest/v1/core/entry/{id}, or ask for just the fields you need at https://data.rcsb.org/graphql.",
+        "Move searches to https://search.rcsb.org/rcsbsearch/v2/query.",
+        "Rewrite the parsing for JSON."
+      ],
+      "successor": {
+        "name": "RCSB PDB Data API",
+        "url": "https://data.rcsb.org/migration-guide.html",
+        "note": "The guide maps each legacy service to the new API. Read on 2026-12-24."
+      },
+      "hosts": [
+        "rcsb.org"
+      ],
+      "requirePath": true,
+      "hostPathHint": "^/pdb/rest/",
+      "endpoints": [
+        {
+          "id": "legacy-rest",
+          "name": "Legacy REST services",
+          "method": "GET",
+          "oldPath": "/pdb/rest/...",
+          "pathPattern": "^/pdb/rest/",
+          "mapping": null,
+          "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
+        }
+      ]
+    },
+    {
+      "id": "usgs-waterservices",
+      "name": "USGS WaterServices",
+      "status": "scheduled",
+      "date": "2027-02-22",
+      "summary": "The US Geological Survey shuts down waterservices.usgs.gov on 22 February 2027. Requests are slowed down and planned outages begin in January 2027. The USGS Water Data APIs replace it.",
+      "source": {
+        "url": "https://waterservices.usgs.gov/",
+        "read_on": "2026-12-24",
+        "official": true,
+        "override_reason": "USGS turns this tool away (its robots.txt gave the tool no answer). The banner at the top of waterservices.usgs.gov was read in full on 2026-12-24 and the quoted sentence is in it."
+      },
+      "quote": "WaterServices will be permanently shut down on February 22nd, 2027.",
+      "breaks": [
+        "After 22 February 2027 the instantaneous values, daily values, site and statistics services at waterservices.usgs.gov stop.",
+        "From January 2027 USGS slows requests on purpose and plans outages."
+      ],
+      "steps": [
+        "List every call to waterservices.usgs.gov/nwis/.",
+        "Move each one to the matching collection at https://api.waterdata.usgs.gov/ogcapi/.",
+        "Compare the values of both services before 22 February 2027."
+      ],
+      "successor": {
+        "name": "USGS Water Data APIs",
+        "url": "https://api.waterdata.usgs.gov/",
+        "note": "The notice says users must migrate to this address. Read on 2026-12-24."
+      },
+      "hosts": [
+        "waterservices.usgs.gov"
+      ],
+      "requirePath": false,
+      "replacement_url": "https://waterdata.usgs.gov/blog/api-whats-new-wdfn-apis/",
+      "replacement_note": "The USGS article on what changes from WaterServices to the new APIs.",
+      "endpoints": []
+    },
+    {
+      "id": "numpy-builtin-type-aliases",
+      "name": "NumPy aliases np.int, np.float, np.object, np.complex and np.str",
+      "status": "ended",
+      "date": "2022-12-18",
+      "summary": "NumPy 1.24, released on 18 December 2022, removed the aliases of Python's own types that were deprecated in 1.20. np.bool was removed with them, but it is not matched here because a later NumPy uses that name again.",
+      "source": {
+        "url": "https://numpy.org/doc/stable/release/1.24.0-notes.html",
+        "read_on": "2026-12-24",
+        "official": true
+      },
+      "quote": "The deprecation for the aliases np.object , np.bool , np.float , np.complex , np.str , and np.int is expired (introduces NumPy 1.20).",
+      "breaks": [
+        "From NumPy 1.24, code that uses np.int, np.float, np.object, np.complex or np.str raises an AttributeError."
+      ],
+      "steps": [
+        "Use the Python type itself: int, float, object, complex or str.",
+        "Where a fixed size matters, name it: np.int64, np.float64 or np.complex128."
+      ],
+      "successor": {
+        "name": "Python's int, float, object, complex and str, or a sized NumPy type",
+        "url": "https://numpy.org/doc/stable/release/1.20.0-notes.html",
+        "note": "The 1.20 notes list each alias with what to write instead. Read on 2026-12-24."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "\\b(np|numpy)\\.(object|float|complex|str|int)\\b"
+      ],
+      "endpoints": []
+    },
+    {
+      "id": "scipy-integrate-simps-trapz",
+      "name": "scipy.integrate simps, trapz and cumtrapz",
+      "status": "ended",
+      "date": "2024-06-24",
+      "summary": "SciPy 1.14.0, released on 24 June 2024, removed simps, trapz and cumtrapz from scipy.integrate. simpson, trapezoid and cumulative_trapezoid replace them.",
+      "source": {
+        "url": "https://docs.scipy.org/doc/scipy/release/1.14.0-notes.html",
+        "read_on": "2026-12-24",
+        "official": true
+      },
+      "quote": "scipy.integrate.{simps,trapz,cumtrapz} have been removed in favour of simpson , trapezoid , and cumulative_trapezoid .",
+      "breaks": [
+        "From SciPy 1.14.0, importing or calling scipy.integrate.simps, trapz or cumtrapz fails."
+      ],
+      "steps": [
+        "Rename simps to simpson, trapz to trapezoid and cumtrapz to cumulative_trapezoid.",
+        "Pass x by name in simpson: simpson(y, x=x)."
+      ],
+      "successor": {
+        "name": "simpson, trapezoid and the cumulative trapezoid function",
+        "url": "https://docs.scipy.org/doc/scipy/release/1.14.0-notes.html",
+        "note": "Named in the SciPy 1.14.0 release notes. Read on 2026-12-24."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "\\bintegrate\\.(simps|trapz|cumtrapz)\\b",
+        "\\bfrom\\s+scipy\\.integrate\\s+import\\s+[^#]*\\b(simps|trapz|cumtrapz)\\b"
+      ],
+      "endpoints": []
+    },
+    {
+      "id": "pandas-dataframe-append",
+      "name": "pandas DataFrame.append and Series.append",
+      "status": "ended",
+      "date": "2023-04-03",
+      "summary": "pandas 2.0.0, released on 3 April 2023, removed DataFrame.append and Series.append. pandas.concat replaces them.",
+      "source": {
+        "url": "https://pandas.pydata.org/docs/whatsnew/v2.0.0.html",
+        "read_on": "2026-12-24",
+        "official": true,
+        "override_reason": "The sentence sits past the first 200 KB of the pandas 2.0.0 notes, which is all the entry tool reads; read in the full page on 2026-12-24."
+      },
+      "quote": "Removed deprecated Series.append(), DataFrame.append(), use concat() instead",
+      "breaks": [
+        "From pandas 2.0, calling append on a DataFrame or a Series raises an AttributeError."
+      ],
+      "steps": [
+        "Collect the rows or frames in a Python list and join them once with pd.concat(list, ignore_index=True).",
+        "For one row, wrap it first: pd.concat([df, pd.DataFrame([row])], ignore_index=True)."
+      ],
+      "successor": {
+        "name": "pandas.concat",
+        "url": "https://pandas.pydata.org/docs/reference/api/pandas.concat.html",
+        "note": "Named in the pandas 2.0.0 notes. Read on 2026-12-24."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "\\b(DataFrame|pandas\\.Series|pd\\.Series)\\.append\\b",
+        "\\b(df|dataframe|\\w+_df)\\.append\\(",
+        "\\.append\\([^#]*\\bignore_index\\s*="
+      ],
+      "endpoints": []
+    },
+    {
+      "id": "pfam-website",
+      "name": "Pfam website (pfam.xfam.org)",
+      "status": "ended",
+      "date": "2023-01-31",
+      "summary": "The Pfam website was retired: from 5 October 2022 its traffic was sent to InterPro, and the legacy copy was to be decommissioned in January 2023. The notice names the month only, so the last day of that month is shown. Pfam releases go on.",
+      "source": {
+        "url": "https://xfam.wordpress.com/2022/08/04/pfam-website-decommission/",
+        "read_on": "2026-12-24",
+        "official": true
+      },
+      "quote": "The Pfam website will be available at pfam-legacy.xfam.org until January 2023, when it will be decommissioned.",
+      "breaks": [
+        "Scripts that read pages or XML from pfam.xfam.org no longer reach the Pfam website."
+      ],
+      "steps": [
+        "Read Pfam entries from the InterPro website or its API, https://www.ebi.ac.uk/interpro/api/entry/pfam/{accession}/.",
+        "For the whole set, download the release files instead of reading pages."
+      ],
+      "successor": {
+        "name": "InterPro",
+        "url": "https://www.ebi.ac.uk/interpro/",
+        "note": "The Pfam team's notice moves users to InterPro. Read on 2026-12-24."
+      },
+      "hosts": [
+        "pfam.xfam.org",
+        "pfam-legacy.xfam.org"
+      ],
+      "requirePath": false,
+      "endpoints": []
+    },
+    {
+      "id": "microsoft-academic-api",
+      "name": "Microsoft Academic (Project Academic Knowledge API)",
+      "status": "ended",
+      "date": "2021-12-31",
+      "summary": "Microsoft Research retired Microsoft Academic at the end of 2021: the website, the Project Academic Knowledge API and new releases of the Microsoft Academic Graph.",
+      "source": {
+        "url": "https://www.microsoft.com/en-us/research/articles/microsoft-academic-to-expand-horizons-with-community-driven-approach/",
+        "read_on": "2026-12-24",
+        "official": true
+      },
+      "quote": "Project Academic Knowledge: No longer accessible after Dec. 31, 2021",
+      "breaks": [
+        "Calls to the Academic Knowledge API (evaluate, interpret, calchistogram) stopped working after 31 December 2021.",
+        "The Microsoft Academic Graph gets no new data. Copies you already hold can still be used under their licence."
+      ],
+      "steps": [
+        "Choose a service from Microsoft's own list: AMiner, CrossRef, Dimensions, lens.org, OpenAlex, OpenCitations, Scopus or Semantic Scholar.",
+        "Match your papers again by DOI and title; do not count on the old ids."
+      ],
+      "successor": {
+        "name": "OpenAlex, CrossRef, Semantic Scholar and others",
+        "url": "https://www.microsoft.com/en-us/research/articles/microsoft-academic-to-expand-horizons-with-community-driven-approach/",
+        "note": "Microsoft's notice lists eight services and prefers none. Read on 2026-12-24."
+      },
+      "aliases": [
+        "academic.microsoft.com",
+        "Microsoft Academic Graph",
+        "Project Academic Knowledge",
+        "Academic Knowledge API"
+      ],
+      "hosts": [
+        "api.labs.cognitive.microsoft.com",
+        "api.cognitive.microsoft.com"
+      ],
+      "requirePath": true,
+      "hostPathHint": "^/academic/",
+      "endpoints": [
+        {
+          "id": "evaluate",
+          "name": "Academic Knowledge evaluate",
+          "method": "GET",
+          "oldPath": "/academic/v1.0/evaluate",
+          "pathPattern": "^/academic/v1\\.0/evaluate/?$",
+          "mapping": null,
+          "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
+        }
+      ]
+    },
+    {
+      "id": "r-rgdal-rgeos-maptools",
+      "name": "R packages rgdal, rgeos and maptools",
+      "status": "ended",
+      "date": "2023-10-16",
+      "summary": "CRAN archived rgdal, rgeos and maptools on 16 October 2023 at the request of their maintainer. CRAN's pages for all three name sf or terra instead.",
+      "source": {
+        "url": "https://cran.r-project.org/web/packages/rgdal/index.html",
+        "read_on": "2026-12-24",
+        "official": true
+      },
+      "quote": "Archived on 2023-10-16 at the request of the maintainer. Consider using 'sf' or 'terra' instead.",
+      "breaks": [
+        "install.packages() no longer finds rgdal, rgeos or maptools on CRAN.",
+        "Scripts and packages that load them fail on a new R installation."
+      ],
+      "steps": [
+        "Read and write files with sf::st_read() and sf::st_write(), or terra::vect() and terra::rast(), instead of readOGR() and readGDAL().",
+        "Replace rgeos calls with the matching sf functions, for example gBuffer() with st_buffer().",
+        "Replace spTransform() from rgdal with sf::st_transform()."
+      ],
+      "successor": {
+        "name": "sf or terra",
+        "url": "https://r-spatial.org/r/2023/05/15/evolution4.html",
+        "note": "CRAN names both; the r-spatial project explains the retirement. Read on 2026-12-24."
+      },
+      "hosts": [],
+      "requirePath": false,
+      "sdk": [
+        "\\b(library|require|requireNamespace|loadNamespace)\\(\\s*['\"]?(rgdal|rgeos|maptools)\\b",
+        "\\b(rgdal|rgeos|maptools)::",
+        "\\binstall\\.packages\\([^#]*['\"](rgdal|rgeos|maptools)['\"]"
+      ],
+      "endpoints": []
+    },
+    {
+      "id": "copernicus-open-access-hub",
+      "name": "Copernicus Open Access Hub (SciHub)",
+      "status": "ended",
+      "date": "2023-10-31",
+      "summary": "The Copernicus Open Access Hub, the old download point for Sentinel satellite data, stopped at the end of October 2023. The Copernicus Data Space Ecosystem replaces it.",
+      "source": {
+        "url": "https://sentinels.copernicus.eu/sentinel-data-access",
+        "read_on": "2026-12-24",
+        "official": true
+      },
+      "quote": "the current access point will be gradually wound down from July 2023 and will no longer operate from end of October 2023",
+      "breaks": [
+        "Searches and downloads at scihub.copernicus.eu (the /dhus and /apihub addresses) no longer work.",
+        "Scripts and libraries that have the old hub address built in need the new one."
+      ],
+      "steps": [
+        "Register at https://dataspace.copernicus.eu/.",
+        "Search with the catalogue API, for example https://catalogue.dataspace.copernicus.eu/odata/v1/Products.",
+        "Get an access token and download from the new service."
+      ],
+      "successor": {
+        "name": "Copernicus Data Space Ecosystem",
+        "url": "https://dataspace.copernicus.eu/",
+        "note": "The same page names it as the new system for Sentinel data. Read on 2026-12-24."
+      },
+      "hosts": [
+        "scihub.copernicus.eu",
+        "apihub.copernicus.eu"
+      ],
+      "requirePath": false,
+      "endpoints": []
+    },
+    {
+      "id": "noaa-integrated-surface-data-download",
+      "name": "NOAA Integrated Surface Data downloads at NCEI (ISD, ISD-Lite, Global Hourly)",
+      "status": "ended",
+      "date": "2026-07-31",
+      "summary": "NOAA's National Centers for Environmental Information ends direct FTP and HTTPS downloads of the Integrated Surface Data from its own website, with a planned retirement date of 31 July 2026. The files stay available through NOAA Open Data Dissemination, and GHCN-hourly is the newer data set.",
+      "source": {
+        "url": "https://www.nesdis.noaa.gov/news/service-location-change-integrated-surface-data-global-hourly",
+        "read_on": "2026-12-24",
+        "official": true
+      },
+      "quote": "The NCEI Data Access Branch will be ending its online FTP/HTTPS service for the Integrated Surface Data (ISD;aka Global Hourly) product through the NCEI website.",
+      "breaks": [
+        "Scripts that download ISD, ISD-Lite or Global Hourly CSV files from ncei.noaa.gov lose their source.",
+        "ISD has no updates after 24 August 2025, so new hours are missing wherever you read it."
+      ],
+      "steps": [
+        "For the same files, read them from NOAA Open Data Dissemination, which the notice links for each format.",
+        "For current data, move to GHCN-hourly; its files have another layout."
+      ],
+      "successor": {
+        "name": "GHCN-hourly, or the same ISD files at NOAA Open Data Dissemination",
+        "url": "https://www.nesdis.noaa.gov/news/service-location-change-integrated-surface-data-global-hourly",
+        "note": "The notice strongly encourages GHCN-hourly. Read on 2026-12-24."
+      },
+      "hosts": [
+        "ncei.noaa.gov",
+        "ncdc.noaa.gov"
+      ],
+      "requirePath": true,
+      "hostPathHint": "^/(data/global-hourly|pub/data/noaa)(/|$)",
+      "endpoints": [
+        {
+          "id": "global-hourly",
+          "name": "Global Hourly CSV files",
+          "method": "GET",
+          "oldPath": "/data/global-hourly/...",
+          "pathPattern": "^/data/global-hourly(/|$)",
+          "mapping": null,
+          "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
+        },
+        {
+          "id": "isd-files",
+          "name": "ISD and ISD-Lite files",
+          "method": "GET",
+          "oldPath": "/pub/data/noaa/...",
+          "pathPattern": "^/pub/data/noaa(/|$)",
+          "mapping": null,
+          "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
+        }
+      ]
     }
   ]
 };
-export const REGISTRY_REV = "f6af7eb6a9e2ac7ab4a44ed271e59c33abaeaf613bd4a23a9c2f18b891966d09";
+export const REGISTRY_REV = "0bf8b0777af99a9720e90ae607a2a20020788f3e8fe5bf244a55e70c636d08ac";
