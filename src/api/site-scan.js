@@ -175,7 +175,8 @@ export function detectWordPress(html, assets, generator) {
   return out;
 }
 
-// Headers -> server software with versions, and the CDN in front
+// Headers -> server software with versions, and the CDN in front. Never Cloudflare (row 6685): the CF-Ray header on every
+// answer comes from our own Worker's fetch, so every site was said to be behind Cloudflare.
 export function detectHeaders(headers) {
   const h = (n) => headers.get(n) || '';
   const software = [];
@@ -186,7 +187,6 @@ export function detectHeaders(headers) {
   const apache = /Apache\/(\d+\.\d+(?:\.\d+)?)/i.exec(h('server'));
   if (apache) software.push({ id: 'apache', name: 'Apache HTTP Server', eol: 'apache-http-server', version: apache[1], evidence: `Server: ${h('server')}` });
   const cdn = [];
-  if (h('cf-ray')) cdn.push({ name: 'Cloudflare', evidence: 'CF-Ray header' });
   if (h('x-vercel-id')) cdn.push({ name: 'Vercel', evidence: 'X-Vercel-Id header' });
   if (h('x-amz-cf-id')) cdn.push({ name: 'Amazon CloudFront', evidence: 'X-Amz-Cf-Id header' });
   if (/fastly/i.test(h('x-served-by') + h('via')) || h('x-fastly-request-id')) cdn.push({ name: 'Fastly', evidence: 'Fastly in X-Served-By or Via' });

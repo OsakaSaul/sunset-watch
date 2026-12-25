@@ -79,7 +79,8 @@ export async function websiteResults(address, setStatus) {
   if (findings.length) s.append(table(findings));
   else s.append(el('p', {}, 'No library or server version could be read from this page. Many sites bundle their code without version marks.'));
   if (res.plugins?.length) { s.append(el('h3', {}, 'WordPress plugins')); s.append(table(res.plugins)); }
-  if (res.cdn?.length) s.append(el('p', {}, `In front of the site: ${res.cdn.map((c) => c.name).join(', ')}.`));
+  const cdn = (res.cdn || []).filter((c) => c.name !== 'Cloudflare');   // row 6685: read from our own request, not the site's
+  if (cdn.length) s.append(el('p', {}, `In front of the site: ${cdn.map((c) => c.name).join(', ')}.`));
   s.append(geoSection(address, report));
   s.append(linksSection(address, report));   // row 6597
   return s;

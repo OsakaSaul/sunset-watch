@@ -46,6 +46,15 @@ test('readLinks and subpagesOf: absolute, once each; own plain pages only, robot
   assert.deepEqual(subpagesOf(r.links, 'https://site.example.org/', 'User-agent: *\nDisallow: /private/\n'), ['https://site.example.org/about', 'https://site.example.org/blog/', 'https://site.example.org/shop']);
 });
 
+test('row 6685: an image or link built in script code is not read (ritekit.com/api-demo)', () => {
+  const page = `<img src="/real.png"><script>
+	// 		return '<div> <img width="150" src="/assets/img/common/fonts/' +
+	// 									escape(item.value) + '.png"> </div>';
+	el.innerHTML = '<a href="/made-up">x</a>';
+</script ><a href="/after">After</a>`;
+  assert.deepEqual(readLinks(page, 'https://site.example.org/'), { links: ['https://site.example.org/after'], images: ['https://site.example.org/real.png'] });
+});
+
 test('checkLinks: 404 and 410 are broken, a refusal is not; pages read are not re-checked; private hosts never', async () => {
   const t = await makeTestCtx();
   const web = fakeWeb();

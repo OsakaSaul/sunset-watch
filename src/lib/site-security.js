@@ -20,6 +20,9 @@ export const SRC = {
 };
 
 // The header lines a site should send, and how to add them on the host we can see in front of it.
+// Row 6685: Cloudflare is never named. Read from a Worker, every answer carries CF-Ray and Server: cloudflare from our own
+// fetch, which also hides the site's real Server header: ritekit.com (nginx) was told how to do it on Cloudflare. When no
+// other host shows, the fix gives the line for each common server.
 const WANT = {
   hsts: ['Strict-Transport-Security', 'max-age=31536000; includeSubDomains'],
   nosniff: ['X-Content-Type-Options', 'nosniff'],
@@ -29,7 +32,6 @@ export function hostOf(headers) {
   const h = (n) => headers.get(n) || '';
   if (h('x-vercel-id')) return 'vercel';
   if (h('x-nf-request-id')) return 'netlify';
-  if (h('cf-ray')) return 'cloudflare';
   if (/nginx/i.test(h('server'))) return 'nginx';
   if (/apache/i.test(h('server'))) return 'apache';
   return '';
@@ -38,12 +40,17 @@ export function pasteLines(host, keys) {
   const pairs = keys.map((k) => WANT[k]);
   switch (host) {
     case 'vercel': return `In vercel.json: "headers": [{ "source": "/(.*)", "headers": [${pairs.map(([n, v]) => `{ "key": "${n}", "value": "${v}" }`).join(', ')}] }]`;
-    case 'netlify':
-    case 'cloudflare': return `In a _headers file at the site root (Netlify, Cloudflare Pages), under a line /* add: ${pairs.map(([n, v]) => `${n}: ${v}`).join('; ')}. Elsewhere on Cloudflare, add them with a Response Header Transform Rule.`;
+    case 'netlify': return `In a _headers file at the site root, under a line /* add: ${pairs.map(([n, v]) => `${n}: ${v}`).join('; ')}`;
     case 'nginx': return `In the nginx server block: ${pairs.map(([n, v]) => `add_header ${n} "${v}" always;`).join(' ')}`;
     case 'apache': return `In .htaccess or the Apache config: ${pairs.map(([n, v]) => `Header always set ${n} "${v}"`).join(' ')}`;
-    default: return `Send these response headers: ${pairs.map(([n, v]) => `${n}: ${v}`).join('; ')}`;
+    default: return `Send ${pairs.length === 1 ? 'this response header' : 'these response headers'}: ${pairs.map(([n, v]) => `${n}: ${v}`).join('; ')}. ${pasteLines('nginx', keys)} ${pasteLines('apache', keys)}. On Cloudflare: a Response Header Transform Rule, or a _headers file on Pages.`;
   }
+}
+
+// The page without its comments and without the code inside <script>: a tag written in code is not on the page. The
+// opening <script ...> stays, for its src.
+export function withoutScripts(html) {
+  return String(html || '').replace(/<!--[\s\S]*?-->/g, '').replace(/(<script\b[^>]*>)[\s\S]*?<\/script\s*>/gi, '$1</script>');
 }
 
 // Plain http:// resources on an https page. Scripts, stylesheets and frames are blocked by browsers (active);
@@ -51,7 +58,7 @@ export function pasteLines(host, keys) {
 export function mixedContent(html) {
   const active = new Set();
   const passive = new Set();
-  const h = String(html || '').replace(/<!--[\s\S]*?-->/g, '');
+  const h = withoutScripts(html);
   for (const m of h.matchAll(/<(script|iframe|link|img|audio|video|source|embed|object)\b([^>]*)>/gi)) {
     const tag = m[1].toLowerCase();
     const attrs = m[2];

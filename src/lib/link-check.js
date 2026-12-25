@@ -4,8 +4,9 @@
 // Only a 404 or 410 counts as broken: a check refused (403, 405, 429) or not answered is counted, never reported as
 // broken, since many sites turn checkers away. Same-site addresses robots.txt closes to us are not read or checked.
 import { checkAddress, fetchText, robotsAllows } from '../api/site-scan.js';
+import { withoutScripts } from './site-security.js';
 
-export const LINK_CHECK_VERSION = '0.1.0';
+export const LINK_CHECK_VERSION = '0.1.1';   // 0.1.1 row 6685: tags inside scripts and comments are not read
 export const MAX_SUBPAGES = 3;
 export const MAX_CHECKS = 40;
 const MAX_HTML = 1_500_000;
@@ -29,7 +30,7 @@ function absolute(raw, base) {
 export function readLinks(html, base) {
   const links = new Set();
   const images = new Set();
-  const h = String(html || '');
+  const h = withoutScripts(html);
   for (const m of h.matchAll(/<a\b[^>]*?\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) { const u = absolute(attr(m), base); if (u) links.add(u); }
   for (const m of h.matchAll(/<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) { const u = absolute(attr(m), base); if (u) images.add(u); }
   return { links: [...links], images: [...images] };

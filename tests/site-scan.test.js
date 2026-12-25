@@ -44,9 +44,9 @@ test('HTML, libraries, WordPress and headers are read with their evidence', () =
   assert.equal(wp.core.version, '5.8.1');
   assert.deepEqual(wp.plugins.map((p) => `${p.slug}@${p.version}`), ['contact-form-7@5.4.2']);
   assert.deepEqual(wp.themes, ['twentytwenty']);
-  const h = detectHeaders(new Headers({ 'x-powered-by': 'PHP/7.4.33', server: 'nginx/1.18.0', 'cf-ray': 'abc' }));
+  const h = detectHeaders(new Headers({ 'x-powered-by': 'PHP/7.4.33', server: 'nginx/1.18.0', 'cf-ray': 'abc', 'x-vercel-id': 'iad1::x' }));
   assert.deepEqual(h.software.map((s) => `${s.eol}@${s.version}`), ['php@7.4.33', 'nginx@1.18.0']);
-  assert.deepEqual(h.cdn.map((c) => c.name), ['Cloudflare']);
+  assert.deepEqual(h.cdn.map((c) => c.name), ['Vercel'], 'row 6685: CF-Ray comes from our own fetch, so Cloudflare is never named');
 });
 
 test('OSV: the fix version is the lowest that clears every advisory for this package', () => {

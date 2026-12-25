@@ -1,7 +1,7 @@
 // Row 6609 (Scriptsold suite plan item 7): security headers, HTTPS, mixed content and email DNS. Fake fetch only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mixedContent, mailState, pasteLines, hostOf, securityItems, plainHttpState } from '../src/lib/site-security.js';
+import { mixedContent, mailState, pasteLines, hostOf, securityItems, plainHttpState, withoutScripts } from '../src/lib/site-security.js';
 import { buildReport } from '../public/scan/report-model.js';
 
 const H = (o) => new Headers(o);
@@ -88,6 +88,19 @@ test('pasteLines and hostOf: the line for the host in front of the site', () => 
   assert.match(pasteLines('apache', ['frame']), /Header always set X-Frame-Options "SAMEORIGIN"/);
   assert.match(pasteLines('', ['hsts']), /Strict-Transport-Security: max-age=31536000/);
   assert.equal(mailState([], null, null).sends, false);
+});
+
+test('row 6685: the headers of our own Worker never name the host; the fix then gives the line for each server', () => {
+  assert.equal(hostOf(H({ 'cf-ray': 'a1-KIX', server: 'cloudflare' })), '');
+  assert.equal(hostOf(H({ 'cf-ray': 'a1-KIX', server: 'cloudflare', 'x-vercel-id': 'iad1::x' })), 'vercel');
+  const fix = pasteLines('', ['nosniff']);
+  assert.match(fix, /^Send this response header: X-Content-Type-Options: nosniff\. In the nginx server block: add_header X-Content-Type-Options "nosniff" always; In \.htaccess or the Apache config: Header always set X-Content-Type-Options "nosniff"\. On Cloudflare: /);
+});
+
+test('row 6685: a tag written inside a script or a comment is not on the page', () => {
+  const html = '<!-- <img src="http://a.com/1.png"> --><script src="http://a.com/x.js">var t = \'<img src="http://a.com/2.png">\';</script><img src="http://a.com/3.png">';
+  assert.equal(withoutScripts(html), '<script src="http://a.com/x.js"></script><img src="http://a.com/3.png">');
+  assert.deepEqual(mixedContent(html), { active: ['http://a.com/x.js'], passive: ['http://a.com/3.png'] });
 });
 
 test('the report shows security items in their own section with their own title', async () => {
