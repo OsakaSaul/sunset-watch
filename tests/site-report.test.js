@@ -2,7 +2,7 @@
 // scan, the AI-search check and its extra checks found, and the AI-search endpoint now answering those extra checks.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReport, rank, SECTIONS } from '../public/scan/report-model.js';
+import { buildReport, harmWord, rank, SECTIONS } from '../public/scan/report-model.js';
 import { siteScan, siteGeo, reportExtra } from '../src/api/site-scan.js';
 import { makeTestCtx } from './helpers/ctx.js';
 
@@ -92,6 +92,18 @@ test('before the AI-search check answers, the report shows what the scan found a
   assert.ok(r.sections[0].items.length >= 2);
   assert.equal(SECTIONS.length, 4);
   assert.deepEqual(buildReport({}, null, null).todo, []);
+});
+
+test('row 6685: "Soon" is said only of things that end; a missing header could be better', () => {
+  const hdr = { kind: 'security', key: 'sec:headers:hsts', name: 'Security headers', section: 'better', harm: 2, cost: 1, title: '2 security headers are missing', seen: 'x', note: 'y', url: '', fix: 'z' };
+  const r = buildReport(SCAN, GEO, { ...EXTRA, items: [...EXTRA.items, hdr, { key: 'domain:shoptest.com', name: 'Domain registration for shoptest.com', status: 'scheduled', date: '2027-01-24', note: 'ends', url: '', fix: 'renew the domain' }] });
+  const word = (re) => harmWord(r.todo.find((i) => re.test(i.title)));
+  assert.equal(word(/security headers are missing/), 'Could be better');
+  assert.equal(word(/^Certificate for/), 'Soon');
+  assert.equal(word(/^Domain registration/), 'Soon');
+  assert.equal(word(/^PHP 7\.4/), 'Broken');
+  for (const i of r.todo) assert.equal(harmWord(i) === 'Soon', i.section === 'dying', i.title);
+  assert.equal(harmWord({ section: 'broken', harm: 2 }), 'Broken', 'a dead link is broken now');
 });
 
 test('rank keeps equal items stable by section then title', () => {

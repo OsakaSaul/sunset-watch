@@ -148,6 +148,14 @@ function fromGeo(f) {
   return { section: 'ai', harm, cost: 2, title: f.title, seen: f.page || '', why: `${f.effect_word || 'Some'} effect on what AI search services can read.`, why_url: f.why_url || '', fix: 'The page, the line seen and the fix ready to paste are in the exit-plan pack.', todo: true };
 }
 
+// Row 6685: the word shown beside an item. "Soon" is only for things with an end (the "About to end" section): a missing
+// header weighs 2 in the ranking but nothing ends, and a dead link in "Broken now" is broken already. The grade on the
+// report card counts sections, never this word.
+export function harmWord(i) {
+  if (i.section === 'dying') return 'Soon';
+  return i.harm === 3 || i.section === 'broken' ? 'Broken' : 'Could be better';
+}
+
 export function rank(items) {
   return [...items].sort((a, b) => b.harm - a.harm || a.cost - b.cost || ORDER[a.section] - ORDER[b.section] || a.title.localeCompare(b.title));
 }

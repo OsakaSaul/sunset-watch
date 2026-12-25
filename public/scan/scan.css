@@ -102,3 +102,7 @@
 .report .r-section summary { cursor: pointer; font-weight: 600; }
 .report .r-buy { margin-top: 1rem; }
 .report .r-options { margin: 0.15rem 0 0; padding-left: 1.2rem; font-size: 0.92rem; }
+/* Row 6685: the badge HTML box fills the text column (it fell back to the browser's 20 characters). */
+.r-share textarea { display: block; width: 100%; box-sizing: border-box; min-height: 6rem; margin: 0 0 0.5rem; padding: 0.6rem 0.75rem; line-height: 1.45; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); resize: vertical; word-break: break-all; }
+.r-share textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 480px) { .r-share textarea { min-height: 10rem; } }

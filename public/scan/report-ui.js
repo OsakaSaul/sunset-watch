@@ -1,9 +1,9 @@
 // Scriptsold website report view v0.1.0 (row 6556): draws public/scan/report-model.js. The to-do list comes first
 // (most harm first, cheapest fix first within the same harm), then the four sections. Redrawn in place when the
 // AI-search check and its extra checks arrive.
-import { buildReport } from '/scan/report-model.js?v=0.3.2';   // the query: the edge kept a 404 for the bare path from before the deploy
+import { buildReport, harmWord } from '/scan/report-model.js?v=0.3.3';   // the query: the edge kept a 404 for the bare path from before the deploy
 
-const HARM = { 3: ['Broken', 'st-ended'], 2: ['Soon', 'st-scheduled'], 1: ['Could be better', 'st-behind'] };
+const HARM_CLASS = { Broken: 'st-ended', Soon: 'st-scheduled', 'Could be better': 'st-behind' };
 const COST = { 1: 'a quick fix', 2: 'an update or a setting', 3: 'a bigger move' };
 
 function el(tag, attrs = {}, text) {
@@ -18,7 +18,7 @@ function out(url, text, title) {
 
 function line(i, { withSection = false } = {}) {
   const li = el('li', { class: 'r-item' });
-  const [word, cls] = HARM[i.harm] || HARM[1];
+  const word = harmWord(i), cls = HARM_CLASS[word];
   const head = el('div');
   head.append(el('span', { class: `st ${cls}`, title: `How much harm: ${word.toLowerCase()}. The fix is ${COST[i.cost] || 'an update'}.` }, word), document.createTextNode(' '), el('b', {}, i.title));
   if (withSection) head.append(document.createTextNode(' '), el('span', { class: 'muted' }, `(${i.sectionTitle})`));
