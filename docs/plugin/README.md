@@ -12,7 +12,9 @@ or from when, where its owner says so and what to use instead; and check one fil
 - None of our own products among the replacements.
 - A name that only resembles an entry never gets that entry's verdict. It is listed under `similar_entries`, with what
   happened to it.
-- Nothing is logged or stored: no names, no file, no user id. Files are read, never run.
+- Our code logs and stores nothing: no names, no file, no user id. Files are read, never run. Registry answers are cached
+  for a day. Cloudflare's own request records (time, address called, network address, software; never the body) are named
+  on the privacy page, section "The Scriptsold plugin for AI assistants".
 - Dead-API Guard (`guard/`) is a separate, free and open project without paid links. Nothing here touches it.
 
 ## The tools

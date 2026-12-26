@@ -13,7 +13,8 @@
 ## Privacy sentence
 
 The plugin receives only the names you ask about, or the name and text of the one file you ask it to check; we read them
-once in memory to answer and store neither.
+once in memory to answer and store neither. An anonymous number and the network address only count checks for an hour, in
+memory. What is kept elsewhere, and for how long: https://watch.scriptsold.com/privacy#plugin
 
 ## Screenshots, if the form asks for them
 

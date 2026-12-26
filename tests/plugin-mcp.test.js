@@ -203,3 +203,13 @@ test('the paths the Worker must answer itself are on the run_worker_first list',
   const line = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8').split('\n').find((l) => l.startsWith('run_worker_first'));
   for (const p of ['"/plugin"', '"/.well-known/openai-apps-challenge"', '"/mcp/*"']) assert.ok(line.includes(p), p);
 });
+
+test('the privacy page says what the plugin keeps, for how long, and what is not done with it (row 6868)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../public/privacy.html', import.meta.url), 'utf8');
+  const part = html.slice(html.indexOf('id="plugin"'), html.indexOf('id="analytics"'));
+  for (const said of [/not kept/, /one day/, /one hour/, /up to 7 days/, /about a month/, /no advertising, no sale, no profile of you, and no training/]) assert.match(part, said);
+  const code = readFileSync(new URL('../src/api/plugin-mcp.js', import.meta.url), 'utf8');
+  assert.ok(!/console\.|ctx\.db|waitUntil/.test(code), 'the plugin code must log and store nothing; if that changes, the page must say so');
+  assert.match(readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8'), /^OPENAI_APPS_CHALLENGE = "\S+"/m);
+});
