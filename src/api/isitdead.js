@@ -8,6 +8,7 @@
 import { data, findApis, apiCard, text, toolError, makeMcpServer } from './mcp.js';
 import { lookupPackage } from './scan-check.js';
 import { createLimiter } from '../lib/limits.js';
+import { openaiChallenge, pluginMcp } from './plugin-mcp.js';   // row 6823
 
 export const HOST = 'isitdead.scriptsold.com';
 export const ISITDEAD_VERSION = '0.1.0';
@@ -262,6 +263,8 @@ export async function isItDead(ctx, request) {
   const path = url.pathname;
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   if (path === '/mcp' || path === '/mcp/') return isitdeadMcp(ctx, request);
+  if (path === '/mcp/plugin') return pluginMcp(ctx, request);   // row 6823: ChatGPT and Codex
+  if (path === '/.well-known/openai-apps-challenge') return openaiChallenge(ctx);
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD', 'cache-control': 'no-store' } });
   if (path === '/robots.txt') return new Response(ROBOTS, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
   if (path === '/llms.txt') return new Response(LLMS, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });

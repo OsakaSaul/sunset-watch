@@ -717,7 +717,9 @@ async function handleMessage(ctx, msg, request, spec) {
       const h = off ? null : spec.handlers[p.name];
       if (!h) return rpcError(msg.id, -32602, `Unknown tool: ${String(p.name).slice(0, 60)}`);
       const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-      if (!(ctx.mcpLimiter || spec.limiter).hit(ip, ctx.now())) return rpcResult(msg.id, toolError('Too many calls from this network. Try again in an hour.'));
+      // Row 6823: a server may count in its own way (the ChatGPT and Codex plugin counts people, not the shared address).
+      const ok = spec.allow ? spec.allow(ctx, request, p) : (ctx.mcpLimiter || spec.limiter).hit(ip, ctx.now());
+      if (!ok) return rpcResult(msg.id, toolError('Too many calls from this network. Try again in an hour.'));
       try {
         return rpcResult(msg.id, await h(ctx, p.arguments || {}, request));
       } catch {
