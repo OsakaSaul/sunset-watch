@@ -10,6 +10,8 @@ const SOURCE_RE = /^\/(?:scan\/|home\/|prescience\/|how-to-escape-a-dead-api\/|p
 export const startLimiter = createLimiter({ max: 360, windowMs: 3600 * 1000 });
 const KINDS = new Set(['code', 'repository', 'website', 'example']);
 const WATCH_STEPS = new Set(['watch', 'watch_in', 'watch_back', 'watch_saved']);
+// Row 6848: the button at the top of a repository result (the pull request, copy, show me where), and Fix-it turned on from there.
+const FIX_STEPS = new Set(['fix', 'fix_copy', 'fix_show', 'fix_on']);
 
 // Row 6846: { kind, step, seconds } of one count, or null when the page sends anything else. A body without kind and step is
 // a start from a page that does not say more (Prescience, How to escape, a cached older scan.js).
@@ -19,6 +21,7 @@ export function runCount(value) {
   if (kind === 'page') return step === 'opened' ? { kind, step, seconds: 0 } : null;
   // Row 6847: "Watch this" under a result: pressed signed out, pressed signed in, back signed in with the kept scan, saved.
   if (KINDS.has(kind) && WATCH_STEPS.has(step)) return { kind, step, seconds: 0 };
+  if (kind === 'repository' && FIX_STEPS.has(step)) return { kind, step, seconds: 0 };
   if (!KINDS.has(kind) || !['started', 'finished', 'failed'].includes(step)) return null;
   const s = Number(value.seconds);
   return { kind, step, seconds: step === 'started' || !Number.isFinite(s) ? 0 : Math.min(600, Math.max(0, Math.round(s))) };

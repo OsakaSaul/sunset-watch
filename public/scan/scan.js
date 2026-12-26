@@ -15,6 +15,7 @@ import { snippet, foundCall, whyDead, sideBySide, unfillable, optionsList, runTe
 import { saveBlock } from './save-project.js';
 import { estimateApi, estimateBlock, projectTotal, sitesOf, RULES } from './estimate.js';
 import { riskScore, pageItems } from './score.js';
+import { firstFix } from './first-fix.js';   // row 6848: the one thing to do first
 import { readInput, readingLine } from './read-input.js';   // row 6846: one box
 
 const $ = (id) => document.getElementById(id);
@@ -142,6 +143,12 @@ function card(g, repo = null) {
   const sites = repo && g.locs.length ? sitesOf(g.locs) : { files: 1, lines: new Set(g.lines).size || 1 };
   node.estimate = estimateApi({ status: api.status, date: api.date || null, sites, options, dropIn: eps.length > 0, files: repo ? g.locs.map((l) => l.path) : [] }, new Date().toISOString().slice(0, 10));
   node.estimateKey = `api:${api.id}`;
+  // Row 6848: what the top of a repository result needs. A drop-in only when every endpoint found has one, as Fix-it needs.
+  const calls = [...g.endpointIds];
+  const lang = eps.length && /\.(py|ipynb)$/.test(g.locs[0]?.path || '') ? emitPy : emitJs;
+  let newCall = null;
+  try { newCall = eps.length ? lang(fixApi, eps[0]) : null; } catch { newCall = null; }
+  node.first = { id: api.id, name: api.name, status: api.status, dateText: st.date(api.date), dropIn: eps.length > 0 && calls.length > 0 && calls.every((id) => eps.some((e) => e.id === id)), code: newCall, model: api.retirement?.replacement?.[0] || null };
   box.append(estimateBlock(node.estimate));
   const newCode = el('div', {});
   if (eps.length) for (const ep of eps) newCode.append(codeTabs(fixApi, ep));
@@ -242,6 +249,7 @@ async function run(ev, as = null) {
   const hasFiles = Boolean($('files').files?.length);
   if (r.kind === 'empty' && !hasFiles) { $('box-read').textContent = 'Paste code, a repository address or a website first, or choose files.'; $('box-read').hidden = false; $('code').focus(); return; }
   $('findings').replaceChildren();
+  $('first-fix')?.remove();
   $('results').hidden = false;
   if ($('example')) $('example').hidden = true;   // the example stays until the visitor scans something
   const kind = as || (r.kind === 'empty' ? 'code' : r.kind);
@@ -334,7 +342,7 @@ $('example-btn')?.addEventListener('click', async () => {
   await run(null, 'example');
   $('results').scrollIntoView({ block: 'start' });
 });
-$('clear-btn').addEventListener('click', () => { setBox(''); $('files').value = ''; showFiles(); $('findings').replaceChildren(); $('results').hidden = true; if ($('example')) $('example').hidden = false; $('code').focus(); });
+$('clear-btn').addEventListener('click', () => { setBox(''); $('files').value = ''; showFiles(); $('findings').replaceChildren(); $('first-fix')?.remove(); $('results').hidden = true; if ($('example')) $('example').hidden = false; $('code').focus(); });
 fitBox();
 showReading();
 count('page', 'opened');
@@ -356,8 +364,13 @@ function riskBlock(risk, top) {
   p.append(el('strong', { class: 'risk-score' }, `Risk score ${risk.score}/100`), document.createTextNode(risk.lines.length ? ` (100 = nothing to fix; ${risk.points} point${risk.points === 1 ? '' : 's'} found). ` : ' (100 = nothing to fix). '));
   p.append(el('a', { href: '#risk-score', title: 'The points for each kind of finding' }, 'How it is worked out'));
   box.append(p);
-  if (!risk.lines.length) return box;
-  const shown = risk.lines.slice(0, top);
+  // Row 6848: a package that is only behind is no reason to act, so it is counted here and listed under its own folded line.
+  const lines = risk.lines.filter((l) => l.rule !== 'behind');
+  const late = risk.lines.length - lines.length;
+  const latePoints = risk.lines.filter((l) => l.rule === 'behind').reduce((s, l) => s + l.points, 0);
+  const lateLine = () => { if (late) box.append(el('p', { class: 'muted small' }, `${latePoints} of the points ${latePoints === 1 ? 'is' : 'are'} for ${late} package${late === 1 ? '' : 's'} that ${late === 1 ? 'is' : 'are'} behind but still ${late === 1 ? 'works' : 'work'}.`)); };
+  if (!lines.length) { lateLine(); return box; }
+  const shown = lines.slice(0, top);
   box.append(el('h3', {}, `Fix ${shown.length === 1 ? 'this' : `these ${shown.length}`} first`));
   const ol = el('ol', { class: 'fix-first' });
   for (const l of shown) {
@@ -366,7 +379,42 @@ function riskBlock(risk, top) {
     ol.append(li);
   }
   box.append(ol);
-  if (risk.lines.length > shown.length) box.append(el('p', { class: 'muted small' }, `And ${risk.lines.length - shown.length} more with fewer points (below).`));
+  if (lines.length > shown.length) box.append(el('p', { class: 'muted small' }, `And ${lines.length - shown.length} more with fewer points (below).`));
+  lateLine();
+  return box;
+}
+
+// Row 6848: one sentence and one button at the top of a repository result.
+function firstBlock(f, repo, target) {
+  const box = el('div', { class: 'first-fix', id: 'first-fix' });
+  box.append(el('p', { class: 'first-fix-line' }, f.text));
+  if (f.state === 'clean') { box.append(saveBlock({ kind: 'repo', target: projectTarget(repo) }, 'this repository', count, COUNT_PAGE)); return box; }
+  const p = el('p', { class: 'first-fix-act' });
+  if (f.button === 'fixit') {
+    const a = el('a', { class: 'btn', href: `/github/?repo=${encodeURIComponent(projectTarget(repo))}`, title: 'Scriptsold writes the change and opens a pull request that you read and merge. The next page says what it may do in your repository.' }, 'Make the fix for me');
+    a.addEventListener('click', async (ev) => {
+      if (ev.ctrlKey || ev.metaKey || ev.shiftKey) { count('repository', 'fix'); return; }
+      ev.preventDefault();
+      await Promise.race([count('repository', 'fix'), new Promise((r) => { setTimeout(r, 500); })]);
+      location.assign(a.href);
+    });
+    p.append(a);
+  } else if (f.button === 'copy') {
+    const b = el('button', { type: 'button', class: 'btn', title: 'Copy it to the clipboard' }, 'Copy the fix');
+    b.addEventListener('click', async () => {
+      count('repository', 'fix_copy');
+      try { await navigator.clipboard.writeText(f.copy); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy by hand'; }
+      setTimeout(() => { b.textContent = 'Copy the fix'; }, 2000);
+    });
+    p.append(b);
+    if (f.copy.length <= 160 && !f.copy.includes('\n')) p.append(' ', el('code', { class: 'mono first-fix-code' }, f.copy));
+  } else {
+    const b = el('button', { type: 'button', class: 'btn', title: 'Go to this finding below: where it is, its source and what replaces it' }, 'Show me where');
+    b.addEventListener('click', () => { count('repository', 'fix_show'); const to = target || document.querySelector('#findings section'); to.scrollIntoView({ block: 'center' }); to.setAttribute('tabindex', '-1'); to.focus({ preventScroll: true }); });
+    p.append(b);
+  }
+  box.append(p);
+  if (f.note) box.append(el('p', { class: 'muted small' }, f.note));
   return box;
 }
 
@@ -434,12 +482,19 @@ async function runRepo(input) {
   let depAnswers = null;
   let vulnAnswers = [];
   let vulnCount = 0;
+  let depRows = new Map();
+  let vulnRows = new Map();
+  let read = { files: 0 };
+  let gaps = Boolean(repo.truncated || repo.skipped?.over || repo.failed);
   if (manifests.length) {
     const status = el('p', { class: 'muted', role: 'status' });
     out.append(status);
     const dep = await dependencyResults(manifests, watchRegistry, (t) => { status.textContent = t; }, { replacements: optionTable, repo: String(input || '').trim() });   // row 6257: upgrade links
     depFindings = dep.findings;
     depAnswers = dep.answers;
+    depRows = dep.rows;
+    read = dep.read;
+    gaps = gaps || dep.gaps;
     // One "Fix these first" for the whole repository (at the top), not a second one for the dependencies.
     const own = dep.section.querySelector('.fix-first');
     if (own) { if (own.previousElementSibling?.tagName === 'H3') own.previousElementSibling.remove(); own.remove(); }
@@ -449,19 +504,27 @@ async function runRepo(input) {
     const vul = await vulnResults(manifests, (t) => { status.textContent = t; });
     vulnAnswers = vul.answers;
     vulnCount = vul.findings.length;
+    vulnRows = vul.rows;
+    gaps = gaps || vul.gaps;
     out.append(vul.section);
     status.remove();
   } else out.append(el('p', { class: 'muted' }, 'No dependency files found (package.json, requirements.txt, go.mod and the others).'));
 
   const tl = totalLine([...cards.map((c) => ({ key: c.estimateKey, e: c.estimate })), ...depFindings.map((f) => ({ key: f.estimateKey, e: f.estimate }))]);
+  // Row 6848: the estimate counts APIs, runtimes and packages, not vulnerabilities, so it must not call a repository with some "optional".
+  if (tl && vulnCount) tl.textContent = tl.textContent.replace('Nothing here has stopped working, so upgrading now is optional', 'The known vulnerabilities are not in this estimate; the rest still works');
   if (tl) topSlot.append(tl);
-  topSlot.append(riskBlock(pageRisk(groups, depAnswers, vulnAnswers, manifests), 5));
+  const risk = pageRisk(groups, depAnswers, vulnAnswers, manifests);
+  const f = firstFix({ risk, apis: cards.map((c) => c.first), runtimes: depAnswers?.runtimes || [], vul: vulnAnswers, manifests, names: PRODUCT_WORDS, locks: repo.locks || [], github: !repo.host || repo.host === 'github', read: { ...read, code: repo.code.length }, gaps });
+  const at = { api: () => cards.find((c) => c.first.id === f.ref.key), runtime: () => depRows.get(`rt:${f.ref.key.replace(':', '@')}`), vuln: () => vulnRows.get(f.ref.key), package: () => depRows.get(f.ref.what.replace(/ \(pulled in by .*\)$/, '')) };
+  summary.before(firstBlock(f, repo, f.ref ? at[f.ref.type]() : null));
+  topSlot.append(riskBlock(risk, 5));
   const counts = { dead: groups.filter((g) => watchRegistry.apis.find((a) => a.id === g.apiId)?.status === 'ended').length, ending: groups.filter((g) => watchRegistry.apis.find((a) => a.id === g.apiId)?.status === 'scheduled').length };
   const depr = depFindings.filter((f) => f.label === 'deprecated').length;
   const eol = depFindings.filter((f) => f.rank === 1).length;
   const behind = depFindings.filter((f) => f.rank === 5).length;
   summary.textContent = `Scanned in ${Math.max(1, Math.round((Date.now() - started) / 1000))} s: ${counts.dead} dead API${counts.dead === 1 ? '' : 's'}, ${counts.ending} shutting down, ${eol} end-of-life runtime${eol === 1 ? '' : 's'} or framework${eol === 1 ? '' : 's'}, ${depr} deprecated or abandoned package${depr === 1 ? '' : 's'}, ${vulnCount} known vulnerabilit${vulnCount === 1 ? 'y' : 'ies'}, ${behind} just behind the latest major.`;
-  topSlot.append(saveBlock({ kind: 'repo', target: projectTarget(repo) }, 'this repository', count, COUNT_PAGE));
+  if (f.state !== 'clean') topSlot.append(saveBlock({ kind: 'repo', target: projectTarget(repo) }, 'this repository', count, COUNT_PAGE));
   topSlot.append(shareBlock(repo, groups.map((g) => g.apiId).filter((id) => { const a = watchRegistry.apis.find((x) => x.id === id); return !(a && a.retirement && a.status !== 'scheduled'); })));
   return true;
 }

@@ -148,12 +148,14 @@ export function pickFiles(tree, { codeFiles = LIMITS.codeFiles, totalBytes = LIM
   const manifests = [];
   const code = [];
   const json = [];
+  const locks = [];   // row 6848: which package tool the repository uses, from names alone (pnpm and Bun lock files are not read)
   const skipped = { big: 0, vendored: 0, over: 0 };
   let bytes = 0;
   for (const t of tree.slice(0, LIMITS.entries)) {
     if (t.type !== 'blob' || typeof t.path !== 'string') continue;
     const base = t.path.split('/').pop();
     if (SKIP_DIR.test(t.path)) { if (kindOf(base, '') || CODE_EXT.test(base)) skipped.vendored += 1; continue; }
+    if (/^(pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|package-lock\.json)$/.test(base) && locks.length < 50) locks.push(t.path);
     if (kindOf(base, '')) {
       if ((t.size || 0) > LIMITS.manifestBytes) { skipped.big += 1; continue; }
       if (manifests.length >= LIMITS.manifests) { skipped.over += 1; continue; }
@@ -175,7 +177,7 @@ export function pickFiles(tree, { codeFiles = LIMITS.codeFiles, totalBytes = LIM
     code.push(t);
     bytes += t.size || 0;
   }
-  return { manifests, code, skipped, bytes };
+  return { manifests, code, skipped, bytes, locks };
 }
 
 async function gh(win, path) {
@@ -342,7 +344,7 @@ export async function readRepo(win, target, onStatus = () => {}) {
   const src = target.host === 'gitlab' ? await readGitLab(win, target, onStatus) : target.host === 'azure' ? await readAzure(win, target, onStatus) : await readGitHub(win, target, onStatus);
   const { r, pick } = src;
   const jobs = [...pick.manifests.map((t) => ({ t, kind: 'manifests' })), ...pick.code.map((t) => ({ t, kind: 'code' }))];
-  const out = { ...r, truncated: src.truncated, manifests: [], code: [], skipped: pick.skipped, failed: 0, files: jobs.length };
+  const out = { ...r, truncated: src.truncated, manifests: [], code: [], skipped: pick.skipped, locks: pick.locks || [], failed: 0, files: jobs.length };
   let done = 0;
   const worker = async () => {
     while (jobs.length) {

@@ -32,14 +32,17 @@ export function severityOf(v) {
   return null;
 }
 
-// The first version that fixes it for this package, from the advisory's ranges.
-export function fixedFor(v, eco, name) {
+// The first version that fixes it for this package, from the advisory's ranges. An advisory lists one fix per release line (next:
+// 12.3.5, 13.5.9, 14.2.25), so with the version in use it is the first fix above that one (row 6848; before, it could name an older version).
+export function fixedFor(v, eco, name, version = null) {
   const fixes = [];
   for (const a of v?.affected || []) {
     if (a?.package?.ecosystem !== eco || String(a?.package?.name).toLowerCase() !== String(name).toLowerCase()) continue;
     for (const rg of a.ranges || []) for (const e of rg.events || []) if (e.fixed) fixes.push(String(e.fixed));
   }
-  return fixes.length ? fixes.sort((x, y) => x.localeCompare(y, undefined, { numeric: true }))[0] : null;
+  const cmp = (x, y) => x.localeCompare(y, undefined, { numeric: true });
+  fixes.sort(cmp);
+  return (version ? fixes.find((f) => cmp(f, String(version)) > 0) : fixes[0]) || null;
 }
 
 // Row 6001: the lookup itself, shared by the Scan page (below), the MCP scan_dependencies tool, the CLI's check call
@@ -67,7 +70,7 @@ export async function vulnsFor(ctx, pk, { maxDetails = MAX_DETAILS } = {}) {
       const v = byId.get(id);
       const cves = [id, ...(v?.aliases || [])].filter((a) => /^CVE-\d{4}-\d+$/.test(a));
       const kevCve = cves.find((c) => kevByCve.has(c)) || null;
-      return { id, cve: cves[0] || null, summary: v ? String(v.summary || v.details || '').replace(/\s+/g, ' ').slice(0, 240) : null, published: v?.published ? String(v.published).slice(0, 10) : null, severity: v ? severityOf(v) : null, fixed: v ? fixedFor(v, OSV_ECO[p.eco], p.name) : null, url: `https://osv.dev/vulnerability/${encodeURIComponent(id)}`, kev: kevCve ? { cve: kevCve, added: kevByCve.get(kevCve) } : null };
+      return { id, cve: cves[0] || null, summary: v ? String(v.summary || v.details || '').replace(/\s+/g, ' ').slice(0, 240) : null, published: v?.published ? String(v.published).slice(0, 10) : null, severity: v ? severityOf(v) : null, fixed: v ? fixedFor(v, OSV_ECO[p.eco], p.name, p.version) : null, url: `https://osv.dev/vulnerability/${encodeURIComponent(id)}`, kev: kevCve ? { cve: kevCve, added: kevByCve.get(kevCve) } : null };
     }),
   }));
   return { checked_on: todayIso, packages, details_capped: unique.length > detailIds.length, kev_loaded: Boolean(kev) };

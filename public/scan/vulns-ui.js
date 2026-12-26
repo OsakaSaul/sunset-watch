@@ -34,7 +34,7 @@ export async function vulnResults(manifests, setStatus = () => {}) {
   section.append(el('h2', { id: 'vulns-h' }, 'Known vulnerabilities'));
   if (!want.length) {
     section.append(el('p', { class: 'muted' }, 'No exact package versions to check (a lock file or exact pins give them).'));
-    return { section, findings: [], answers: [] };
+    return { section, findings: [], answers: [], rows: new Map(), gaps: false };
   }
   const list = want.slice(0, MAX);
   let failed = 0;
@@ -51,7 +51,7 @@ export async function vulnResults(manifests, setStatus = () => {}) {
   }
   const findings = [];
   for (const p of answers) for (const v of p.vulns) {
-    findings.push({ file: (files.get(`${p.eco}:${p.name}:${p.version}`) || [''])[0], what: p.name, version: p.version, ...v });
+    findings.push({ file: (files.get(`${p.eco}:${p.name}:${p.version}`) || [''])[0], eco: p.eco, what: p.name, version: p.version, ...v });
   }
   findings.sort((a, b) => (b.kev ? 1 : 0) - (a.kev ? 1 : 0) || (SEV_RANK[a.severity] || 5) - (SEV_RANK[b.severity] || 5));
   const pkgs = new Set(findings.map((f) => `${f.what}@${f.version}`)).size;
@@ -59,6 +59,7 @@ export async function vulnResults(manifests, setStatus = () => {}) {
   if (want.length > MAX) section.append(el('p', { class: 'muted' }, `Only the first ${MAX} were checked.`));
   if (failed) section.append(el('p', { class: 'muted' }, `${failed} could not be checked just now. Scan again in a minute.`));
   if (capped) section.append(el('p', { class: 'muted' }, 'Some entries show only their id: open it for the details.'));
+  const rows = new Map();   // row 6848: package -> its first row, for the button at the top
   if (findings.length) {
     const wrap = el('div', { class: 'table-wrap' });
     const table = el('table', { class: 'deps-table' });
@@ -70,6 +71,8 @@ export async function vulnResults(manifests, setStatus = () => {}) {
     const tb = el('tbody');
     for (const f of findings.slice(0, 200)) {
       const tr = el('tr');
+      const k = `${f.eco}:${f.what}:${f.version}`;
+      if (!rows.has(k)) rows.set(k, tr);
       const tdL = el('td');
       const b = el('span', { class: `st ${f.kev ? 'st-ended' : 'st-scheduled'}`, title: f.kev ? `On CISA's Known Exploited Vulnerabilities list since ${f.kev.added}: attackers use it.` : 'A published vulnerability in this exact version.' }, f.kev ? 'Exploited' : 'Vulnerable');
       tdL.append(b);
@@ -85,5 +88,5 @@ export async function vulnResults(manifests, setStatus = () => {}) {
     if (findings.length > 200) section.append(el('p', { class: 'muted' }, `${findings.length - 200} more not shown.`));
   }
   section.append(el('p', { class: 'muted small' }, 'Vulnerabilities from OSV.dev; "Exploited" means the CVE is on CISA\'s Known Exploited Vulnerabilities catalog.'));
-  return { section, findings, answers };   // answers: per package, read by the risk score (row 6005)
+  return { section, findings, answers, rows, gaps: failed > 0 || want.length > MAX };   // answers: per package, read by the risk score (row 6005)
 }

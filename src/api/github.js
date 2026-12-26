@@ -179,12 +179,38 @@ export async function runCheck(ctx, job) {
 }
 
 // ---- scriptsold.com/github/ : the Connect page ----
+// Row 6848: what happens after "Make the fix for me", what the App may do there, and when it opens nothing (docs/fixit.md).
+const fixPart = (repo) => `<h1>The fix for ${repo}, as a pull request</h1>
+<p>Scriptsold writes the change on a branch of its own and opens one pull request. You read it, test it and merge it. We never merge anything.</p>
+<p><a class="btn" href="/projects/?fix_repo=${encodeURIComponent(repo)}" title="Saves the repository to your projects, where you press Enable Fix-it">Start with ${repo}</a></p>
+<ol>
+<li>Sign in with your email (no password). ${repo} is saved to your projects; you do not scan it again.</li>
+<li>Press Enable Fix-it there. GitHub opens: pick this repository and accept the access. You need admin rights on it.</li>
+<li>At your next push to the default branch, Fix-it looks for the fix and opens the pull request.</li>
+</ol>
+<h2>What it may do in ${repo}</h2>
+<ul>
+<li>Read its files, in memory only. Fix-it stores no code.</li>
+<li>Make a branch named scriptsold/fix-..., write the changed files there, and open or comment on its own pull request.</li>
+<li>It does not merge, does not write your default branch, does not force-push and does not touch workflow files.</li>
+</ul>
+<h2>When it opens nothing</h2>
+<ul>
+<li>For a dead API it reads the code files changed in that push, so the push has to include the file with the call. A call it cannot replace in full is left alone.</li>
+<li>One Scriptsold pull request is open at a time.</li>
+<li>Public repositories are free. Private ones need Pro or Team.</li>
+</ul>
+<h2>The same App also checks every push and pull request</h2>`;
+
 const PAGE_CSP = "default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
 export function connectPage(ctx, request) {
   const url = new URL(request.url);
   const slug = String(ctx.env.GITHUB_APP_SLUG || '').trim();
   const ready = appConfigured(ctx.env) && /^[a-z0-9-]{1,60}$/.test(slug);
   const installed = url.searchParams.get('installation_id') && url.searchParams.get('setup_action');
+  // Row 6848: /github/?repo=<owner>/<repository>, from "Make the fix for me" on a scan result. Only a name GitHub allows is shown.
+  const asked = String(url.searchParams.get('repo') || '');
+  const fix = ready && !installed && fixitConfigured(ctx.env) && /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/.test(asked) ? asked : null;
   const created = ready && !installed && url.searchParams.get('created') === '1';
   const button = ready
     ? `<a class="btn" href="https://github.com/apps/${slug}/installations/new" title="Opens GitHub, where you pick the repositories the App may read">Connect GitHub</a>`
@@ -194,7 +220,7 @@ export function connectPage(ctx, request) {
 <title>Connect GitHub - Scriptsold</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/github/github.css"></head>
 <body><main class="gh">
 <p><a href="/projects/" title="Back to your projects">Projects</a></p>
-<h1>Check every push and pull request</h1>
+${fix ? fixPart(fix) : '<h1>Check every push and pull request</h1>'}
 ${created ? '<p class="note">The Scriptsold GitHub App is created and its keys are stored. Last step: press Connect GitHub and pick the repositories it may read.</p>' : ''}
 ${installed ? '<p class="note">Connected. The next push or pull request in the repositories you picked gets a Scriptsold check.</p>' : ''}
 <p>The Scriptsold GitHub App reads your repositories, including private ones you pick, and adds a check to each push and pull request. A call to an API that has shut down, a runtime past its end of life, or a deprecated package shows up on the line where it is, with the dated source and the options to replace it.</p>

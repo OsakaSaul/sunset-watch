@@ -74,6 +74,6 @@ export async function repoFiles(ctx, request) {
   return json({
     host: 'bitbucket', path: t.path, owner: t.owner, repo: t.repo, sha, ref: ref || 'default branch', archived: false, pushedAt: '',
     truncated: tar.cut || files.length > LIMITS.entries,
-    manifests: text(pick.manifests), code: text(pick.code), skipped: pick.skipped,
+    manifests: text(pick.manifests), code: text(pick.code), skipped: pick.skipped, locks: pick.locks,
   }, 200, { 'cache-control': 'no-store' });
 }

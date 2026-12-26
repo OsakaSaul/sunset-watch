@@ -165,7 +165,7 @@ const riskText = (p) => (p.risk_score == null ? 'Not scored yet' : `Risk score $
 const openText = (p) => (p.open_findings == null ? '' : `${p.open_findings} open finding${p.open_findings === 1 ? '' : 's'}`);
 
 function card(p) {
-  const box = el('article', { class: 'project', 'data-id': String(p.id), id: `p-${p.id}`, tabindex: '-1' });
+  const box = el('article', { class: 'project', 'data-id': String(p.id), 'data-target': p.kind === 'repo' ? p.target : '', id: `p-${p.id}`, tabindex: '-1' });
   const h = el('h3');
   // Row 6032: a GitLab project is stored as gitlab.com/<path>; row 6046: bitbucket.org/<ws>/<repo>, dev.azure.com/<org>/<project>/_git/<repo>
   if (p.kind === 'repo') {
@@ -253,13 +253,21 @@ function card(p) {
   if (p.kind !== 'vendor' && p.kind !== 'game') tools.append(el('a', { class: 'btn-quiet', href: `/projects/compliance.html?id=${p.id}`, title: 'Fill the fields only your company knows for the DORA register of information and the Cyber Resilience Act file; the exit-plan pack then carries them', 'aria-label': `Register and CRA fields for ${p.name}` }, 'Register and CRA fields'));
   // Row 5965: Fix-it pull requests, shown only while Fix-it is turned on for the site (p.fixit is absent otherwise).
   if (p.fixit) {
-    const fx = el('button', { type: 'button', class: 'btn-quiet', 'aria-pressed': String(p.fixit.on), title: p.fixit.on ? 'Stop Fix-it pull requests for this repository (an open one stays until you close it)' : 'Let Scriptsold open a pull request that replaces a dead API call: you review it and merge it yourself. Opens GitHub in a new tab to grant write access to this repository only.', 'aria-label': p.fixit.on ? `Turn Fix-it off for ${p.name}` : `Enable Fix-it for ${p.name}` }, p.fixit.on ? 'Turn Fix-it off' : 'Enable Fix-it');
+    const fx = el('button', { type: 'button', class: 'btn-quiet', 'data-fixit': '', 'aria-pressed': String(p.fixit.on), title: p.fixit.on ? 'Stop Fix-it pull requests for this repository (an open one stays until you close it)' : 'Let Scriptsold open a pull request that replaces a dead API call: you review it and merge it yourself. Opens GitHub in a new tab to grant write access to this repository only.', 'aria-label': p.fixit.on ? `Turn Fix-it off for ${p.name}` : `Enable Fix-it for ${p.name}` }, p.fixit.on ? 'Turn Fix-it off' : 'Enable Fix-it');
     fx.addEventListener('click', async () => {
       status.textContent = 'Saving...';
       const r = await callApi(window, 'POST', `${API}/projects/${p.id}/fixit`, { on: !p.fixit.on });
       if (!r.ok) { say(status, r); return; }
       if (r.data.install_url) window.open(r.data.install_url, '_blank', 'noopener');
-      box.replaceWith(card(r.data.project));
+      const fresh = card(r.data.project);
+      box.replaceWith(fresh);
+      if (r.data.install_url && fixing && sameTarget(fixing, p.target)) {   // row 6848: begun from a scan result
+        callApi(window, 'POST', '/scan/api/start', { from: '/scan/', kind: 'repository', step: 'fix_on' });
+        fixing = null;
+        const w = el('p', { class: 'watch-note', role: 'status' });
+        w.append(`Fix-it is on for ${p.name}. Last step: give it access on GitHub. If GitHub did not open, `, el('a', { href: r.data.install_url, target: '_blank', rel: 'noopener', title: 'Opens GitHub in a new tab, where you pick this repository' }, 'open it here'), '. Then it looks for the fix at your next push to the default branch.');
+        fresh.querySelector('h3').after(w);
+      }
     });
     tools.append(fx);
   }
@@ -623,6 +631,55 @@ function watchWish() {
   const t = siteWish();
   return t ? { at: Date.now(), page: '/scan/', body: { kind: 'site', target: t }, name: wishName({ kind: 'site', target: t }) } : null;
 }
+// Row 6848: "Make the fix for me" (/github/?repo=...) leads here with ?fix_repo=<owner>/<repository>; the sign-in email keeps it (next
+// "fix:<owner>/<repository>"). Signed in, the repository is saved once, without Watch, and the project shows the Fix-it button.
+let fixing = null;   // the repository whose Fix-it button is pressed next counts as begun from a scan
+function fixWish() {
+  const t = (new URLSearchParams(location.search).get('fix_repo') || '').trim();
+  return /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/.test(t) ? t : null;
+}
+function fixOffer(signedIn) {
+  const t = fixWish();
+  if (!t) return false;
+  $('watch-offer')?.remove();
+  if (signedIn) { saveFix(t); return true; }
+  const box = el('section', { class: 'panel', id: 'watch-offer', 'aria-labelledby': 'watch-h' });
+  box.append(el('h2', { id: 'watch-h' }, `Sign in to get the fix for ${t}. You do not have to scan it again.`));
+  box.append(el('p', {}, 'It is saved to your projects. There you press Enable Fix-it, and GitHub asks you for access to that repository.'));
+  const no = el('button', { type: 'button', class: 'btn-quiet', title: 'Forget this repository; nothing is saved' }, 'Not now');
+  no.addEventListener('click', () => { dropParams('fix_repo'); box.remove(); });
+  const act = el('p', { class: 'actions' });
+  act.append(no);
+  box.append(act);
+  $('link-box').before(box);
+  return true;
+}
+async function saveFix(t) {
+  dropParams('fix_repo');
+  const box = el('section', { class: 'panel', id: 'watch-offer', 'aria-labelledby': 'watch-h' });
+  const st = el('p', { role: 'status' }, 'Saving it and checking it... this can take up to a minute.');
+  box.append(el('h2', { id: 'watch-h' }, `The fix for ${t}`), st);
+  $('account').prepend(box);
+  const r = await callApi(window, 'POST', `${API}/projects`, { kind: 'repo', target: t, watch: false });
+  if (cutShort(r)) { st.textContent = CUT_SHORT_SAVE; return; }
+  if (!r.ok && r.status !== 409) { st.textContent = ''; say(st, r); return; }
+  box.remove();
+  fixing = t;
+  await load();
+  const c = [...document.querySelectorAll('[data-target]')].find((x) => sameTarget(x.dataset.target, t));
+  const b = c && c.querySelector('[data-fixit]');
+  const words = el('p', { class: 'watch-note', role: 'status' });
+  if (!c) { words.textContent = `${t} is saved.`; $('list').before(words); return; }
+  if (!b || b.getAttribute('aria-pressed') === 'true') words.textContent = b ? `Fix-it is already on for ${t}. It looks for the fix at your next push to the default branch.` : 'Fix-it cannot be turned on for this project just now.';
+  else {
+    const go = el('button', { type: 'button', class: 'btn', title: b.title }, 'Enable Fix-it');
+    go.addEventListener('click', () => { go.disabled = true; b.click(); });
+    words.append(`${t} is saved. Press Enable Fix-it: GitHub opens, where you give access to this repository only. At your next push to the default branch, Fix-it looks for the fix and opens a pull request for you to read and merge. `, go);
+  }
+  c.querySelector('h3').after(words);
+  c.scrollIntoView({ block: 'start' });
+  c.focus({ preventScroll: true });
+}
 function forgetWish() { forgetWatch(window); dropParams('watch_site', 'watch_repo'); }
 const countWatch = (w, step) => callApi(window, 'POST', '/scan/api/start', { from: w.page, kind: countKind(w.body), step });
 function watchOffer(signedIn) {
@@ -686,12 +743,12 @@ async function saveWish(w) {
 
 async function load() {
   const r = await callApi(window, 'GET', `${API}/me`);
-  if (r.status === 401) { $('account').hidden = true; $('signin-box').hidden = false; companyOffer(false); gameOffer(false); if (!watchOffer(false)) repoOffer(false); planOffer(false); return; }
+  if (r.status === 401) { $('account').hidden = true; $('signin-box').hidden = false; companyOffer(false); gameOffer(false); if (!fixOffer(false) && !watchOffer(false)) repoOffer(false); planOffer(false); return; }
   if (!r.ok) { $('list').textContent = r.error; $('account').hidden = false; return; }
   render(r.data);
   companyOffer(true);
   gameOffer(true);
-  if (!watchOffer(true)) repoOffer(true);   // row 6847: the kept scan first; it is the same repository as ?watch_repo
+  if (!fixOffer(true) && !watchOffer(true)) repoOffer(true);   // row 6847: the kept scan first; it is the same repository as ?watch_repo
   planOffer(true);
   focusFromHash();
 }
@@ -728,7 +785,7 @@ $('signin-form').addEventListener('submit', async (ev) => {
   $('signin-result').textContent = 'Sending...';
   // Row 6043: "Start free" on /for-agencies: the link in the email opens the Fleet report after sign-up.
   const open = new URLSearchParams(location.search).get('open');
-  const next = open === 'fleet' || open === 'announce' ? open : companyWish() ? `company:${companyWish()}` : gameWish() ? gameNext(gameWish()) : watchWish() ? wishNext(watchWish().body) : repoWish() ? `repo:${repoWish()}` : planWish() ? `plan:${planWish()}` : undefined;
+  const next = open === 'fleet' || open === 'announce' ? open : companyWish() ? `company:${companyWish()}` : gameWish() ? gameNext(gameWish()) : fixWish() ? `fix:${fixWish()}` : watchWish() ? wishNext(watchWish().body) : repoWish() ? `repo:${repoWish()}` : planWish() ? `plan:${planWish()}` : undefined;
   const source = cameFrom(window);   // row 6617
   const r = await callApi(window, 'POST', `${API}/signin`, { email, ...(next ? { next } : {}), ...(Object.keys(source).length ? { source } : {}) });
   $('signin-result').textContent = r.ok ? r.data.message : r.error;

@@ -3,6 +3,7 @@
 import { callApi } from '/scan/lib/api.js';
 import { estimateApi, estimatePackage, estimateRuntime, estimateBlock } from './estimate.js';
 import { lookupOrder, transitiveNote } from './manifests.js';
+import { behindText } from './first-fix.js';
 
 const MAX_CHECK = 160;
 const CHUNK = 8;
@@ -151,10 +152,12 @@ export async function dependencyResults(manifests, watchRegistry, setStatus, { r
   }
   if (!findings.length) section.append(el('p', {}, 'Nothing ended, scheduled to end, deprecated or behind its latest major among what was checked.'));
 
-  for (const m of manifests) {
-    const rows = findings.filter((f) => f.file === m.file);
+  // Row 6848: what needs attention stays open, file by file; packages that are only behind are folded under one line.
+  const rowOf = new Map();
+  const tables = (into, list) => { for (const m of manifests) {
+    const rows = list.filter((f) => f.file === m.file);
     if (!rows.length) continue;
-    section.append(el('h3', { class: 'file-h' }, m.file));
+    into.append(el('h3', { class: 'file-h' }, m.file));
     const wrap = el('div', { class: 'table-wrap' });
     const table = el('table', { class: 'deps-table' });
     const head = el('tr');
@@ -165,6 +168,7 @@ export async function dependencyResults(manifests, watchRegistry, setStatus, { r
     const tb = el('tbody');
     for (const f of rows) {
       const tr = el('tr');
+      for (const k of [f.estimateKey, `${f.what.replace(/ \([^)]*\)$/, '')} ${f.version}`]) if (!rowOf.has(k)) rowOf.set(k, tr);
       const tdL = el('td');
       tdL.append(badge(f.label));
       const tdS = el('td');
@@ -179,7 +183,15 @@ export async function dependencyResults(manifests, watchRegistry, setStatus, { r
     }
     table.append(tb);
     wrap.append(table);
-    section.append(wrap);
+    into.append(wrap);
+  } };
+  tables(section, findings.filter((f) => f.rank < RANK.behind));
+  const late = findings.filter((f) => f.rank === RANK.behind);
+  if (late.length) {
+    const fold = el('details', { class: 'behind-fold' });
+    fold.append(el('summary', { title: 'Open or close the list of packages a major version or more behind their latest release' }, behindText(new Set(late.map((f) => f.estimateKey)).size, late.length)));
+    tables(fold, late);
+    section.append(fold);
   }
-  return { section, findings, answers: res };   // answers: read by the risk score (row 6005)
+  return { section, findings, rows: rowOf, read: { packages: allPk.length, checked: Math.min(allPk.length, MAX_CHECK), files: manifests.length }, gaps: res.failed > 0 || res.skipped > 0, answers: res };   // answers: read by the risk score (row 6005)
 }
