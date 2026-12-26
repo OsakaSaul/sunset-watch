@@ -9,6 +9,7 @@ const SOURCE_RE = /^\/(?:scan\/|home\/|prescience\/|how-to-escape-a-dead-api\/|p
 // Row 6846: one scan sends up to three counts (page opened, started, finished), so the limit is three times the old one.
 export const startLimiter = createLimiter({ max: 360, windowMs: 3600 * 1000 });
 const KINDS = new Set(['code', 'repository', 'website', 'example']);
+const WATCH_STEPS = new Set(['watch', 'watch_in', 'watch_back', 'watch_saved']);
 
 // Row 6846: { kind, step, seconds } of one count, or null when the page sends anything else. A body without kind and step is
 // a start from a page that does not say more (Prescience, How to escape, a cached older scan.js).
@@ -16,6 +17,8 @@ export function runCount(value) {
   const { kind, step } = value || {};
   if (kind === undefined && step === undefined) return { kind: null, step: 'started', seconds: 0 };
   if (kind === 'page') return step === 'opened' ? { kind, step, seconds: 0 } : null;
+  // Row 6847: "Watch this" under a result: pressed signed out, pressed signed in, back signed in with the kept scan, saved.
+  if (KINDS.has(kind) && WATCH_STEPS.has(step)) return { kind, step, seconds: 0 };
   if (!KINDS.has(kind) || !['started', 'finished', 'failed'].includes(step)) return null;
   const s = Number(value.seconds);
   return { kind, step, seconds: step === 'started' || !Number.isFinite(s) ? 0 : Math.min(600, Math.max(0, Math.round(s))) };

@@ -3,6 +3,7 @@
 // Row 6010: Runtime Watch: the runtime key and "Seen in your live traffic".
 // Dependency files are read in this page with the Scan page's own parser; only names and versions are sent.
 import { callApi, cutShort, CUT_SHORT_SAVE } from '/scan/lib/api.js';
+import { countKind, forgetWatch, keepWatch, keptWatch, wishName, wishNext } from '/scan/lib/kept-watch.js';   // row 6847
 import { cameFrom } from '/scan/lib/came-from.js';   // row 6617: where the visitor came from, kept with a new account
 import { parseManifest } from '/scan/manifests.js';
 import { renderFutures } from '/scan/futures-ui.js';   // row 6067: Prescience
@@ -24,6 +25,8 @@ const when = (iso) => (iso ? `${iso.slice(0, 16).replace('T', ' ')} UTC` : 'not 
 const clearHash = () => history.replaceState(null, '', location.pathname + location.search);
 let limits = { projects: 25, watched: 1, companies: 3, exit_pack: false, webhook: false };
 let plan = 'free';
+// How often a watched project is checked: a website or company weekly; the rest weekly on Free, daily on Pro and Team (src/lib/plan.js).
+const everyOf = (kind) => (kind === 'site' || kind === 'vendor' || plan === 'free' ? 'week' : 'day');
 const say = (node, r) => sayResult(window, node, r);
 
 function linkStep(kind, token) {
@@ -32,6 +35,7 @@ function linkStep(kind, token) {
   $('link-h').textContent = kind === 'confirm' ? 'Confirm your email' : 'Sign in';
   $('link-text').textContent = kind === 'confirm' ? 'Press the button to confirm this address and sign in.' : 'Press the button to finish signing in on this device.';
   $('link-btn').textContent = kind === 'confirm' ? 'Confirm my email' : 'Sign in';
+  watchOffer(false);
   $('link-btn').addEventListener('click', async () => {
     $('link-btn').disabled = true;
     const r = await callApi(window, 'POST', `${API}/${kind === 'confirm' ? 'confirm' : 'session'}`, { token });
@@ -174,7 +178,7 @@ function card(p) {
   else if (p.kind === 'game' && !String(p.target).includes('~')) h.append(el('a', { href: `/aftergame/${encodeURIComponent(p.target)}`, title: 'Open this game on Aftergame' }, p.name));
   else h.textContent = p.name;
   box.append(h);
-  box.append(el('p', { class: 'meta muted small' }, `${KIND[p.kind]}. Checked ${when(p.checked_at)}.${p.watched ? ` Watched: checked every ${p.kind === 'site' || p.kind === 'vendor' ? 'week' : 'day'}, and you get an email only when ${p.kind === 'vendor' ? 'the company moves into at risk' : p.kind === 'game' ? 'a shutdown is announced or its date changes' : 'something new appears (at most one a week)'}.` : ''}`));
+  box.append(el('p', { class: 'meta muted small' }, `${KIND[p.kind]}. Checked ${when(p.checked_at)}.${p.watched ? ` Watched: checked every ${everyOf(p.kind)}, and you get an email only when ${p.kind === 'vendor' ? 'the company moves into at risk' : p.kind === 'game' ? 'a shutdown is announced or its date changes' : 'something new appears (at most one a week)'}.` : ''}`));
   // Row 6177: a company shows its Doomsday verdict first, the same as its Doomsday page.
   if (p.doom) {
     const v = el('div', { class: 'doom-verdict' });
@@ -306,7 +310,7 @@ function render(data) {
   overview(data.projects);
   const list = $('list');
   list.replaceChildren();
-  if (!data.projects.length) list.append(el('p', { class: 'muted' }, 'No projects yet. Add one above, or press "Save as project" after a scan on the Scan page.'));
+  if (!data.projects.length) list.append(el('p', { class: 'muted' }, 'No projects yet. Add one above, or press "Watch this" under a result on the Scan page.'));
   for (const p of data.projects) list.append(card(p));
 }
 
@@ -327,7 +331,7 @@ function overview(projects) {
     const a = el('a', { href: `#p-${p.id}`, title: `Jump to ${p.name} on this page` }, p.name);
     a.addEventListener('click', (ev) => { ev.preventDefault(); const c = document.getElementById(`p-${p.id}`); if (c) { c.scrollIntoView({ block: 'start' }); c.focus({ preventScroll: true }); } });
     const td = el('td'); td.append(a);
-    tr.append(td, el('td', {}, KIND[p.kind]), el('td', {}, p.checked_at ? when(p.checked_at) : 'Not yet'), el('td', { title: riskTip }, p.risk_score == null ? '-' : `${p.risk_score}/100`), el('td', { title: openTip }, p.open_findings == null ? '-' : String(p.open_findings)), el('td', {}, p.watched ? `Yes, every ${p.kind === 'site' || p.kind === 'vendor' ? 'week' : 'day'}` : 'No'));
+    tr.append(td, el('td', {}, KIND[p.kind]), el('td', {}, p.checked_at ? when(p.checked_at) : 'Not yet'), el('td', { title: riskTip }, p.risk_score == null ? '-' : `${p.risk_score}/100`), el('td', { title: openTip }, p.open_findings == null ? '-' : String(p.open_findings)), el('td', {}, p.watched ? `Yes, every ${everyOf(p.kind)}` : 'No'));
     body.append(tr);
   }
   t.append(body);
@@ -601,14 +605,93 @@ if (new URLSearchParams(location.search).get('billing') === 'done') {
   setTimeout(() => { const n = $('plan-line'); if (n) n.prepend('Thank you: your payment went through. The new plan shows here within a minute. '); }, 1500);
 }
 
+// Row 6847: "Watch this, free" under a scan result, pressed signed out. The scan's address or package list was kept in this
+// browser (/scan/lib/kept-watch.js); ?watch_site is the same wish from the sign-in email opened in another browser (a repository
+// has ?watch_repo, above). Signed in, it is saved and watched on arrival, once, and the words go on the project itself.
+function siteWish() {
+  const t = (new URLSearchParams(location.search).get('watch_site') || '').trim();
+  return /^https?:\/\/[A-Za-z0-9._~\/%-]+$/.test(t) && t.length <= 255 ? t : null;
+}
+function dropParams(...names) {
+  const q = new URLSearchParams(location.search);
+  for (const n of names) q.delete(n);
+  history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash);
+}
+function watchWish() {
+  const kept = keptWatch(window);
+  if (kept) return kept;
+  const t = siteWish();
+  return t ? { at: Date.now(), page: '/scan/', body: { kind: 'site', target: t }, name: wishName({ kind: 'site', target: t }) } : null;
+}
+function forgetWish() { forgetWatch(window); dropParams('watch_site', 'watch_repo'); }
+const countWatch = (w, step) => callApi(window, 'POST', '/scan/api/start', { from: w.page, kind: countKind(w.body), step });
+function watchOffer(signedIn) {
+  $('watch-offer')?.remove();
+  const w = watchWish();
+  if (!w) return false;
+  if (signedIn) { saveWish(w); return true; }
+  const box = el('section', { class: 'panel', id: 'watch-offer', 'aria-labelledby': 'watch-h' });
+  box.append(el('h2', { id: 'watch-h' }, `Sign in to watch ${w.name}. Your scan is kept.`));
+  box.append(el('p', {}, w.body.kind === 'manifest' ? 'Open the emailed link in this browser: the list of packages is kept here for 24 hours and nowhere else.' : 'You do not have to scan it again.'));
+  const no = el('button', { type: 'button', class: 'btn-quiet', title: 'Forget this scan; nothing is saved' }, 'Not now');
+  no.addEventListener('click', () => { forgetWish(); box.remove(); });
+  const act = el('p', { class: 'actions' });
+  act.append(no);
+  box.append(act);
+  $('link-box').before(box);
+  return true;
+}
+const sameTarget = (a, b) => { const n = (v) => String(v).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '').toLowerCase(); return n(a) === n(b); };
+async function saveWish(w) {
+  forgetWish();   // once: a reload or a second tab does not save it again
+  countWatch(w, 'watch_back');
+  const box = el('section', { class: 'panel', id: 'watch-offer', 'aria-labelledby': 'watch-h' });
+  const st = el('p', { role: 'status' }, 'Saving your scan and checking it... this can take up to a minute.');
+  box.append(el('h2', { id: 'watch-h' }, `Watch ${w.name}`), st);
+  $('account').prepend(box);
+  const r = await callApi(window, 'POST', `${API}/projects`, { ...w.body, watch: true });
+  let id = r.ok ? r.data.project.id : null;
+  let failed = r.ok || cutShort(r) ? null : r;
+  if (r.status === 409) {   // already one of the projects: turn Watch on
+    const mine = await callApi(window, 'GET', `${API}/me`);
+    const p = mine.ok && mine.data.projects.find((x) => x.kind === w.body.kind && sameTarget(x.target, w.body.target));
+    const on = p && !p.watched ? await callApi(window, 'POST', `${API}/projects/${p.id}/watch`, { on: true }) : null;
+    if (p) id = p.id;
+    failed = on && !on.ok ? on : null;
+  }
+  if (failed && id === null) {
+    st.textContent = '';
+    say(st, failed);
+    const again = el('button', { type: 'button', class: 'btn', title: `Save ${w.name} now` }, 'Try again');
+    const no = el('button', { type: 'button', class: 'btn-quiet', title: 'Forget this scan; nothing is saved' }, 'Not now');
+    again.addEventListener('click', () => { box.remove(); saveWish(w); });
+    no.addEventListener('click', () => { forgetWish(); box.remove(); });
+    const act = el('p', { class: 'actions' });
+    act.append(again, ' ', no);
+    box.append(act);
+    if (w.body.kind !== 'manifest' || failed.status !== 400) keepWatch(window, w.body, w.page, w.at);
+    return;
+  }
+  if (r.ok) countWatch(w, 'watch_saved');
+  box.remove();
+  await load();
+  const c = id !== null ? $(`p-${id}`) : null;
+  const words = el('p', { class: 'watch-note', role: 'status' });
+  if (failed) say(words, failed);
+  else if (cutShort(r)) words.textContent = CUT_SHORT_SAVE;
+  else if (r.data.watch_note) { words.textContent = r.data.watch_note; noteUpgrade(words, r); }
+  else words.textContent = `Watching ${w.name}. We check it every ${everyOf(w.body.kind)} and email you only when something in it changes: for example it gets an end date or that date moves. At most one email a week.`;
+  if (c) { c.querySelector('h3').after(words); c.scrollIntoView({ block: 'start' }); c.focus({ preventScroll: true }); } else $('list').before(words);
+}
+
 async function load() {
   const r = await callApi(window, 'GET', `${API}/me`);
-  if (r.status === 401) { $('account').hidden = true; $('signin-box').hidden = false; companyOffer(false); gameOffer(false); repoOffer(false); planOffer(false); return; }
+  if (r.status === 401) { $('account').hidden = true; $('signin-box').hidden = false; companyOffer(false); gameOffer(false); if (!watchOffer(false)) repoOffer(false); planOffer(false); return; }
   if (!r.ok) { $('list').textContent = r.error; $('account').hidden = false; return; }
   render(r.data);
   companyOffer(true);
   gameOffer(true);
-  repoOffer(true);
+  if (!watchOffer(true)) repoOffer(true);   // row 6847: the kept scan first; it is the same repository as ?watch_repo
   planOffer(true);
   focusFromHash();
 }
@@ -645,7 +728,7 @@ $('signin-form').addEventListener('submit', async (ev) => {
   $('signin-result').textContent = 'Sending...';
   // Row 6043: "Start free" on /for-agencies: the link in the email opens the Fleet report after sign-up.
   const open = new URLSearchParams(location.search).get('open');
-  const next = open === 'fleet' || open === 'announce' ? open : companyWish() ? `company:${companyWish()}` : gameWish() ? gameNext(gameWish()) : repoWish() ? `repo:${repoWish()}` : planWish() ? `plan:${planWish()}` : undefined;
+  const next = open === 'fleet' || open === 'announce' ? open : companyWish() ? `company:${companyWish()}` : gameWish() ? gameNext(gameWish()) : watchWish() ? wishNext(watchWish().body) : repoWish() ? `repo:${repoWish()}` : planWish() ? `plan:${planWish()}` : undefined;
   const source = cameFrom(window);   // row 6617
   const r = await callApi(window, 'POST', `${API}/signin`, { email, ...(next ? { next } : {}), ...(Object.keys(source).length ? { source } : {}) });
   $('signin-result').textContent = r.ok ? r.data.message : r.error;

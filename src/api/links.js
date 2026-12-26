@@ -6,6 +6,7 @@ import { BLOCKS_EVERYTHING, normalizeEmail, suppressionReason } from '../lib/ema
 import { attemptNow, queueStatement } from '../lib/outbox.js';
 import { formLimiter } from '../lib/limits.js';
 import { parseRepoTarget } from '../lib/repo-host.js';
+import { checkAddress } from './site-scan.js';
 import { nowIso, plusDays, plusHours, plusMinutes, minusHours } from '../lib/time.js';
 
 export const NEUTRAL = 'If that address can receive email, we are sending a link now. It can take a few minutes to arrive. You can ask for up to 3 links a day.';
@@ -115,6 +116,12 @@ async function signinLink(ctx, sub, origin = null, next = null) {
 export const GAME_NEXT = /^game:[a-z0-9]+(?:-[a-z0-9]+)*(?:@[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[A-Za-z0-9._~\/-]*)?)?$/;
 // Row 6119: 'repo:<project target>' (Prescience's "Watch it every week"): only a target the projects API itself would store.
 export const repoNext = (n) => (/^repo:/.test(n) && n.length <= 260 && parseRepoTarget(n.slice(5)) === n.slice(5) ? n : null);
+// Row 6847: 'site:<address>' ("Watch this, free" under a website's scan): only an address the projects API would store, without a query.
+export function siteNext(n) {
+  if (!/^site:https?:\/\/[A-Za-z0-9._~\/%-]+$/.test(n) || n.length > 260) return null;
+  const a = checkAddress(n.slice(5));
+  return !a.error && a.url.toString() === n.slice(5) ? n : null;
+}
 export async function signin(ctx, request) {
   const pre = await formPrelude(ctx, request);
   if (pre.response) return pre.response;
@@ -127,6 +134,6 @@ export async function signin(ctx, request) {
   const n = String(pre.body.next || '');
   // Row 6095: next 'game:<slug>' or 'game:<name slug>@<publisher page>' (Aftergame's "Warn me before the servers close").
   // Row 6225: 'announce' sends a vendor back to scriptsold.com/announce after signing in.
-  const next = n === 'fleet' || n === 'announce' ? n : /^company:[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(n) && n.length <= 120 ? n : GAME_NEXT.test(n) && n.length <= 260 ? n : /^plan:(pro|team)_(monthly|annual)$/.test(n) ? n : repoNext(n);   // row 6169: plan:<plan>_<cycle> from /pricing
+  const next = n === 'fleet' || n === 'announce' ? n : /^company:[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(n) && n.length <= 120 ? n : GAME_NEXT.test(n) && n.length <= 260 ? n : /^plan:(pro|team)_(monthly|annual)$/.test(n) ? n : repoNext(n) || siteNext(n);   // row 6169: plan:<plan>_<cycle> from /pricing
   return startOrSignIn(ctx, email, null, origin, origin ? next : null, signupSource(pre.body.source));
 }

@@ -114,3 +114,5 @@
 
 /* release 12-23: the overview tables scroll inside their own box on a phone, not the whole page */
 @media (max-width: 600px) { .overview { display: block; overflow-x: auto; } }
+/* Row 6847: what "Watch this" does, on the project it was pressed for. */
+.watch-note { border-left: 3px solid var(--btn-bg); padding: 4px 0 4px 10px; }
