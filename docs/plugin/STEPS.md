@@ -5,8 +5,8 @@
 1. Make the zip: `node scripts/build-chatgpt-plugin.mjs`. It lands in `dist-plugin/scriptsold-is-this-api-dead-1.0.0.zip`.
 2. Record the video below and put it at an address a reviewer can open without signing in.
 3. Upload the zip on the plugins page of the OpenAI dashboard. The form asks for the video address.
-4. The page shows a text for the domain check. Store it as the Worker secret `OPENAI_APPS_CHALLENGE`
-   (`npx wrangler secret put OPENAI_APPS_CHALLENGE`). It then shows at
+4. The page shows a text for the domain check. Put it in `wrangler.toml` as `OPENAI_APPS_CHALLENGE`
+   (public by design, set on 26 December 2026) and deploy. It then shows at
    `https://isitdead.scriptsold.com/.well-known/openai-apps-challenge`; press the check button after that.
 5. Category: Developer Tools. Sign-in: none. Selling: no.
 

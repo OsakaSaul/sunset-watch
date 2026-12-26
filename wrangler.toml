@@ -85,3 +85,6 @@ FIXIT_ENABLED = "1"
 # every 10 minutes with back-off on 429. "0" stops it; raising PRICE_HISTORY_KNOWN_RUN starts a fresh run (old rows stay).
 PRICE_HISTORY_KNOWN = "1"
 PRICE_HISTORY_KNOWN_RUN = "1"
+# Row 6868: OpenAI's domain check for the plugin, answered at isitdead.scriptsold.com/.well-known/openai-apps-challenge. Public by design,
+# not a key; it stands here so that every deploy carries it. Do not also make a Worker secret with this name.
+OPENAI_APPS_CHALLENGE = "qmCNSpVx_RnkvUh5nHW9kNAfSQMFyZ5c1_ZZ0mNfoQ4"
