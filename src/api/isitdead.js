@@ -9,6 +9,7 @@ import { data, findApis, apiCard, text, toolError, makeMcpServer } from './mcp.j
 import { lookupPackage } from './scan-check.js';
 import { createLimiter } from '../lib/limits.js';
 import { openaiChallenge, pluginMcp } from './plugin-mcp.js';   // row 6823
+import { pluginPageHtml } from './plugin-page.js';
 
 export const HOST = 'isitdead.scriptsold.com';
 export const ISITDEAD_VERSION = '0.1.0';
@@ -242,6 +243,7 @@ a{color:#0969da}
 ${resultHtml(r)}
 <footer>
 <p><strong>For coding agents:</strong> this is also an MCP server, free and without a key: <code>${ORIGIN}/mcp</code> (tools <code>is_api_dead</code>, <code>list_upcoming_retirements</code>, <code>suggest_replacement</code>). JSON: <code>${ORIGIN}/api/check?q=proxycurl</code>.</p>
+<p>In ChatGPT, Codex or another assistant: <a href="/plugin">what the Scriptsold plugin checks</a> before code is written, and what a watched project adds.</p>
 <p>Whole codebase? <a href="https://scriptsold.com/scan/">Scan your repository on Scriptsold</a>: every dead or retiring API call, end-of-life runtime and deprecated package, with file and line.</p>
 <p>Answers come from the Scriptsold list of shut-down, retiring, moved and deprecated APIs and AI models, each with the vendor's own notice, and from the npm and PyPI registries for packages. Not on the list is not proof an API works. Nothing you type is stored. <a href="https://watch.scriptsold.com/privacy">Privacy</a> · <a href="https://scriptsold.com/terms" title="The terms for using Scriptsold and its paid plans" aria-label="Terms: the terms for using Scriptsold and its paid plans">Terms</a>.</p>
 </footer></body></html>`;
@@ -254,8 +256,8 @@ const SEC_HEADERS = {
   'x-frame-options': 'DENY',
 };
 
-const ROBOTS = `User-agent: *\nAllow: /$\nAllow: /llms.txt\nDisallow: /\n`;
-const LLMS = `# Is it dead? (isitdead.scriptsold.com)\n\n> One verdict for an API, SDK, package or AI model: DEAD (date and vendor notice), RETIRING ON <date>, DEPRECATED, or ALIVE AS FAR AS WE KNOW, with what replaces it. Free, no key. Run by Scriptsold.\n\n- Page: ${ORIGIN}/?q=<query>\n- JSON: ${ORIGIN}/api/check?q=<query>\n- MCP (Streamable HTTP, no key): ${ORIGIN}/mcp , tools is_api_dead, list_upcoming_retirements, suggest_replacement\n- Whole repository scan: https://scriptsold.com/scan/\n`;
+const ROBOTS = `User-agent: *\nAllow: /$\nAllow: /plugin$\nAllow: /llms.txt\nDisallow: /\n`;
+const LLMS = `# Is it dead? (isitdead.scriptsold.com)\n\n> One verdict for an API, SDK, package or AI model: DEAD (date and vendor notice), RETIRING ON <date>, DEPRECATED, or ALIVE AS FAR AS WE KNOW, with what replaces it. Free, no key. Run by Scriptsold.\n\n- Page: ${ORIGIN}/?q=<query>\n- JSON: ${ORIGIN}/api/check?q=<query>\n- MCP (Streamable HTTP, no key): ${ORIGIN}/mcp , tools is_api_dead, list_upcoming_retirements, suggest_replacement\n- For ChatGPT, Codex and other assistants (up to 20 names or one file per call): ${ORIGIN}/mcp/plugin , tools check_before_use, check_file, ending_soon. What it checks: ${ORIGIN}/plugin\n- Whole repository scan: https://scriptsold.com/scan/\n`;
 
 /** Everything on isitdead.scriptsold.com. */
 export async function isItDead(ctx, request) {
@@ -268,6 +270,7 @@ export async function isItDead(ctx, request) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD', 'cache-control': 'no-store' } });
   if (path === '/robots.txt') return new Response(ROBOTS, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
   if (path === '/llms.txt') return new Response(LLMS, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
+  if (path === '/plugin') return new Response(request.method === 'HEAD' ? null : pluginPageHtml(), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', ...SEC_HEADERS } });
   const q = (url.searchParams.get('q') || '').slice(0, MAX_QUERY);
   if (path === '/api/check') {
     if (!q.trim()) return Response.json({ ok: false, error: 'Add ?q= with an API, host, SDK, package or model id.' }, { status: 400, headers: { 'access-control-allow-origin': '*', 'cache-control': 'no-store' } });

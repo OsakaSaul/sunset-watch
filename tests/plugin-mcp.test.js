@@ -173,3 +173,28 @@ test('the domain proof: 404 until set, then the text; the old address still has 
   const old = await (await handle(await setup(), new Request('https://isitdead.scriptsold.com/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) }))).json();
   assert.equal(old.result.tools[0].name, 'is_api_dead');
 });
+
+test('a name that only resembles an entry comes with what happened to that entry', async () => {
+  const r = await one(await setup(), 'Amazon Pinpoint');
+  assert.equal(r.verdict, 'NOT LISTED');
+  assert.match(r.similar_entries[0].what_happened, /push, OTP and phone-validate APIs are not affected/);
+  assert.match(r.similar_entries[0].owner_notice, /^https:/);
+});
+
+test('the plugin page: its own words, no price, no checkout, and the front page links to it', async () => {
+  const page = await handle(await setup(), new Request('https://isitdead.scriptsold.com/plugin'));
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /What a watched project adds/);
+  assert.ok(!/\$\s?\d|stripe|checkout/i.test(html));
+  assert.match(await (await handle(await setup(), new Request('https://isitdead.scriptsold.com/'))).text(), /href="\/plugin"/);
+});
+
+test('the upload package passes its own checks and its icon is square', async () => {
+  const { problems, readPackage } = await import('../scripts/build-chatgpt-plugin.mjs');
+  const { files, plugin, mcp } = readPackage();
+  assert.deepEqual(problems(plugin, mcp, files), []);
+  assert.equal(mcp.mcpServers[plugin.name].url, 'https://isitdead.scriptsold.com/mcp/plugin');
+  const png = readFileSync(new URL('../docs/plugin/plugin/assets/scriptsold-icon-256.png', import.meta.url));
+  assert.equal(png.readUInt32BE(16), png.readUInt32BE(20));
+});

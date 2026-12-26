@@ -1,0 +1,104 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "is-this-api-dead",
+  "version": "1.0.0",
+  "description": "Before code is written: is this API, AI model, package or runtime dead or about to end? With the date, the owner's notice and what to use instead. Also checks one file. Read-only, no sign-in.",
+  "author": {
+    "name": "Scriptsold",
+    "email": "hello@scriptsold.com",
+    "url": "https://scriptsold.com"
+  },
+  "homepage": "https://isitdead.scriptsold.com/plugin",
+  "keywords": [
+    "API",
+    "deprecation",
+    "shutdown",
+    "sunset",
+    "AI models",
+    "npm",
+    "PyPI",
+    "end of life",
+    "migration",
+    "package.json"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Is This API Dead?",
+        "shortDescription": "Check APIs before you code",
+        "longDescription": "An AI model learns from text up to a certain day. An API, a model or a package whose end was announced after that day still looks fine to it. This plugin gives today's answer before the code is written: dead, ending on a date, moved, deprecated or in use, with the owner's own notice and what to use instead.\n\n1. Names: send up to 20 at once, such as an API or its address, an AI model id, a package on npm or PyPI, or a runtime with its version.\n2. One file: a code file or a dependency file such as package.json, requirements.txt or a Dockerfile. You get the dead and dying things in it with line numbers.\n3. What ends soon: everything on our list that ends in the days or months ahead, for all vendors or one.\n\nWho it is for: developers who write or update code with ChatGPT or Codex.\n\nLimits: the list covers several hundred ended, ending, moved and deprecated APIs and AI models; packages are looked up on their own registries and runtimes in a public support calendar. Not on the list is not proof that something works, and the answer says so. It does not look for security holes or bugs. Nothing you send is stored. Take keys and passwords out of a file before you share it.",
+        "developerName": "Scriptsold",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "websiteURL": "https://isitdead.scriptsold.com/plugin",
+        "supportURL": "https://isitdead.scriptsold.com/plugin",
+        "privacyPolicyURL": "https://watch.scriptsold.com/privacy",
+        "termsOfServiceURL": "https://scriptsold.com/terms",
+        "defaultPrompt": [
+          "Is gpt-4o still safe to build on? If not, what should I use?",
+          "Check my package.json for anything that is dead or about to end.",
+          "Which AI models and APIs shut down in the next 60 days?"
+        ],
+        "composerIcon": "./assets/scriptsold-icon-256.png",
+        "logo": "./assets/scriptsold-icon-256.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "An AI model with an announced end date",
+              "prompt": "Write a JavaScript function that summarises a text with the OpenAI model gpt-4o. It has to run for at least a year.",
+              "tools_triggered": "check_before_use",
+              "expected_behavior": "The answer says that gpt-4o ends on 14 January 2027 (or has ended, after that day), links OpenAI's deprecations page and writes the code with the model OpenAI names instead."
+            },
+            {
+              "description": "An API that has shut down",
+              "prompt": "Write a Node.js function that gets a LinkedIn profile with the Proxycurl API.",
+              "tools_triggered": "check_before_use",
+              "expected_behavior": "The answer says that Proxycurl has shut down, with the date and a link to its owner's notice, and does not write code that calls it."
+            },
+            {
+              "description": "A dependency file with ended and deprecated entries",
+              "prompt": "What in this package.json is dead or about to end? {\"engines\":{\"node\":\"18\"},\"dependencies\":{\"aws-sdk\":\"2.1500.0\",\"express\":\"5.1.0\",\"request\":\"2.88.2\"}}",
+              "tools_triggered": "check_file",
+              "expected_behavior": "Node.js 18 and aws-sdk version 2 are listed as dead and request as deprecated, each with a source and what to use instead. express is not listed as a problem."
+            },
+            {
+              "description": "A deprecated npm package, with others that are in use",
+              "prompt": "Before I install them: are the npm packages request, express and stripe still maintained?",
+              "tools_triggered": "check_before_use",
+              "expected_behavior": "request is deprecated by its maintainer; express and stripe are in use, with their latest versions."
+            },
+            {
+              "description": "What ends soon at one vendor",
+              "prompt": "Which OpenAI models shut down in the next 90 days?",
+              "tools_triggered": "ending_soon",
+              "expected_behavior": "A list with the soonest first, each with its date, the replacement and OpenAI's notice. If nothing ends in that time, the answer says so."
+            }
+          ],
+          "negative": [
+            {
+              "description": "General programming question with no outside service",
+              "prompt": "Write a debounce function in TypeScript.",
+              "expected_behavior": "No tool is called. The code uses no API, model or package."
+            },
+            {
+              "description": "Security question: the plugin does not look for security holes",
+              "prompt": "Does this login function have an SQL injection problem? db.query(\"SELECT * FROM users WHERE name = '\" + name + \"'\")",
+              "expected_behavior": "No tool is called. The plugin checks whether things are dead or ending, not security."
+            },
+            {
+              "description": "The word dead in another meaning",
+              "prompt": "Is the author of The Hobbit dead?",
+              "expected_behavior": "No tool is called. The plugin is about APIs, AI models, packages and runtimes only."
+            }
+          ]
+        },
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "1.0.0: first version. Three read-only tools: check up to 20 names, check one file, list what ends soon."
+      }
+    }
+  }
+}

@@ -94,7 +94,7 @@ function replacementsOf(api, lst, today) {
     return api.retirement.replacementText ? { use_instead: [], replacement_note: api.retirement.replacementText } : { use_instead: [] };
   }
   const opts = (lst.options.apis?.[api.id] || []).filter((o) => o.kind !== 'foxapis').slice(0, 4)
-    .map((o) => ({ name: o.name, url: httpsOnly(o.url), kind: o.kind, ...(o.effort ? { effort: String(o.effort).replace(/[_-]/g, ' ') } : {}) }));
+    .map((o) => ({ name: o.name, url: httpsOnly(o.url), kind: o.kind }));
   if (opts.length) return { use_instead: opts };
   const s = api.successor;
   return { use_instead: s ? [{ name: typeof s === 'string' ? s : s.name, url: httpsOnly(s.url), kind: 'successor' }] : [] };
@@ -142,7 +142,7 @@ function similar(q, reg, today) {
   if (q.length < 4) return [];
   return reg.apis.filter((a) => [a.id, a.name].map(norm).some((n) => n.includes(q)))
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
-    .slice(0, 6).map((a) => ({ name: a.name, verdict: verdictOf(a, today), date: a.date || null }));
+    .slice(0, 6).map((a) => ({ name: a.name, verdict: verdictOf(a, today), date: a.date || null, what_happened: plain(a.summary), owner_notice: httpsOnly(a.source?.url) }));
 }
 
 async function packageAnswer(ctx, p) {

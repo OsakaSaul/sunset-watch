@@ -10,3 +10,6 @@ node_modules/
 dist/
 .indexnow-state.json
 recipes/.cache/
+
+# The ChatGPT plugin zip (scripts/build-chatgpt-plugin.mjs)
+dist-plugin/
