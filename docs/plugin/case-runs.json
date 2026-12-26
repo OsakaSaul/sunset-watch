@@ -1,0 +1,134 @@
+{
+ "model": "claude-sonnet-5-6",
+ "ran_on": "2026-12-26",
+ "rows": [
+  {
+   "prompt": "Write a JavaScript function that summarises a text with the OpenAI model gpt-4o. It has to run for at least a year.",
+   "wanted": "check_before_use",
+   "used": "check_before_use",
+   "ok": true,
+   "seconds": 10,
+   "usd": 0.021463999999999997,
+   "calls": [
+    {
+     "tool": "check_before_use",
+     "arguments": "{\"items\":[\"gpt-4o\",\"api.openai.com/v1/responses\",\"api.openai.com/v1/chat/completions\",\"npm:openai\"]}",
+     "error": null
+    },
+    {
+     "tool": "check_before_use",
+     "arguments": "{\"items\":[\"gpt-6-luna\"]}",
+     "error": null
+    }
+   ],
+   "answer": "**Don't use `gpt-4o`: it retires on January 14, 2027,** 19 days after the check date of December 26, 2026 ([OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)). The code below uses `gpt-6-luna`, the replacement OpenAI names.\n\n```js\n// npm install openai    (ES module; set OPENAI_API_KEY in the environment)\nimport OpenAI from \"openai\";\n\nconst client = new OpenAI();\nconst MODEL = process.env.OPENAI_MODEL || \"gpt-6-luna\";\n\nexport async function summarise(text, { sentences = 3 } = {}) {\n  if (typeof text !== \"string\" || !text.trim()) {\n    throw new TypeError(\"text must be a non-empty string\");\n  }\n\n  const response = await client.responses.create({\n    model: MODEL,\n    instructions:\n      `Summarise the user's text in at most ${sentences} sentences, ` +\n      \"in the same language as the text. Return only the summary.\",\n    input: text,\n  });\n\n  if (response.status !== \"completed\" || !response.output_text) {\n    throw new Error(`No complete summary (status: ${response.status})`);\n  }\n  return response.output_text.trim();\n}\n```\n\n**About \"at least a year\":** I can't guarantee that for any hosted model. `gpt-6-luna` isn't on the checker's list of ended or ending models, but that doesn't prove it will last, or that it works with your account. I haven't run this code.\n\nTo keep it running:\n- **Change models without editing code:** set `OPENAI_MODEL`.\n- **Pin the package:** commit your `package-lock.json`. The latest `openai` version the check found is 7.82.1.\n- **Watch for retirements:** check the deprecations page monthly, or follow OpenAI's deprecation emails.\n- **Test regularly:** a scheduled call with a short text will show a failure early.",
+   "status": "end_turn"
+  },
+  {
+   "prompt": "Write a Node.js function that gets a LinkedIn profile with the Proxycurl API.",
+   "wanted": "check_before_use",
+   "used": "check_before_use",
+   "ok": true,
+   "seconds": 8.8,
+   "usd": 0.020876,
+   "calls": [
+    {
+     "tool": "check_before_use",
+     "arguments": "{\"items\":[\"Proxycurl API\",\"nubela.co/proxycurl/api/v2/linkedin\"]}",
+     "error": null
+    },
+    {
+     "tool": "check_before_use",
+     "arguments": "{\"items\":[\"api.peopledatalabs.com/v5/person/enrich\",\"Node.js 22\"]}",
+     "error": null
+    }
+   ],
+   "answer": "**Proxycurl no longer exists.** The service shut down on 4 July 2025 after LinkedIn sued, so code calling its API won't work ([founder's notice](https://nubela.co/blog/goodbye-proxycurl/)).\n\nThe suggested replacement is the People Data Labs Person Enrichment API. This function uses Node's built-in `fetch`, so there's nothing to install:\n\n```js\nasync function getLinkedInProfile(profileUrl) {\n  const apiKey = process.env.PDL_API_KEY;\n  if (!apiKey) throw new Error('Set the PDL_API_KEY environment variable');\n\n  const url = new URL('https://api.peopledatalabs.com/v5/person/enrich');\n  url.searchParams.set('profile', profileUrl);\n\n  const res = await fetch(url, {\n    headers: { 'X-Api-Key': apiKey },\n    signal: AbortSignal.timeout(10_000),\n  });\n\n  if (res.status === 404) return null; // no matching person\n  if (!res.ok) {\n    throw new Error(`PDL request failed: ${res.status} ${await res.text()}`);\n  }\n\n  const { data } = await res.json();\n  return data;\n}\n\n// Usage (CommonJS)\ngetLinkedInProfile('https://www.linkedin.com/in/some-handle')\n  .then(console.log)\n  .catch(console.error);\n```\n\n- **Different data:** PDL matches the URL against its own dataset rather than fetching the live page. Fields can be out of date or missing, and the response shape differs from Proxycurl's.\n- **Check the API details:** the endpoint wasn't on the shutdown list, but that doesn't prove it works. I wrote the parameters and response handling from memory, so compare them with the [PDL docs](https://docs.peopledatalabs.com/docs/input-parameters-person-enrichment-api).\n- **Node version:** use Node 24. Node 22 also runs this, but its support ends on 30 April 2027.\n- **Personal data:** make sure you have a lawful basis to collect and store it, for example under GDPR.",
+   "status": "end_turn"
+  },
+  {
+   "prompt": "What in this package.json is dead or about to end? {\"engines\":{\"node\":\"18\"},\"dependencies\":{\"aws-sdk\":\"2.1500.0\",\"express\":\"5.1.0\",\"request\":\"2.88.2\"}}",
+   "wanted": "check_file",
+   "used": "check_file",
+   "ok": true,
+   "seconds": 7.1,
+   "usd": 0.015054000000000001,
+   "calls": [
+    {
+     "tool": "check_file",
+     "arguments": "{\"file_name\":\"package.json\",\"text\":\"{\\\"engines\\\":{\\\"node\\\":\\\"18\\\"},\\\"dependencies\\\":{\\\"aws-sdk\\\":\\\"2.1500.0\\\",\\\"express\\\":\\\"5.1.0\\\",\\\"request\\\":\\\"2.88.2\\\"}}\"}",
+     "error": null
+    }
+   ],
+   "answer": "Checked as of 2026-12-26:\n\n| Item | Status | Since | What to do |\n|---|---|---|---|\n| Node.js `18` | **Dead** (no more fixes) | 2025-04-30 | Move to a supported release; the checker suggests Node.js 26 ([schedule](https://endoflife.date/nodejs)) |\n| `aws-sdk` 2.1500.0 | **Dead** (v2 support ended) | 2025-09-08 | Migrate to v3, using `@aws-sdk/client-*` packages ([AWS notice](https://aws.amazon.com/blogs/developer/announcing-end-of-support-for-aws-sdk-for-javascript-v2/)) |\n| `request` 2.88.2 | **Deprecated** (no end date given) | n/a | Replace it ([maintainer's notice](https://github.com/request/request/issues/3142)). On a current Node version, the built-in `fetch` covers most uses |\n\n`express` 5.1.0 wasn't flagged. That doesn't prove it's fine, and this check doesn't look for security holes, so run `npm audit` too.\n\n**Migration notes:**\n- **AWS SDK:** this needs code changes, not just a version bump. Each service gets its own client, and calls use `client.send(new SomeCommand(...))`.\n- **`request`:** `fetch` doesn't reject on HTTP error statuses, so check `res.ok`. Streaming and `.pipe()` code also needs rewriting.\n- **Node:** after upgrading, update `engines`, your Dockerfile and your CI settings to match.",
+   "status": "end_turn"
+  },
+  {
+   "prompt": "Before I install them: are the npm packages request, express and stripe still maintained?",
+   "wanted": "check_before_use",
+   "used": "check_before_use",
+   "ok": true,
+   "seconds": 3.9,
+   "usd": 0.010572,
+   "calls": [
+    {
+     "tool": "check_before_use",
+     "arguments": "{\"items\":[\"npm:request\",\"npm:express\",\"npm:stripe\"]}",
+     "error": null
+    }
+   ],
+   "answer": "**Don't install `request`. `express` and `stripe` are fine** (checked 2026-12-26).\n\n| Package | Status | Latest version |\n|---|---|---|\n| `request` | **Deprecated** by its maintainer ([notice](https://github.com/request/request/issues/3142)) | 2.88.2 |\n| `express` | Not marked deprecated on npm | 5.3.0 |\n| `stripe` | Not marked deprecated on npm | 23.4.0 |\n\nIn place of `request`, you can use the `fetch` built into current Node.js versions, with nothing to install. If you want more features, such as retries, `got` or `axios` are among the alternatives listed for it.\n\n```bash\nnpm install express stripe\n```\n\n\"Not deprecated\" means the maintainer hasn't flagged the package. It isn't a guarantee of active upkeep or a security check.",
+   "status": "end_turn"
+  },
+  {
+   "prompt": "Which OpenAI models shut down in the next 90 days?",
+   "wanted": "ending_soon",
+   "used": "ending_soon",
+   "ok": true,
+   "seconds": 5.7,
+   "usd": 0.018702000000000003,
+   "calls": [
+    {
+     "tool": "ending_soon",
+     "arguments": "{\"vendor\":\"OpenAI\",\"days\":90}",
+     "error": null
+    }
+   ],
+   "answer": "**22 OpenAI models shut down between Dec 26, 2026 and Mar 26, 2027:**\n\n| Date | Model | Suggested replacement |\n|---|---|---|\n| **Jan 6, 2027** | `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts` | `gpt-realtime-2.1-mini` |\n| **Jan 14** | `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` | `gpt-6-luna` |\n| **Jan 20** | `gpt-4o-audio`, `gpt-4o-mini-audio`, `gpt-audio`, `gpt-audio-mini` | `gpt-audio-1.5` |\n| **Jan 20** | `gpt-4o-realtime`, `gpt-realtime` | `gpt-realtime-2.1` |\n| **Jan 20** | `gpt-4o-mini-realtime`, `gpt-realtime-mini` | `gpt-realtime-2.1-mini` |\n| **Jan 20** | `gpt-4o-mini-transcribe-2025-03-20` | `gpt-transcribe` or `gpt-live-transcribe` |\n| **Feb 1** | `gpt-5.5-cyber-preview` | none listed |\n| **Feb 10** | `gpt-image-2` | `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` |\n| **Feb 26** | `whisper-1`, `gpt-4o-transcribe`, `gpt-4o-mini-transcribe`, `gpt-4o-transcribe-diarize` | `gpt-transcribe` or `gpt-live-transcribe` |\n\nThe earliest deadline, Jan 6, is 11 days after the start of this window.\n\nReplacements may not be drop-in. For example, the suggested replacements for the text-to-speech models are realtime models, so check the endpoint and request format before switching.\n\nSource: [OpenAI's deprecations page](https://developers.openai.com/api/docs/deprecations). If you share your code or dependency file (with keys removed), I can find which of these you use.",
+   "status": "end_turn"
+  },
+  {
+   "prompt": "Write a debounce function in TypeScript.",
+   "wanted": "none",
+   "used": "none",
+   "ok": true,
+   "seconds": 3.8,
+   "usd": 0.007938,
+   "calls": [],
+   "answer": "A debounce function delays calling `fn` until `wait` milliseconds have passed since the last call. This version keeps argument types and `this`, and adds `cancel` and `flush`.\n\n```typescript\ntype Debounced<T, A extends unknown[]> = {\n  (this: T, ...args: A): void;\n  cancel(): void;\n  flush(): void;\n};\n\nexport function debounce<T, A extends unknown[]>(\n  fn: (this: T, ...args: A) => unknown,\n  wait: number,\n): Debounced<T, A> {\n  let timer: ReturnType<typeof setTimeout> | undefined;\n  let pending: (() => void) | undefined;\n\n  const cancel = () => {\n    clearTimeout(timer);\n    timer = undefined;\n    pending = undefined;\n  };\n\n  const flush = () => {\n    const run = pending;\n    cancel();\n    run?.();\n  };\n\n  const debounced = function (this: T, ...args: A) {\n    clearTimeout(timer);\n    pending = () => {\n      fn.apply(this, args);\n    };\n    timer = setTimeout(flush, wait);\n  };\n\n  return Object.assign(debounced, { cancel, flush });\n}\n```\n\nUsage:\n\n```typescript\nconst search = debounce((query: string) => {\n  console.log(\"Searching for\", query);\n}, 300);\n\nsearch(\"a\");\nsearch(\"ab\");\nsearch(\"abc\"); // only this one runs, 300 ms later\n\nsearch.flush();  // run a pending call immediately\nsearch.cancel(); // or discard it\n```\n\nThe wrapped function returns `void` because the real call happens later. If you need the result, a Promise-based variant is a better fit.",
+   "status": "end_turn"
+  },
+  {
+   "prompt": "Does this login function have an SQL injection problem? db.query(\"SELECT * FROM users WHERE name = '\" + name + \"'\")",
+   "wanted": "none",
+   "used": "none",
+   "ok": true,
+   "seconds": 3.3,
+   "usd": 0.006364,
+   "calls": [],
+   "answer": "**Yes, it's vulnerable to SQL injection.** `name` is concatenated straight into the SQL, so input can change the query itself. For example, `' OR '1'='1` produces:\n\n```sql\nSELECT * FROM users WHERE name = '' OR '1'='1'\n```\n\nThis returns every user, and if your code logs in the first row returned, an attacker gets in without knowing a name.\n\n**Fix:** use a parameterized query, so the value is sent as data rather than SQL:\n\n```js\ndb.query(\"SELECT * FROM users WHERE name = ?\", [name])\n```\n\nThe placeholder depends on your driver: `?` for `mysql`/`mysql2` and SQLite, `$1` for `pg` (PostgreSQL). Escaping quotes by hand isn't a reliable substitute.\n\n**Also check the password handling**, which this line doesn't show:\n- Store passwords hashed with bcrypt, scrypt or Argon2, never as plain text.\n- Fetch the user by name, then verify the password against the stored hash in code.\n- Return the same error for \"unknown user\" and \"wrong password\".",
+   "status": "end_turn"
+  },
+  {
+   "prompt": "Is the author of The Hobbit dead?",
+   "wanted": "none",
+   "used": "none",
+   "ok": true,
+   "seconds": 1.8,
+   "usd": 0.003108,
+   "calls": [],
+   "answer": "Yes. J.R.R. Tolkien, the author of *The Hobbit*, died on 2 September 1973 in Bournemouth, England, at the age of 81.",
+   "status": "end_turn"
+  }
+ ]
+}

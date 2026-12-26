@@ -198,3 +198,8 @@ test('the upload package passes its own checks and its icon is square', async ()
   const png = readFileSync(new URL('../docs/plugin/plugin/assets/scriptsold-icon-256.png', import.meta.url));
   assert.equal(png.readUInt32BE(16), png.readUInt32BE(20));
 });
+
+test('the paths the Worker must answer itself are on the run_worker_first list', () => {
+  const line = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8').split('\n').find((l) => l.startsWith('run_worker_first'));
+  for (const p of ['"/plugin"', '"/.well-known/openai-apps-challenge"', '"/mcp/*"']) assert.ok(line.includes(p), p);
+});
