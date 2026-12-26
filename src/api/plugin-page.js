@@ -21,8 +21,9 @@ export function pluginPageHtml() {
 <style>
 body{font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:32px 20px;color:#1f2328;background:#fff}
 h1{font-size:2rem;line-height:1.2;margin:0 0 10px}h2{font-size:1.25rem;margin:32px 0 8px}li{margin:4px 0}
-.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #d0d7de}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #d0d7de}
 thead th{border-bottom:2px solid #1f2328}tbody th{font-weight:600;width:26%}code{background:#f6f8fa;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+@media(max-width:600px){th,td{padding:8px 6px;font-size:.92rem;overflow-wrap:anywhere}}
 footer{margin-top:40px;border-top:1px solid #d0d7de;padding-top:16px;color:#57606a;font-size:.92rem}a{color:#0969da}
 </style></head><body>
 <h1>Is this API dead? Ask before the code is written.</h1>
