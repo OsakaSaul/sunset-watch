@@ -1,5 +1,5 @@
 /* Scriptsold Scan (row 5884): only what the shared stylesheet lacks. Same colours and faces as /styles.css. */
-.scan textarea { width: 100%; box-sizing: border-box; font-family: var(--mono); font-size: 0.9rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); resize: vertical; min-height: 12rem; }
+.scan textarea { width: 100%; box-sizing: border-box; font-family: var(--mono); font-size: 0.9rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); resize: vertical; }
 .scan textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .field-label { display: block; font-weight: 600; margin: 0.25rem 0; }
 .small { font-size: 0.85rem; }
@@ -106,3 +106,24 @@
 .r-share textarea { display: block; width: 100%; box-sizing: border-box; min-height: 6rem; margin: 0 0 0.5rem; padding: 0.6rem 0.75rem; line-height: 1.45; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); resize: vertical; word-break: break-all; }
 .r-share textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 480px) { .r-share textarea { min-height: 10rem; } }
+
+/* Row 6846: one box and one button, what we understood, and the finished example under it. */
+.onebox { display: flex; gap: 0.6rem; align-items: stretch; }
+.onebox textarea { flex: 1 1 auto; min-width: 0; min-height: 3.6rem; border-width: 2px; }
+.onebox .btn { flex: 0 0 auto; min-width: 6.5rem; font-size: 1.05rem; }
+.onebox .btn:disabled { opacity: 0.6; cursor: progress; }
+@media (max-width: 560px) { .onebox { flex-direction: column; } .onebox .btn { min-height: 2.9rem; } }
+.box-read { margin: 0.5rem 0 0; font-weight: 600; }
+.box-more { margin: 0.5rem 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: baseline; }
+.linkish { font: inherit; font-weight: 400; padding: 0.2rem 0; border: 0; background: none; color: var(--blue); text-decoration: underline; cursor: pointer; }
+.linkish:focus-visible, .visually-hidden:focus-visible + .linkish { outline: 2px solid var(--focus); outline-offset: 2px; }
+.box-more:has(#files:focus-visible) label { outline: 2px solid var(--focus); outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+#code-note { margin: 0.5rem 0 0.25rem; }
+#how-read summary { cursor: pointer; }
+.example h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+.example h3 { margin: 0; font-size: 1.15rem; }
+.example pre { margin: 0.25rem 0 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.scan .field-label { margin-top: 0.6rem; }
+.example .ex-label { margin: 0.75rem 0 0; font-weight: 600; }
+.example .ex-line { margin: 0.35rem 0; }

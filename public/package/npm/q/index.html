@@ -61,27 +61,26 @@ const [a, b] = await Promise.all([readFile('a.txt'), readFile('b.txt')]);</code>
 <h2 id="scan-h">Is it in your project?</h2>
 <p class="sub">Paste your package.json or lock file (the box holds an example naming q) and press Scan. It also finds dead APIs, end-of-life runtimes and other deprecated packages.</p>
 <form id="scan-form" class="scan" novalidate>
-<label for="code" class="field-label">Your code, dependency file or SBOM</label>
-<textarea id="code" rows="10" spellcheck="false" autocomplete="off" data-jump-step="1" placeholder="Paste JavaScript, TypeScript, Python or curl, or a package.json, requirements.txt, go.mod, Dockerfile, or a CycloneDX or SPDX JSON SBOM..." title="Paste code, a dependency file or an SBOM (CycloneDX or SPDX JSON) here. It is read in this page: code never leaves it, and from a dependency file or an SBOM only package names and versions are looked up." aria-describedby="code-note">{
+<label for="code" class="field-label">Paste code, a repository address or a website</label>
+<div class="onebox">
+<textarea id="code" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" data-jump-step="1" placeholder="github.com/owner/repository, example.com, or your code" title="Code, a dependency file or an SBOM (CycloneDX or SPDX JSON); or the address of a public GitHub, GitLab, Bitbucket or Azure DevOps repository; or a website address. We say how we read it before anything runs." aria-describedby="box-read code-note">{
   &quot;name&quot;: &quot;my-app&quot;,
   &quot;dependencies&quot;: {
     &quot;q&quot;: &quot;^1.5.1&quot;
   }
 }
 </textarea>
-<p class="files-row"><label for="files" class="field-label">Or choose files</label>
-<input type="file" id="files" multiple title="package.json, package-lock.json, requirements.txt, pyproject.toml, Pipfile.lock, Gemfile.lock, composer.json or .lock, go.mod, Cargo.toml, pom.xml, build.gradle, Dockerfile, .nvmrc, .python-version, CycloneDX or SPDX JSON, or code files" aria-describedby="code-note"></p>
-<p class="files-row"><label for="site" class="field-label">Or a website address</label>
-<input type="text" id="site" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com" title="We read that one public page and its own scripts and stylesheets, following robots.txt. The result gets a shareable page that search engines do not index." class="site-input"></p>
-<p class="repo-row"><label for="repo" class="field-label">Or paste a public GitHub, GitLab, Bitbucket or Azure DevOps URL</label>
-<input type="url" id="repo" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/owner/repository, gitlab.com/group/project, bitbucket.org/workspace/repository or dev.azure.com/org/project/_git/repository" title="A public GitHub repository, GitLab project (groups and subgroups too), Bitbucket repository or Azure DevOps repository. Your browser reads GitHub, GitLab and Azure DevOps straight from them; a Bitbucket repository is read through our server, in memory, and not kept. Only package names and versions from its dependency files are looked up. No sign-up." aria-describedby="repo-note"></p>
-<p id="repo-note" class="muted small">A repository scan reads only public code you point at: in your browser, straight from GitHub, GitLab or Azure DevOps; a Bitbucket repository through our server (Bitbucket allows other sites too few requests), in memory and not kept. Up to 800 code files on GitHub and Bitbucket, 350 on GitLab and Azure DevOps (their limits for visitors without sign-in are lower), and 40 dependency files.</p>
-<p id="code-note" class="muted small">Code you paste or choose is scanned in this page and never sent anywhere. For dependency files, only package names and version numbers reach our server, to check end-of-life and deprecation dates. Nothing is stored. A repository scan reads public code straight from GitHub in your browser. A website scan reads one public page (robots.txt respected); one new website scan a day per network.</p>
-<p class="actions">
-<button type="submit" class="btn" id="scan-btn" title="Find dead and dying APIs in the pasted code" aria-label="Scan: find dead and dying APIs in the pasted code">Scan</button>
-<button type="button" class="btn-quiet" id="example-btn" title="Fill the box with a short example that calls an API that shut down" aria-label="Try an example: fill the box with a short example">Try an example</button>
-<button type="button" class="btn-quiet" id="clear-btn" title="Empty the box and the results" aria-label="Clear: empty the box and the results">Clear</button>
-</p>
+<button type="submit" class="btn" id="scan-btn" title="Scan what is in the box: code, a public repository or a website" aria-label="Scan: scan what is in the box">Scan</button>
+</div>
+<p id="box-read" class="box-read" role="status" hidden></p>
+<p class="box-more"><label for="files" class="linkish" title="package.json, package-lock.json, requirements.txt, pyproject.toml, Pipfile.lock, Gemfile.lock, composer.json or .lock, go.mod, Cargo.toml, pom.xml, build.gradle, Dockerfile, .nvmrc, .python-version, CycloneDX or SPDX JSON, or code files">Choose files</label><input type="file" id="files" class="visually-hidden" multiple title="Choose dependency files or code files from your computer; they are read in this page" aria-describedby="code-note">
+<button type="button" class="linkish" id="clear-btn" title="Empty the box and the results" aria-label="Clear: empty the box and the results">Clear</button> <span id="files-chosen" role="status"></span></p>
+<p id="code-note" class="muted small">Code you paste or choose is never sent anywhere: it is scanned in this page.</p>
+<details id="how-read" class="muted small"><summary title="What is read for each kind of scan, and what is sent">How we read it</summary>
+<p>For dependency files, only package names and version numbers reach our server, to check end-of-life and deprecation dates. Nothing is stored. A website scan reads one public page (robots.txt respected) and keeps the result for its shareable page; one new website scan a day per network.</p>
+<p>A repository scan reads only public code you point at: in your browser, straight from GitHub, GitLab or Azure DevOps; a Bitbucket repository through our server (Bitbucket allows other sites too few requests), in memory and not kept. Up to 800 code files on GitHub and Bitbucket, 350 on GitLab and Azure DevOps (their limits for visitors without sign-in are lower), and 40 dependency files.</p>
+<p>We count each scan by its kind, whether it finished and how many seconds it took. Never the code, the address or a name.</p>
+</details>
 </form>
 
 <section id="results" aria-live="polite" aria-labelledby="results-h" hidden>

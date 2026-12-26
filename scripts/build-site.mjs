@@ -13,6 +13,7 @@ import { browserRegistry } from '../src/lib/browser-registry.js';
 import { replacementTable } from '../src/lib/replacements.js';
 import { buildPages, sitemapXml, INDEXNOW_KEY, graveyardOf, apiOnly } from './site-pages.mjs';
 import { homeAssets } from './home-page.mjs';
+import { withExample } from './scan-example.mjs';   // row 6846
 import { prescienceAssets } from './prescience-page.mjs';   // row 6067
 import { aftergameAssets } from './aftergame-page.mjs';     // row 6095
 import { escapeAssets } from './escape-page.mjs';           // row 6103
@@ -87,6 +88,8 @@ export function build() {
   write('public/sunset-calendar.ics', g.files['sunset-calendar.ics']);
   write('public/sunset-calendar.rss', g.files['sunset-calendar.rss']);
   write('public/sitemap.xml', sitemapXml(browser));
+  // Row 6846: the finished example under the Scan box; before the home and package pages, which cut the form from this file.
+  write('public/scan/index.html', withExample(read('public', 'scan', 'index.html'), registry));
   // Row 5920: the suite home at scriptsold.com/home/ (noindex until the swap; not in the sitemap).
   for (const [file, html] of Object.entries(homeAssets())) write(`public/${file}`, html);
   write(`public/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);

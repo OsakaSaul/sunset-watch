@@ -11,13 +11,15 @@ const html = homeAssets()['home/index.html'];
 const scanHtml = readFileSync(join(root, 'public', 'scan', 'index.html'), 'utf8');
 
 test('the home carries the Scan page form unchanged (same ids, same script) and is noindex until the swap', () => {
-  for (const id of ['scan-form', 'code', 'files', 'site', 'repo', 'scan-btn', 'example-btn', 'clear-btn', 'results', 'findings', 'card-tpl']) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ['scan-form', 'code', 'files', 'scan-btn', 'box-read', 'example', 'example-btn', 'clear-btn', 'results', 'findings', 'card-tpl']) assert.ok(html.includes(`id="${id}"`), id);
   assert.ok(html.includes('<script type="module" src="/scan/scan.js"></script>'));
   assert.ok(html.includes('<meta name="robots" content="noindex">'));
   assert.ok(html.includes("Your APIs die. Your code doesn't have to."));
-  const a = scanBlock(scanHtml).replace(/<p id="code-note"[\s\S]*?<\/p>/, '');
-  const b = scanHtml.slice(scanHtml.indexOf('<form id="scan-form"'), scanHtml.indexOf('</template>') + 11).replace(/<p id="code-note"[\s\S]*?<\/p>/, '');
+  const note = /(<details id="how-read"[\s\S]*?<\/summary>\n)<p>[\s\S]*?<\/p>/;
+  const a = scanBlock(scanHtml).replace(note, '$1');
+  const b = scanHtml.slice(scanHtml.indexOf('<form id="scan-form"'), scanHtml.indexOf('</template>') + 11).replace(note, '$1');
   assert.equal(a, b);
+  assert.ok(html.indexOf('<h1') < html.indexOf('id="scan-btn"') && html.indexOf('id="scan-btn"') < html.indexOf('class="lede"'), 'the box stands directly under the headline');
 });
 
 test('every button and link on the home has a tooltip; no outside data source, model or price is named', () => {

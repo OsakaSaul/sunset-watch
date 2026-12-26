@@ -64,7 +64,8 @@ const manifestFor = (eco, name, version) => (eco === 'pypi'
 
 // The scan form from the Scan page, with the box prefilled and its label and note fitted to this page.
 export function packageScanBlock(scanHtml, eco, name, version) {
-  let block = scanBlock(scanHtml);
+  // The example is left out: the box already holds this page's own package. Room for the whole file.
+  let block = scanBlock(scanHtml).replace(/<!-- example:start[\s\S]*?example:end -->\s*/, '').replace('<textarea id="code" rows="2"', '<textarea id="code" rows="7"');
   block = block.replace(/(<textarea id="code"[^>]*>)<\/textarea>/, (_, open) => `${open}${esc(manifestFor(eco, name, version))}</textarea>`);
   if (!block.includes(esc(`"${name}"`)) && !block.includes(`${esc(name)}==`)) throw new Error(`package-pages: the scan box was not prefilled for ${name}`);
   return block;

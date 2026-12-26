@@ -41,7 +41,7 @@ export function parseGitLabUrl(input) {
 }
 
 // ---- Row 6046: Bitbucket Cloud and Azure DevOps addresses ----
-const BB_HOST = /^(git@bitbucket\.org:|(https?:\/\/)?([^@/\s]+@)?(www\.)?bitbucket\.org\/)/i;
+export const BB_HOST = /^(git@bitbucket\.org:|(https?:\/\/)?([^@/\s]+@)?(www\.)?bitbucket\.org\/)/i;
 const BB_SEG = /^[A-Za-z0-9_.-]{1,100}$/;
 // "https://bitbucket.org/ws/repo", "bitbucket.org/ws/repo/src/dev/", "git@bitbucket.org:ws/repo.git", "https://me@bitbucket.org/ws/repo.git"
 //   -> { host: 'bitbucket', path: 'ws/repo', owner: 'ws', repo: 'repo', ref } or null
@@ -58,7 +58,7 @@ export function parseBitbucketUrl(input) {
   return { host: 'bitbucket', path: `${owner}/${repo}`, owner, repo, ref: ref && /^[A-Za-z0-9_./-]{1,200}$/.test(ref) ? ref : null };
 }
 
-const AZ_HOST = /^(git@ssh\.dev\.azure\.com:v3\/|(https?:\/\/)?([^@/\s]+@)?dev\.azure\.com\/|(https?:\/\/)?([^@/\s]+@)?[a-z0-9-]+\.visualstudio\.com\/)/i;
+export const AZ_HOST = /^(git@ssh\.dev\.azure\.com:v3\/|(https?:\/\/)?([^@/\s]+@)?dev\.azure\.com\/|(https?:\/\/)?([^@/\s]+@)?[a-z0-9-]+\.visualstudio\.com\/)/i;
 const AZ_ORG = /^[A-Za-z0-9][A-Za-z0-9-]{0,49}$/;
 const AZ_NAME = /^[A-Za-z0-9_()][A-Za-z0-9 _.()-]{0,63}$/;
 const dc = (x) => { try { return decodeURIComponent(x); } catch { return null; } };

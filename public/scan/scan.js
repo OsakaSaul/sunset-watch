@@ -15,6 +15,7 @@ import { snippet, foundCall, whyDead, sideBySide, unfillable, optionsList, runTe
 import { saveBlock } from './save-project.js';
 import { estimateApi, estimateBlock, projectTotal, sitesOf, RULES } from './estimate.js';
 import { riskScore, pageItems } from './score.js';
+import { readInput, readingLine } from './read-input.js';   // row 6846: one box
 
 const $ = (id) => document.getElementById(id);
 let watchRegistry = null;   // Sunset Watch list: every API we track (detection + the ids "Watch this" sends)
@@ -191,7 +192,7 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 async function sources() {
   const out = [];
   const text = $('code').value;
-  if (text.trim()) out.push({ name: '', text });
+  if (text.trim() && reading().kind === 'code') out.push({ name: '', text });
   for (const f of $('files').files || []) {
     if (f.size > MAX_FILE_BYTES) { out.push({ name: f.name, text: '', tooBig: true }); continue; }
     out.push({ name: f.name, text: await f.text() });
@@ -199,22 +200,72 @@ async function sources() {
   return out;
 }
 
-// Row 5929: count the start by the page it was started from (a count only; nothing scanned is sent).
-function countStart() {
-  callApi(window, 'POST', '/scan/api/start', { from: location.pathname.replace(/\/?$/, '/') }).catch(() => {});
+// Row 5929: count the start by the page it was started from; row 6846: with the kind of scan, how it ended and the seconds
+// it took. Counts only: never the code, the address or a name.
+const COUNT_PAGE = /^\/repo\//.test(location.pathname) ? '/scan/' : location.pathname.replace(/\/?$/, '/');
+function count(kind, step, seconds) {
+  callApi(window, 'POST', '/scan/api/start', { from: COUNT_PAGE, kind, step, ...(seconds === undefined ? {} : { seconds }) }).catch(() => {});
 }
 
-async function run(ev) {
+// Row 6846: what the box holds. forced is the visitor's own choice ("Treat it as code"), dropped when the text changes.
+let forced = null;
+function reading() {
+  const r = readInput($('code').value);
+  if (r.kind === 'empty' || !forced) return r;
+  return { ...r, kind: forced, value: forced === 'code' ? $('code').value : r.value.trim() };
+}
+function showReading() {
+  const box = $('box-read');
+  const line = readingLine(reading(), readInput($('code').value).kind);
+  box.replaceChildren();
+  box.hidden = !line;
+  if (!line) return;
+  box.append(document.createTextNode(`${line.text} `));
+  if (!line.other) return;
+  const b = el('button', { type: 'button', class: 'linkish', title: { code: 'Scan the text itself for dead and dying APIs, in this page', website: 'Read this as a website address and scan that page', repository: 'Read this as the address of a public repository and scan its files' }[line.other] }, line.offer);
+  b.addEventListener('click', () => { forced = line.other; showReading(); $('scan-btn').focus(); });
+  box.append(b);
+}
+// The box shows two lines and grows with pasted code, up to twelve.
+function fitBox() { $('code').rows = Math.min(12, Math.max(2, $('code').value.split('\n').length)); }
+function setBox(text, kind = null) { $('code').value = text; forced = kind; fitBox(); showReading(); }
+function showFiles() {
+  const names = [...($('files').files || [])].map((f) => f.name);
+  $('files-chosen').textContent = names.length ? `${names.length === 1 ? names[0] : `${names.length} files (${names.slice(0, 3).join(', ')}${names.length > 3 ? ', ...' : ''})`} chosen. Press Scan.` : '';
+}
+
+let busy = false;
+async function run(ev, as = null) {
   if (ev) ev.preventDefault();
-  countStart();
-  const out = $('findings');
-  out.replaceChildren();
+  if (busy) return;
+  const r = reading();
+  const hasFiles = Boolean($('files').files?.length);
+  if (r.kind === 'empty' && !hasFiles) { $('box-read').textContent = 'Paste code, a repository address or a website first, or choose files.'; $('box-read').hidden = false; $('code').focus(); return; }
+  $('findings').replaceChildren();
   $('results').hidden = false;
-  if ($('repo') && $('repo').value.trim()) return runRepo($('repo').value);
-  const address = $('site').value.trim();
+  if ($('example')) $('example').hidden = true;   // the example stays until the visitor scans something
+  const kind = as || (r.kind === 'empty' ? 'code' : r.kind);
+  const started = Date.now();
+  busy = true;
+  $('scan-btn').disabled = true;
+  $('summary').textContent = 'Scanning...';
+  count(kind, 'started');
+  let ok = false;
+  try {
+    ok = r.kind === 'repository' ? await runRepo(r.value) : await runBox(r.kind === 'website' ? r.value : '');
+  } catch { $('summary').textContent = 'The scan stopped before it finished. Try again.'; } finally {
+    busy = false;
+    $('scan-btn').disabled = false;
+  }
+  count(kind, ok ? 'finished' : 'failed', (Date.now() - started) / 1000);
+}
+
+// Code, dependency files and a website. -> true when the scan finished.
+async function runBox(address) {
+  const out = $('findings');
+  let ok = true;
   const items = await sources();
-  if (!items.length && !address) { $('summary').textContent = 'Paste code or a dependency file, choose files, or enter a website address first.'; return; }
-  try { await load(); } catch { $('summary').textContent = 'The list of APIs did not load. Reload the page and try again.'; return; }
+  try { await load(); } catch { $('summary').textContent = 'The list of APIs did not load. Reload the page and try again.'; return false; }
   const manifests = [];
   const notes = [];
   let code = '';
@@ -246,7 +297,7 @@ async function run(ev) {
       out.append(await websiteResults(address, (t) => { status.textContent = t; }));
       status.remove();
       out.append(saveBlock({ kind: 'site', target: address }, 'this website'));
-    } catch (e) { status.textContent = e.message; }
+    } catch (e) { status.textContent = e.message; ok = false; }
   }
   if (manifests.length) {
     const status = el('p', { class: 'muted', role: 'status' });
@@ -265,14 +316,28 @@ async function run(ev) {
   }
   const tl = totalLine(pageEstimates);
   if (tl) totalSlot.append(tl);
+  return ok;
 }
 
-$('scan-form').addEventListener('submit', run);
-$('example-btn').addEventListener('click', async () => {
-  try { $('code').value = (await loadJson(window, '/scan/example.json')).code; } catch { return; }
-  run();
+$('scan-form').addEventListener('submit', (ev) => run(ev));
+$('code').addEventListener('input', () => { forced = null; fitBox(); showReading(); });
+// Enter sends an address, as in any address box; in code it stays a new line.
+$('code').addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing || !['repository', 'website'].includes(reading().kind)) return;
+  run(ev);
 });
-$('clear-btn').addEventListener('click', () => { $('code').value = ''; $('files').value = ''; $('site').value = ''; if ($('repo')) $('repo').value = ''; $('findings').replaceChildren(); $('results').hidden = true; $('code').focus(); });
+$('files').addEventListener('change', showFiles);
+$('example-btn')?.addEventListener('click', async () => {
+  try { setBox((await loadJson(window, '/scan/example.json')).code, 'code'); } catch { return; }
+  $('files').value = '';
+  showFiles();
+  await run(null, 'example');
+  $('results').scrollIntoView({ block: 'start' });
+});
+$('clear-btn').addEventListener('click', () => { setBox(''); $('files').value = ''; showFiles(); $('findings').replaceChildren(); $('results').hidden = true; if ($('example')) $('example').hidden = false; $('code').focus(); });
+fitBox();
+showReading();
+count('page', 'opened');
 
 // ---- Row 5894: a public GitHub repository; row 6032: or a public GitLab project ----
 // Row 6005: one risk score per scan, from riskScore() in score.js (the same function as the CLI and the MCP tool).
@@ -337,11 +402,11 @@ async function runRepo(input) {
   const out = $('findings');
   const summary = $('summary');
   const target = parseRepoUrl(input);
-  if (!target) { summary.textContent = 'That is not a GitHub, GitLab, Bitbucket or Azure DevOps repository address. Use the form https://github.com/owner/repository, https://gitlab.com/group/project, https://bitbucket.org/workspace/repository or https://dev.azure.com/org/project/_git/repository.'; return; }
-  try { await load(); } catch { summary.textContent = 'The list of APIs did not load. Reload the page and try again.'; return; }
+  if (!target) { summary.textContent = 'That is not a GitHub, GitLab, Bitbucket or Azure DevOps repository address. Use the form https://github.com/owner/repository, https://gitlab.com/group/project, https://bitbucket.org/workspace/repository or https://dev.azure.com/org/project/_git/repository.'; return false; }
+  try { await load(); } catch { summary.textContent = 'The list of APIs did not load. Reload the page and try again.'; return false; }
   const started = Date.now();
   let repo;
-  try { repo = await readRepo(window, target, (t) => { summary.textContent = t; }); } catch (e) { summary.textContent = e.message; return; }
+  try { repo = await readRepo(window, target, (t) => { summary.textContent = t; }); } catch (e) { summary.textContent = e.message; return false; }
   const head = el('p', { class: 'muted' });
   head.append(el('a', { href: treeUrl(repo), target: '_blank', rel: 'noopener', class: 'mono', title: `Open the scanned commit on ${hostName(repo)} in a new tab` }, `${repoLabel(repo)} @ ${repo.sha.slice(0, 7)}`));
   head.append(document.createTextNode(` (${repo.ref}${repo.pushedAt ? `, last commit ${repo.pushedAt}` : ''}): ${repo.code.length} code files and ${repo.manifests.length} dependency files read.${repo.archived ? ' This repository is archived by its owner: abandoned.' : ''}${repo.truncated ? ' The repository is very large; only the first 5,000 entries were looked at.' : ''}${repo.skipped.over ? ` ${repo.skipped.over} files over the limit were left out.` : ''}${repo.skipped.big ? ` ${repo.skipped.big} large files were skipped.` : ''}${repo.failed ? ` ${repo.failed} files could not be read.` : ''}`));
@@ -397,17 +462,18 @@ async function runRepo(input) {
   summary.textContent = `Scanned in ${Math.max(1, Math.round((Date.now() - started) / 1000))} s: ${counts.dead} dead API${counts.dead === 1 ? '' : 's'}, ${counts.ending} shutting down, ${eol} end-of-life runtime${eol === 1 ? '' : 's'} or framework${eol === 1 ? '' : 's'}, ${depr} deprecated or abandoned package${depr === 1 ? '' : 's'}, ${vulnCount} known vulnerabilit${vulnCount === 1 ? 'y' : 'ies'}, ${behind} just behind the latest major.`;
   topSlot.append(shareBlock(repo, groups.map((g) => g.apiId).filter((id) => { const a = watchRegistry.apis.find((x) => x.id === id); return !(a && a.retirement && a.status !== 'scheduled'); })));
   topSlot.append(saveBlock({ kind: 'repo', target: projectTarget(repo) }, 'this repository'));
+  return true;
 }
 
 // A share link (scriptsold.com/repo/<owner>/<repo>) scans that repository when the page opens.
 {
   const m = /^\/repo\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
-  if (m && $('repo')) { $('repo').value = `https://github.com/${m[1]}/${m[2]}`; run(); }
+  if (m) { setBox(`https://github.com/${m[1]}/${m[2]}`, 'repository'); run(); }
   // Row 6032: /scan/?repo=gitlab.com/<group>/<project> (the share link of a repository not on GitHub; row 6046 adds
   // bitbucket.org/<ws>/<repo> and dev.azure.com/<org>/<project>/_git/<repo>; a GitHub address works too) scans it on load.
   const rq = new URLSearchParams(location.search).get('repo');
-  if (!m && rq && $('repo') && parseRepoUrl(rq)) { $('repo').value = rq; run(); }
+  if (!m && rq && parseRepoUrl(rq)) { setBox(rq, 'repository'); run(); }
   // Row 5973: /scan/?site=<domain> (from a /site/<domain> page with no scan yet) scans that website on load.
   const site = new URLSearchParams(location.search).get('site');
-  if (!m && site && /^[a-z0-9.-]{3,253}$/i.test(site) && $('site')) { $('site').value = site; run(); }
+  if (!m && site && /^[a-z0-9.-]{3,253}$/i.test(site)) { setBox(site, 'website'); run(); }
 }

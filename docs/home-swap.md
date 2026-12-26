@@ -19,7 +19,7 @@ https://scriptsold.com/home/ with `noindex`. A dated cc_tasks row (2027-01-30 10
    point the brand link at `/`. `public/_headers`: remove `X-Robots-Tag: noindex` from `/home/*`, and make `/home/` answer a
    301 to `/` (or keep it noindex) so there is one address.
 4. `npm run build`, `npm test`, `npm run deploy`, then IndexNow for https://scriptsold.com/ (the Worker's indexnow script).
-5. Check: https://scriptsold.com/ answers 200 with the new page, its scan works (Try an example, Scan), /scan/, /repo/..., /site/...
+5. Check: https://scriptsold.com/ answers 200 with the new page, its scan works (See the whole example result, Scan), /scan/, /repo/..., /site/...
    and /mcp still answer; Lighthouse mobile 90+ for performance and SEO.
 
 ## Back out

@@ -15,16 +15,16 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const longDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
 
-export const HOME_NOTE = 'Code you paste or choose is scanned in this page and never sent anywhere. For dependency files, only package names and version numbers reach our server, to check end-of-life and deprecation dates. Nothing is stored. A repository scan reads public code straight from GitHub in your browser. A website scan reads one public page (robots.txt respected); one new website scan a day per network.';
+export const HOME_NOTE = 'For dependency files, only package names and version numbers reach our server, to check end-of-life and deprecation dates. Nothing is stored. A website scan reads one public page (robots.txt respected) and keeps the result for its shareable page; one new website scan a day per network.';
 
-// The Scan page's form, results area and card template, unchanged except the note.
+// The Scan page's form, finished example, results area and card template; only the first line of "How we read it" is reworded.
 export function scanBlock(scanHtml) {
   const start = scanHtml.indexOf('<form id="scan-form"');
   const endTag = '</template>';
   const end = scanHtml.indexOf(endTag, start);
   if (start < 0 || end < 0) throw new Error('home-page: the scan form was not found in public/scan/index.html');
   let block = scanHtml.slice(start, end + endTag.length);
-  block = block.replace(/(<p id="code-note" class="muted small">)[\s\S]*?(<\/p>)/, `$1${esc(HOME_NOTE)}$2`);
+  block = block.replace(/(<details id="how-read"[\s\S]*?<\/summary>\n<p>)[\s\S]*?(<\/p>)/, `$1${esc(HOME_NOTE)}$2`);
   if (!block.includes(HOME_NOTE.slice(0, 40).replace(/&/g, '&amp;'))) throw new Error('home-page: the scan note was not replaced');
   return block;
 }
@@ -100,6 +100,14 @@ ${mainNav('')}
 <main id="main-content">
 <section class="hero" aria-labelledby="hero-h">
 <h1 id="hero-h">Your APIs die. Your code doesn't have to.</h1>
+</section>
+
+<section class="scanbox" aria-label="Scan now, free">
+${scanBlock(scanHtml)}
+</section>
+
+<section class="why" aria-labelledby="why-h">
+<h2 id="why-h">What you get</h2>
 <p class="lede">Scriptsold finds the calls in your code to APIs that have shut down or are about to, shows the vendor's own dated notice, and hands you the replacement call. Your code stays in your browser.</p>
 <ul class="moat" aria-label="Why Scriptsold">
 <li title="Every finding links the vendor's own notice and the date it gives"><strong>Dated proof</strong> Each dead API comes with the vendor's notice and its date, never a guess.</li>
@@ -107,11 +115,6 @@ ${mainNav('')}
 <li title="Pasted code is scanned in this page and never uploaded"><strong>Code stays with you</strong> The scan runs in this page. Nothing you paste is uploaded.</li>
 <li title="An email when a date is announced or changes, before the switch-off"><strong>Early warning</strong> Watch an API and get an email when its end date is announced or moves.</li>
 </ul>
-</section>
-
-<section class="scanbox" aria-labelledby="scan-h">
-<h2 id="scan-h">Scan now, free</h2>
-${scanBlock(scanHtml)}
 </section>
 
 <section aria-labelledby="finds-h" class="band">
