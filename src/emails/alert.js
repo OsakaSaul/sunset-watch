@@ -5,7 +5,7 @@
 import { daysLeft } from '../lib/registry.js';
 import { FOXAPIS_KEY_URL, footerBlocks, oneLine, render, statusPhrase, url } from './common.js';
 import { replaceWithBlocks } from '../lib/replacements.js';
-import { adviceParts, whereBlocks } from '../lib/where-used.js';   // row 7189
+import { adviceParts, noticeOf, whereBlocks } from '../lib/where-used.js';   // row 7189
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -66,7 +66,7 @@ function itemBlocks({ service: s, event, api, where, advice }, { today, stopUrl,
   }
   if (api && where) blocks.push(...whereBlocks(api, where));
   if (advice) blocks.push({ p: adviceParts(advice) });
-  blocks.push({ p: ['Source: ', { href: sourceUrl, label: sourceUrl }, ` (notice read ${readOn}).`] });
+  blocks.push({ p: ['Source: ', { href: api?.source?.url === sourceUrl ? noticeOf(api.source).href : sourceUrl, label: sourceUrl }, ` (notice read ${readOn}).`] });
   if (event.kind === 'vendor_notice' && nw.notice_url) blocks.push({ p: [`Posted by the vendor: ${nw.posted_by_vendor} proved it controls that domain. `, { href: nw.notice_url, label: 'Read the notice on Scriptsold' }, '.'] });
   blocks.push(quote ? { quote } : { p: 'No quote from the notice is recorded for this service.' });
   blocks.push(...replacementBlock(s));

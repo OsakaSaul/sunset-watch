@@ -84,6 +84,8 @@ async function loadServices(ctx, ids) {
 
 // ---- row 7189: where the person uses it, read from their own saved projects when the email is made ----
 const PROJECT_FIELDS = 'id, kind, name, target, result_json, checked_at, check_error';
+// Row 7189: a mail queued by hand to our own test address says so in its subject.
+const isTest = (row) => /\+test-scriptsold@/.test(row.to_email) && JSON.parse(row.payload_json).test === true;
 const MINE_SQL = `SELECT json_group_array(json_object('id', p.id, 'kind', p.kind, 'name', p.name, 'target', p.target, 'checked_at', p.checked_at, 'check_error', p.check_error,
   'result', CASE WHEN p.result_json IS NULL THEN NULL ELSE json(json_object('v', json_extract(p.result_json, '$.v'), 'partial', json_extract(p.result_json, '$.partial'),
     'items', json((SELECT json_group_array(json(i.value)) FROM json_each(p.result_json, '$.items') i WHERE json_extract(i.value, '$.key') IN (SELECT 'api:' || service_id FROM service_events WHERE id IN (EVENTS)))))) END))
@@ -218,7 +220,7 @@ export async function sendRow(ctx, row) {
       return { status: 'queued', class: 'cap' };
     }
     const mail = await renderRow(ctx, row);
-    const r = await sendEmail(ctx, { to: row.to_email, subject: mail.subject, text: mail.text, html: mail.html, headers: mail.headers });
+    const r = await sendEmail(ctx, { to: row.to_email, subject: isTest(row) ? `[TEST] ${mail.subject}` : mail.subject, text: mail.text, html: mail.html, headers: mail.headers });
     if (r.ok) {
       await finish(ctx, row, { status: 'accepted', attempts: row.attempts + 1, ses_message_id: r.messageId, sent_at: nowIso(ctx), error_class: null, error_text: null });
       if (ctx.sentToday !== undefined) ctx.sentToday += 1;

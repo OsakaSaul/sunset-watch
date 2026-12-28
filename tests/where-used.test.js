@@ -92,7 +92,7 @@ test('what to do: one link per service, to a page part that really holds advice;
       assert.equal(ad.href, `https://watch.scriptsold.com/service/${a.id}/#replace-with`);
       assert.match(page, /<h3 id="replace-with"[^>]*>Replace it with<\/h3>\s*<\w+[^>]*>[\s\S]*?<a href="https:/, a.id);
     } else {
-      assert.equal(ad.href, a.source.url);
+      assert.equal(ad.href, /taken down/.test(a.source.override_reason || '') ? `https://web.archive.org/web/${/copy of ([\d-]+)/.exec(a.source.override_reason)[1].replace(/-/g, '')}/${a.source.url}` : a.source.url);
       assert.equal(ad.text, 'No replacement is recorded yet.');
       assert.ok(page.includes(a.source.url.replace(/&/g, '&amp;')), a.id);
     }

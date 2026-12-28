@@ -113,6 +113,12 @@ export function useLine(item, project, api = null) {
 }
 
 // ---- what to do ----
+// The official notice, or its copy in the web archive when the vendor took the page down after the service ended (the entry
+// then names the day of the copy its quote was read in).
+export function noticeOf(source) {
+  const day = /taken down[\s\S]*Wayback Machine copy of (\d{4})-(\d{2})-(\d{2})/.exec(source.override_reason || '');
+  return day ? { href: `https://web.archive.org/web/${day[1]}${day[2]}${day[3]}/${source.url}`, label: 'Read the official notice (the vendor took the page down; this is its archived copy)' } : { href: source.url, label: 'Read the official notice' };
+}
 const hasCalendar = (api) => api.status === 'scheduled' && api.date;
 // One link per API: its own page at the "Replace it with" part when we hold advice, else the vendor's notice.
 // optionsOf: the replacement options recorded for this API (public/scan/replacements.json). -> { text, href, label, recorded }
@@ -123,7 +129,7 @@ export function apiAdvice(api, options) {
     return hasCalendar(api) ? { text, href: `${WATCH}/calendar/${api.id}/`, label: 'What to do before the date', recorded: Boolean(to) } : { text, href: api.source.url, label: 'Read the official notice', recorded: Boolean(to) };
   }
   if (options?.length) return { text: '', href: `${WATCH}/service/${api.id}/#${ADVICE_ANCHOR}`, label: `See what to use instead of ${api.name}`, recorded: true };
-  return { text: 'No replacement is recorded yet.', href: api.source.url, label: 'Read the official notice', recorded: false };
+  return { text: 'No replacement is recorded yet.', ...noticeOf(api.source), recorded: false };
 }
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 const UPGRADE_ECOS = ['npm', 'pypi'];
