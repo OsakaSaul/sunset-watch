@@ -1,7 +1,7 @@
 // Scriptsold website report view v0.1.0 (row 6556): draws public/scan/report-model.js. The to-do list comes first
 // (most harm first, cheapest fix first within the same harm), then the four sections. Redrawn in place when the
 // AI-search check and its extra checks arrive.
-import { buildReport, harmWord } from '/scan/report-model.js?v=0.3.3';   // the query: the edge kept a 404 for the bare path from before the deploy
+import { buildReport, harmWord } from '/scan/report-model.js?v=0.3.4';   // the query: the edge kept a 404 for the bare path from before the deploy
 
 const HARM_CLASS = { Broken: 'st-ended', Soon: 'st-scheduled', 'Could be better': 'st-behind' };
 const COST = { 1: 'a quick fix', 2: 'an update or a setting', 3: 'a bigger move' };
@@ -34,7 +34,7 @@ function line(i, { withSection = false } = {}) {
     const p = el('p', { class: 'r-fix' });
     p.append(el('span', { class: 'muted' }, 'Fix: '), document.createTextNode(`${i.fix} `));
     const links = i.links || [];
-    const tip = (l) => `${l.text}'s own pricing page, in a new tab`;
+    const tip = (l) => l.tip || `${l.text}'s own pricing page, in a new tab`;
     if (links.some((l) => l.note)) {
       // row 6596: with a dated price, one option a line: the name links its pricing page, the price follows
       li.append(p);

@@ -143,6 +143,22 @@ export function fromExposure(x) {
   return out;
 }
 
+// Row 7124: a dead or dying API that the page's own scripts call (src/lib/site-calls.js). day: the day of the scan. One that
+// ends within 30 days comes before everything else: it is the only line with a deadline this close.
+export function fromCall(c, day) {
+  const name = /\bAPIs?$/i.test(c.name) ? c.name : `${c.name} API`;
+  const left = c.date ? Math.round((Date.parse(c.date) - Date.parse(day)) / 86400000) : null;
+  const over = c.status === 'ended' || (left !== null && left < 0);
+  const base = {
+    seen: c.seen, why_url: c.notice || '', cost: 2, todo: true,
+    fix: c.instead ? `Move this call to another service. The vendor names ${c.instead} as the replacement:` : 'Move this call to another service. The vendor\'s notice says what it recommends.',
+    links: c.instead && c.instead_url ? [{ text: c.instead, url: c.instead_url, tip: `${c.instead}, on the vendor's own page, in a new tab` }] : [],
+  };
+  if (over) return { ...base, section: 'broken', harm: 3, title: `Your site calls ${name}, which ended${c.date ? ` on ${c.date}` : ''}`, why: 'The part of the site that uses it gets no answer any more.' };
+  const soon = left !== null && left <= 30;
+  return { ...base, section: 'dying', harm: soon ? 4 : 2, title: `Your site calls ${name}, which ends${c.date ? ` on ${c.date}` : ' soon'}${soon ? ` (${left === 0 ? 'today' : left === 1 ? 'tomorrow' : `in ${left} days`})` : ''}`, why: 'After that date the part of the site that uses it stops working.' };
+}
+
 function fromGeo(f) {
   const harm = f.effect_word === 'High' ? 2 : 1;
   return { section: 'ai', harm, cost: 2, title: f.title, seen: f.page || '', why: `${f.effect_word || 'Some'} effect on what AI search services can read.`, why_url: f.why_url || '', fix: 'The page, the line seen and the fix ready to paste are in the exit-plan pack.', todo: true };
@@ -153,7 +169,7 @@ function fromGeo(f) {
 // report card counts sections, never this word.
 export function harmWord(i) {
   if (i.section === 'dying') return 'Soon';
-  return i.harm === 3 || i.section === 'broken' ? 'Broken' : 'Could be better';
+  return i.harm >= 3 || i.section === 'broken' ? 'Broken' : 'Could be better';
 }
 
 export function rank(items) {
@@ -163,6 +179,7 @@ export function rank(items) {
 export function buildReport(scan, geo = null, extra = null, links = null) {   // links: row 6597, /scan/api/links `links`
   const items = [];
   for (const f of scan?.findings || []) { const i = fromFinding(f); if (i) items.push(i); }
+  for (const c of scan?.calls || []) items.push(fromCall(c, String(scan.scanned_at || '').slice(0, 10)));   // row 7124
   for (const p of scan?.plugins || []) { const i = fromPlugin(p); if (i) items.push(i); }
   for (const x of extra?.items || []) { const i = fromExtra(x); if (i) items.push(i); }
   for (const t of extra?.tools || []) items.push(...fromTool(t));

@@ -631,7 +631,25 @@
     "www.googleapis.com"
    ],
    "requirePath": true,
-   "packages": null,
+   "sdk": [
+    "Google\\.Apis\\.Custom_?search(API)?\\b",
+    "new\\s+CustomSearchAPIService\\s*\\(\\s*new\\s+([\\w.]+\\.)?BaseClientService",
+    "['\"]customsearch['\"]\\s*,\\s*['\"]v1['\"]",
+    "\\bgoogle\\.customsearch\\s*\\(",
+    "@googleapis/customsearch\\b",
+    "com\\.google\\.api\\.services\\.customsearch\\b",
+    "Google_Service_Customsearch(API)?\\b",
+    "Google\\\\{1,2}Service\\\\{1,2}Customsearch(API)?\\b",
+    "google\\.golang\\.org/api/customsearch/v1\\b",
+    "google/apis/customsearch_v1\\b",
+    "Google::Apis::CustomsearchV1\\b"
+   ],
+   "packages": {
+    "npm": [
+     "@googleapis/customsearch"
+    ],
+    "pypi": []
+   },
    "endpoints": [
     {
      "id": "search",

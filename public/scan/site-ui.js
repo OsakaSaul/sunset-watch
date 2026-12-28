@@ -1,6 +1,6 @@
 // Scriptsold Scan v0.3.0 (row 5886): the website half. Sends only the address to /scan/api/site and draws the answer.
 import { callApi } from '/scan/lib/api.js';
-import { reportView } from '/scan/report-ui.js?v=0.3.3';   // row 6685: 0.3.3 "Soon" only for things that end; row 6609: 0.3.2 security lines; row 6597: 0.3.1 broken links; row 6596: versioned so a cached copy from before the price lines is not used; row 6556: the one report, four sections and a ranked to-do list
+import { reportView } from '/scan/report-ui.js?v=0.3.4';   // row 6685: 0.3.3 "Soon" only for things that end; row 6609: 0.3.2 security lines; row 6597: 0.3.1 broken links; row 6596: versioned so a cached copy from before the price lines is not used; row 6556: the one report, four sections and a ranked to-do list
 import { shareBox } from '/scan/share-ui.js';   // row 6588
 import { linksLine } from '/scan/links-model.js';   // row 6597
 
@@ -69,7 +69,7 @@ export async function websiteResults(address, setStatus) {
   s.append(el('h2', { id: 'site-h' }, `Website: ${res.domain}`));
   const findings = [...res.findings].sort((a, b) => (ORDER[a.status] || 9) - (ORDER[b.status] || 9));
   const problems = findings.filter((f) => ORDER[f.status] <= 4).length + (res.plugins || []).filter((p) => p.status === 'deprecated').length;
-  const p = el('p', { class: 'status-line' }, `${r.data.cached ? 'Scanned in the last 24 hours' : 'Scanned now'}: one page and ${res.assets_read} of its own scripts and stylesheets. ${findings.length} versions found, ${problems} need attention. `);
+  const p = el('p', { class: 'status-line' }, `${r.data.cached ? 'Scanned in the last 24 hours' : 'Scanned now'}: one page and ${res.assets_read} of its own scripts and stylesheets. ${findings.length} version${findings.length === 1 ? '' : 's'} found, ${problems} need${problems === 1 ? 's' : ''} attention. ${(res.calls || []).length ? `${res.calls.length} dead or dying API${res.calls.length === 1 ? '' : 's'} called. ` : ''}`);
   p.append(el('a', { href: r.data.page, title: 'A page with this result you can share; not shown in search engines' }, 'Shareable result page'));
   s.append(p);
   const report = reportView(res, { pack: `/doomsday/${res.domain}` });

@@ -1152,6 +1152,25 @@ export const REGISTRY = {
         "www.googleapis.com"
       ],
       "requirePath": true,
+      "sdk": [
+        "Google\\.Apis\\.Custom_?search(API)?\\b",
+        "new\\s+CustomSearchAPIService\\s*\\(\\s*new\\s+([\\w.]+\\.)?BaseClientService",
+        "['\"]customsearch['\"]\\s*,\\s*['\"]v1['\"]",
+        "\\bgoogle\\.customsearch\\s*\\(",
+        "@googleapis/customsearch\\b",
+        "com\\.google\\.api\\.services\\.customsearch\\b",
+        "Google_Service_Customsearch(API)?\\b",
+        "Google\\\\{1,2}Service\\\\{1,2}Customsearch(API)?\\b",
+        "google\\.golang\\.org/api/customsearch/v1\\b",
+        "google/apis/customsearch_v1\\b",
+        "Google::Apis::CustomsearchV1\\b"
+      ],
+      "packages": {
+        "npm": [
+          "@googleapis/customsearch"
+        ],
+        "pypi": []
+      },
       "endpoints": [
         {
           "id": "search",
@@ -5529,4 +5548,4 @@ export const REGISTRY = {
     }
   ]
 };
-export const REGISTRY_REV = "0bf8b0777af99a9720e90ae607a2a20020788f3e8fe5bf244a55e70c636d08ac";
+export const REGISTRY_REV = "11aca2db34c9bbc14551140282d35f674b972977509aaa2e38a75b7cd1a2439d";

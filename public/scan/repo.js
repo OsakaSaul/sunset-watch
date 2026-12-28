@@ -13,7 +13,9 @@
 // without sign-in); the files themselves come from raw.githubusercontent.com, which that limit does not count.
 import { kindOf } from './manifests.js';
 
-export const LIMITS = { entries: 5000, codeFiles: 800, codeBytes: 300 * 1024, manifests: 40, manifestBytes: 5 * 1024 * 1024, totalBytes: 50 * 1024 * 1024 };
+// Row 7124: entries 20000 (GitHub sends its whole list in one answer, so a longer look costs nothing); GitLab pages it, 100 at a time.
+export const GITLAB_ENTRIES = 5000;
+export const LIMITS = { entries: 20000, codeFiles: 800, codeBytes: 300 * 1024, manifests: 40, manifestBytes: 5 * 1024 * 1024, totalBytes: 50 * 1024 * 1024 };
 const CODE_EXT = /\.(m?[jt]sx?|cjs|cts|mts|py|ipynb|sh|bash|zsh|rb|php|go|java|kt|kts|cs|swift|rs|scala|ex|exs|pl|r|lua|dart|vue|svelte|astro|html?|ya?ml|tf|ini|cfg|conf|toml|properties)$/i;   // no .md or .txt: a README that names an API is not a call to it
 const SKIP_DIR = /(^|\/)(node_modules|vendor|bower_components|third_party|site-packages|__pycache__|\.git|\.next|\.nuxt|dist|build|out|coverage|target|Pods|DerivedData)\//i;
 const SKIP_FILE = /(\.min\.(js|css)|\.map|\.lock|-lock\.json|\.snap|\.svg|\.d\.ts)$/i;
@@ -143,10 +145,24 @@ export function projectTarget(r) {
 // The share link that runs the scan again: /repo/<owner>/<repo> for GitHub, /scan/?repo=<target> for the other hosts
 export const shareUrl = (r) => (r.host && r.host !== 'github' ? `/scan/?repo=${E(projectTarget(r))}` : `/repo/${r.owner}/${r.repo}`);
 
+// Row 7124: when a repository holds more code files than one scan reads, the files most likely to call an outside service
+// come first: a vendor in the path, then the words such files usually carry; tests, samples and generated code come last.
+// It was the first ones by name, so a call in pkg/tools/web_search.go or .../Search/Google/SearchClient.cs was never read.
+const VENDOR_PATH = /google|bing|openai|anthropic|claude|gemini|gpt|cohere|mistral|aws|amazon|azure|twitter|facebook|instagram|linkedin|pinterest|youtube|clearbit|crunchbase|proxycurl|fullcontact|lusha|stripe|paypal|shopify|slack|twilio|sendgrid|mailchimp|hubspot|salesforce|firebase|heroku|yahoo|alexa/i;
+const OUTSIDE_PATH = /search|client|api|provider|integration|connector|adapter|gateway|webhook|http|fetch|sdk|external|remote|service|llm|model|analytics|tracking|enrich|scrap|crawl/i;
+const ASIDE_PATH = /(^|[/._-])(tests?|specs?|__tests__|__mocks__|mocks?|fixtures?|testdata|e2e|examples?|samples?|demos?|benchmarks?|docs?|generated|migrations?|locales?|i18n|translations?)([/._-]|$)|\.(g|designer|pb|generated)\.[a-z]+$/i;
+const TESTS_NAME = /[a-z0-9]Tests?[./]/;   // FooTests.cs, FooTest/; capital T, so not "latest/"
+export function readRank(path) {
+  if (ASIDE_PATH.test(path) || TESTS_NAME.test(path)) return 3;
+  const near = path.split('/').slice(-3).join('/');   // the file and its two folders: the project's own name does not count
+  return VENDOR_PATH.test(near) ? 0 : OUTSIDE_PATH.test(near) ? 1 : 2;
+}
+
 // Which files of the tree are read, and why the others are not. Pure (tested).
 export function pickFiles(tree, { codeFiles = LIMITS.codeFiles, totalBytes = LIMITS.totalBytes } = {}) {
   const manifests = [];
   const code = [];
+  let found = [];
   const json = [];
   const locks = [];   // row 6848: which package tool the repository uses, from names alone (pnpm and Bun lock files are not read)
   const skipped = { big: 0, vendored: 0, over: 0 };
@@ -168,6 +184,10 @@ export function pickFiles(tree, { codeFiles = LIMITS.codeFiles, totalBytes = LIM
     if (/\.json$/i.test(base) && !SKIP_FILE.test(base)) { if ((t.size || 0) <= LIMITS.codeBytes) json.push(t); continue; }
     if (!CODE_EXT.test(base) || SKIP_FILE.test(base)) continue;
     if ((t.size || 0) > LIMITS.codeBytes) { skipped.big += 1; continue; }
+    found.push(t);
+  }
+  if (found.length > codeFiles) found = found.map((t, i) => ({ t, i, r: readRank(t.path) })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.t);   // row 7124
+  for (const t of found) {
     if (code.length >= codeFiles || bytes + (t.size || 0) > totalBytes) { skipped.over += 1; continue; }
     code.push(t);
     bytes += t.size || 0;
@@ -230,7 +250,7 @@ async function gl(win, path) {
   if (!res.ok) throw new Error('GitLab did not answer. Try again in a minute.');
   return res;
 }
-// The whole file list, 100 entries a page (keyset pages), up to LIMITS.entries.
+// The whole file list, 100 entries a page (keyset pages), up to GITLAB_ENTRIES.
 async function glTree(win, id, sha, onStatus, label) {
   const out = [];
   let url = `/projects/${id}/repository/tree?recursive=true&per_page=100&pagination=keyset&ref=${encodeURIComponent(sha)}`;
@@ -241,7 +261,7 @@ async function glTree(win, id, sha, onStatus, label) {
     for (const t of Array.isArray(page) ? page : []) out.push({ type: t.type, path: t.path });
     const next = /<([^>]+)>;\s*rel="next"/.exec(res.headers.get('link') || '');
     url = next ? next[1].replace(GL, '') : null;
-    if (out.length >= LIMITS.entries) { more = Boolean(url); url = null; }
+    if (out.length >= GITLAB_ENTRIES) { more = Boolean(url); url = null; }
     if (url && out.length % 1000 === 0) onStatus(`Listed ${out.length} files of ${label}...`);
   }
   return { tree: out, truncated: more };

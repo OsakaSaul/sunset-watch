@@ -56,7 +56,7 @@ export function riskScore(items) {
   }
   const lines = [];
   const add = (rule, what) => lines.push({ rule, points: POINTS[rule], what, why: RULES[ORDER[rule]][2] });
-  for (const a of apis.values()) add(`api-${a.status}`, `${a.name || a.id} API`);
+  for (const a of apis.values()) add(`api-${a.status}`, apiName(a.name || a.id));
   for (const r of runtimes.values()) add(`runtime-${r.status}`, r.name || `${r.product} ${r.version}`);
   for (const p of packages.values()) {
     const what = `${p.name} ${p.version}${p.via ? ` (pulled in by ${p.via})` : ''}`;
@@ -108,3 +108,6 @@ export function pageItems({ apis = [], dep = null, vul = [], manifests = [], nam
   for (const p of vul || []) if (!have.has(`${p.eco}:${p.name}@${p.version}`)) packages.push(p);
   return [...apis.map((a) => ({ type: 'api', id: a.id, name: a.name, status: a.status })), ...itemsFromAnswers({ packages, runtimes: dep?.runtimes || [] }, { names, via: viaMap(manifests) })];
 }
+
+// Row 7124: "Google Custom Search JSON API", not "... API API"
+export const apiName = (name) => (/\bAPIs?$/i.test(String(name)) ? String(name) : `${name} API`);

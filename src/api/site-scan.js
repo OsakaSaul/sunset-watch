@@ -12,14 +12,23 @@ import { siteExtras } from '../lib/site-extra.js';   // row 6258
 import { securityItems } from '../lib/site-security.js';   // row 6609: headers, HTTPS, mixed content, email DNS (report only)
 import { geoCheck, geoFree } from '../lib/geo-check.js';   // row 6460
 import { robotsFingerprint } from '../lib/site-upkeep.js';   // row 6589: robots.txt compared week to week on a saved site
+import { siteCalls } from '../lib/site-calls.js';   // row 7124: dead and dying APIs the page's own scripts call
 import { exposureOf } from '../lib/exposure.js';   // row 6568: keys and back-end settings in the page's own scripts (no extra request)
 
-export const SITE_SCAN_VERSION = '0.2.0';   // 0.2.0 row 6568: exposure (keys in the page's scripts, Supabase or Firebase from the code)
+export const SITE_SCAN_VERSION = '0.3.0';   // 0.3.0 row 7124: calls (dead and dying APIs in the page's own scripts); a result kept by an older version is read again. 0.2.0 row 6568: exposure (keys in the page's scripts, Supabase or Firebase from the code)
 const UA = 'ScriptsoldScan/0.1 (+https://scriptsold.com/scan/; one page, respects robots.txt)';
 const ROBOT_NAMES = ['scriptsoldscan', 'scriptsold'];
 const MAX_HTML = 1_500_000;
 const MAX_ASSET = 600_000;
 const MAX_ASSETS = 10;
+// Row 7124: the first ten files of a page are often libraries. Up to three later scripts that carry the names people give
+// their own code are read too: that is where a site calls an outside service. Three at most: a scan has 50 outside reads.
+const MAX_OWN = 3;
+const OWN_SCRIPT = /(^|[/._-])(application|app|main|scripts?|site|custom|search|index|bundle|theme|functions|common|global)([._-][\w.-]*)?\.m?js(\?|$)/i;
+export function pickAssets(list) {
+  const uniq = [...new Set(list)];
+  return [...uniq.slice(0, MAX_ASSETS), ...uniq.slice(MAX_ASSETS).filter((a) => OWN_SCRIPT.test(new URL(a).pathname)).slice(0, MAX_OWN)];
+}
 const MAX_PLUGINS = 5;
 const FRESH_HOURS = 24;
 export const FREE_SCANS_PER_DAY = 1;
@@ -302,7 +311,7 @@ export async function scanSite(ctx, url, domain, { extras = false } = {}) {
   const final = new URL(page.finalUrl);
   const html = page.text;
   const { assets, generator, ngVersion } = readHtml(html, final);
-  const sameOriginAssets = assets.filter((a) => { const u = new URL(a); return u.host === final.host && robotsAllows(robotsText, u.pathname + u.search) && !/\/(wp-admin|admin|account|login|user)\//i.test(u.pathname); }).filter((a) => /\.(js|css|mjs)(\?|$)/i.test(a)).slice(0, MAX_ASSETS);
+  const sameOriginAssets = pickAssets(assets.filter((a) => { const u = new URL(a); return u.host === final.host && robotsAllows(robotsText, u.pathname + u.search) && !/\/(wp-admin|admin|account|login|user)\//i.test(u.pathname); }).filter((a) => /\.(js|css|mjs)(\?|$)/i.test(a)));
   const sources = assets.map((a) => ({ kind: 'url', url: a }));
   const bodies = await Promise.all(sameOriginAssets.map(async (a) => { const r = await fetchText(ctx, a, MAX_ASSET); return r.status === 200 ? { kind: 'text', url: a, text: r.text } : null; }));
   sources.push(...bodies.filter(Boolean), { kind: 'text', url: final.toString(), text: html });
@@ -332,6 +341,7 @@ export async function scanSite(ctx, url, domain, { extras = false } = {}) {
     cdn,
     tools: detectTools(html, assets).filter((x) => x.cat !== 'tags').map((x) => ({ id: x.id, name: x.name, cat: x.cat, dom: x.dom || '', evidence: x.evidence || '' })),   // row 6256
     exposure: exposureOf(sources),   // row 6568
+    calls: siteCalls(sources, ctx.registry, final.toString()),   // row 7124
     ...(extras ? { robots_print: await robotsFingerprint(robots.status, robotsText) } : {}),   // row 6589: saved sites only
     ...(extras ? { extra: await siteExtras(ctx, { html, base: final.toString(), assets, domain, isWordPress: Boolean(wp.core || wp.plugins.length || wp.themes.length) }) } : {}),
   };
@@ -413,8 +423,9 @@ export async function siteScan(ctx, request) {
   const nowIso = new Date(ctx.now()).toISOString();
   const row = await ctx.db.prepare('SELECT scanned_at, result_json, removed FROM site_scans WHERE domain = ?').bind(addr.domain).first();
   if (row && row.removed) return apiError(410, 'The owner of this site asked us not to scan it or show a page for it.');
-  const fresh = row && Date.parse(row.scanned_at) > ctx.now() - FRESH_HOURS * 3600 * 1000;
-  if (fresh && body.value.fresh !== true) return json({ cached: true, page: `/site/${addr.domain}`, result: JSON.parse(row.result_json) });
+  const kept = row ? JSON.parse(row.result_json) : null;
+  const fresh = row && kept?.version === SITE_SCAN_VERSION && Date.parse(row.scanned_at) > ctx.now() - FRESH_HOURS * 3600 * 1000;
+  if (fresh && body.value.fresh !== true) return json({ cached: true, page: `/site/${addr.domain}`, result: kept });
   const day = nowIso.slice(0, 10);
   const who = await hmacHex(ctx.env.APP_SECRET || 'no-secret', `${day}|${request.headers.get('cf-connecting-ip') || 'unknown'}`);
   await ctx.db.prepare('DELETE FROM scan_quota WHERE day < ?').bind(day).run();

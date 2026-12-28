@@ -4,6 +4,8 @@
 //          every call found has a drop-in replacement, or a Node.js / Python line past its end of life pinned in a file Fix-it changes
 //   copy   the replacement call, the replacement model id, or the command that installs the fixed version
 //   show   no fix that can be copied: the button goes to the finding, which has the options and sources
+import { apiName } from './score.js';
+
 const SEV_WORDS = { critical: 'critical', high: 'high', medium: 'medium', low: 'low' };
 const base = (p) => String(p || '').split('/').pop().toLowerCase();
 const cmp = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
@@ -56,7 +58,7 @@ export function firstFix({ risk, apis = [], runtimes = [], vul = [], manifests =
     return { state: 'clean', text: `${gaps ? 'Nothing dead or dying in what we could check' : 'Nothing here is dead or dying'}. ${readText(read)}` };
   }
   if (line.rule.startsWith('api-')) {
-    const a = apis.find((x) => `${x.name || x.id} API` === line.what);
+    const a = apis.find((x) => apiName(x.name || x.id) === line.what);
     if (a) return apiFix(a, github);
   } else if (line.rule.startsWith('runtime-')) {
     const r = runtimes.find((x) => `${names[x.product] || x.product} ${x.version}` === line.what);
@@ -87,9 +89,17 @@ export function firstFix({ risk, apis = [], runtimes = [], vul = [], manifests =
   return { state: 'fix', text: `Fix this first: ${line.what}, ${line.why}.`, button: 'show', ref: null };
 }
 
+// Row 7124: the APIs that end within 30 days, soonest first, at most three; not the one "Fix this first" already names.
+export function endsSoon(apis, todayIso, not = null) {
+  const days = (d) => Math.round((Date.parse(d) - Date.parse(todayIso)) / 86400000);
+  return apis.filter((a) => a.status === 'scheduled' && a.id !== not && /^\d{4}-\d{2}-\d{2}$/.test(a.date || '') && days(a.date) >= 0 && days(a.date) <= 30)
+    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3)
+    .map((a) => { const n = days(a.date); return { ...a, days: n, text: `${n === 0 ? 'Ends today' : n === 1 ? 'Ends tomorrow' : `Ends in ${n} days`}: ${apiName(a.name)}, on ${a.date}.` }; });
+}
+
 function apiFix(a, github) {
   const button = github && a.dropIn && a.status !== 'deprecated' ? 'fixit' : a.code || a.model ? 'copy' : 'show';
-  return { state: 'fix', text: `Fix this first: ${a.name} API, ${a.dateText}.`, button, copy: button === 'copy' ? a.code || a.model : null, note: button !== 'copy' ? null : a.code ? 'The replacement call. Its values and tests are explained in the finding below.' : 'The model id the notice names as the replacement. Run your tests before the date.', ref: { type: 'api', key: a.id } };
+  return { state: 'fix', text: `Fix this first: ${apiName(a.name)}, ${a.dateText}.`, button, copy: button === 'copy' ? a.code || a.model : null, note: button !== 'copy' ? null : a.code ? 'The replacement call. Its values and tests are explained in the finding below.' : 'The model id the notice names as the replacement. Run your tests before the date.', ref: { type: 'api', key: a.id } };
 }
 
 const n = (x, one, many) => `${x} ${x === 1 ? one : many}`;

@@ -9,13 +9,13 @@ import { callApi, loadJson } from '/scan/lib/api.js';
 import { parseManifest } from './manifests.js';
 import { dependencyResults } from './deps-ui.js';
 import { websiteResults } from './site-ui.js';
-import { parseRepoUrl, readRepo, blobUrl, treeUrl, shareUrl, projectTarget, repoLabel, hostName } from './repo.js';   // rows 6032, 6046: GitHub, GitLab, Bitbucket, Azure DevOps
+import { GITLAB_ENTRIES, LIMITS, parseRepoUrl, readRepo, blobUrl, treeUrl, shareUrl, projectTarget, repoLabel, hostName } from './repo.js';   // rows 6032, 6046: GitHub, GitLab, Bitbucket, Azure DevOps
 import { vulnResults } from './vulns-ui.js';
 import { snippet, foundCall, whyDead, sideBySide, unfillable, optionsList, runTest } from './card-extra.js';
 import { saveBlock } from './save-project.js';
 import { estimateApi, estimateBlock, projectTotal, sitesOf, RULES } from './estimate.js';
 import { riskScore, pageItems } from './score.js';
-import { firstFix } from './first-fix.js';   // row 6848: the one thing to do first
+import { firstFix, endsSoon } from './first-fix.js';   // row 6848: the one thing to do first
 import { readInput, readingLine } from './read-input.js';   // row 6846: one box
 
 const $ = (id) => document.getElementById(id);
@@ -148,7 +148,7 @@ function card(g, repo = null) {
   const lang = eps.length && /\.(py|ipynb)$/.test(g.locs[0]?.path || '') ? emitPy : emitJs;
   let newCall = null;
   try { newCall = eps.length ? lang(fixApi, eps[0]) : null; } catch { newCall = null; }
-  node.first = { id: api.id, name: api.name, status: api.status, dateText: st.date(api.date), dropIn: eps.length > 0 && calls.length > 0 && calls.every((id) => eps.some((e) => e.id === id)), code: newCall, model: api.retirement?.replacement?.[0] || null };
+  node.first = { id: api.id, name: api.name, status: api.status, date: api.date || null, at: g.locs[0] || null, instead: options.find((o) => o.kind === 'successor')?.name || null, dateText: st.date(api.date), dropIn: eps.length > 0 && calls.length > 0 && calls.every((id) => eps.some((e) => e.id === id)), code: newCall, model: api.retirement?.replacement?.[0] || null };
   box.append(estimateBlock(node.estimate));
   const newCode = el('div', {});
   if (eps.length) for (const ep of eps) newCode.append(codeTabs(fixApi, ep));
@@ -250,6 +250,7 @@ async function run(ev, as = null) {
   if (r.kind === 'empty' && !hasFiles) { $('box-read').textContent = 'Paste code, a repository address or a website first, or choose files.'; $('box-read').hidden = false; $('code').focus(); return; }
   $('findings').replaceChildren();
   $('first-fix')?.remove();
+  $('ends-soon')?.remove();
   $('results').hidden = false;
   if ($('example')) $('example').hidden = true;   // the example stays until the visitor scans something
   const kind = as || (r.kind === 'empty' ? 'code' : r.kind);
@@ -342,7 +343,7 @@ $('example-btn')?.addEventListener('click', async () => {
   await run(null, 'example');
   $('results').scrollIntoView({ block: 'start' });
 });
-$('clear-btn').addEventListener('click', () => { setBox(''); $('files').value = ''; showFiles(); $('findings').replaceChildren(); $('first-fix')?.remove(); $('results').hidden = true; if ($('example')) $('example').hidden = false; $('code').focus(); });
+$('clear-btn').addEventListener('click', () => { setBox(''); $('files').value = ''; showFiles(); $('findings').replaceChildren(); $('first-fix')?.remove(); $('ends-soon')?.remove(); $('results').hidden = true; if ($('example')) $('example').hidden = false; $('code').focus(); });
 fitBox();
 showReading();
 count('page', 'opened');
@@ -418,6 +419,24 @@ function firstBlock(f, repo, target) {
   return box;
 }
 
+// Row 7124: an API that ends within a month has its own line under "Fix this first": what, when, where, what replaces it.
+function soonBlock(list, repo) {
+  const box = el('div', { class: 'first-fix', id: 'ends-soon' });
+  for (const s of list) {
+    box.append(el('p', { class: 'first-fix-line' }, s.text));
+    const p = el('p', {});
+    if (s.at) p.append(document.createTextNode('The call: '), el('a', { href: blobUrl(repo, s.at.path, s.at.line), target: '_blank', rel: 'noopener', class: 'mono', title: `Open ${s.at.path} at line ${s.at.line} on ${hostName(repo)} in a new tab` }, `${s.at.path} line ${s.at.line}`), document.createTextNode('. '));
+    if (s.instead) p.append(document.createTextNode(`The vendor names ${s.instead} as the replacement. `));
+    box.append(p);
+    const act = el('p', { class: 'first-fix-act' });
+    const b = el('button', { type: 'button', class: 'btn-quiet', title: 'Go to this finding below: every call, the vendor notice and the other replacements', 'aria-label': `Show the call and the replacements for ${s.name}` }, 'Show the call and the replacements');
+    b.addEventListener('click', () => { count('repository', 'fix_show'); s.card.scrollIntoView({ block: 'start' }); s.card.setAttribute('tabindex', '-1'); s.card.focus({ preventScroll: true }); });
+    act.append(b);
+    box.append(act);
+  }
+  return box;
+}
+
 function shareBlock(repo, apiIds) {
   const box = el('div', { class: 'repo-share' });
   const url = `https://scriptsold.com${shareUrl(repo)}`;
@@ -458,7 +477,7 @@ async function runRepo(input) {
   try { repo = await readRepo(window, target, (t) => { summary.textContent = t; }); } catch (e) { summary.textContent = e.message; return false; }
   const head = el('p', { class: 'muted' });
   head.append(el('a', { href: treeUrl(repo), target: '_blank', rel: 'noopener', class: 'mono', title: `Open the scanned commit on ${hostName(repo)} in a new tab` }, `${repoLabel(repo)} @ ${repo.sha.slice(0, 7)}`));
-  head.append(document.createTextNode(` (${repo.ref}${repo.pushedAt ? `, last commit ${repo.pushedAt}` : ''}): ${repo.code.length} code files and ${repo.manifests.length} dependency files read.${repo.archived ? ' This repository is archived by its owner: abandoned.' : ''}${repo.truncated ? ' The repository is very large; only the first 5,000 entries were looked at.' : ''}${repo.skipped.over ? ` ${repo.skipped.over} files over the limit were left out.` : ''}${repo.skipped.big ? ` ${repo.skipped.big} large files were skipped.` : ''}${repo.failed ? ` ${repo.failed} files could not be read.` : ''}`));
+  head.append(document.createTextNode(` (${repo.ref}${repo.pushedAt ? `, last commit ${repo.pushedAt}` : ''}): ${repo.code.length} code files and ${repo.manifests.length} dependency files read.${repo.archived ? ' This repository is archived by its owner: abandoned.' : ''}${repo.truncated ? ` The repository is very large; only the first ${(repo.host === 'gitlab' ? GITLAB_ENTRIES : LIMITS.entries).toLocaleString('en-US')} entries were looked at.` : ''}${repo.skipped.over ? ` ${repo.skipped.over} files over the limit were left out; the ones most likely to call an outside service were read first.` : ''}${repo.skipped.big ? ` ${repo.skipped.big} large files were skipped.` : ''}${repo.failed ? ` ${repo.failed} files could not be read.` : ''}`));
   const topSlot = el('div');
   out.append(head, topSlot);
 
@@ -518,6 +537,9 @@ async function runRepo(input) {
   const f = firstFix({ risk, apis: cards.map((c) => c.first), runtimes: depAnswers?.runtimes || [], vul: vulnAnswers, manifests, names: PRODUCT_WORDS, locks: repo.locks || [], github: !repo.host || repo.host === 'github', read: { ...read, code: repo.code.length }, gaps });
   const at = { api: () => cards.find((c) => c.first.id === f.ref.key), runtime: () => depRows.get(`rt:${f.ref.key.replace(':', '@')}`), vuln: () => vulnRows.get(f.ref.key), package: () => depRows.get(f.ref.what.replace(/ \(pulled in by .*\)$/, '')) };
   summary.before(firstBlock(f, repo, f.ref ? at[f.ref.type]() : null));
+  const soon = endsSoon(cards.map((c) => ({ ...c.first, card: c })), new Date().toISOString().slice(0, 10), f.ref?.type === 'api' ? f.ref.key : null);
+  $('ends-soon')?.remove();
+  if (soon.length) summary.before(soonBlock(soon, repo));   // row 7124
   topSlot.append(riskBlock(risk, 5));
   const counts = { dead: groups.filter((g) => watchRegistry.apis.find((a) => a.id === g.apiId)?.status === 'ended').length, ending: groups.filter((g) => watchRegistry.apis.find((a) => a.id === g.apiId)?.status === 'scheduled').length };
   const depr = depFindings.filter((f) => f.label === 'deprecated').length;

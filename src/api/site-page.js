@@ -1,5 +1,6 @@
 // GET /site/<domain> (row 5886): the shareable page for a website scan. Server-rendered, noindex (meta and header)
 // until the result is reviewed for quality, with a removal request for the site's owner.
+import { fromCall } from '../../public/scan/report-model.js';   // row 7124
 import { htmlResponse } from '../lib/http.js';
 import { mainNav } from '../lib/main-nav.js';   // release 12-23: one menu
 
@@ -29,6 +30,8 @@ const sourcesCell = (src) => (src || []).map(([href, text]) => `<a href="${esc(h
 
 export function renderSite(row, maintainer) {
   const r = JSON.parse(row.result_json);
+  // Row 7124: dead and dying APIs the site's own scripts call, said as the report says it
+  const calls = (r.calls || []).map((c) => fromCall(c, r.scanned_at.slice(0, 10))).map((i) => `<li><b>${esc(i.title)}</b>. ${esc(i.why)} Seen: <code>${esc(i.seen)}</code>. ${i.why_url ? `<a href="${esc(i.why_url)}" target="_blank" rel="noopener nofollow">Vendor notice</a>. ` : ''}${esc(i.fix)}${i.links.map((l) => ` <a href="${esc(l.url)}" target="_blank" rel="noopener nofollow">${esc(l.text)}</a>`).join('')}</li>`).join('\n');
   const rows = [...r.findings].sort((a, b) => (ORDER[a.status] || 9) - (ORDER[b.status] || 9));
   const findingRows = rows.map((f) => `<tr><td>${esc(f.name)}</td><td class="mono">${esc(f.version)}${f.guessed ? ' <span class="muted" title="Read from a core file address, not the generator tag">(from asset)</span>' : ''}</td><td>${statusCell(f)}${f.deprecated ? `<br><span class="muted">${esc(f.deprecated)}</span>` : ''}${f.vulns?.ids?.length ? `<br><span class="muted mono">${esc(f.vulns.ids.join(', '))}</span>` : ''}</td><td class="mono">${esc(f.fixVersion || '-')}</td><td class="evidence">${f.evidence.map((e) => `<code>${esc(e)}</code>`).join('<br>')}</td><td>${sourcesCell(f.sources)}</td></tr>`).join('\n');
   const pluginRows = (r.plugins || []).map((p) => `<tr><td>${esc(p.slug)}</td><td class="mono">${esc(p.version || '-')}</td><td>${statusCell(p)}${p.note ? `<br><span class="muted">${esc(p.note)}</span>` : ''}</td><td class="mono">${esc(p.fixVersion || '-')}</td><td class="evidence"><code>${esc(p.evidence)}</code></td><td>${sourcesCell(p.sources)}</td></tr>`).join('\n');
@@ -51,6 +54,7 @@ ${mainNav('scan')}</div></header>
 <main id="main-content">
 <h1>${esc(r.domain)}</h1>
 <p class="sub">Scanned <span class="mono">${esc(r.scanned_at.slice(0, 16).replace('T', ' '))} UTC</span>: one page, <a href="${esc(r.url)}" rel="nofollow noopener" target="_blank">${esc(r.url)}</a>, and ${esc(r.assets_read)} of its own scripts and stylesheets (${esc(r.assets_seen)} linked). ${problems ? `${problems} item${problems === 1 ? '' : 's'} need attention.` : 'Nothing past end of life, deprecated or named in an advisory was found.'}</p>
+${calls ? `<h2>APIs that ended or will end</h2>\n<ul class="r-list">\n${calls}\n</ul>` : ''}
 ${rows.length ? `<div class="table-wrap"><table class="deps-table"><thead>${head}</thead><tbody>\n${findingRows}\n</tbody></table></div>` : '<p>No library or server version could be read from this page. Many sites bundle their code without version marks.</p>'}
 ${pluginRows ? `<h2>WordPress plugins</h2><div class="table-wrap"><table class="deps-table"><thead>${head}</thead><tbody>\n${pluginRows}\n</tbody></table></div>${r.plugins_more ? `<p class="muted">${esc(r.plugins_more)} more plugins were seen and not checked.</p>` : ''}` : ''}
 ${r.themes?.length ? `<p>WordPress theme: ${r.themes.map(esc).join(', ')}.</p>` : ''}
