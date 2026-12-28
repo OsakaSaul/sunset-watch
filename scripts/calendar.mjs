@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, link, shell, SITE_ORIGIN, statusCell } from './site-pages.mjs';
-import { guideFor, guideHref } from './migrate.mjs';
+import { guideFor, guideHref, patchPageFor } from './migrate.mjs';
 import { callExample } from '../src/lib/retirements.js';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const FOXAPIS_KEY_URL = 'https://foxapis.com/signup?from=scriptsold';
@@ -92,6 +92,7 @@ export function shutdownPage(a) {
   parts.push(`<h2>Summary</h2>\n<p>${rich(a.summary)}</p>`);
   if (a.breaks) parts.push(`<h2>What stops working</h2>\n<ul>\n${a.breaks.map((s) => `<li>${rich(s)}</li>`).join('\n')}\n</ul>`);
   if (rep.length) parts.push(`<h2>Replacement</h2>\n<ul>\n${rep.map((s) => `<li>${s}</li>`).join('\n')}\n</ul>`);
+  if (patchPageFor(a.id)) parts.push(`<p>${link(patchPageFor(a.id), 'Find the line in your code and copy the change', `Paste code or a repository: the line that calls ${a.name}, and a finished change to copy`)}</p>`);
   const guide = guideFor(a.id);
   if (guide) parts.push(`<p>${link(guideHref(guide), `Migration guide: ${a.name} to ${guide.to}`, `The code before and after, and the gotchas, for moving off ${a.name}`)}</p>`);
   if (a.steps) parts.push(`<h2>Migration steps</h2>\n<ol>\n${a.steps.map((s) => `<li>${rich(s)}</li>`).join('\n')}\n</ol>`);

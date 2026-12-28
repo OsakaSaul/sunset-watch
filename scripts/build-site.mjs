@@ -14,6 +14,7 @@ import { replacementTable } from '../src/lib/replacements.js';
 import { searchWords } from '../src/lib/service-does.js';
 import { buildPages, sitemapXml, INDEXNOW_KEY, graveyardOf, apiOnly } from './site-pages.mjs';
 import { homeAssets } from './home-page.mjs';
+import { helpersModule } from './custom-search-helpers.mjs';   // row 7292
 import { withExample } from './scan-example.mjs';   // row 6846
 import { prescienceAssets } from './prescience-page.mjs';   // row 6067
 import { aftergameAssets } from './aftergame-page.mjs';     // row 6095
@@ -107,6 +108,10 @@ export function build() {
   for (const [file, text] of Object.entries(aftergameAssets())) write(`public/${file}`, text);
   // Row 6103: scriptsold.com/how-to-escape-a-dead-api (How to series, episode 2; the try box runs the Prescience check).
   for (const [file, html] of Object.entries(escapeAssets())) write(`public/${file}`, html);
+  // Row 7292: the stand-in files of recipes/custom-search as text for scriptsold.com/google-custom-search/.
+  write('public/google-custom-search/helpers.js', helpersModule());
+  // The IndexNow key inside the folder: it covers the addresses under /google-custom-search/ on scriptsold.com only.
+  write(`public/google-custom-search/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
   // Row 6137: scriptsold.com/exit-plan (the exit-plan evidence pack; its sample pack is written by buildAsync below).
   for (const [file, text] of Object.entries(exitPlanAssets())) write(`public/${file}`, text);
 }

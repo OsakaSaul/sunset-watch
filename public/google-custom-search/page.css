@@ -1,0 +1,41 @@
+/* Row 7292: scriptsold.com/google-custom-search. Only what /styles.css and /scan/scan.css lack. */
+.gcs main { padding-top: 20px; padding-bottom: 48px; }
+.gcs h1 { font-size: clamp(1.6rem, 4.5vw, 2.2rem); line-height: 1.2; max-width: 24em; margin: 0.4rem 0 0.6rem; }
+.gcs h2 { margin-top: 2.2rem; }
+.gcs h3 { margin: 1.1rem 0 0.3rem; font-size: 1rem; }
+.gcs p, .gcs li { max-width: 46rem; }
+.gcs .lede { font-size: 1.05rem; }
+.gcs textarea.jump { border: 2px solid var(--blue); }
+.gcs .table-wrap { overflow-x: auto; }
+.gcs table.answers { border-collapse: collapse; width: 100%; }
+.gcs table.answers th, .gcs table.answers td { text-align: left; vertical-align: top; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); }
+.gcs table.answers td:first-child { width: 50%; }
+.gcs .ways-text { display: grid; gap: 0 1.6rem; }
+@media (min-width: 900px) { .gcs .ways-text { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.gcs #out { border-top: 3px solid var(--blue); margin-top: 1.2rem; }
+.gcs .places { list-style: none; margin: 0.6rem 0; padding: 0; }
+.gcs .places li { max-width: none; border: 1px solid var(--line); border-left: 4px solid var(--red); border-radius: 6px; padding: 0.55rem 0.75rem; margin: 0.5rem 0; }
+.gcs .places li.fixed { border-left-color: var(--ok); }
+.gcs .places li.draft { border-left-color: var(--amber); }
+.gcs .places code { display: block; margin: 0.3rem 0; padding: 0.3rem 0.45rem; white-space: pre-wrap; }
+.gcs .places .where { overflow-wrap: anywhere; font-weight: 600; }
+.gcs .places .why { margin: 0.2rem 0 0; }
+.gcs fieldset.way { border: 1px solid var(--line); border-radius: 6px; padding: 0.6rem 0.9rem; margin: 1rem 0; }
+.gcs fieldset.way legend { font-weight: 600; padding: 0 0.3rem; }
+.gcs fieldset.way label { display: block; padding: 0.3rem 0; cursor: pointer; }
+.gcs .change { margin: 0.8rem 0; }
+.gcs .change pre { margin: 0.2rem 0; padding: 0.45rem 0.6rem; background: var(--code-bg); border-left: 3px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.gcs .change pre.old { border-left-color: var(--red); }
+.gcs .change pre.new { border-left-color: var(--ok); }
+.gcs pre.patch { max-height: 26rem; overflow: auto; padding: 0.7rem; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; font: 12.5px/1.45 var(--mono); }
+.gcs .acts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+.gcs .buy { border: 2px solid var(--blue); border-radius: 8px; padding: 0.4rem 1rem 0.9rem; margin: 1.6rem 0; }
+.gcs .settings code, .gcs ol code { overflow-wrap: anywhere; }
+.gcs .err { color: var(--red); font-weight: 600; }
+@media (max-width: 640px) {
+  .gcs table.answers thead { display: none; }
+  .gcs table.answers tr, .gcs table.answers td, .gcs table.answers td:first-child { display: block; width: auto; }
+  .gcs table.answers td { border: 0; padding: 0.3rem 0; }
+  .gcs table.answers tr { border-bottom: 1px solid var(--line); padding: 0.5rem 0; }
+  .gcs table.answers td::before { content: attr(data-l); display: block; font-weight: 600; color: var(--muted); font-size: 0.8rem; }
+}

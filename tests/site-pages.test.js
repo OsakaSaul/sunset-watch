@@ -197,6 +197,8 @@ test('public scripts: no inline handlers; fetch is called in one file; only past
   for (const p of js) {
     const text = readFileSync(p, 'utf8');
     const name = relative(dir, p).replace(/\\/g, '/');
+    // Row 7292: helpers.js is the text of the files a visitor copies into a project, patch.js the patterns that find calls. Neither asks anything.
+    if (name === 'google-custom-search/helpers.js' || name === 'google-custom-search/patch.js') { assert.ok(!/^import .*api\.js/m.test(text)); continue; }
     if (name !== 'lib/api.js') assert.ok(!/\bfetch\s*\(/.test(text.replace(/win\.fetch/g, '')), `${name}: calls fetch directly`);
     if (name !== 'paste.js') assert.ok(!/getElementById\(\s*['"]q['"]\s*\)|FIELD_ID|\$\('q'\)/.test(text), `${name}: touches the search-or-paste field`);
     // Row 6131: scan/ph.js reads and sets one opt-out key (mf_clarity_optout), nothing else.
@@ -214,7 +216,8 @@ test('public scripts: no inline handlers; fetch is called in one file; only past
     // Row 6225: announce/announce.js builds the badge and widget snippets, which point at scriptsold.com only.
     // Row 6568: scan/report-model.js links (never fetches) the Supabase and Firebase docs on row level security and rules.
     // Row 6847: scan/lib/kept-watch.js puts https:// before an address typed without it (never fetched), and names no site.
-    const allowed = { 'scan/lib/kept-watch.js': /^https:\/\/\$\{b\.target\}?$/, 'announce/announce.js': /^https:\/\/scriptsold\.com\//, 'scan/ph.js': /^https:\/\/(us\.i\.posthog\.com|us-assets\.i\.posthog\.com)\b/, 'scan/repo.js': /^https:\/\/(api\.github\.com|raw\.githubusercontent\.com|github\.com|gitlab\.com|bitbucket\.org|dev\.azure\.com)\b/, 'scan/vulns-ui.js': /^https:\/\/(www\.cisa\.gov)\b/, 'scan/scan.js': /^https:\/\/(github\.com|gitlab\.com|bitbucket\.org|dev\.azure\.com|scriptsold\.com)\b/, 'scan/card-extra.js': /^https:\/\/api\.foxapis\.com\b/, 'projects/projects.js': /^https:\/\/(github\.com|gitlab\.com|bitbucket\.org|dev\.azure\.com)\//, 'scan/report-model.js': /^https:\/\/(supabase\.com\/docs|firebase\.google\.com\/docs)\//, 'scan/breaking.js': /^https:\/\/(nodejs\.org|docs\.python\.org|go\.dev|www\.php\.net|docs\.djangoproject\.com)\// }[name];
+    // Row 7292: google-custom-search/app.js holds the example a visitor can run (never fetched); kit.js links Google's notice and writes its search box.
+    const allowed = { 'google-custom-search/app.js': /^https:\/\/www\.googleapis\.com\/customsearch\/v1$/, 'google-custom-search/kit.js': /^https:\/\/(developers\.google\.com\/custom-search\/v1\/overview|cse\.google\.com\/cse\.js\?cx=)/, 'scan/lib/kept-watch.js': /^https:\/\/\$\{b\.target\}?$/, 'announce/announce.js': /^https:\/\/scriptsold\.com\//, 'scan/ph.js': /^https:\/\/(us\.i\.posthog\.com|us-assets\.i\.posthog\.com)\b/, 'scan/repo.js': /^https:\/\/(api\.github\.com|raw\.githubusercontent\.com|github\.com|gitlab\.com|bitbucket\.org|dev\.azure\.com)\b/, 'scan/vulns-ui.js': /^https:\/\/(www\.cisa\.gov)\b/, 'scan/scan.js': /^https:\/\/(github\.com|gitlab\.com|bitbucket\.org|dev\.azure\.com|scriptsold\.com)\b/, 'scan/card-extra.js': /^https:\/\/api\.foxapis\.com\b/, 'projects/projects.js': /^https:\/\/(github\.com|gitlab\.com|bitbucket\.org|dev\.azure\.com)\//, 'scan/report-model.js': /^https:\/\/(supabase\.com\/docs|firebase\.google\.com\/docs)\//, 'scan/breaking.js': /^https:\/\/(nodejs\.org|docs\.python\.org|go\.dev|www\.php\.net|docs\.djangoproject\.com)\// }[name];
     const urls = text.replace(/\/\/ .*/g, '').match(/https?:\/\/[^\s'"`)]*/g) || [];
     assert.ok(urls.every((u) => allowed && allowed.test(u)), `${name}: names another site`);
   }

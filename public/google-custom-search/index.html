@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Custom Search JSON API stopped working? The line and the change | Scriptsold</title>
+<meta name="description" content="Google switches off the Custom Search JSON API on January 1, 2027. Paste code, a repository or a website: see the exact line that breaks and copy a finished patch for Python, JavaScript, PHP, Go or C#. Free, no account.">
+<link rel="canonical" href="https://scriptsold.com/google-custom-search/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Your Google search stops on January 1. Here is the line and the change.">
+<meta property="og:description" content="Paste code, a repository or a website. See the exact line that breaks and copy a finished patch. Free, no account.">
+<meta property="og:url" content="https://scriptsold.com/google-custom-search/">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/scan/scan.css">
+<link rel="stylesheet" href="/google-custom-search/page.css">
+<script src="/scan/ph.js" defer></script>
+</head>
+<body class="gcs">
+<a class="skip" href="#main-content" title="Skip to the page content">Skip to the page content</a>
+<header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/projects/" title="Your saved projects, what each depends on, moves and client sites">Projects</a></li><li><a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/notices" title="Shutdown and change notices posted by the vendors themselves">Vendor notices</a></li><li><a href="/pricing" title="Free, Pro and Team, and the one-off exit-plan pack">Pricing</a></li></ul></nav></div></header>
+<main id="main-content">
+<h1 id="top-h">Your Google search stops on January 1. Here is the line and the change.</h1>
+<p class="lede" id="lede">Google switches off the Custom Search JSON API on January 1, 2027. Every program that still calls it stops getting results. Paste your code, a public repository or a website: you see the exact line, and a finished change to copy.</p>
+
+<form id="f" class="scan" data-ph-box="google-custom-search" novalidate>
+<label for="box" class="field-label">Your code, a repository address or a website</label>
+<div class="onebox">
+<textarea id="box" class="jump" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="github.com/owner/repository, example.com, or the code that calls Google" title="Paste the code that calls Google's Custom Search, the address of a public repository, or a website address" aria-describedby="box-note read-as"></textarea>
+<button type="submit" class="btn" id="go" title="Find every line that calls Google's Custom Search and write the change" aria-label="Find the line: look for calls to Google's Custom Search">Find the line</button>
+</div>
+<p id="read-as" class="box-read" role="status" hidden></p>
+<p class="box-more"><label for="files" class="linkish" title="Choose code files from your computer. They are read in this page and never sent.">Choose files</label><input type="file" id="files" class="visually-hidden" multiple title="Choose code files from your computer. They are read in this page and never sent.">
+<button type="button" class="linkish" id="try" title="Fill the box with a small Python example and run it" aria-label="Try an example: a small Python program">Try an example</button> <span id="chosen" role="status"></span></p>
+<p id="box-note" class="muted small">Your code stays in this page. A public repository is read straight from its host. For a website only the address is sent to us.</p>
+</form>
+
+<p id="status" class="muted" role="status" hidden></p>
+<section id="out" aria-live="polite" hidden></section>
+
+<section aria-labelledby="see-h">
+<h2 id="see-h">What the address answers</h2>
+<p>These are Google's own answers, read on 29 December 2026 from the live address and from Google's developer forum.</p>
+<div class="table-wrap"><table class="answers">
+<thead><tr><th scope="col">You see</th><th scope="col">What it means</th></tr></thead>
+<tbody>
+<tr><td data-l="You see"><code>403</code> <code>PERMISSION_DENIED</code><br>This project does not have the access to Custom Search JSON API.</td><td data-l="What it means">Google has closed the service for this project. A new key or switching the API on again does not bring it back.</td></tr>
+<tr><td data-l="You see"><code>403</code> <code>PERMISSION_DENIED</code><br>The caller does not have permission.</td><td data-l="What it means">The <code>/siterestrict</code> address. It stopped on 8 January 2025.</td></tr>
+<tr><td data-l="You see"><code>400</code> <code>INVALID_ARGUMENT</code><br>API key not valid. Please pass a valid API key.</td><td data-l="What it means">The key is wrong or was deleted. This one is about your key, not about the shutdown.</td></tr>
+<tr><td data-l="You see"><code>403</code> <code>PERMISSION_DENIED</code><br>Permission denied on the service.</td><td data-l="What it means">The call carried no key at all.</td></tr>
+</tbody>
+</table></div>
+<p id="jan1">Google has not published which answer it gives from January 1. We will read it that morning and add it here.</p>
+</section>
+
+<section aria-labelledby="ways-h">
+<h2 id="ways-h">Three ways out</h2>
+<div class="ways-text">
+<div><h3>Your own site, up to 50 domains</h3>
+<p>Google names its Agent Search for this (it was called Vertex AI Search). It searches only the sites you give it, and it answers a program, like the old one did. You need a Google Cloud project with billing and you prove that the sites are yours.</p>
+<p class="muted">Cost: paid per search, and searching websites needs the dearer Enterprise edition. There is a free trial amount each month. <a href="https://cloud.google.com/generative-ai-app-builder/pricing" target="_blank" rel="noopener" title="Google's price page for Agent Search, opens in a new tab">Google's prices</a></p></div>
+<div><h3>A search box on a page</h3>
+<p>If people only type into a box on your site, Google's Search Element stays, as long as your engine searches 50 domains or fewer. It is a box with results on the page; a program cannot read it. A box set to search the entire web ends on January 1 too.</p>
+<p class="muted">Cost: free. <a href="https://developers.google.com/custom-search/docs/element" target="_blank" rel="noopener" title="Google's description of the Search Element, opens in a new tab">Google's description</a></p></div>
+<div><h3>The whole web</h3>
+<p>Google sells no open replacement here; it asks you to contact it. In alphabetical order, three that a program can call:</p>
+<ul>
+<li><strong>Brave Search</strong>: its own index, not Google's results. Paid with credits you buy ahead, some free searches each month. <a href="https://api-dashboard.search.brave.com/documentation/pricing" target="_blank" rel="noopener" title="Brave's price page, opens in a new tab">Prices</a></li>
+<li><strong>SearXNG</strong>: free software you run on your own server. No key and no fee, but the server and its care are yours, and the engines behind it can block it. <a href="https://docs.searxng.org/" target="_blank" rel="noopener" title="The SearXNG documentation, opens in a new tab">Documentation</a></li>
+<li><strong>SerpApi</strong>: reads Google's result pages, so the results stay closest to the old ones. Paid by the number of searches a month. <a href="https://serpapi.com/pricing" target="_blank" rel="noopener" title="SerpApi's price page, opens in a new tab">Prices</a></li>
+</ul></div>
+</div>
+<p class="muted small">None of them pays us to be named, and we sell no web search ourselves.</p>
+</section>
+
+<section aria-labelledby="how-h">
+<h2 id="how-h">How the change works</h2>
+<p>The change adds one file to your project and swaps the function that makes the call. The new file takes the old parameters (<code>q</code>, <code>num</code>, <code>start</code>, <code>siteSearch</code>, <code>dateRestrict</code> and the others), asks the service you choose, and hands back the old answer: <code>items</code> with <code>title</code>, <code>link</code> and <code>snippet</code>, <code>searchInformation</code> and <code>queries</code>. The rest of your program stays as it is.</p>
+<p>The JavaScript, Python and PHP files run in our tests, and so does code changed with them. The tests use answers built from each service's own description, not paid live searches. The Go and C# files follow the same descriptions, but we have not compiled them yet: build before you use them.</p>
+<p>Three things do not carry over: image search, <code>pagemap</code> details, and with Brave or SearXNG the total number of matches. The result points at each line that uses one of them.</p>
+</section>
+
+<section aria-labelledby="ask-h">
+<h2 id="ask-h">Questions</h2>
+<h3>Can I still get a new key?</h3>
+<p>No. The service is closed to new customers. Customers who already had it keep it until January 1, 2027. <a href="https://developers.google.com/custom-search/v1/overview" target="_blank" rel="noopener" title="Google's notice about the Custom Search JSON API, opens in a new tab">Google's notice</a></p>
+<h3>Does my key have to change?</h3>
+<p>Yes. Each way out has its own key. Leave the old settings in place until the new search works, then take them out.</p>
+<h3>Is my code sent to you?</h3>
+<p>No. Code you paste or choose is read in this page. We count that a check was made, never what was in it.</p>
+<p>More of what you use may be ending: <a href="/scan/" title="Scan code, dependency files, a repository or a website for everything that is ending">scan everything</a> or <a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first">see the calendar</a>. A longer guide for Google's own successor: <a href="https://watch.scriptsold.com/migrate/google-custom-search-to-agent-search/" title="From Custom Search to Agent Search, step by step">from Custom Search to Agent Search</a>.</p>
+</section>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+</main>
+<script type="module" src="/google-custom-search/app.js"></script>
+</body>
+</html>

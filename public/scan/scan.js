@@ -159,6 +159,8 @@ function card(g, repo = null) {
   const epFox = eps.length && fox ? { ...fox, missing: (eps[0].mapping.result?.fieldMap || []).filter((r) => r.rule === 'null').map((r) => ({ field: r.old, why: r.reason || r.note || '' })) } : fox;
   const gap = unfillable(epFox);
   if (gap) box.append(gap);
+  // Row 7292: the page that writes the change for this one.
+  if (api.id === 'google-custom-search') box.append(el('p', {}, el('a', { href: '/google-custom-search/', title: 'Every line that calls it, and a finished change to copy for your language' }, 'Get the finished change for your code')));
   const opts = optionsList(options, api.name);
   if (opts) box.append(opts);
   const testOpt = fox && eps.length ? { ...fox, endpoint: { ...fox.endpoint, path: eps[0].mapping.foxapis.path, method: eps[0].mapping.foxapis.method, async: Boolean(eps[0].mapping.async || eps[0].mapping.result?.kind === 'snapshot'), sample: eps[0].mapping.foxapis.path === fox.endpoint.path ? fox.endpoint.sample : (optionTable?.samples?.[eps[0].mapping.foxapis.path] || null) } } : fox;

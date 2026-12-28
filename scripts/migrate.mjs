@@ -13,6 +13,9 @@ let cache;
 export const migrations = () => (cache ||= JSON.parse(readFileSync(join(root, 'data', 'migrations.json'), 'utf8')));
 export const guideFile = (g) => `migrate/${g.slug}/index.html`;
 export const guideHref = (g) => `/migrate/${g.slug}/`;
+// Row 7292: pages that show the line in the visitor's own code and write the change.
+const PATCH_PAGES = { 'google-custom-search': 'https://scriptsold.com/google-custom-search/' };
+export const patchPageFor = (id) => PATCH_PAGES[id] || null;
 export const guideFor = (id) => migrations().guides.find((g) => g.id === id) || null;
 const apiOf = (reg, g) => {
   const a = reg.apis.find((x) => x.id === g.id);
@@ -40,6 +43,7 @@ export function guidePage(reg, g) {
     `<p class="sub">${rich(g.lede)}</p>`,
     `<dl class="facts">\n${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('\n')}\n</dl>`,
     checkBox(a),
+    ...(patchPageFor(a.id) ? [`<p>${link(patchPageFor(a.id), 'Find the line in your code and copy the change', 'Paste code or a repository: the line that calls it, and a finished change to copy')}</p>`] : []),
     `<h2>What breaks</h2>\n<ul>\n${g.breaks.map((s) => `<li>${rich(s)}</li>`).join('\n')}\n</ul>`,
     `<h2>Before</h2>\n${g.before.map(codeBlock).join('\n')}`,
     `<h2>After</h2>\n${g.after.map(codeBlock).join('\n')}`,

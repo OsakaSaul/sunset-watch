@@ -7,7 +7,7 @@ import { graveyardAssets } from './graveyard.mjs';
 import { coverageCounts } from '../src/lib/registry.js';
 import { DISCLAIMER, FOXAPIS_KEY_URL, POSTAL_ADDRESS } from '../src/emails/common.js';
 import { calendarPages, hasPage as hasCalendarPage, pageFile as calendarPageFile, pagesOf as calendarPagesOf } from './calendar.mjs';
-import { guideFor, guideHref, migrateFiles, migratePages } from './migrate.mjs';
+import { guideFor, guideHref, migrateFiles, migratePages, patchPageFor } from './migrate.mjs';
 import { replaceWithHtml } from '../src/lib/replacements.js';
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const SITE_NAME = 'Scriptsold';
@@ -159,7 +159,7 @@ ${a.quote ? `<blockquote>${esc(a.quote)}</blockquote>\n` : ''}<p>${link(a.source
 <h2>A replacement</h2>
 ${replacementBlock(a)}
 ${a.status === 'moved' && !options?.length ? '' : replaceWithHtml(options, a.name, { heading: 'Replace it with', level: 3, id: 'replace-with' })}
-<p class="actions">${link(`/#watch=${a.id}`, 'Watch this service', `Choose ${a.name} on the home page and get an email when its notice changes`, 'class="btn"')}${guideFor(a.id) ? ` ${link(guideHref(guideFor(a.id)), 'Migration guide', `Code before and after for moving off ${a.name}`)}` : ''}${hasCalendarPage(a) ? ` ${link(`/calendar/${a.id}/`, 'What to do before the shutdown', `The shutdown date, what breaks and the migration steps for ${a.name}`)}` : ''}</p>
+<p class="actions">${link(`/#watch=${a.id}`, 'Watch this service', `Choose ${a.name} on the home page and get an email when its notice changes`, 'class="btn"')}${guideFor(a.id) ? ` ${link(guideHref(guideFor(a.id)), 'Migration guide', `Code before and after for moving off ${a.name}`)}` : ''}${patchPageFor(a.id) ? ` ${link(patchPageFor(a.id), 'Find the line in your code', `Paste code or a repository: the line that calls ${a.name}, and a finished change to copy`)}` : ''}${hasCalendarPage(a) ? ` ${link(`/calendar/${a.id}/`, 'What to do before the shutdown', `The shutdown date, what breaks and the migration steps for ${a.name}`)}` : ''}</p>
 ${whereNext(a, options)}`;
   return shell({ title: `${a.name}: status and dates | ${SITE_NAME}`, description: `${a.name}: ${statusLabel(a)}, from its own notice.`, heading: a.name, body, script: '/service.js' });
 }
