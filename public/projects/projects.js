@@ -546,6 +546,17 @@ function planLine(data) {
       });
       line.append(mb);
     } else if (d.plan === 'free') line.append(el('a', { href: '/pricing', target: '_blank', rel: 'noopener', title: 'What Free, Pro and Team include (opens in a new tab)' }, 'Compare plans'));
+    // Row 7315: a paid whole fix opens again from here, also for somebody who closed the window right after paying.
+    for (const f of d.fixes || []) {
+      const what = f.target || `bought ${f.paid_at.slice(0, 10)}`;
+      const go = el('button', { type: 'button', class: 'btn-quiet', title: 'Opens the page with the whole change you paid for (new tab)', 'aria-label': `Open your whole fix, ${what}` }, `Open your whole fix (${what})`);
+      go.addEventListener('click', async () => {
+        const tab = window.open('', '_blank');
+        const r = await callApi(window, 'POST', `${API}/billing/fix`, { id: f.id });
+        if (r.ok && r.data.url) { if (tab) { tab.opener = null; tab.location.href = r.data.url; } else window.location.href = r.data.url; } else { tab?.close(); line.append(` ${r.error}`); }
+      });
+      line.append(' ', go);
+    }
     $('team-box').hidden = !(d.own && d.plan === 'team');
     if (d.own && d.plan === 'team') teamList(d.members);
   });

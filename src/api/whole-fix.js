@@ -20,6 +20,9 @@ const PATH = `/${API_ID}`;
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const PRICE_KEEP_MS = 10 * 60 * 1000;
 export const checkoutLimiter = createLimiter({ max: 20, windowMs: 3600 * 1000 });
+// Row 7315: under the pay button; true for every buyer, because the account is found by the paying address.
+const LOST = 'If this window closes: sign in at scriptsold.com/projects with the same email address. Your fix is there.';
+export const LINKS_A_DAY = 20;
 let kept = { at: 0, id: '', price: null };
 
 /** A year later, same day; 29 February becomes 1 March. */
@@ -61,7 +64,8 @@ export async function fixCheckout(ctx, request) {
     customer_creation: 'if_required',
     metadata,
     payment_intent_data: { metadata, description: `Scriptsold: the whole change for Google Custom Search${target ? ` in ${target}` : ''}` },
-    custom_text: { submit: { message: `${target ? `For ${target}. ` : ''}One payment, no renewal. By paying you agree to the Scriptsold terms at scriptsold.com/terms. No refunds.` } },
+    custom_text: { submit: { message: `${target ? `For ${target}. ` : ''}One payment, no renewal. By paying you agree to the Scriptsold terms at scriptsold.com/terms. No refunds.` }, after_submit: { message: LOST } },
+    branding_settings: { display_name: 'Scriptsold' },   // row 7315: the shared account's name stood there
   });
   if (r.status !== 200 || !r.data?.url) return apiError(502, 'The payment page could not be opened. Try again in a minute.');
   await ctx.db.prepare('INSERT INTO fix_purchases (session_id, api_id, target, way, token_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(r.data.id, API_ID, target, way, await sha256Hex(token), nowIso(ctx)).run();
@@ -77,6 +81,22 @@ export async function markFixPaid(ctx, session) {
   return true;
 }
 
+/** Row 7315: the paid fixes of a confirmed address, for the signed-in Projects page. */
+export async function fixesOf(ctx, email) {
+  return (await ctx.db.prepare('SELECT rowid AS id, target, paid_at FROM fix_purchases WHERE email = ? AND paid_at IS NOT NULL ORDER BY paid_at DESC LIMIT 20').bind(String(email || '').toLowerCase()).all()).results;
+}
+
+/** Opens one of them again: a new address of the paid page, only its hash is kept. The first address goes on working. */
+export async function fixLink(ctx, email, id) {
+  const row = Number.isInteger(id) ? await ctx.db.prepare('SELECT session_id FROM fix_purchases WHERE rowid = ? AND email = ? AND paid_at IS NOT NULL').bind(id, String(email || '').toLowerCase()).first() : null;
+  if (!row) return apiError(404, 'There is no paid fix like that on this account.');
+  const day = new Date(ctx.now() - 86400000).toISOString();
+  if (Number(await ctx.db.prepare('SELECT count(*) AS n FROM fix_links WHERE session_id = ? AND created_at > ?').bind(row.session_id, day).first('n')) >= LINKS_A_DAY) return apiError(429, 'This fix was opened many times today. Use an address you already have, or try again tomorrow.');
+  const token = randomToken();
+  await ctx.db.prepare('INSERT INTO fix_links (token_hash, session_id, created_at) VALUES (?, ?, ?)').bind(await sha256Hex(token), row.session_id, nowIso(ctx)).run();
+  return json({ url: `${PATH}/fix/${token}` });
+}
+
 const masked = (email) => (email ? String(email).replace(/^(.)[^@]*/, '$1...') : null);
 
 export async function fixPurchase(ctx, request) {
@@ -85,7 +105,7 @@ export async function fixPurchase(ctx, request) {
   if (body.response) return body.response;
   const token = String(body.value.token || '');
   const hash = TOKEN_RE.test(token) ? await sha256Hex(token) : null;
-  const find = () => ctx.db.prepare('SELECT * FROM fix_purchases WHERE token_hash = ?').bind(hash).first();
+  const find = () => ctx.db.prepare('SELECT * FROM fix_purchases WHERE token_hash = ?1 OR session_id = (SELECT session_id FROM fix_links WHERE token_hash = ?1)').bind(hash).first();
   let row = hash ? await find() : null;
   if (!row) return apiError(404, 'There is no purchase at this address. Check that the whole address was copied.');
   if (!row.paid_at) {

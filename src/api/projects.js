@@ -40,7 +40,7 @@ import { projectFutures, futuresHtml } from '../lib/project-futures.js';   // ro
 import { routeFleet, brandForPdf } from './fleet.js';
 import { routeAgency } from './agency.js';   // row 6258
 import { routeMoves, moveFilesFor } from './moves.js';   // row 6260
-import { billingStatus, changeTeam, openPortal, startCheckout, stripeWebhook } from './billing.js';
+import { billingStatus, changeTeam, openFix, openPortal, startCheckout, stripeWebhook } from './billing.js';
 import { registerRows, registerCsv } from '../lib/exit-pack.js';
 import { answersOf, lookups } from '../lib/where-used.js';   // row 7189
 import { REGISTRY } from '../generated/registry.js';
@@ -438,6 +438,7 @@ export async function routeProjects(ctx, request, path, account) {
   if (path === '/projects/api/billing' && m === 'GET') return billingStatus(ctx, request);
   if (path === '/projects/api/billing/checkout' && m === 'POST') return startCheckout(ctx, request);
   if (path === '/projects/api/billing/portal' && m === 'POST') return openPortal(ctx, request);
+  if (path === '/projects/api/billing/fix' && m === 'POST') return openFix(ctx, request);   // row 7315
   if (path === '/projects/api/billing/team' && m === 'POST') return changeTeam(ctx, request);
   if (path === '/projects/api/billing/stripe-webhook' && m === 'POST') return stripeWebhook(ctx, request);
   if (path === '/projects/api/register.csv' && m === 'GET') return registerExport(ctx, request);

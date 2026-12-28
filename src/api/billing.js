@@ -6,7 +6,7 @@ import { apiError, htmlResponse, json, readJson, sameOrigin } from '../lib/http.
 import { sessionSubscriber } from '../lib/session.js';
 import { randomToken, sha256Hex } from '../lib/crypto.js';
 import { nowIso } from '../lib/time.js';
-import { markFixPaid } from './whole-fix.js';   // row 7292
+import { fixLink, fixesOf, markFixPaid } from './whole-fix.js';   // row 7292
 import { ACTIVE_STATES, PLAN_LIMITS, PLAN_NAMES, fixProUntil, limitsOf, planForPrice, planOf, priceId } from '../lib/plan.js';
 import { stripeCall, verifyStripeSignature } from '../lib/stripe.js';
 import { cleanVendorDomain } from '../lib/vendor-risk.js';
@@ -34,12 +34,22 @@ export async function billingStatus(ctx, request) {
   const own = s.sub.plan && s.sub.plan !== 'free';
   const members = s.sub.plan === 'team' ? (await ctx.db.prepare('SELECT email FROM team_members WHERE owner_id = ? ORDER BY created_at').bind(s.sub.id).all()).results.map((r) => r.email) : [];
   const fixUntil = !own && plan === 'pro' ? await fixProUntil(ctx, s.sub.email) : null;   // row 7292
-  return json({ plan, name: PLAN_NAMES[plan], fix_until: fixUntil, own, cycle: own ? s.sub.plan_cycle : null, until: own ? s.sub.plan_until : null, limits: limitsOf(plan), members, manage: Boolean(s.sub.stripe_customer_id) });
+  return json({ plan, name: PLAN_NAMES[plan], fix_until: fixUntil, fixes: await fixesOf(ctx, s.sub.email), own, cycle: own ? s.sub.plan_cycle : null, until: own ? s.sub.plan_until : null, limits: limitsOf(plan), members, manage: Boolean(s.sub.stripe_customer_id) });
 }
 
 // Row 6204: both payment pages name the terms (scriptsold.com/terms) above the pay button. Plain text: consent_collection.terms_of_service
 // would show the one account-wide terms URL from the Stripe dashboard, not this page.
 export const CHECKOUT_TERMS = { submit: { message: 'By paying you agree to the Scriptsold terms at scriptsold.com/terms. No refunds. Subscriptions can be cancelled any time and run to the end of the period paid for.' } };
+
+// POST /projects/api/billing/fix { id } -> { url } of the paid page (row 7315).
+export async function openFix(ctx, request) {
+  if (!sameOrigin(request)) return apiError(403, 'This request did not come from the Scriptsold site.');
+  const s = await signedIn(ctx, request);
+  if (s.response) return s.response;
+  const body = await readJson(request);
+  if (body.response) return body.response;
+  return fixLink(ctx, s.sub.email, body.value.id);
+}
 
 // POST /projects/api/billing/checkout { plan: 'pro'|'team', cycle: 'monthly'|'annual' } -> { url } of a Stripe Checkout page.
 export async function startCheckout(ctx, request) {
@@ -63,6 +73,7 @@ export async function startCheckout(ctx, request) {
     metadata: { app: APP, subscriber_id: String(s.sub.id), plan, cycle },
     subscription_data: { metadata: { app: APP, subscriber_id: String(s.sub.id), plan, cycle }, description: `Scriptsold ${PLAN_NAMES[plan]}` },
     custom_text: CHECKOUT_TERMS,
+    branding_settings: { display_name: 'Scriptsold' },   // row 7315
   };
   if (s.sub.stripe_customer_id) params.customer = s.sub.stripe_customer_id;
   else params.customer_email = s.sub.email;
@@ -181,6 +192,7 @@ export async function packCheckout(ctx, request, domain) {
     metadata: { app: APP, kind: 'exit_pack', domain: d },
     payment_intent_data: { metadata: { app: APP, kind: 'exit_pack', domain: d }, description: `Scriptsold exit-plan pack: ${d}` },
     custom_text: { submit: { message: `This pack is for ${d}. ${CHECKOUT_TERMS.submit.message}` } },   // row 6207: the payment page named no company
+    branding_settings: { display_name: 'Scriptsold' },   // row 7315
   });
   if (r.status !== 200 || !r.data?.url) return htmlResponse(`<!doctype html><meta charset="utf-8"><title>Not available</title><p>The payment page could not be opened. <a href="/doomsday/${esc(d)}">Back</a></p>`, 502);
   await ctx.db.prepare('INSERT INTO pack_purchases (session_id, domain, token_hash, created_at) VALUES (?, ?, ?, ?)').bind(r.data.id, d, await sha256Hex(token), nowIso(ctx)).run();
