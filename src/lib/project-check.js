@@ -7,7 +7,8 @@
 //             (also a website's certificate and, row 6589, its domain registration, by their end dates)
 //   setting   a website's name servers or robots.txt (row 6589), its value in version   ok (a change is mailed)
 // Nothing here stores code: a repository is read from its host's archive in memory (GitHub, GitLab, Bitbucket, Azure DevOps), the same way as the badge, and only
-// dependency names and versions and the API ids found are kept in the result.
+// dependency names and versions, the API ids found and (row 7189) for each its first places are kept in the result: the
+// file path, the line number and the name that matched, never the line itself.
 import { behindMajor, cycleFor, get, lookupPackage, runtimeStatus } from '../api/scan-check.js';
 import { upgradeLine } from './successor.js';
 import { checkAddress, scanSite } from '../api/site-scan.js';
@@ -22,6 +23,7 @@ import { COLLECT, MAX_BADGE_FILE } from '../../guard/lib/tar-scan.js';
 import { shouldSkip } from '../../guard/lib/scan-core.js';
 import { gameItem } from './aftergame.js';   // row 6095
 import { settingItems } from './site-upkeep.js';   // row 6589
+import { placesByApi, RESULT_VERSION, scriptOf } from './where-used.js';   // row 7189: where the project uses it
 
 export const ATTENTION = new Set(['ended', 'scheduled', 'moved', 'deprecated', 'vulnerable']);
 export const STATUS_ORDER = ['ended', 'scheduled', 'vulnerable', 'deprecated', 'moved', 'behind', 'unknown', 'ok'];
@@ -64,19 +66,23 @@ export function mergeManifests(list) {
 // The registry's APIs whose package names appear among these packages (npm and PyPI names are recorded in the registry).
 export function apisFromPackages(packages, registry) {
   const norm = { npm: (n) => String(n).trim().toLowerCase(), pypi: (n) => String(n).trim().toLowerCase().replace(/[-_.]+/g, '-') };
-  const have = { npm: new Set(), pypi: new Set() };
-  for (const p of packages) if (have[p.eco]) have[p.eco].add(norm[p.eco](p.name));
+  const have = { npm: new Map(), pypi: new Map() };
+  for (const p of packages) if (have[p.eco]) have[p.eco].set(norm[p.eco](p.name), p.version || '');
   const out = [];
   for (const a of registry.apis) {
     if (!a.packages) continue;
-    const hit = ['npm', 'pypi'].map((eco) => (a.packages[eco] || []).map(norm[eco]).find((n) => have[eco].has(n))).find(Boolean);
-    if (hit) out.push({ api: a, via: `package ${hit}` });
+    const hit = ['npm', 'pypi'].map((eco) => { const n = (a.packages[eco] || []).map(norm[eco]).find((x) => have[eco].has(x)); return n && { n, version: have[eco].get(n) }; }).find(Boolean);
+    if (hit) out.push({ api: a, via: `package ${hit.n}`, version: hit.version });   // version: row 7189
   }
   return out;
 }
 
 // sites: { files, lines } where the code calls it (row 5950, for the upgrade estimate); null when found through a package.
-const apiItem = (a, where, sites = null) => ({ key: `api:${a.id}`, kind: 'api', name: /\bAPIs?\b/.test(a.name) ? a.name : `${a.name} API`, version: '', status: apiStatus(a), date: a.date || '', note: a.summary || '', url: a.source?.url || '', fix: a.successor?.name ? `move to ${a.successor.name}` : '', where, ...(sites ? { sites } : {}) });
+// places (row 7189): the first few { file, line, match, how }, or { script, line, match, how } for a website.
+const apiItem = (a, where, sites = null, places = []) => ({ key: `api:${a.id}`, kind: 'api', name: /\bAPIs?\b/.test(a.name) ? a.name : `${a.name} API`, version: '', status: apiStatus(a), date: a.date || '', note: a.summary || '', url: a.source?.url || '', fix: a.successor?.name ? `move to ${a.successor.name}` : '', where, ...(sites ? { sites } : {}), ...(places.length ? { places } : {}) });
+const viaPackage = (hit) => ({ ...apiItem(hit.api, hit.via), ...(hit.version ? { installed: String(hit.version).slice(0, 40) } : {}) });
+// Row 7189: a website item's script, from the scan's evidence (a header or a tag on the page has none).
+const inScript = (evidence) => { const script = scriptOf(evidence); return script ? { where: script, places: [{ script, line: 0, match: '', how: 'script' }] } : {}; };
 // Row 5950: distinct files and lines per API id among a scan's findings.
 export function callSites(findings) {
   const by = new Map();
@@ -205,8 +211,13 @@ export async function checkProject(ctx, project, prev) {
     if (row && row.removed) return { error: 'The owner of this site asked us not to scan it.' };
     const r = await scanSite(ctx, addr.url, addr.domain, { extras: true });   // row 6258: tags, store links, themes, certificate
     if (r.refused) return { error: r.message };
-    for (const f of r.findings) items.push({ key: `lib:${f.id}@${f.version || ''}`, kind: 'library', name: f.name, version: f.version || '', status: f.status === 'current' ? 'ok' : f.status, date: f.eolDate || '', note: [f.deprecated, f.vulns?.count ? `${f.vulns.count} known vulnerabilit${f.vulns.count === 1 ? 'y' : 'ies'}` : '', f.guessed ? 'version guessed' : ''].filter(Boolean).join('; '), url: f.sources?.[0]?.[0] || '', npm: f.npm || null, fix: f.fixVersion ? `update to ${f.fixVersion}` : '' });
-    for (const p of r.plugins || []) if (p.status !== 'unknown') items.push({ key: `plugin:${p.slug}@${p.version || ''}`, kind: 'library', name: `WordPress plugin ${p.slug}`, version: p.version || '', status: p.status === 'current' ? 'ok' : p.status, date: '', note: p.note || '', url: p.sources?.[0]?.[0] || '', fix: p.fixVersion ? `update to ${p.fixVersion}` : '' });
+    for (const f of r.findings) items.push({ key: `lib:${f.id}@${f.version || ''}`, kind: 'library', name: f.name, version: f.version || '', status: f.status === 'current' ? 'ok' : f.status, date: f.eolDate || '', note: [f.deprecated, f.vulns?.count ? `${f.vulns.count} known vulnerabilit${f.vulns.count === 1 ? 'y' : 'ies'}` : '', f.guessed ? 'version guessed' : ''].filter(Boolean).join('; '), url: f.sources?.[0]?.[0] || '', npm: f.npm || null, fix: f.fixVersion ? `update to ${f.fixVersion}` : '', ...inScript(f.evidence) });
+    for (const p of r.plugins || []) if (p.status !== 'unknown') items.push({ key: `plugin:${p.slug}@${p.version || ''}`, kind: 'library', name: `WordPress plugin ${p.slug}`, version: p.version || '', status: p.status === 'current' ? 'ok' : p.status, date: '', note: p.note || '', url: p.sources?.[0]?.[0] || '', fix: p.fixVersion ? `update to ${p.fixVersion}` : '', ...inScript(p.evidence) });
+    // Row 7189: the dead and dying APIs the site's own scripts call (row 7124), which a saved website never showed.
+    for (const c of r.calls || []) {
+      const a = ctx.registry.apis.find((x) => x.id === c.id);
+      if (a) items.push(apiItem(a, c.script ? `${c.script}${c.line ? `:${c.line}` : ''}` : 'the page itself', null, [{ script: c.script || '', line: c.line || 0, match: c.host || '', how: 'call' }]));
+    }
     notes.push(`Read ${r.url}: ${r.assets_read} of ${r.assets_seen} scripts and stylesheets.`);
     // Row 6256: the outside tools its pages load (chat, analytics, forms, payments...) and its hosting, for "Everything
     // you depend on". Seen on the page only: no warning is looked up for them here, so their status is ok ("no warning found").
@@ -230,22 +241,23 @@ export async function checkProject(ctx, project, prev) {
     if (out.partial) { partial = true; notes.push('The repository is large: only part of its code was read, so an API call may be missing.'); }
     const seen = new Set();
     const sites = callSites(out.findings);
+    const places = placesByApi(out.findings);   // row 7189
     for (const f of out.findings) {
       if (seen.has(f.id)) continue;
       seen.add(f.id);
       const a = (ctx.scanRegistry || ctx.registry).apis.find((x) => x.id === f.id);
-      if (a) items.push(apiItem(a, `${f.file}${f.line ? `:${f.line}` : ''}`, sites.get(f.id)));
+      if (a) items.push(apiItem(a, `${f.file}${f.line ? `:${f.line}` : ''}`, sites.get(f.id), places.get(f.id)));
     }
     const parsed = out.collected.map((c) => { try { const m = parseManifest(c.path.split('/').pop(), c.text); return m ? { file: c.path, ...m } : null; } catch { return null; } }).filter(Boolean);
     const deps = mergeManifests(parsed);
-    for (const hit of apisFromPackages(deps.packages, ctx.registry)) if (!seen.has(hit.api.id)) { seen.add(hit.api.id); items.push(apiItem(hit.api, hit.via)); }
+    for (const hit of apisFromPackages(deps.packages, ctx.registry)) if (!seen.has(hit.api.id)) { seen.add(hit.api.id); items.push(viaPackage(hit)); }
     const d = await dependencyItems(ctx, deps, prev?.items, cursor, limits);
     items.push(...d.items);
     cursor = d.nextCursor;
     notes.push(`${out.scannedFiles} code files and ${parsed.length} dependency file${parsed.length === 1 ? '' : 's'} read (${parsed.map((m) => m.file).slice(0, 8).join(', ')}${parsed.length > 8 ? ', ...' : ''}).`);
   } else if (project.kind === 'manifest') {
     const deps = { packages: inputs.packages || [], runtimes: inputs.runtimes || [] };
-    for (const hit of apisFromPackages(deps.packages, ctx.registry)) items.push(apiItem(hit.api, hit.via));
+    for (const hit of apisFromPackages(deps.packages, ctx.registry)) items.push(viaPackage(hit));
     const d = await dependencyItems(ctx, deps, prev?.items, cursor, limits);
     items.push(...d.items);
     cursor = d.nextCursor;
@@ -261,7 +273,7 @@ export async function checkProject(ctx, project, prev) {
   const waiting = pk.filter((i) => i.status === 'unknown' && !i.url).length;
   if (waiting) notes.push(`${waiting} of ${pk.length} packages are not looked up yet: ${limits.packagesPerCheck} are looked up per check, in turn.`);
   items.sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) || a.name.localeCompare(b.name));
-  return { result: { checked_at, items, notes, partial, package_cursor: cursor } };
+  return { result: { v: RESULT_VERSION, checked_at, items, notes, partial, package_cursor: cursor } };
 }
 
 // What changed between two checks, for the watch email. Only changes that matter are kept: an item reaching or leaving
@@ -296,7 +308,8 @@ export function diffItems(prevItems, nextItems) {
     if (!p) { if (ATTENTION.has(n.status)) out.push({ type: 'new', key: k, what: label(n), to: n.status, date: n.date || '', url: n.url || '', fix: n.fix || '', ...(n.note ? { note: n.note } : {}) }); continue; }
     if (p.status === 'unknown' || n.status === 'unknown') continue;
     if (p.status !== n.status && (ATTENTION.has(p.status) || ATTENTION.has(n.status))) out.push({ type: 'status', key: k, what: label(n), from: p.status, to: n.status, date: n.date || '', url: n.url || '', fix: ATTENTION.has(n.status) ? n.fix || '' : '' });
-    else if (ATTENTION.has(n.status) && (p.date || '') !== (n.date || '')) out.push({ type: 'date', key: k, what: label(n), to: n.status, from_date: p.date || '', date: n.date || '', url: n.url || '', fix: n.fix || '' });
+    // Row 7189: a deprecated package's date is the day we looked, not an end date; it changing is no news.
+    else if (ATTENTION.has(n.status) && n.status !== 'deprecated' && (p.date || '') !== (n.date || '')) out.push({ type: 'date', key: k, what: label(n), to: n.status, from_date: p.date || '', date: n.date || '', url: n.url || '', fix: n.fix || '' });
   }
   for (const [k, p] of prev) if (!next.has(k) && !moved.has(k) && p.kind !== 'library' && ATTENTION.has(p.status)) out.push({ type: 'gone', key: k, what: label(p), from: p.status });
   return out;

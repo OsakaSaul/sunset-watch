@@ -13,7 +13,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
-export const PAGES = ['index', 'service/proxycurl', 'confirm', 'signin', 'manage', 'privacy', 'about', '404', 'calendar', 'calendar/circleci-graphql-unstable', 'calendar/lusha-person-v2', 'calendar/google-secops-legacy-apis'];
+export const PAGES = ['index', 'service/proxycurl', 'confirm', 'signin', 'manage', 'privacy', 'about', '404', 'calendar', 'calendar/circleci-graphql-unstable', 'calendar/google-secops-legacy-apis'];
 const EDGE = process.env.EDGE || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const root = join(process.cwd(), 'public');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.txt': 'text/plain' };

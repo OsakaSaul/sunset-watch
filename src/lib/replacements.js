@@ -136,8 +136,9 @@ const aHtml = (href, text, tip) => `<a href="${escHtml(href)}" rel="noopener" ti
 export const effortLine = (o) => `Effort ${o.size} (${SIZE_WORDS[o.size] || ''})`;
 
 // -> HTML (a heading and a list), or a plain sentence when nothing is recorded.
-export function replaceWithHtml(options, apiName, { heading = 'Replace it with', level = 2 } = {}) {
-  const h = `<h${level}>${escHtml(heading)}</h${level}>`;
+// id (row 7189): the anchor our emails link to (ADVICE_ANCHOR in src/lib/where-used.js).
+export function replaceWithHtml(options, apiName, { heading = 'Replace it with', level = 2, id = '' } = {}) {
+  const h = `<h${level}${id ? ` id="${escHtml(id)}"` : ''}>${escHtml(heading)}</h${level}>`;
   if (!options?.length) return `${h}\n<p>No good replacement is recorded for ${escHtml(apiName)} yet.</p>`;
   const items = options.map((raw) => {
     const o = raw.labels ? raw : finishOption(raw);

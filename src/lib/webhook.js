@@ -9,6 +9,7 @@
 // networks either. Redirects are not followed.
 import { hmacHex } from './crypto.js';
 import { headline } from '../emails/alert.js';
+import { notFoundLines, projectUrl, scanFor } from './where-used.js';   // row 7189
 import { queueStatement } from './outbox.js';
 import { nowIso } from './time.js';
 import { limitsOf, planOfId } from './plan.js';
@@ -63,8 +64,21 @@ export function signingSecret(env, hook) {
   return hmacHex(env.APP_SECRET, `webhook-signing:${hook.subscriber_id}:${hook.created_at}`).then((h) => `whsec_${h}`);
 }
 
+// Row 7189: where the person uses it and what to do, the same answers as in the email.
+function answers({ api, where, advice }) {
+  if (!api || !where) return {};
+  const none = where.used.length ? null : notFoundLines(api, where);
+  return {
+    where_you_use_it: where.used.slice(0, 3).map((u) => ({ project: u.project.name, project_url: projectUrl(u.project), what_it_does: u.does, places: u.places.map((p) => ({ place: p.text, url: p.href || null })), more: Math.max(0, u.more) })),
+    where_note: none ? `${none.lines.join(' ')} ${none.find}` : null,
+    scan_url: none ? scanFor(api.id) : null,
+    what_to_do: advice ? { text: advice.text || null, url: advice.href, label: advice.label } : null,
+  };
+}
+
 // What one alert item says, from the same recorded event and service row as the email (nothing generated).
-export function alertItem({ service: s, event }) {
+export function alertItem(it) {
+  const { service: s, event } = it;
   const state = event.kind === 'reminder' ? s : { ...s, ...event.new };
   return {
     service_id: s.id,
@@ -75,7 +89,19 @@ export function alertItem({ service: s, event }) {
     date: state.date || null,
     source_url: (event.kind === 'reminder' ? s.source_url : event.new.source_url) || s.source_url,
     source_read_on: (event.kind === 'reminder' ? s.source_read_on : event.new.source_read_on) || s.source_read_on,
+    ...answers(it),
   };
+}
+
+// Slack reads < > & as its own marks, and a file name may hold them.
+const sl = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const slLink = (u, t) => (u ? `<${u}|${sl(t).replace(/\|/g, '/')}>` : sl(t));
+function slackItem(i) {
+  const out = [`• ${i.service}: ${i.change}. Source: <${i.source_url}|notice read ${i.source_read_on}>`];
+  for (const w of i.where_you_use_it || []) out.push(`   Where you use it: ${slLink(w.project_url, w.project)}${w.places.length ? `: ${w.places.map((p) => slLink(p.url, p.place)).join('; ')}` : ''}${w.more ? ` and ${w.more} more` : ''}.${w.what_it_does ? ` ${w.what_it_does}` : ''}`);
+  if (i.where_note) out.push(`   Where you use it: ${sl(i.where_note)} (${slLink(i.scan_url, 'scan your code for it')})`);
+  if (i.what_to_do) out.push(`   What to do: ${i.what_to_do.text ? `${sl(i.what_to_do.text)} ` : ''}${slLink(i.what_to_do.url, i.what_to_do.label)}`);
+  return out.join('\n');
 }
 
 // The body for a message: our JSON, or Slack's { text } when the address is a Slack incoming webhook.
@@ -84,7 +110,7 @@ export function webhookBody(url, message, origin) {
   const lines = message.type === 'test'
     ? ['Scriptsold test message: this channel will get Sunset Watch alerts for the APIs you watch.']
     : [message.items.length === 1 ? 'Scriptsold: a service you watch has news.' : `Scriptsold: ${message.items.length} updates on services you watch.`,
-      ...message.items.map((i) => `• ${i.service}: ${i.change}. Source: <${i.source_url}|notice read ${i.source_read_on}>`)];
+      ...message.items.map(slackItem)];
   lines.push(`<${origin.replace(/\/$/, '')}/manage|Change your list or this webhook>`);
   return JSON.stringify({ text: lines.join('\n') });
 }

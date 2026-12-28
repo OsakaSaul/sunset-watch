@@ -15,16 +15,16 @@ const withEntry = (id, change) => {
   return validateRegistry(r, { today: TODAY }).problems.map((p) => `${p.id}: ${p.problem}`).join('\n');
 };
 
-test('the real registry has 134 entries and passes every rule, with one warning', () => {
+test('the real registry has 134 entries and passes every rule, with no warning', () => {
   const { problems, warnings } = validateRegistry(real, { today: TODAY });
   assert.deepEqual(problems, []);
   assert.equal(real.apis.length, 134); // row 6669: + 12 research services and library calls; row 6429: + Drift API, Changebot; row 6144: + CQA and CLU // row 6022: 19 more vendor-notice entries
-  assert.deepEqual(warnings.map((w) => w.id), ['lusha-person-v2']); // row 6136: the 4 Azure services confirmed ended from their own notices (read 2026-12-21)
+  assert.deepEqual(warnings.map((w) => w.id), []); // row 7189: Lusha v2 ended // row 6136: the 4 Azure services confirmed ended from their own notices (read 2026-12-21)
 });
 
 test('every announced shutdown carries its notice facts: official source, what breaks, steps, a replacement', () => {
   const scheduled = real.apis.filter((a) => a.status === 'scheduled');
-  assert.equal(scheduled.length, 21); // row 6669: + USGS WaterServices; row 6429: + Drift API, Changebot; row 6136: 4 Azure services ended; row 6144: + CQA and CLU
+  assert.equal(scheduled.length, 20); // row 7189: Lusha v2 ended // row 6669: + USGS WaterServices; row 6429: + Drift API, Changebot; row 6136: 4 Azure services ended; row 6144: + CQA and CLU
   for (const a of scheduled) {
     assert.equal(a.source.official, true, `${a.id}: official`);
     assert.ok(a.breaks.length >= 1 && a.steps.length >= 2, `${a.id}: breaks and steps`);
@@ -51,6 +51,6 @@ test('the new fields are checked', () => {
   assert.match(withEntry('lusha-person-v2', (a) => { a.successor = { url: 'https://x.example' }; }), /successor needs/);
   assert.match(withEntry('lusha-person-v2', (a) => { a.aliases = ['short']; }), /aliases/);
   assert.match(withEntry('lusha-person-v2', (a) => { a.source.official = 'yes'; }), /official must be true or false/);
-  assert.match(withEntry('lusha-person-v2', (a) => { a.source.official = false; }), /only written from an official notice/);
+  assert.match(withEntry('circleci-graphql-unstable', (a) => { a.source.official = false; }), /only written from an official notice/);
   assert.equal(withEntry('lusha-person-v2', () => {}), '');
 });

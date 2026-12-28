@@ -1,9 +1,11 @@
 // The alert and reminder email. Everything in it comes from a recorded event and the service row: the change,
 // the status and date, the dated source link and the quote. Nothing is generated and nothing is guessed.
-// items: [{ service: <services row>, event: { id, kind, old, new } }], old and new being the parsed event states.
+// items: [{ service: <services row>, event: { id, kind, old, new }, api, where, advice }], old and new being the parsed event
+// states. Row 7189: api = the registry entry, where = whereUsed() over the person's own saved projects, advice = apiAdvice().
 import { daysLeft } from '../lib/registry.js';
 import { FOXAPIS_KEY_URL, footerBlocks, oneLine, render, statusPhrase, url } from './common.js';
 import { replaceWithBlocks } from '../lib/replacements.js';
+import { adviceParts, whereBlocks } from '../lib/where-used.js';   // row 7189
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -47,7 +49,7 @@ function replacementBlock(s) {
 }
 
 // Row 6136: options = the replacement table (public/scan/replacements.json); each item gets a "Replace with" list.
-function itemBlocks({ service: s, event }, { today, stopUrl, options }) {
+function itemBlocks({ service: s, event, api, where, advice }, { today, stopUrl, options }) {
   const nw = event.new;
   const state = event.kind === 'reminder' ? s : { ...s, ...nw };
   const sourceUrl = (event.kind === 'reminder' ? s.source_url : nw.source_url) || s.source_url;
@@ -57,14 +59,16 @@ function itemBlocks({ service: s, event }, { today, stopUrl, options }) {
     { h: s.name },
     { p: `${cap(headline(event))}.` },
     { p: `Status: ${statusPhrase(state)}.` },
-    { p: ['Source: ', { href: sourceUrl, label: sourceUrl }, ` (notice read ${readOn}).`] },
   ];
-  if (event.kind === 'vendor_notice' && nw.notice_url) blocks.push({ p: [`Posted by the vendor: ${nw.posted_by_vendor} proved it controls that domain. `, { href: nw.notice_url, label: 'Read the notice on Scriptsold' }, '.'] });
-  blocks.push(quote ? { quote } : { p: 'No quote from the notice is recorded for this service.' });
   if (state.status === 'scheduled' && state.date >= today) {
     const n = daysLeft(state.date, today);
     blocks.push({ p: n === 0 ? 'It ends today (UTC).' : `${n} ${n === 1 ? 'day' : 'days'} left, counted in whole UTC calendar days.` });
   }
+  if (api && where) blocks.push(...whereBlocks(api, where));
+  if (advice) blocks.push({ p: adviceParts(advice) });
+  blocks.push({ p: ['Source: ', { href: sourceUrl, label: sourceUrl }, ` (notice read ${readOn}).`] });
+  if (event.kind === 'vendor_notice' && nw.notice_url) blocks.push({ p: [`Posted by the vendor: ${nw.posted_by_vendor} proved it controls that domain. `, { href: nw.notice_url, label: 'Read the notice on Scriptsold' }, '.'] });
+  blocks.push(quote ? { quote } : { p: 'No quote from the notice is recorded for this service.' });
   blocks.push(...replacementBlock(s));
   if (options) blocks.push(...replaceWithBlocks(options.apis?.[s.id] || [], s.name));
   blocks.push({ small: [{ href: stopUrl(s.id), label: 'Stop watching this service' }, '.'] });

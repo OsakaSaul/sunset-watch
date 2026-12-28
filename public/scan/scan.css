@@ -107,6 +107,10 @@
 .r-share textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 480px) { .r-share textarea { min-height: 10rem; } }
 
+/* Row 7189: the service an email was about, and the box marked as the first thing to do. */
+.look-for { margin: 0 0 0.75rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-left: 4px solid #d4a72c; border-radius: 6px; overflow-wrap: anywhere; }
+.scan textarea.jump-first { border-color: #d4a72c; outline: 3px solid #d4a72c; outline-offset: 2px; }
+
 /* Row 6846: one box and one button, what we understood, and the finished example under it. */
 .onebox { display: flex; gap: 0.6rem; align-items: stretch; }
 .onebox textarea { flex: 1 1 auto; min-width: 0; min-height: 3.6rem; border-width: 2px; }

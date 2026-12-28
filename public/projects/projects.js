@@ -75,13 +75,34 @@ function upgradeLink(i, p) {
   const q = new URLSearchParams({ ...(repo ? { repo } : {}), ...u });
   return el('a', { href: `/scan/upgrade/?${q}`, title: `See which lines of ${repo ? 'this repository' : 'your code'} the changes from ${u.from} to ${u.to} touch` }, 'What breaks if I upgrade?');
 }
+// Row 7189: where this project uses it (each place a link), what it does there, and one link to what to do. The server
+// works them out (src/lib/where-used.js), so the page says the same as our emails.
+function answerLines(i, p, hasUpgrade) {
+  const a = i.answers;
+  if (!a) return [];
+  const out = [];
+  const link = (href, text, title) => el('a', { href, target: '_blank', rel: 'noopener', title }, text);
+  if (a.places.length) {
+    const w = el('span', { class: 'answer muted', title: 'What the last check of this project found' }, 'Where you use it: ');
+    a.places.forEach((x, n) => { if (n) w.append(document.createTextNode('; ')); w.append(x.href ? link(x.href, x.text, p.kind === 'repo' ? 'Open this place in your code, in a new tab' : 'Open it in a new tab') : document.createTextNode(x.text)); });
+    w.append(document.createTextNode(`${a.more > 0 ? ` and ${a.more} more` : ''}.${a.does ? ` ${a.does}` : ''}`));
+    out.push(w);
+  }
+  const ad = a.advice;
+  if (ad) {
+    const w = el('span', { class: 'answer', title: 'The next step for this one' }, `What to do: ${ad.text ? `${ad.text} ` : ''}`);
+    if (ad.href && !hasUpgrade) w.append(link(ad.href, ad.label, 'Open the advice in a new tab'), document.createTextNode('.'));
+    if (ad.text || (ad.href && !hasUpgrade)) out.push(w);
+  }
+  return out;
+}
 function itemLine(i, p) {
   const li = el('li');
-  li.append(el('span', { class: `st st-${i.status}` }, WORDS[i.status] || i.status), document.createTextNode(` ${i.name}${i.version ? ` ${i.version}` : ''}${i.date ? ` (${i.date})` : ''}`));
+  li.append(el('span', { class: `st st-${i.status}` }, WORDS[i.status] || i.status), document.createTextNode(` ${i.answers?.title || `${i.name}${i.version ? ` ${i.version}` : ''}`}${i.date ? ` (${i.date})` : ''}`));
   if (i.note) li.append(el('span', { class: 'muted' }, ` ${i.note}`));
-  if (i.where) li.append(el('span', { class: 'muted' }, ` Found in ${i.where}.`));
   if (i.url) { li.append(document.createTextNode(' ')); li.append(el('a', { href: i.url, target: '_blank', rel: 'noopener', title: 'Open the source in a new tab' }, 'Source')); }
   const up = upgradeLink(i, p);
+  li.append(...answerLines(i, p, Boolean(up)));
   if (up) { li.append(document.createTextNode(' ')); li.append(up); }
   if (i.estimate) li.append(estimateNode(i.estimate));
   return li;

@@ -553,6 +553,19 @@ async function runRepo(input) {
   return true;
 }
 
+async function lookFor(id) {
+  let words = {};
+  try { await load(); words = (await import('/scan/look-for.js')).LOOK_FOR; } catch { return; }
+  const api = watchRegistry.apis.find((a) => a.id === id);
+  if (!api || $('look-for')) return;
+  const note = el('p', { id: 'look-for', class: 'look-for', role: 'status' });
+  note.append(el('strong', {}, `Looking for ${api.name}. `), document.createTextNode('Paste your code, or the address of your repository or website, in the box below and press Scan: you see each line that uses it. To look yourself, search your code for '), el('code', {}, words[id] || api.name), document.createTextNode('.'));
+  $('scan-form').before(note);
+  $('code').classList.add('jump-first');
+  $('code').addEventListener('input', () => $('code').classList.remove('jump-first'), { once: true });
+  $('code').scrollIntoView({ block: 'center' });
+  $('code').focus({ preventScroll: true });
+}
 // A share link (scriptsold.com/repo/<owner>/<repo>) scans that repository when the page opens.
 {
   const m = /^\/repo\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/?$/.exec(location.pathname);
@@ -564,4 +577,8 @@ async function runRepo(input) {
   // Row 5973: /scan/?site=<domain> (from a /site/<domain> page with no scan yet) scans that website on load.
   const site = new URLSearchParams(location.search).get('site');
   if (!m && site && /^[a-z0-9.-]{3,253}$/i.test(site)) { setBox(site, 'website'); run(); }
+  // Row 7189: /scan/?service=<id> (from our emails, when we have not seen the person's code): names the service, says what
+  // to search for, and marks the box as the first thing to do.
+  const service = new URLSearchParams(location.search).get('service');
+  if (!m && !rq && !site && /^[a-z0-9][a-z0-9._-]{1,80}$/i.test(service || '')) lookFor(service);
 }

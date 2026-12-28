@@ -1,8 +1,8 @@
-// The monthly source re-check (day 1, 03:00 UTC), one source per tick, and the digest mail when a run is done.
+// The monthly source re-check (day 1, 03:00 UTC), one source per tick, and its notes (look_notes, row 7189; it was an email) when a run is done.
 // It reads each notice page once, records what came back in source_checks and never changes a status, a date or an
 // alert (requirement 9.3). A person reads the digest and decides. Sources are the registry's own https addresses; a
 // redirect is followed by hand, at most 3 hops, and only to https.
-import { queueEmail } from '../lib/outbox.js';
+import { keepNotes } from '../lib/look-notes.js';
 import { classifyCheck } from '../lib/classify.js';
 import { containsQuote, looksLikeChallenge, readableText, textHash } from '../lib/text.js';
 import { isoDate, nextMonthlyAt, nowIso } from '../lib/time.js';
@@ -127,7 +127,7 @@ export const recheckJob = {
     return { state, more: true };
   },
 };
-// Due when a run has finished and its digest has not been queued yet. Its own state remembers the last run mailed.
+// Due when a run has finished and its notes are not kept yet. Its own state remembers the last run noted.
 export const recheckDigestJob = {
   name: 'recheck_digest',
   async due(ctx) {
@@ -147,9 +147,9 @@ export const recheckDigestJob = {
     const odd = results.filter((r) => r.result !== 'unchanged');
     if (odd.length) {
       const lines = odd.map((r) => [`${r.name} (${r.service_id}): ${r.result}${r.http_status ? `, HTTP ${r.http_status}` : ''}${r.note ? `, ${r.note}` : ''}${r.result === 'moved' && r.final_url ? `, now at ${r.final_url}` : ''}. `, { href: r.source_url, label: 'Source page' }]);
-      await queueEmail(ctx, { to: ctx.env.MAINTAINER_EMAIL, kind: 'maintainer', payload: { subject: 'Source re-check results', intro: `${odd.length} of ${results.length} sources need a look after the re-check that started ${rc.started_at}. Nothing was changed: no status, no date, no alert.`, lines } });
+      await keepNotes(ctx, 'source re-check', lines);
     }
-    return { state: { run_id: rc.run_id }, queued: odd.length ? 1 : 0, checked: results.length };
+    return { state: { run_id: rc.run_id }, queued: 0, noted: odd.length, checked: results.length };
   },
   schedule: () => null,
 };

@@ -30,11 +30,15 @@ const newEntry = (over = {}) => ({
 
 // ---- validation ---------------------------------------------------------------------------
 
-test('the copied registry passes every integrity rule, with one warning: Lusha\'s date has passed', () => {
+test('the copied registry passes every integrity rule; a scheduled date that has passed is a warning', () => {
   const { problems, warnings } = validateRegistry(registry, { today: TODAY });
   assert.deepEqual(problems, []);
-  assert.deepEqual(warnings.map((w) => w.id), ['lusha-person-v2']);
-  assert.match(warnings[0].warning, /2026-11-30 has passed/);
+  assert.deepEqual(warnings, []);
+  const r = clone();
+  byId(r, 'lusha-person-v2').status = 'scheduled';
+  const late = validateRegistry(r, { today: TODAY }).warnings;
+  assert.deepEqual(late.map((w) => w.id), ['lusha-person-v2']);
+  assert.match(late[0].warning, /2026-11-30 has passed/);
 });
 
 const broken = [
@@ -107,8 +111,8 @@ test('a new entry has a replacement only when the maintainer recorded a replacem
   assert.deepEqual([r.state, r.url, r.note, r.hasPage], ['mapped', 'https://example.com/v2', 'v2 is the successor', false]);
 });
 
-test('coverage counts come from the data: 15 ended, 2 scheduled, 5 moved', () => {
-  assert.deepEqual(coverageCounts(registry), { total: 22, ended: 15, scheduled: 2, moved: 5 });
+test('coverage counts come from the data: 16 ended, 1 scheduled, 5 moved', () => {
+  assert.deepEqual(coverageCounts(registry), { total: 22, ended: 16, scheduled: 1, moved: 5 });
 });
 
 test('toServiceRow maps an entry to a row, with the unverified note kept apart from the replacement note', () => {
@@ -161,8 +165,9 @@ test('a changed date gives one "update" event with the old and the new state', a
 test('moved to scheduled, and scheduled to ended, are "update" events (status and date)', async () => {
   const r = clone();
   Object.assign(byId(r, 'x-v11-search'), { status: 'scheduled', date: '2027-02-01' });
-  Object.assign(byId(r, 'lusha-person-v2'), { status: 'ended', date: '2026-11-30' });
-  const { events } = await diffRegistry(rowsOf(registry), r, { nowIso: 'x', rev: 'r' });
+  const before = clone();
+  byId(before, 'lusha-person-v2').status = 'scheduled';
+  const { events } = await diffRegistry(rowsOf(before), r, { nowIso: 'x', rev: 'r' });
   assert.deepEqual(events.map((e) => [e.service_id, e.kind]).sort(), [['lusha-person-v2', 'update'], ['x-v11-search', 'update']]);
 });
 
@@ -211,7 +216,7 @@ test('public/registry.json is current, has no mapping data, and carries the repl
   assert.equal(apis.filter((a) => a.retirement).length, retirements.items.length);
   assert.ok(!file.includes('"mapping"'));
   const b = JSON.parse(file);
-  assert.deepEqual(b.counts, { total: 134, ended: 107, scheduled: 21, moved: 6 }, 'row 6669: + 12 research services and library calls; row 6429: + Drift API and Changebot; row 6144: + CQA and CLU; row 6136: 4 Azure services ended; 22 starting entries, 6 announced shutdowns, 71 graveyard entries (row 5994), 19 more (row 6022)');
+  assert.deepEqual(b.counts, { total: 134, ended: 108, scheduled: 20, moved: 6 }, 'row 7189: Lusha v2 ended; row 6669: + 12 research services and library calls; row 6429: + Drift API and Changebot; row 6144: + CQA and CLU; row 6136: 4 Azure services ended; 22 starting entries, 6 announced shutdowns, 71 graveyard entries (row 5994), 19 more (row 6022)');
   assert.equal(b.apis.find((a) => a.id === 'alexa-awis').replacement.state, 'unverified');
   assert.deepEqual(b.apis.find((a) => a.id === 'proxycurl').packages, { npm: ['proxycurl'], pypi: ['proxycurl'] });
 });

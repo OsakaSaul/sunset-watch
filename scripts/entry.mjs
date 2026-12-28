@@ -73,7 +73,7 @@ async function main() {
   }
   else if (cmd === 'update') {
     const id = args._[0];
-    const changes = { status: args.status, date: args.date, summary: args.summary, source: { url: args.source, read_on: args['read-on'] }, quote: args.quote };
+    const changes = args.input ? readInputFile(args.input) : { status: args.status, date: args.date, summary: args.summary, source: { url: args.source, read_on: args['read-on'] }, quote: args.quote };   // --input: row 7189
     result = await updateEntry(registry, id, changes, opts);
   } else {
     console.log('Usage: node scripts/entry.mjs add|update|check (see the top of this file)');

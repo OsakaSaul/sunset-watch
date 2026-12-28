@@ -134,7 +134,7 @@ test('projects: a watched project that changes gets one digest email, then at mo
   const mail = t.ses.requests.slice(sentBefore).map((m) => m.body);
   assert.equal(mail.length, 1, JSON.stringify(t.db.rows("SELECT kind, status, error_class, error_text, attempts FROM outbox WHERE kind = 'project'")));
   assert.equal(mail[0].Content.Simple.Subject.Data, 'Scriptsold: 1 change in package.json, .nvmrc');
-  assert.match(mail[0].Content.Simple.Body.Text.Data, /left-pad 1\.3\.0: was fine, now deprecated \(2026-12-02\)/);
+  assert.match(mail[0].Content.Simple.Body.Text.Data, /left-pad 1\.3\.0: was fine, now deprecated\./);
   assert.match(mail[0].Content.Simple.Body.Text.Data, new RegExp(`https://scriptsold\\.com/projects/#p-${p.id}\\b`), 'row 6042: the one link goes to this project');
   // A second change two days later waits: the last project email is younger than 7 days.
   state.deprecate = false;

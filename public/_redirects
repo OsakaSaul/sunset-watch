@@ -1,0 +1,3 @@
+# Row 7189: an ended service has no shutdown page of its own any more; its old address goes to its status page.
+/calendar/lusha-person-v2 /service/lusha-person-v2/ 301
+/calendar/lusha-person-v2/ /service/lusha-person-v2/ 301

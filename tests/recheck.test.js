@@ -229,7 +229,7 @@ test('changed text is "changed" on the next run, equal text "unchanged", and ent
   assert.equal(checks(t)[0].quote_found, null);
 });
 
-test('through ticks: starts on day 1 at 03:00, one source per tick, resumes after a failed tick, ends with one digest mail', async () => {
+test('through ticks: starts on day 1 at 03:00, one source per tick, resumes after a failed tick, ends with its notes, and no mail', async () => {
   const t = await makeTestCtx({ start: '2026-11-20T00:00:00.000Z' });
   const n = t.db.count('services');
   const pages = createFakePages({});
@@ -260,37 +260,39 @@ test('through ticks: starts on day 1 at 03:00, one source per tick, resumes afte
   assert.equal(rs.status, 'done');
   assert.ok(rs.cursor >= cursorBefore);
   assert.equal(t.db.count('source_checks'), n);
-  const digests = t.db.rows("SELECT to_email, payload_json FROM outbox WHERE kind = 'maintainer' AND payload_json LIKE '%re-check results%'");
-  assert.equal(digests.length, 1);
-  assert.equal(digests[0].to_email, 'hello@scriptsold.com');
-  assert.match(digests[0].payload_json, /dead/);
+  // Row 7189: the results are kept as notes, not mailed
+  const notes = t.db.rows("SELECT line, times FROM look_notes WHERE source = 'source re-check'");
+  assert.ok(notes.length >= 1 && notes.some((x) => /dead/.test(x.line)));
   assert.equal(t.db.count('service_events', "kind = 'update'"), 0);
   // finished and mailed: ticking on sends no second digest
   for (let i = 0; i < 10; i += 1) { await runTick(t.ctx); t.clock.minutes(5); }
-  assert.equal(t.db.rows("SELECT id FROM outbox WHERE payload_json LIKE '%re-check results%'").length, 1);
+  assert.deepEqual(t.db.rows("SELECT line, times FROM look_notes WHERE source = 'source re-check'"), notes);
+  assert.equal(t.db.rows("SELECT id FROM outbox WHERE payload_json LIKE '%re-check results%'").length, 0);
 });
 
-test('the digest lists only what is not unchanged and says nothing was changed; an all-unchanged run sends nothing', async () => {
-  const { t } = await setup(() => body());
+test('the notes list only what is not unchanged; an all-unchanged run leaves none, and nothing is mailed', async () => {
+  // Row 7189: a page shows the quote its entry records (one of the 22 has one now)
+  const page = (x) => body(`Notice. ${x.quote || ''} Thank you.`);
+  const { t } = await setup(page);
   await runAll(t);
   const r = await recheckDigestJob.run(t.ctx);
-  assert.equal(r.queued, 0);
+  assert.equal(r.noted, 0);
+  assert.equal(t.db.count('look_notes'), 0);
   assert.equal(t.db.count('outbox'), 0);
   assert.equal(r.state.run_id.length > 0, true);
   // a second run in which one source disappears
   const first = t.db.row('SELECT id, source_url FROM services ORDER BY id LIMIT 1');
   t.clock.days(31);
-  t.ctx.fetch = createFakePages(Object.fromEntries(t.db.rows('SELECT source_url FROM services').map((x) => [x.source_url, x.source_url === first.source_url ? { status: 410 } : body()]))).fetch;
+  t.ctx.fetch = createFakePages(Object.fromEntries(t.db.rows('SELECT source_url, quote FROM services').map((x) => [x.source_url, x.source_url === first.source_url ? { status: 410 } : page(x)]))).fetch;
   await t.db.prepare("UPDATE jobs SET state_json = ? WHERE name = 'recheck'").bind(JSON.stringify({ status: 'done', run_id: 'old' })).run();
   await runAll(t);
   const d = await recheckDigestJob.run(t.ctx, {});
-  assert.equal(d.queued, 1);
-  const mail = t.db.row("SELECT payload_json FROM outbox WHERE kind = 'maintainer'");
-  const p = JSON.parse(mail.payload_json);
-  assert.equal(p.lines.length, 1);
-  assert.match(p.lines[0][0], new RegExp(first.id));
-  assert.match(p.lines[0][0], /dead, HTTP 410, was: unchanged/);
-  assert.match(p.intro, /Nothing was changed/);
+  assert.equal(d.noted, 1);
+  assert.equal(t.db.count('outbox', "kind = 'maintainer'"), 0);
+  const kept = t.db.rows('SELECT line FROM look_notes');
+  assert.equal(kept.length, 1);
+  assert.match(kept[0].line, new RegExp(first.id));
+  assert.match(kept[0].line, /dead, HTTP 410, was: unchanged.*Source page \(https:/);
 });
 
 // ---- stored override: the scripted page is not the baseline (owner decision, 2026-12-01) ----

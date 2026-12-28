@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkApi, loadData, describe } from '../guard/lib/lookup.js';
+import { makeData } from '../guard/lib/core.js';
 import { formatResult } from '../guard/lib/format.js';
 
 const data = loadData();
@@ -124,7 +125,11 @@ test('every entry\'s replacement links point at https addresses on known hosts, 
   }
 });
 
-test('the status note is shown by the guard and on the calendar page, and the status stays deprecated, never dead', () => {
+test('a status note is shown by the guard, and a passed date alone stays deprecated, never dead', () => {
+  // Row 7189: Lusha v2 has ended; an entry whose date has passed with no word from the vendor is made here.
+  const held = structuredClone(loadData().registry);
+  Object.assign(held.apis.find((a) => a.id === 'lusha-person-v2'), { status: 'scheduled', status_note: 'retirement date 2026-11-30 passed; no shutdown confirmed by vendor' });
+  const data = makeData(held, loadData().links);
   const m = checkApi('GET https://api.lusha.com/v2/person', data, { today: '2026-12-02' }).matches[0];
   assert.equal(m.status, 'deprecated');
   assert.equal(m.date_passed, true);

@@ -184,6 +184,17 @@ URL:https://watch.scriptsold.com/graveyard/google-custom-search/
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:graveyard-lusha-person-v2@watch.scriptsold.com
+DTSTAMP:20261220T000000Z
+DTSTART;VALUE=DATE:20261130
+DTEND;VALUE=DATE:20261201
+SUMMARY:Lusha Person API v2: shut down
+DESCRIPTION:Official notice: https://docs.lusha.com/tutorials/v3-migration-
+ guide\nDetails: https://watch.scriptsold.com/graveyard/lusha-person-v2/
+URL:https://watch.scriptsold.com/graveyard/lusha-person-v2/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:graveyard-aws-pinpoint@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20261030

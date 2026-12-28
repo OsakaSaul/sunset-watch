@@ -18,7 +18,7 @@ const root = join(fileURLToPath(import.meta.url), '..', '..');
 const data = loadData();
 const TODAY = '2026-12-02';
 const DEAD_PY = 'import requests\nr = requests.get("https://nubela.co/proxycurl/api/v2/linkedin")\n';
-const DEP_JS = 'const r = await fetch("https://api.lusha.com/v2/person?firstName=a");\n';
+const DEP_JS = 'const r = await fetch("https://customsearch.googleapis.com/customsearch/v1?q=a");\n';   // row 7189: Lusha v2 has ended
 
 // ---- a tarball like GitHub's, built in memory ----
 function header(name, size, type = '0') {

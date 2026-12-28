@@ -88,9 +88,9 @@ export async function updateEntry(registry, id, changes, { fetch: fetchImpl, tod
   const sourceChanged = changes.source.url !== old.source.url || changes.source.read_on !== old.source.read_on || changes.quote !== old.quote;
   if (!changed.length && !sourceChanged) throw new EntryError(['Nothing changes: the status, date, summary and source are the same as the entry has.']);
   const before = { status: old.status, date: old.date ?? null, summary: old.summary, source: old.source, quote: old.quote ?? null, replaced_on: today };
-  const entry = { ...old, source: { url: changes.source.url, read_on: changes.source.read_on }, quote: changes.quote, history: [...(old.history || []), before] };
+  const entry = { ...old, source: { url: changes.source.url, read_on: changes.source.read_on, ...(changes.source.official ? { official: true } : {}) }, quote: changes.quote, history: [...(old.history || []), before] };
   if (overrideReason) entry.source.override_reason = overrideReason;
-  for (const k of ['status', 'summary']) if (changes[k] !== undefined) entry[k] = changes[k];
+  for (const k of ['status', 'summary', 'status_note']) if (changes[k] !== undefined) entry[k] = changes[k];   // row 7189: + status_note
   if (changes.date !== undefined) { if (changes.date === null || changes.date === '') delete entry.date; else entry.date = changes.date; }
   if (entry.status === 'moved') delete entry.date;
   const next = { ...registry, apis: registry.apis.map((a, i) => (i === at ? orderEntry(entry) : a)) };

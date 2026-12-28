@@ -8,13 +8,6 @@
     <lastBuildDate>Thu, 24 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://watch.scriptsold.com/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>Lusha Person API v2 shuts down on November 30, 2026</title>
-      <link>https://watch.scriptsold.com/calendar/lusha-person-v2/</link>
-      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/lusha-person-v2/</guid>
-      <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
-      <description>The vendor's guide says the v2 person call carries a Sunset header since 18 May 2026 and is retired after a six-month overlap. The vendor's announced retirement date is 30 November 2026.</description>
-    </item>
-    <item>
       <title>Changebot (changelog, widget and API) shuts down on December 31, 2026</title>
       <link>https://watch.scriptsold.com/calendar/changebot/</link>
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/changebot/</guid>

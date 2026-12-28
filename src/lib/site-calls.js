@@ -3,7 +3,8 @@
 // counts: a name in the text, a link or a library name is no call. The query of the address (which can hold a key) is
 // never kept.
 //
-// siteCalls(sources, registry, pageUrl) -> [{ id, name, status, date, seen, notice, instead, instead_url }]
+// siteCalls(sources, registry, pageUrl) -> [{ id, name, status, date, seen, script, line, host, notice, instead, instead_url }]
+//   script: the script's address without its query, '' for the page itself; line: 0 when it says nothing (row 7189)
 //
 // It runs inside a request with about 10 ms of computing time, next to the other checks, so it is one pass: it jumps from
 // "//" to "//", looks the host up in a map, and does the rest (path, comment, line number) only for a host we know.
@@ -53,7 +54,7 @@ export function siteCalls(sources = [], registry = { apis: [] }, pageUrl = '') {
       const line = text.slice(0, at).split('\n').length;
       const file = page ? 'the page itself' : new URL(s.url).pathname.split('/').pop();
       const long = line > 5 || text.indexOf('\n', at) !== -1;   // a minified file is one long line: its number says nothing
-      for (const a of apis) out.set(a.id, { id: a.id, name: a.name, status: a.status, date: a.date || null, seen: `https://${m[1]}${m[2].slice(0, 100)} in ${file}${long ? `, line ${line}` : ''}`, notice: a.source?.url || '', instead: a.successor?.name || '', instead_url: a.successor?.url || a.replacement_url || '' });
+      for (const a of apis) out.set(a.id, { id: a.id, name: a.name, status: a.status, date: a.date || null, seen: `https://${m[1]}${m[2].slice(0, 100)} in ${file}${long ? `, line ${line}` : ''}`, script: page ? '' : s.url.split(/[?#]/)[0], line: long ? line : 0, host: m[1], notice: a.source?.url || '', instead: a.successor?.name || '', instead_url: a.successor?.url || a.replacement_url || '' });
     }
   }
   return [...out.values()];

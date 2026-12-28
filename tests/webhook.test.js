@@ -90,7 +90,12 @@ test('an accepted alert email is also POSTed as signed JSON, with the same chang
   assert.equal(p.headers['content-type'], 'application/json');
   assert.equal(p.headers['x-scriptsold-event'], 'alert');
   assert.equal(p.body.type, 'alert');
-  assert.deepEqual(Object.keys(p.body.items[0]).sort(), ['change', 'date', 'kind', 'service', 'service_id', 'source_read_on', 'source_url', 'status']);
+  assert.deepEqual(Object.keys(p.body.items[0]).sort(), ['change', 'date', 'kind', 'scan_url', 'service', 'service_id', 'source_read_on', 'source_url', 'status', 'what_to_do', 'where_note', 'where_you_use_it']);
+  // Row 7189: no saved project shows it, said as it is; and one link to what to do
+  assert.deepEqual(p.body.items[0].where_you_use_it, []);
+  assert.match(p.body.items[0].where_note, /^We have not seen your code, so we cannot say where you use it\. To look yourself, search your code for: /);
+  assert.equal(p.body.items[0].scan_url, 'https://scriptsold.com/scan/?service=google-custom-search');
+  assert.equal(p.body.items[0].what_to_do.url, 'https://watch.scriptsold.com/service/google-custom-search/#replace-with');
   assert.equal(p.body.items[0].service_id, 'google-custom-search');
   assert.equal(p.body.items[0].change, 'end date changed from 2027-01-01 to 2027-03-01');
   assert.match(p.body.items[0].source_url, /^https:\/\//);

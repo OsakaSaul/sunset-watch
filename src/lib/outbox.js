@@ -11,7 +11,9 @@ import { webhookPausedEmail } from '../emails/webhook.js';
 import { alertWebhook } from './webhook.js';
 import { BLOCKS_EVERYTHING, suppressionKey } from './email-address.js';
 import { sendEmail } from './ses.js';
-import { replacementOptions } from './vendor-risk.js';
+import { replacementOptions, vendorsOfResult } from './vendor-risk.js';
+import { answersOf, apiAdvice, lookups, placesOf, useLine, whereUsed } from './where-used.js';   // row 7189
+import { REPLACEMENT_OPTIONS } from '../generated/replacement-options.js';
 import { mintToken } from './tokens.js';
 import { isoDate, minusHours, nowIso, plusMinutes } from './time.js';
 
@@ -80,6 +82,30 @@ async function loadServices(ctx, ids) {
   });
 }
 
+// ---- row 7189: where the person uses it, read from their own saved projects when the email is made ----
+const PROJECT_FIELDS = 'id, kind, name, target, result_json, checked_at, check_error';
+const MINE_SQL = `SELECT json_group_array(json_object('id', p.id, 'kind', p.kind, 'name', p.name, 'target', p.target, 'checked_at', p.checked_at, 'check_error', p.check_error,
+  'result', CASE WHEN p.result_json IS NULL THEN NULL ELSE json(json_object('v', json_extract(p.result_json, '$.v'), 'partial', json_extract(p.result_json, '$.partial'),
+    'items', json((SELECT json_group_array(json(i.value)) FROM json_each(p.result_json, '$.items') i WHERE json_extract(i.value, '$.key') IN (SELECT 'api:' || service_id FROM service_events WHERE id IN (EVENTS)))))) END))
+  FROM (SELECT * FROM projects ORDER BY id) p WHERE p.subscriber_id = ? AND p.kind IN ('repo', 'site', 'manifest')`;
+const lookFor = (ctx) => lookups(ctx.scanRegistry || ctx.registry, { apis: REPLACEMENT_OPTIONS });
+const itemsOf = (p) => { try { return JSON.parse(p.result_json || '{}').items || []; } catch { return []; } };
+async function projectsById(ctx, ids) {
+  if (!ids.length) return new Map();
+  const r = await ctx.db.prepare(`SELECT ${PROJECT_FIELDS} FROM projects WHERE id IN (${placeholders(ids.length)})`).bind(...ids).all();
+  return new Map(r.results.map((p) => [p.id, p]));
+}
+// A listed service without a registry entry (a notice a vendor posted, or an entry taken off the list).
+const entryOf = (look, s) => look.api(s.id) || { id: s.id, name: s.name, status: s.status, date: s.date, source: { url: s.source_url } };
+// The item of a project's last check that belongs to a vendor (the package or the API it is used through).
+function vendorItem(p, domain, registry) {
+  const items = itemsOf(p);
+  const v = vendorsOfResult({ items }, items.length, registry).find((x) => x.domain === domain);
+  if (!v || !v.via) return null;
+  const pkg = /^package (.+)$/.exec(v.via);
+  return items.find((i) => (pkg ? i.kind === 'package' && i.name === pkg[1] : i.kind === 'api' && `the ${registry.apis.find((a) => `api:${a.id}` === i.key)?.name} API` === v.via)) || null;
+}
+
 // Builds { subject, text, html, headers } for a row. Tokens are made here from APP_SECRET, so nothing was stored.
 export async function renderRow(ctx, row) {
   const { env } = ctx;
@@ -101,7 +127,14 @@ export async function renderRow(ctx, row) {
   }
   if (row.kind === 'webhook_paused') return { ...webhookPausedEmail({ origin, host: p.host, failures: p.failures, error: p.error, unsubUrl }), headers: {} };
   if (row.kind === 'vendor_at_risk') {
-    const mail = vendorAtRiskEmail({ origin: 'https://scriptsold.com', footerOrigin: origin, vendor: { name: p.name, domain: p.domain }, projects: p.projects || [], signals: p.signals || [], replacement: p.replacement || null, unsubUrl });
+    const mine = await projectsById(ctx, (p.projects || []).slice(0, 20).map((x) => x.id));
+    const look = lookFor(ctx);
+    const projects = (p.projects || []).map((x) => {
+      const pr = mine.get(x.id);
+      const item = pr ? vendorItem(pr, p.domain, ctx.registry) : null;
+      return item ? { ...x, used: { ...placesOf(item, pr), does: useLine(item, pr, look.api(String(item.key).replace(/^api:/, ''))) } } : x;
+    });
+    const mail = vendorAtRiskEmail({ origin: 'https://scriptsold.com', footerOrigin: origin, vendor: { name: p.name, domain: p.domain }, projects, signals: p.signals || [], replacement: p.replacement || null, unsubUrl });
     return { ...mail, headers: { 'List-Unsubscribe': `<${unsubUrl}>, <mailto:hello@scriptsold.com?subject=unsubscribe>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
   }
   if (row.kind === 'project') {
@@ -109,10 +142,17 @@ export async function renderRow(ctx, row) {
     const rows = ids.length ? (await ctx.db.prepare(`SELECT * FROM project_changes WHERE id IN (${placeholders(ids.length)}) ORDER BY id`).bind(...ids).all()).results : [];
     if (!rows.length) throw Object.assign(new Error('changes missing'), { render: true });
     const groups = new Map();
+    const mine = await projectsById(ctx, [...new Set(rows.map((r) => r.project_id))]);
+    const look = lookFor(ctx);
+    // the place and the advice come from the project's newest check; an item that has gone since keeps its one line
+    const withAnswers = (c, pr) => {
+      const item = pr && ['new', 'status', 'date', 'version'].includes(c.type) ? itemsOf(pr).find((i) => i.key === c.key) : null;
+      return item ? { ...c, item, answers: answersOf(item, pr, look) } : c;
+    };
     for (const r of rows) {
       const c = JSON.parse(r.change_json);
       const g = groups.get(r.project_id) || { project: { id: r.project_id, name: c.project }, changes: [] };
-      g.changes.push(...c.changes);
+      g.changes.push(...c.changes.map((x) => withAnswers(x, mine.get(r.project_id))));
       groups.set(r.project_id, g);
     }
     const mail = projectDigestEmail({ origin: 'https://scriptsold.com', footerOrigin: origin, groups: [...groups.values()], unsubUrl });
@@ -121,18 +161,31 @@ export async function renderRow(ctx, row) {
   if (row.kind === 'confirm') {
     const services = await loadServices(ctx, p.serviceIds);
     const token = await mintToken(secret, 'confirm', p.tokenId, row.subscriber_id);
-    return { ...confirmEmail({ origin, today, services, confirmUrl: `${origin}/confirm#${token}`, notMeUrl: unsubUrl }), headers: {} };
+    const look = lookFor(ctx);
+    const advice = Object.fromEntries(services.map((s) => [s.id, apiAdvice(entryOf(look, s), look.options(s.id))]));
+    return { ...confirmEmail({ origin, today, services, confirmUrl: `${origin}/confirm#${token}`, notMeUrl: unsubUrl, advice }), headers: {} };
   }
   if (row.kind === 'signin') {
     const token = await mintToken(secret, 'signin', p.tokenId, row.subscriber_id);
     return { ...signinEmail({ origin, signinUrl: signinLink(origin, token), discardUrl: `${origin}/u/${unsubToken}/discard` }), headers: {} };
   }
   if (row.kind === 'alert') {
-    const ev = await ctx.db.prepare(`SELECT * FROM service_events WHERE id IN (${placeholders(p.eventIds.length)}) ORDER BY id`).bind(...p.eventIds).all();
+    // Row 7189: one query, not two (a tick has a budget of 50). The first row also carries the person's saved projects, each
+    // with only the items of its last check that are about these services.
+    const marks = placeholders(p.eventIds.length);
+    const ev = await ctx.db.prepare(`SELECT e.*, CASE WHEN e.id = (SELECT min(id) FROM service_events WHERE id IN (${marks})) THEN (${MINE_SQL.replace('EVENTS', marks)}) END AS mine FROM service_events e WHERE e.id IN (${marks}) ORDER BY e.id`).bind(...p.eventIds, ...p.eventIds, row.subscriber_id, ...p.eventIds).all();
     if (ev.results.length !== p.eventIds.length) throw Object.assign(new Error('event missing'), { render: true });
     const services = await loadServices(ctx, [...new Set(ev.results.map((e) => e.service_id))]);
     const byId = new Map(services.map((s) => [s.id, s]));
-    const items = ev.results.map((e) => ({ service: byId.get(e.service_id), event: { id: e.id, kind: e.kind, old: e.old_json ? JSON.parse(e.old_json) : null, new: JSON.parse(e.new_json) } }));
+    const mine = JSON.parse(ev.results[0]?.mine || '[]');
+    const look = lookFor(ctx);
+    const items = ev.results.map((e) => {
+      const service = byId.get(e.service_id);
+      const api = entryOf(look, service);
+      // a service that is new on the list: a check from before cannot have looked for it
+      const since = e.kind === 'new' || e.kind === 'vendor_notice' ? e.created_at : '';
+      return { service, event: { id: e.id, kind: e.kind, old: e.old_json ? JSON.parse(e.old_json) : null, new: JSON.parse(e.new_json) }, api, where: whereUsed(api, mine, { since }), advice: apiAdvice(api, look.options(api.id)) };
+    });
     const mail = alertEmail({ origin, today, items, unsubUrl, stopUrl: stopUrlFor(origin, unsubToken), options: await replacementOptions(ctx) });
     // Row 6006: the items go with the mail so that, once SES accepted it, the same changes are POSTed to the webhook
     return { ...mail, webhookItems: items, headers: { 'List-Unsubscribe': `<${unsubUrl}>, <mailto:hello@scriptsold.com?subject=unsubscribe>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };

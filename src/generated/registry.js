@@ -1014,15 +1014,16 @@ export const REGISTRY = {
     {
       "id": "lusha-person-v2",
       "name": "Lusha Person API v2",
-      "status": "scheduled",
+      "status": "ended",
       "date": "2026-11-30",
-      "summary": "The vendor's guide says the v2 person call carries a Sunset header since 18 May 2026 and is retired after a six-month overlap. The vendor's announced retirement date is 30 November 2026.",
+      "summary": "The vendor's guide says V2 stayed live until 30 November 2026 and that V2 endpoints stop responding after that date. The V2 person call moves to V3 Search and Enrich Contacts.",
+      "status_note": "the vendor's end date has passed; on 28 December 2026 the V2 address still answered, asking for a key, so it may stop at any time",
       "source": {
         "url": "https://docs.lusha.com/tutorials/v3-migration-guide",
-        "read_on": "2026-11-30",
-        "moved_from": "https://docs.lusha.com/tutorials/person-api-v1-deprecation",
+        "read_on": "2026-12-28",
         "official": true
       },
+      "quote": "V2 stays fully live until November 30, 2026.",
       "breaks": [
         "The V2 endpoints stop responding on November 30, 2026, and any workflow that calls a V2 URL directly breaks.",
         "The notice lists these as needing migration: `GET /v2/person`, `GET /v2/company`, bulk enrichment, and the `/prospecting/contact/*` and `/prospecting/company/*` endpoints.",
@@ -1114,7 +1115,21 @@ export const REGISTRY = {
           }
         }
       ],
-      "status_note": "retirement date 2026-11-30 passed; no shutdown confirmed by vendor"
+      "history": [
+        {
+          "status": "scheduled",
+          "date": "2026-11-30",
+          "summary": "The vendor's guide says the v2 person call carries a Sunset header since 18 May 2026 and is retired after a six-month overlap. The vendor's announced retirement date is 30 November 2026.",
+          "source": {
+            "url": "https://docs.lusha.com/tutorials/v3-migration-guide",
+            "read_on": "2026-11-30",
+            "moved_from": "https://docs.lusha.com/tutorials/person-api-v1-deprecation",
+            "official": true
+          },
+          "quote": null,
+          "replaced_on": "2026-12-28"
+        }
+      ]
     },
     {
       "id": "google-custom-search",
@@ -5548,4 +5563,4 @@ export const REGISTRY = {
     }
   ]
 };
-export const REGISTRY_REV = "11aca2db34c9bbc14551140282d35f674b972977509aaa2e38a75b7cd1a2439d";
+export const REGISTRY_REV = "17a2b12912877ba81261112890d2b103ccb93d4469954ae8dc4caac548d2ee73";

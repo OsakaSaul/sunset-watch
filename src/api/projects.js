@@ -42,6 +42,9 @@ import { routeAgency } from './agency.js';   // row 6258
 import { routeMoves, moveFilesFor } from './moves.js';   // row 6260
 import { billingStatus, changeTeam, openPortal, startCheckout, stripeWebhook } from './billing.js';
 import { registerRows, registerCsv } from '../lib/exit-pack.js';
+import { answersOf, lookups } from '../lib/where-used.js';   // row 7189
+import { REGISTRY } from '../generated/registry.js';
+import { RETIREMENTS, RETIREMENTS_PAST } from '../generated/retirements.js';
 import { getCompliance, saveCompliance, packInputs, recordPack, exportRegister, exportRegisterAll } from './compliance.js';   // row 6227
 import { getDependencies, saveDependencies, exportDependencies, resultWithDependencies } from './dependencies.js';   // row 6256
 import { doomOf } from './doomsday.js';   // row 6177: a watched company shows its Doomsday verdict
@@ -69,11 +72,13 @@ async function signedIn(ctx, request) {
 // dev.azure.com/<org>/<project>/_git/<repo>; src/lib/repo-host.js
 export { parseRepoTarget };
 
+const LOOK = lookups({ apis: [...REGISTRY.apis, ...RETIREMENTS, ...RETIREMENTS_PAST] }, { apis: REPLACEMENT_OPTIONS });
 export function summary(p, { full = false, fixit = false, signals, vendors } = {}) {
   const r = p.result_json ? JSON.parse(p.result_json) : null;
   const est = withEstimates(r ? r.items : [], r?.checked_at);
   const items = est.items;
-  const shown = full ? items : items.filter((i) => ATTENTION.has(i.status) || i.status === 'behind');
+  // Row 7189: next to each thing that needs a look, where this project uses it (linked), what it does there and what to do.
+  const shown = (full ? items : items.filter((i) => ATTENTION.has(i.status) || i.status === 'behind')).map((i) => (ATTENTION.has(i.status) || i.status === 'behind' ? { ...i, answers: answersOf(i, p, LOOK) } : i));
   return {
     id: p.id,
     kind: p.kind,
@@ -376,6 +381,13 @@ export async function exportProject(ctx, request, id, format) {
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const STATUS_WORDS = { ended: 'Ended', scheduled: 'Ending', moved: 'Moved', deprecated: 'Deprecated', vulnerable: 'Vulnerable', behind: 'Behind', ok: 'OK', unknown: 'Not checked' };
 
+// Row 7189: the same three answers on the shared page.
+const extA = (href, text) => (href ? `<a href="${esc(href)}" rel="noopener nofollow">${esc(text)}</a>` : esc(text));
+function answersHtml({ answers: a }) {
+  if (!a) return '';
+  const where = a.places.length ? ` <span class="muted">Where: ${a.places.map((x) => extA(x.href, x.text)).join('; ')}${a.more > 0 ? ` and ${a.more} more` : ''}.${a.does ? ` ${esc(a.does)}` : ''}</span>` : '';
+  return `${where}${a.advice ? ` What to do: ${a.advice.text ? `${esc(a.advice.text)} ` : ''}${a.advice.href ? `${extA(a.advice.href, a.advice.label)}.` : ''}` : ''}`;
+}
 export function renderSharePage(p, token, vendors = null) {
   const s = summary(p, { full: true, vendors });   // row 6067: vendor health feeds the futures too
   const rows = s.items.filter((i) => i.status !== 'ok' && i.status !== 'unknown');
@@ -383,7 +395,7 @@ export function renderSharePage(p, token, vendors = null) {
   const where = p.kind === 'vendor' ? esc(p.target) : p.kind === 'game' ? esc(p.name) : p.kind === 'repo' ? `<a href="${esc(repoWebUrl(p.target))}" rel="noopener nofollow">${esc(repoWebUrl(p.target).replace(/^https:\/\//, ''))}</a>` : p.kind === 'site' ? esc(p.target) : esc((s.files || []).join(', '));
   const exp = (f, label) => `<a class="btn-quiet" href="/projects/share/${token}/export.${f}" download title="Download this report as ${label}">${label}</a>`;
   const table = rows.length
-    ? `<div class="table-wrap"><table class="deps-table"><thead><tr><th scope="col">Status</th><th scope="col">What</th><th scope="col">Date</th><th scope="col">Detail</th><th scope="col"><abbr title="${esc(RULES)}">Estimated work</abbr></th></tr></thead><tbody>${rows.map((i) => `<tr><td><span class="st st-${esc(i.status)}">${esc(STATUS_WORDS[i.status] || i.status)}</span></td><td>${esc(i.name)}${i.version ? ` ${esc(i.version)}` : ''}</td><td>${esc(i.date || '')}</td><td>${esc(i.note || '')}${i.where ? ` <span class="muted">(${esc(i.where)})</span>` : ''}${i.url ? ` <a href="${esc(i.url)}" rel="noopener nofollow">Source</a>` : ''}</td><td>${i.estimate ? `<span title="${esc(estimateLine(i.estimate))}">${esc(`${i.estimate.verdict}: ${i.estimate.effort}`)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+    ? `<div class="table-wrap"><table class="deps-table"><thead><tr><th scope="col">Status</th><th scope="col">What</th><th scope="col">Date</th><th scope="col">Detail</th><th scope="col"><abbr title="${esc(RULES)}">Estimated work</abbr></th></tr></thead><tbody>${rows.map((i) => `<tr><td><span class="st st-${esc(i.status)}">${esc(STATUS_WORDS[i.status] || i.status)}</span></td><td>${esc(i.name)}${i.version ? ` ${esc(i.version)}` : ''}</td><td>${esc(i.date || '')}</td><td>${esc(i.note || '')}${answersHtml(i)}${i.url ? ` <a href="${esc(i.url)}" rel="noopener nofollow">Source</a>` : ''}</td><td>${i.estimate ? `<span title="${esc(estimateLine(i.estimate))}">${esc(`${i.estimate.verdict}: ${i.estimate.effort}`)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`
     : '<p>Nothing ended, ending, moved, deprecated, vulnerable or behind its latest major among what was checked.</p>';
   const body = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">

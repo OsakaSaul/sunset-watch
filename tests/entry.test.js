@@ -11,7 +11,15 @@ import { validateRegistry } from '../src/lib/registry.js';
 
 const root = join(fileURLToPath(import.meta.url), '..', '..');
 const text = readFileSync(join(root, 'data', 'registry.json'), 'utf8');
-const fresh = () => baselineOf(JSON.parse(text));
+// Row 7189: Lusha v2 has ended; here it is again the entry it was, a scheduled date that has passed.
+const fresh = () => {
+  const r = baselineOf(JSON.parse(text));
+  const l = r.apis.find((a) => a.id === 'lusha-person-v2');
+  l.status = 'scheduled';
+  delete l.quote;
+  delete l.history;
+  return r;
+};
 const TODAY = '2026-12-05';
 const URL1 = 'https://example.com/notices/shutdown';
 const QUOTE = 'The Example API will be shut down on 31 March 2027.';

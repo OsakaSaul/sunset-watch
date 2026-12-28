@@ -246,12 +246,12 @@ test('home: More opens the details of that API from the registry, as text', asyn
   assert.ok($('dlg-more').hasAttribute('open'));
   const text = $('more-body').textContent;
   assert.match(text, /^Lusha Person API v2/);
-  assert.match(text, /retirement date 2026-11-30 passed; no shutdown confirmed by vendor/);
-  assert.match(text, /docs\.lusha\.com read on 2026-11-30/);
+  assert.match(text, /the V2 address still answered, asking for a key/);
+  assert.match(text, /docs\.lusha\.com read on 2026-12-28/);
   assert.match(text, /FoxAPIs has a matching endpoint/);
   assert.match(text, /Lusha API V3/);
   const links = $('more-body').querySelectorAll('a').map((x) => x.getAttribute('href'));
-  for (const h of ['/service/lusha-person-v2/', '/calendar/lusha-person-v2/', '/calendar/lusha-person-v2.ics', 'https://foxapis.com/signup?from=scriptsold']) assert.ok(links.includes(h), h);
+  for (const h of ['/service/lusha-person-v2/', 'https://foxapis.com/signup?from=scriptsold']) assert.ok(links.includes(h), h);
   for (const l of $('more-body').querySelectorAll('a')) assert.ok(l.getAttribute('title') && l.getAttribute('aria-label').includes(l.textContent), l.getAttribute('href'));
   // Row 5925: yahoo-boss now cites Yahoo's own notice and names YPA, so a press source is alexa-awis and no replacement is x-v11-search.
   await doc.querySelectorAll('button[data-more]').find((b) => b.getAttribute('data-more') === 'alexa-awis').dispatch('click');

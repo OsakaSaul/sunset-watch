@@ -51,7 +51,7 @@ test('daily check says nothing when nothing needs a person', async () => {
   assert.equal(t.db.count('outbox'), 0);
 });
 
-test('daily check lists failed mail, waiting mail, a passed date and a stale source, and mails only the maintainer', async () => {
+test('daily check lists failed mail, waiting mail, a passed date and a stale source, and keeps them as notes, mailing nobody', async () => {
   const t = await makeTestCtx();
   const iso = t.clock.iso();
   await t.db.prepare("INSERT INTO outbox (to_email, kind, payload_json, status, next_attempt_at, error_class, created_at) VALUES ('a@example.com','alert','{}','failed',?, 'auth', ?)").bind(iso, iso).run();
@@ -68,8 +68,13 @@ test('daily check lists failed mail, waiting mail, a passed date and a stale sou
   assert.match(text, /proxycurl.*2026-11-01.*not marked ended: .*Read its notice <https:\/\//s, 'the notice is a link, and the reason is given');
   assert.match(text, /not been re-checked for 45 days/);
   await dailyCheckJob.run(t.ctx);
-  const queued = t.db.rows("SELECT to_email, kind FROM outbox WHERE kind = 'maintainer'");
-  assert.deepEqual(queued.map((q) => q.to_email), ['hello@scriptsold.com']);
+  // Row 7189: kept as notes, once each, and nobody is mailed
+  assert.equal(t.db.count('outbox', "kind = 'maintainer'"), 0);
+  assert.equal(t.db.count('look_notes'), lines.length);
+  await t.db.prepare("UPDATE look_notes SET done_at = '2026-12-01T00:00:00.000Z'").run();
+  await dailyCheckJob.run(t.ctx);
+  assert.equal(t.db.count('look_notes'), lines.length, 'seen again: no second row');
+  assert.equal(t.db.count('look_notes', 'times = 2 AND done_at IS NULL'), lines.length, 'counted up and open again');
   assert.equal(t.db.row("SELECT status FROM services WHERE id = 'proxycurl'").status, 'scheduled', 'status untouched');
 });
 
@@ -190,7 +195,7 @@ test('a scheduled date that has passed is reported daily, unless the entry carri
   const { baselineOf } = await import('./helpers/baseline.js');
   const reg = structuredClone(baselineOf(REGISTRY));
   const lusha = reg.apis.find((a) => a.id === 'lusha-person-v2');
-  assert.equal(lusha.status_note, 'retirement date 2026-11-30 passed; no shutdown confirmed by vendor');
+  Object.assign(lusha, { status: 'scheduled', status_note: 'held on purpose, for this test' });   // row 7189: the real entry has ended
   const t = await makeTestCtx({ registry: reg });
   assert.ok(!(await maintainerLines(t.ctx, [])).map(lineText).some((l) => l.includes('Lusha')), 'noted: not nagged about');
   delete lusha.status_note;

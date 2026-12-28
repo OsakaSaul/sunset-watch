@@ -1,10 +1,10 @@
-// Daily 01:20 UTC. One email to the maintainer when something needs a person: mail that failed or is waiting, a
+// Daily 01:20 UTC. Notes for the maintainer (row 7189: kept in look_notes, no longer an email) when something needs a person: mail that failed or is waiting, a
 // credential SES refused, the send cap, a source not re-checked for 45 days, a re-check run that did not finish.
 // Row 6136 (2026-12-21): a scheduled date that has passed is checked against the vendor's own notice. When the notice
 // still answers and still carries the recorded quote, the service is marked ended here (with the change event that
 // alerts subscribers) and the maintainer is told, with a link to the notice. Otherwise its status is not changed and
 // the maintainer line links the notice and says why. An entry with a status_note (held on purpose) is left alone.
-import { queueEmail } from '../lib/outbox.js';
+import { keepNotes } from '../lib/look-notes.js';
 import { canonicalJson, stateOfRow } from '../lib/registry.js';
 import { containsQuote, looksLikeChallenge, readableText } from '../lib/text.js';
 import { sha256Hex } from '../lib/crypto.js';
@@ -95,7 +95,6 @@ export const dailyCheckJob = {
     const rows = (await ctx.db.prepare('SELECT name, state_json FROM jobs').all()).results;
     const lines = await maintainerLines(ctx, rows);
     if (!lines.length) return { queued: 0 };
-    await queueEmail(ctx, { to: ctx.env.MAINTAINER_EMAIL, kind: 'maintainer', payload: { subject: 'Needs a look', intro: `${lines.length} thing(s) need a look on ${isoDate(ctx)}.`, lines } });
-    return { queued: 1, lines: lines.length };
+    return { queued: 0, lines: await keepNotes(ctx, 'daily check', lines) };
   },
 };
