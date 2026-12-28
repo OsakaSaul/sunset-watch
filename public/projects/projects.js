@@ -536,7 +536,7 @@ function planLine(data) {
   api('GET', '/billing').then((b) => {
     if (!b.ok) return;
     const d = b.data;
-    line.append(`Plan: ${d.name}${d.own && d.cycle ? `, billed ${d.cycle === 'annual' ? 'yearly' : 'monthly'}` : ''}${d.own && d.until ? `, renews or ends ${d.until.slice(0, 10)}` : ''}${!d.own && d.plan === 'team' ? ' (a seat on a team)' : ''}. `);
+    line.append(`Plan: ${d.name}${d.own && d.cycle ? `, billed ${d.cycle === 'annual' ? 'yearly' : 'monthly'}` : ''}${d.own && d.until ? `, renews or ends ${d.until.slice(0, 10)}` : ''}${!d.own && d.plan === 'team' ? ' (a seat on a team)' : ''}${d.fix_until ? `, included with your whole fix until ${d.fix_until.slice(0, 10)}` : ''}. `);
     if (d.manage) {
       const mb = el('button', { type: 'button', class: 'btn-quiet', title: 'Change the card, switch plans or cancel on the Stripe billing page (new tab)' }, 'Manage billing');
       mb.addEventListener('click', async () => {

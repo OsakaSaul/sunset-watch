@@ -39,3 +39,8 @@
   .gcs table.answers tr { border-bottom: 1px solid var(--line); padding: 0.5rem 0; }
   .gcs table.answers td::before { content: attr(data-l); display: block; font-weight: 600; color: var(--muted); font-size: 0.8rem; }
 }
+.gcs pre.letter { white-space: pre-wrap; overflow-wrap: anywhere; }
+.gcs .byhand { border-top: 1px solid var(--line); margin-top: 1.2rem; }
+.gcs table.fields { margin: 0.8rem 0; }
+.gcs table.fields td { overflow-wrap: anywhere; vertical-align: top; }
+.gcs details > summary { cursor: pointer; padding: 0.3rem 0; font-weight: 600; }

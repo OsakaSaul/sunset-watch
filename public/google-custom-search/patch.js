@@ -149,8 +149,8 @@ const CALLS = {
 const BY_HAND = {
   browser: 'This runs in the visitor\'s browser, where a search key would be readable by everyone. Use the search box on the page, or move the call to your server and patch it there.',
   base: 'The address is the base of a client that is built once. Change the call that uses it by hand: ask the stand-in with q, num and start.',
-  elsewhere: 'The address stands here, the call that uses it was not found. Wrap that call as shown in the stand-in file.',
-  language: 'No stand-in for this language yet. The request and the answer to change are shown on this page.',
+  elsewhere: 'The address stands here, the call that uses it was not found. Under "Lines that need you" is the stand-in file: its first lines show how to wrap that call.',
+  language: 'No stand-in for this language yet. Under "Lines that need you" stands the new request and where each old field comes from.',
 };
 
 function lineStarts(text) { const s = [0]; for (let i = text.indexOf('\n'); i !== -1; i = text.indexOf('\n', i + 1)) s.push(i + 1); return s; }
@@ -231,6 +231,8 @@ const isTs = (p) => /\.[mc]?tsx?$/i.test(p);
 const isCjs = (f) => /\.c[jt]s$/i.test(f.path) || (!/\.m[jt]s$/i.test(f.path) && /\brequire\s*\(|module\.exports/.test(f.text) && !/^\s*(import\s[\s\S]*?from\s|import\s*['"]|export\s)/m.test(f.text));
 
 /** The stand-in file for one language, with the chosen service as its default. */
+/** The name of the stand-in file for a language. */
+export const fileFor = (lang) => ({ js: 'custom-search-adapter.mjs', py: 'custom_search_adapter.py', php: 'custom_search_adapter.php', go: 'custom_search_adapter.go', cs: 'CustomSearchAdapter.cs' })[lang];
 export function helperText(key, way, { pkg = 'main' } = {}) {
   let t = (HELPERS[key] || HELPERS.js).replaceAll('__WAY__', way);
   if (key === 'go') t = t.replace(/^package main$/m, `package ${pkg}`);

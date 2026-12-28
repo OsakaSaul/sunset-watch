@@ -10,6 +10,28 @@ export function settings(way) {
   return [['SEARCH_API_KEY', `your ${WAY_NAMES[way]} key`], ['SEARCH_SITES', 'only if the old engine searched certain sites: example.com,docs.example.com']];
 }
 
+/** For a line no patch can change: the new request, and where each old field comes from. The same as in the stand-in files. */
+export function byHand(way) {
+  if (way === 'agent') {
+    return { request: 'POST https://discoveryengine.googleapis.com/v1/projects/SEARCH_PROJECT_ID/locations/global/collections/default_collection/engines/SEARCH_APP_ID/servingConfigs/default_search:searchLite?key=SEARCH_API_KEY\ncontent-type: application/json\n\n{"query": "your words", "pageSize": 10, "offset": 0, "contentSearchSpec": {"snippetSpec": {"returnSnippet": true}}}',
+      params: [['q', 'query'], ['num', 'pageSize'], ['start', 'offset, counted from 0: start minus 1']],
+      answer: [['items', 'results'], ['title', 'document.derivedStructData.title'], ['link', 'document.derivedStructData.link'], ['snippet', 'document.derivedStructData.snippets, the first one, its snippet'], ['searchInformation.totalResults', 'totalSize']] };
+  }
+  if (way === 'brave') {
+    return { request: 'GET https://api.search.brave.com/res/v1/web/search?q=your+words&count=10&offset=0&result_filter=web&text_decorations=false\naccept: application/json\nx-subscription-token: SEARCH_API_KEY',
+      params: [['q', 'q'], ['num', 'count'], ['start', 'offset, in pages from 0 to 9: start 11 is offset 1']],
+      answer: [['items', 'web.results'], ['title', 'title'], ['link', 'url'], ['snippet', 'description'], ['searchInformation.totalResults', 'not given']] };
+  }
+  if (way === 'serpapi') {
+    return { request: 'GET https://serpapi.com/search.json?engine=google&q=your+words&start=0&api_key=SEARCH_API_KEY',
+      params: [['q', 'q'], ['num', 'not sent: take the first ones of the answer'], ['start', 'start, counted from 0: start minus 1']],
+      answer: [['items', 'organic_results'], ['title', 'title'], ['link', 'link'], ['snippet', 'snippet'], ['searchInformation.totalResults', 'search_information.total_results']] };
+  }
+  return { request: 'GET SEARCH_BASE_URL/search?q=your+words&format=json&pageno=1',
+    params: [['q', 'q'], ['num', 'not sent: take the first ones of the answer'], ['start', 'pageno: start 11 is page 2']],
+    answer: [['items', 'results'], ['title', 'title'], ['link', 'url'], ['snippet', 'content'], ['searchInformation.totalResults', 'not given']] };
+}
+
 /** How the patch goes in, as steps. */
 export function steps(way) {
   return ['Save the patch as fix.patch in the top folder of the project.', 'Run: git apply fix.patch', `Make the settings: ${settings(way).map(([n]) => n).join(', ')}.`, 'Run one search. Then take out the old key and the old engine id.'];

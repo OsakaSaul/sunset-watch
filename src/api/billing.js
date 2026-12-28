@@ -6,7 +6,8 @@ import { apiError, htmlResponse, json, readJson, sameOrigin } from '../lib/http.
 import { sessionSubscriber } from '../lib/session.js';
 import { randomToken, sha256Hex } from '../lib/crypto.js';
 import { nowIso } from '../lib/time.js';
-import { ACTIVE_STATES, PLAN_LIMITS, PLAN_NAMES, limitsOf, planForPrice, planOf, priceId } from '../lib/plan.js';
+import { markFixPaid } from './whole-fix.js';   // row 7292
+import { ACTIVE_STATES, PLAN_LIMITS, PLAN_NAMES, fixProUntil, limitsOf, planForPrice, planOf, priceId } from '../lib/plan.js';
 import { stripeCall, verifyStripeSignature } from '../lib/stripe.js';
 import { cleanVendorDomain } from '../lib/vendor-risk.js';
 import { buildExitPack } from '../lib/exit-pack.js';
@@ -32,7 +33,8 @@ export async function billingStatus(ctx, request) {
   const plan = await planOf(ctx, s.sub);
   const own = s.sub.plan && s.sub.plan !== 'free';
   const members = s.sub.plan === 'team' ? (await ctx.db.prepare('SELECT email FROM team_members WHERE owner_id = ? ORDER BY created_at').bind(s.sub.id).all()).results.map((r) => r.email) : [];
-  return json({ plan, name: PLAN_NAMES[plan], own, cycle: own ? s.sub.plan_cycle : null, until: own ? s.sub.plan_until : null, limits: limitsOf(plan), members, manage: Boolean(s.sub.stripe_customer_id) });
+  const fixUntil = !own && plan === 'pro' ? await fixProUntil(ctx, s.sub.email) : null;   // row 7292
+  return json({ plan, name: PLAN_NAMES[plan], fix_until: fixUntil, own, cycle: own ? s.sub.plan_cycle : null, until: own ? s.sub.plan_until : null, limits: limitsOf(plan), members, manage: Boolean(s.sub.stripe_customer_id) });
 }
 
 // Row 6204: both payment pages name the terms (scriptsold.com/terms) above the pay button. Plain text: consent_collection.terms_of_service
@@ -150,6 +152,8 @@ export async function stripeWebhook(ctx, request) {
       if (sub.status === 200) out = await applySubscription(ctx, { ...sub.data, metadata: { ...obj.metadata, ...sub.data.metadata } });
     } else if (ev.type === 'checkout.session.completed' && obj.mode === 'payment' && obj.metadata?.kind === 'exit_pack') {
       if (obj.payment_status === 'paid') await ctx.db.prepare('UPDATE pack_purchases SET paid_at = ?, email = ? WHERE session_id = ? AND paid_at IS NULL').bind(nowIso(ctx), obj.customer_details?.email || null, obj.id).run();
+    } else if (ev.type === 'checkout.session.completed' && obj.mode === 'payment' && obj.metadata?.kind === 'whole_fix') {
+      await markFixPaid(ctx, obj);
     } else if (ev.type === 'customer.subscription.created' || ev.type === 'customer.subscription.updated' || ev.type === 'customer.subscription.deleted') {
       out = await applySubscription(ctx, ev.type === 'customer.subscription.deleted' ? { ...obj, status: 'canceled' } : obj);
     }

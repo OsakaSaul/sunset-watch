@@ -16,6 +16,7 @@ def search(words, key, engine):
     return [(item["title"], item["link"]) for item in answer.json().get("items", [])]
 `;
 let price = null;
+let example = false;
 const count = (kind, step, t0) => { callApi(window, 'POST', '/scan/api/start', { from: '/google-custom-search/', kind, step, ...(t0 ? { seconds: (Date.now() - t0) / 1000 } : {}) }); };
 
 // From January 1 (midnight in California) the page speaks of the past.
@@ -30,7 +31,7 @@ function show(...nodes) { const o = $('out'); o.replaceChildren(...nodes); o.hid
 
 // The whole job in one payment: only shown when the payment step is on and the price could be read.
 function offer(r, repo, way) {
-  if (!price || way === 'box') return null;
+  if (!price || way === 'box' || !r.changed.length || example) return null;
   const b = el('button', { type: 'button', class: 'btn', title: `One payment of ${price}, on the Stripe payment page. No renewal.`, 'aria-label': `Get the whole fix for ${price}: opens the Stripe payment page` }, `Get the whole fix, ${price}`);
   const msg = el('p', { role: 'status' });
   b.addEventListener('click', async () => {
@@ -45,7 +46,7 @@ function offer(r, repo, way) {
   return el('div', { class: 'buy' }, el('h3', {}, 'The whole job in one go'),
     el('p', {}, `One payment, no renewal. ${files > 1 ? `All ${files} files` : 'Every file'} of the repository, also a private one from your own computer:`),
     el('ul', {}, el('li', {}, 'every place, and one patch file for all of them'), el('li', {}, 'a list of what to test'), el('li', {}, 'a note for your customer or your boss'), el('li', {}, 'a year of Pro: we watch everything else you use and write before it ends')),
-    b, msg, el('p', { class: 'muted small' }, 'Changes for lines marked "Needs you" are not part of it. No refunds.'));
+    b, msg, el('p', { class: 'muted small' }, `Lines marked "Needs you" are listed with the reason, but their change is yours to write.${r.draftDiff ? ' Go and C# changes are not compiled by us.' : ''} No refunds.`));
 }
 
 function draw(files, repo) {
@@ -65,7 +66,7 @@ function draw(files, repo) {
   const fill = () => {
     if (way === 'box') change.replaceChildren(boxView(files));
     else if (single) change.replaceChildren(...(several ? [el('p', {}, `Here is the finished change for ${single}. The other ${first.changed.length - 1 === 1 ? 'file works' : `${first.changed.length - 1} files work`} the same way.`)] : []), changeView(patchOf(files, way, several ? single : undefined), way));
-    else change.replaceChildren(el('p', {}, 'No line here can be changed by a patch. The reason stands at each line above.'));
+    else change.replaceChildren(el('p', {}, 'No line here can be changed by a patch. The reason stands at each line above.'), changeView(patchOf(files, way), way));
     const o = offer(first, repo, way);
     pay.replaceChildren(...(o ? [o] : []));
   };
@@ -96,6 +97,7 @@ async function run(job, kind) {
   running = true;
   $('go').disabled = true;
   $('out').hidden = true;
+  example = kind === 'example';
   const t0 = Date.now();
   count(kind, 'started');
   try {

@@ -51,6 +51,10 @@
 /google-custom-search/*
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' https://us-assets.i.posthog.com; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://gitlab.com https://dev.azure.com https://us.i.posthog.com https://us-assets.i.posthog.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+# Row 7292: the paid page sits at an address with a secret token (src/api/whole-fix.js serves it); this is its plain file.
+/google-custom-search/whole-fix*
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
 # Row 5919: the Projects page (an account page): never cached, not indexed.
 /projects/*
   Cache-Control: no-store

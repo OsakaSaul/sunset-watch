@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { makePatch } from '../public/google-custom-search/patch.js';
-import { boxCode, engineId, note, settings, steps, tests, WAY_NAMES } from '../public/google-custom-search/kit.js';
+import { fileFor, helperText, LANGS, makePatch } from '../public/google-custom-search/patch.js';
+import { boxCode, byHand, engineId, note, settings, steps, tests, WAY_NAMES } from '../public/google-custom-search/kit.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const U = 'https://www.googleapis.com/customsearch/v1';
@@ -20,6 +20,19 @@ test('settings, steps, test list and note for every way', () => {
     assert.match(note(r, way, { now: Date.UTC(2027, 0, 2) }), /was switched off/);
   }
   assert.match(note(r, 'brave'), /2 places in 2 files/);
+});
+
+test('lines that need a person: the request, the fields and the stand-in file are the ones of the tested stand-in', () => {
+  const js = helperText('js', 'brave');
+  for (const way of Object.keys(WAY_NAMES)) {
+    const h = byHand(way);
+    assert.deepEqual(h.params.map((x) => x[0]), ['q', 'num', 'start']);
+    assert.deepEqual(h.answer.map((x) => x[0]), ['items', 'title', 'link', 'snippet', 'searchInformation.totalResults']);
+    const host = /https:\/\/[a-z.]+/.exec(h.request);
+    if (host) assert.ok(js.includes(host[0]), host[0]);
+    for (const [n] of settings(way).filter(([x]) => x !== 'SEARCH_SITES')) assert.ok(h.request.includes(n), `${way} ${n}`);
+  }
+  for (const lang of Object.keys(LANGS)) { assert.ok(fileFor(lang), lang); assert.doesNotMatch(helperText(lang, 'agent'), /__WAY__/); }
 });
 
 test('the search box takes the engine id from the code, and nothing else', () => {

@@ -19,8 +19,12 @@ export const PRICE_IDS = {
   team_monthly: 'price_1UoykJGtJvMqFsfxfT2zL1k3',
   team_annual: 'price_1UoykPGtJvMqFsfxOaLhnu8M',
   exit_pack: 'price_1UoykMGtJvMqFsfx2zh8ozaG',
+  whole_fix: 'price_1UrlUFGtJvMqFsfxLV34jzkU',   // row 7292: one time, the whole change in one project and a year of Pro
 };
 export const priceId = (env, key) => (env && env[`PRICE_${key.toUpperCase()}`]) || PRICE_IDS[key];
+
+// Row 7292: the replacements a whole-fix buyer can choose (public/google-custom-search/kit.js WAY_NAMES).
+export const FIX_WAYS = ['agent', 'brave', 'searxng', 'serpapi'];
 
 /** The plan a Stripe price stands for, or null. */
 export function planForPrice(env, id) {
@@ -36,13 +40,20 @@ export const ACTIVE_STATES = new Set(['active', 'trialing', 'past_due']);
 
 export const limitsOf = (plan) => PLAN_LIMITS[plan] || PLAN_LIMITS.free;
 
-/** The plan in force for this subscriber row: their own, or Team through a team they were added to. */
+/** Row 7292: until when a whole-fix payment made with this email carries Pro, or null. The email of an account is confirmed. */
+export async function fixProUntil(ctx, email) {
+  const r = await ctx.db.prepare('SELECT max(pro_until) AS until FROM fix_purchases WHERE email = ? AND paid_at IS NOT NULL AND pro_until > ?').bind(String(email || '').toLowerCase(), new Date(ctx.now()).toISOString()).first();
+  return r?.until || null;
+}
+
+/** The plan in force for this subscriber row: their own, Team through a team they were added to, or the year of Pro of a whole fix. */
 export async function planOf(ctx, sub) {
   if (!sub) return 'free';
   const own = PLAN_LIMITS[sub.plan] && sub.plan !== 'free' ? sub.plan : 'free';
   if (own !== 'free') return own;
   const team = await ctx.db.prepare("SELECT s.id FROM team_members m JOIN subscribers s ON s.id = m.owner_id AND s.plan = 'team' WHERE m.email = ? LIMIT 1").bind(String(sub.email || '').toLowerCase()).first();
-  return team ? 'team' : 'free';
+  if (team) return 'team';
+  return await fixProUntil(ctx, sub.email) ? 'pro' : 'free';
 }
 
 /** The plan in force for the owner of a subscriber id. */
@@ -57,7 +68,7 @@ export function upgradeError(message, need = 'pro') {
 }
 
 // SQL: true when subscriber row s has a paid plan, its own or through a team. For the recheck job.
-export const PAID_SQL = "(s.plan IN ('pro', 'team') OR EXISTS (SELECT 1 FROM team_members m JOIN subscribers o ON o.id = m.owner_id AND o.plan = 'team' WHERE m.email = s.email))";
+export const PAID_SQL = "(s.plan IN ('pro', 'team') OR EXISTS (SELECT 1 FROM team_members m JOIN subscribers o ON o.id = m.owner_id AND o.plan = 'team' WHERE m.email = s.email) OR EXISTS (SELECT 1 FROM fix_purchases f WHERE f.email = s.email AND f.paid_at IS NOT NULL AND f.pro_until > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')))";
 
 // Watched-project buckets: companies (and games) are counted apart from repositories, websites and dependency files.
 export const COMPANY_KINDS = ['vendor', 'game'];

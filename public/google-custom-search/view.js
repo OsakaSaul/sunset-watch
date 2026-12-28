@@ -1,8 +1,8 @@
 // Row 7292: draws a result of makePatch. Shared by the free page (app.js) and the paid one (fix.js).
 import { callApi } from '/scan/lib/api.js';
 import { blobUrl } from '/scan/repo.js';
-import { LANGS, makePatch } from '/google-custom-search/patch.js';
-import { boxCode, engineId, settings, steps, WAY_NAMES } from '/google-custom-search/kit.js';
+import { fileFor, helperText, langOf, LANGS, makePatch } from '/google-custom-search/patch.js';
+import { boxCode, byHand, engineId, settings, steps, WAY_NAMES } from '/google-custom-search/kit.js';
 import { detect } from '/scan/engine/detect.js';
 
 export function el(tag, attrs = {}, ...kids) {
@@ -61,6 +61,25 @@ const patchBlock = (text, file, lead) => el('div', {}, el('p', {}, lead),
     (() => { const b = el('button', { type: 'button', class: 'btn-quiet', title: `Save the change as ${file}`, 'aria-label': `Download: save the change as ${file}` }, 'Download'); b.addEventListener('click', () => { save(file, text); track('fix_copied', { what: 'download' }); }); return b; })()),
   el('pre', { class: 'patch', tabindex: '0', 'aria-label': `The patch, ${file}` }, text));
 
+/** What a person needs for the lines marked "Needs you": the stand-in files that no patch brings, the new request, the fields. */
+function handView(r, way) {
+  const hand = r.places.filter((p) => p.state === 'hand');
+  if (!hand.length) return null;
+  const h = byHand(way);
+  const table = (a, b, rows) => el('div', { class: 'table-wrap' }, el('table', { class: 'fields' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, a), el('th', { scope: 'col' }, b))), el('tbody', {}, ...rows.map(([x, y]) => el('tr', {}, el('td', {}, el('code', {}, x)), el('td', {}, y))))));
+  const acts = el('div', { class: 'acts' });
+  const has = new Set(r.added.map((x) => LANGS[x.lang].name));
+  for (const lang of new Set(hand.map((p) => langOf(p.path)).filter(Boolean))) {
+    if (has.has(LANGS[lang].name)) continue;
+    const name = fileFor(lang);
+    const b = el('button', { type: 'button', class: 'btn-quiet', title: `Save ${name}, the stand-in file for ${LANGS[lang].name}. Its first lines show how to use it.`, 'aria-label': `Download ${name}: the stand-in file for ${LANGS[lang].name}` }, `Download ${name}`);
+    b.addEventListener('click', () => save(name, helperText(lang, way)));
+    acts.append(b);
+  }
+  return el('div', { class: 'byhand' }, el('h3', {}, 'Lines that need you'), acts.children.length ? el('p', {}, 'The stand-in file takes the old parameters and gives the old answer. Put it in the project and hand it your call:') : null, acts.children.length ? acts : null,
+    el('p', {}, `${acts.children.length ? 'Without that file, the' : 'The'} new request to ${WAY_NAMES[way]}:`), el('pre', { class: 'patch letter' }, h.request), table('Old parameter', 'New', h.params), table('Old field', `In the answer of ${WAY_NAMES[way]}`, h.answer));
+}
+
 /** The finished change for one way. r: makePatch's answer. */
 export function changeView(r, way) {
   const box = el('div', {});
@@ -71,6 +90,14 @@ export function changeView(r, way) {
   }
   if (r.diff) box.append(patchBlock(r.diff, 'fix.patch', `The change with its new file${r.added.length > 1 ? 's' : ''}, ready for git:`));
   if (r.draftDiff) box.append(patchBlock(r.draftDiff, 'fix-draft.patch', 'Go and C#: written to the same descriptions, not compiled by us. Build before you use it:'));
+  const hand = handView(r, way);
+  if (!r.changed.length) {
+    if (hand) box.append(hand);
+    const own = el('ul', { class: 'settings' });
+    for (const [n, t] of settings(way)) own.append(el('li', {}, el('code', {}, n), ` ${t}`));
+    box.append(el('h3', {}, `Settings for ${WAY_NAMES[way]}`), own);
+    return box;
+  }
   const ol = el('ol');
   for (const s of steps(way)) ol.append(el('li', {}, s));
   const ul = el('ul', { class: 'settings' });
@@ -81,6 +108,7 @@ export function changeView(r, way) {
     for (const x of r.notes) n.append(el('li', {}, el('strong', {}, `${x.path}, line ${x.line}: `), x.note));
     box.append(el('h3', {}, 'Look at these lines yourself'), n);
   }
+  if (hand) box.append(hand);
   return box;
 }
 
