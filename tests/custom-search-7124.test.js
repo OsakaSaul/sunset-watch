@@ -50,6 +50,14 @@ test('no false alarm on other Google libraries, the search box Google keeps, or 
   ]) assert.deepEqual(lines(code), [], code);
 });
 
+test('a long encoded line does not freeze the scan, and a call on such a line is still found', () => {
+  const noise = 'QWxhZGRpbjpvcGVuIHNlc2FtZQ'.repeat(4000);
+  const t0 = performance.now();
+  const hits = detect(`const a = "${noise}";\nconst b = "${noise}"; fetch("https://www.googleapis.com/customsearch/v1?q=1"); const c = "${noise}";`, registry).filter((m) => m.apiId === ID);
+  assert.ok(performance.now() - t0 < 2000, 'under two seconds (it took minutes)');
+  assert.deepEqual(hits.map((m) => [m.line, m.endpointId, m.urlText]), [[1, 'search', 'https://www.googleapis.com/customsearch/v1?q=1']]);
+});
+
 const blob = (path) => ({ type: 'blob', path, size: 10 });
 test('a repository with more code than one scan reads: the files that may call a service are read first, tests last', () => {
   assert.equal(readRank('src/Search/N3O.Umbraco.Search.Google/Services/Searcher.cs'), 0);
@@ -57,12 +65,16 @@ test('a repository with more code than one scan reads: the files that may call a
   assert.equal(readRank('pkg/tools/web_search.go'), 1);
   assert.equal(readRank('pkg/coder/plan.go'), 2);
   for (const p of ['pkg/tools/web_search_test.go', 'tests/google.py', 'Foo.Tests/GoogleClient.cs', 'examples/google.js', 'src/api.generated.ts']) assert.equal(readRank(p), 3, p);
+  for (const p of ['resources/libraries/awsphpsdk_3_356_37/Aws/data/s3.php', 'x/google-api-php-client-2.1.3/src/Google/Client.php']) assert.equal(readRank(p), 4, p);
+  assert.equal(readRank('LBWP/Theme/Feature/Search.php'), 1);
   assert.equal(readRank('src/latest/contest.py'), 2, 'a word that only contains "test" is not a test');
   const tree = [...Array.from({ length: LIMITS.codeFiles + 50 }, (_, i) => blob(`a/f${i}.go`)), blob('pkg/tools/web_search.go'), blob('z/google.go')];
   const p = pickFiles(tree);
   assert.equal(p.code.length, LIMITS.codeFiles);
   assert.equal(p.skipped.over, 52);
   for (const want of ['pkg/tools/web_search.go', 'z/google.go', 'a/f0.go']) assert.ok(p.code.some((t) => t.path === want), want);
+  const crowd = pickFiles([...Array.from({ length: LIMITS.codeFiles * 2 }, (_, i) => blob(`api/f${i}.go`)), ...Array.from({ length: 900 }, (_, i) => blob(`core/f${i}.go`))]).code;
+  assert.equal(crowd.filter((t) => t.path.startsWith('core/')).length, LIMITS.codeFiles / 4, 'a quarter of the room is for the ordinary files');
   assert.deepEqual(pickFiles([blob('b.go'), blob('google.go')]).code.map((t) => t.path), ['b.go', 'google.go'], 'nothing is reordered when everything fits');
 });
 

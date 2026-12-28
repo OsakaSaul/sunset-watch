@@ -152,7 +152,10 @@ const VENDOR_PATH = /google|bing|openai|anthropic|claude|gemini|gpt|cohere|mistr
 const OUTSIDE_PATH = /search|client|api|provider|integration|connector|adapter|gateway|webhook|http|fetch|sdk|external|remote|service|llm|model|analytics|tracking|enrich|scrap|crawl/i;
 const ASIDE_PATH = /(^|[/._-])(tests?|specs?|__tests__|__mocks__|mocks?|fixtures?|testdata|e2e|examples?|samples?|demos?|benchmarks?|docs?|generated|migrations?|locales?|i18n|translations?)([/._-]|$)|\.(g|designer|pb|generated)\.[a-z]+$/i;
 const TESTS_NAME = /[a-z0-9]Tests?[./]/;   // FooTests.cs, FooTest/; capital T, so not "latest/"
+// Somebody else's code kept inside the repository: a libraries folder, or a folder named with a full version (awsphpsdk_3_356_37).
+const LIBRARY_PATH = /(^|\/)(librar(y|ies)|libs|externals?|3rdparty)\/|[-_]v?\d+([._]\d+)+\//i;
 export function readRank(path) {
+  if (LIBRARY_PATH.test(path)) return 4;
   if (ASIDE_PATH.test(path) || TESTS_NAME.test(path)) return 3;
   const near = path.split('/').slice(-3).join('/');   // the file and its two folders: the project's own name does not count
   return VENDOR_PATH.test(near) ? 0 : OUTSIDE_PATH.test(near) ? 1 : 2;
@@ -186,7 +189,13 @@ export function pickFiles(tree, { codeFiles = LIMITS.codeFiles, totalBytes = LIM
     if ((t.size || 0) > LIMITS.codeBytes) { skipped.big += 1; continue; }
     found.push(t);
   }
-  if (found.length > codeFiles) found = found.map((t, i) => ({ t, i, r: readRank(t.path) })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.t);   // row 7124
+  if (found.length > codeFiles) {   // row 7124
+    const all = found.map((t, i) => ({ t, i, r: readRank(t.path) })).sort((a, b) => a.r - b.r || a.i - b.i);
+    // Names are a hint, no proof: at least a quarter of the room is for the ordinary files, in the order of the list.
+    const likely = all.filter((x) => x.r < 2);
+    const room = Math.max(codeFiles - all.filter((x) => x.r === 2).length, Math.ceil(codeFiles * 0.75));
+    found = [...likely.slice(0, room), ...all.filter((x) => x.r === 2), ...likely.slice(room), ...all.filter((x) => x.r > 2)].map((x) => x.t);
+  }
   for (const t of found) {
     if (code.length >= codeFiles || bytes + (t.size || 0) > totalBytes) { skipped.over += 1; continue; }
     code.push(t);

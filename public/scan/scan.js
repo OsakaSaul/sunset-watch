@@ -490,6 +490,10 @@ async function runRepo(input) {
   apiSection.append(cards.length ? el('p', { class: 'status-line' }, `${cards.length} API${cards.length === 1 ? '' : 's'} this code calls shut down, will shut down or moved.`) : el('p', {}, `No dead or dying API in the code among the ${watchRegistry.apis.length} we track.`));
   apiSection.append(...cards);
   out.append(apiSection);
+  // Row 7124: shown as soon as the code is read; the package checks below can take a minute or two more.
+  const showSoon = (not) => { $('ends-soon')?.remove(); const soon = endsSoon(cards.map((c) => ({ ...c.first, card: c })), new Date().toISOString().slice(0, 10), not); if (soon.length) summary.before(soonBlock(soon, repo)); };
+  showSoon(null);
+  if (repo.manifests.length) summary.textContent = `The code is read: ${cards.length} API${cards.length === 1 ? '' : 's'} found that ended, will end or moved (below). Now checking the packages in ${repo.manifests.length} dependency file${repo.manifests.length === 1 ? '' : 's'}...`;
 
   const manifests = [];
   for (const m of repo.manifests) {
@@ -537,9 +541,7 @@ async function runRepo(input) {
   const f = firstFix({ risk, apis: cards.map((c) => c.first), runtimes: depAnswers?.runtimes || [], vul: vulnAnswers, manifests, names: PRODUCT_WORDS, locks: repo.locks || [], github: !repo.host || repo.host === 'github', read: { ...read, code: repo.code.length }, gaps });
   const at = { api: () => cards.find((c) => c.first.id === f.ref.key), runtime: () => depRows.get(`rt:${f.ref.key.replace(':', '@')}`), vuln: () => vulnRows.get(f.ref.key), package: () => depRows.get(f.ref.what.replace(/ \(pulled in by .*\)$/, '')) };
   summary.before(firstBlock(f, repo, f.ref ? at[f.ref.type]() : null));
-  const soon = endsSoon(cards.map((c) => ({ ...c.first, card: c })), new Date().toISOString().slice(0, 10), f.ref?.type === 'api' ? f.ref.key : null);
-  $('ends-soon')?.remove();
-  if (soon.length) summary.before(soonBlock(soon, repo));   // row 7124
+  showSoon(f.ref?.type === 'api' ? f.ref.key : null);
   topSlot.append(riskBlock(risk, 5));
   const counts = { dead: groups.filter((g) => watchRegistry.apis.find((a) => a.id === g.apiId)?.status === 'ended').length, ending: groups.filter((g) => watchRegistry.apis.find((a) => a.id === g.apiId)?.status === 'scheduled').length };
   const depr = depFindings.filter((f) => f.label === 'deprecated').length;

@@ -17,6 +17,17 @@ function hostMatches(host, registryHost) {
   return h === registryHost || h.endsWith('.' + registryHost);
 }
 
+// Row 7124: the addresses on one line that can belong to this API. The address pattern takes very long on a long run of
+// letters (the encoded text in generated or minified files; one repository froze the page for two minutes), so it runs
+// only on a line that holds one of the API's hosts, and on a long line only around each host.
+const LONG_LINE = 2000;
+function* urlsOnLine(line, lower, hosts) {
+  const here = hosts.filter((h) => lower.includes(h));
+  if (!here.length) return;
+  if (line.length <= LONG_LINE) { yield* line.matchAll(URL_RE); return; }
+  for (const h of here) for (let at = lower.indexOf(h); at !== -1; at = lower.indexOf(h, at + h.length)) yield* line.slice(Math.max(0, at - 200), at + h.length + 600).matchAll(URL_RE);
+}
+
 function stripQuery(path) {
   return path.split(/[?#]/)[0];
 }
@@ -49,11 +60,10 @@ export function detect(code, registry, { plain = false } = {}) {
   const seen = new Set();
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
+    const lower = line.toLowerCase();
     for (const api of registry.apis) {
       // host and path
-      URL_RE.lastIndex = 0;
-      let m;
-      while ((m = URL_RE.exec(line))) {
+      for (const m of urlsOnLine(line, lower, api.hosts)) {
         const host = m[1];
         if (!api.hosts.some((h) => hostMatches(host, h))) continue;
         const path = stripQuery(m[2] || '');
