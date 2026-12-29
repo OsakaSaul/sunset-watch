@@ -160,7 +160,8 @@ function card(g, repo = null) {
   const gap = unfillable(epFox);
   if (gap) box.append(gap);
   // Row 7292: the page that writes the change for this one.
-  if (api.id === 'google-custom-search') box.append(el('p', {}, el('a', { href: '/google-custom-search/', title: 'Every line that calls it, and a finished change to copy for your language' }, 'Get the finished change for your code')));
+  const patchPage = api.id === 'google-custom-search' ? '/google-custom-search/' : /^openai-(tts-1|whisper-1|gpt-4o-(mini-)?(tts|transcribe))/.test(api.id) ? '/openai-tts-whisper/' : '';   // the second one: row 7306
+  if (patchPage) box.append(el('p', {}, el('a', { href: patchPage, title: 'Every line that calls it, and a finished change to copy for your language' }, 'Get the finished change for your code')));
   const opts = optionsList(options, api.name);
   if (opts) box.append(opts);
   const testOpt = fox && eps.length ? { ...fox, endpoint: { ...fox.endpoint, path: eps[0].mapping.foxapis.path, method: eps[0].mapping.foxapis.method, async: Boolean(eps[0].mapping.async || eps[0].mapping.result?.kind === 'snapshot'), sample: eps[0].mapping.foxapis.path === fox.endpoint.path ? fox.endpoint.sample : (optionTable?.samples?.[eps[0].mapping.foxapis.path] || null) } } : fox;

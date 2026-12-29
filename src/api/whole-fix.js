@@ -1,13 +1,14 @@
-// Row 7292: the paid step of scriptsold.com/google-custom-search: one payment, no account, for the whole change in one project
+// Rows 7292 and 7306: the paid step of scriptsold.com/google-custom-search and /openai-tts-whisper (FIXES in src/lib/plan.js; <page>
+// below is one of them): one payment, no account, for the whole change in one project
 // (all places, one patch, test list, note) and a year of Pro. The code itself is read in the buyer's browser, never here.
-//   GET  /google-custom-search/api/price     -> { price: "$.." | null }, read from the payment service
-//   POST /google-custom-search/api/checkout  { way, target } -> { url } of the payment page
-//   POST /google-custom-search/api/purchase  { token } -> what was bought, once paid
-//   GET  /google-custom-search/fix/<token>   the paid page (public/google-custom-search/whole-fix.html)
+//   GET  /<page>/api/price     -> { price: "$.." | null }, read from the payment service
+//   POST /<page>/api/checkout  { way, target } -> { url } of the payment page
+//   POST /<page>/api/purchase  { token } -> what was bought, once paid
+//   GET  /<page>/fix/<token>   the paid page (public/<page>/whole-fix.html)
 import { apiError, json, readJson, sameOrigin } from '../lib/http.js';
 import { randomToken, sha256Hex } from '../lib/crypto.js';
 import { createLimiter } from '../lib/limits.js';
-import { FIX_WAYS, priceId } from '../lib/plan.js';
+import { FIXES, priceId } from '../lib/plan.js';
 import { parseRepoTarget } from '../lib/repo-host.js';
 import { stripeCall } from '../lib/stripe.js';
 import { nowIso } from '../lib/time.js';
@@ -15,8 +16,7 @@ import { nowIso } from '../lib/time.js';
 const SITE = 'https://scriptsold.com';
 const APP = 'scriptsold';
 export const KIND = 'whole_fix';
-const API_ID = 'google-custom-search';
-const PATH = `/${API_ID}`;
+const pageOf = (request) => new URL(request.url).pathname.split('/')[1];
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const PRICE_KEEP_MS = 10 * 60 * 1000;
 export const checkoutLimiter = createLimiter({ max: 20, windowMs: 3600 * 1000 });
@@ -47,28 +47,30 @@ export async function fixCheckout(ctx, request) {
   if (!checkoutLimiter.hit(request.headers.get('cf-connecting-ip') || 'none', ctx.now())) return apiError(429, 'Too many payment pages were opened from here. Try again in an hour.');
   const body = await readJson(request);
   if (body.response) return body.response;
-  const way = FIX_WAYS.includes(body.value.way) ? body.value.way : null;
-  if (!way) return apiError(400, 'Choose where the search goes first.');
+  const page = pageOf(request);
+  const fix = FIXES[page];
+  const way = fix.ways.includes(body.value.way) ? body.value.way : null;
+  if (!way) return apiError(400, fix.choose);
   let target = null;
   if (body.value.target) {
     target = parseRepoTarget(String(body.value.target).slice(0, 300));
     if (!target) return apiError(400, 'That is not a repository address we can read.');
   }
   const token = randomToken();
-  const metadata = { app: APP, kind: KIND, api: API_ID, way, ...(target ? { target } : {}) };
+  const metadata = { app: APP, kind: KIND, api: page, way, ...(target ? { target } : {}) };
   const r = await stripeCall(ctx, 'POST', '/checkout/sessions', {
     mode: 'payment',
     line_items: [{ price: id, quantity: 1 }],
-    success_url: `${SITE}${PATH}/fix/${token}`,
-    cancel_url: `${SITE}${PATH}/${target ? `?repo=${encodeURIComponent(target)}` : ''}`,
+    success_url: `${SITE}/${page}/fix/${token}`,
+    cancel_url: `${SITE}/${page}/${target ? `?repo=${encodeURIComponent(target)}` : ''}`,
     customer_creation: 'if_required',
     metadata,
-    payment_intent_data: { metadata, description: `Scriptsold: the whole change for Google Custom Search${target ? ` in ${target}` : ''}` },
+    payment_intent_data: { metadata, description: `Scriptsold: the whole change for ${fix.name}${target ? ` in ${target}` : ''}` },
     custom_text: { submit: { message: `${target ? `For ${target}. ` : ''}One payment, no renewal. By paying you agree to the Scriptsold terms at scriptsold.com/terms. No refunds.` }, after_submit: { message: LOST } },
     branding_settings: { display_name: 'Scriptsold' },   // row 7315: the shared account's name stood there
   });
   if (r.status !== 200 || !r.data?.url) return apiError(502, 'The payment page could not be opened. Try again in a minute.');
-  await ctx.db.prepare('INSERT INTO fix_purchases (session_id, api_id, target, way, token_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(r.data.id, API_ID, target, way, await sha256Hex(token), nowIso(ctx)).run();
+  await ctx.db.prepare('INSERT INTO fix_purchases (session_id, api_id, target, way, token_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(r.data.id, page, target, way, await sha256Hex(token), nowIso(ctx)).run();
   return json({ url: r.data.url });
 }
 
@@ -83,18 +85,18 @@ export async function markFixPaid(ctx, session) {
 
 /** Row 7315: the paid fixes of a confirmed address, for the signed-in Projects page. */
 export async function fixesOf(ctx, email) {
-  return (await ctx.db.prepare('SELECT rowid AS id, target, paid_at FROM fix_purchases WHERE email = ? AND paid_at IS NOT NULL ORDER BY paid_at DESC LIMIT 20').bind(String(email || '').toLowerCase()).all()).results;
+  return (await ctx.db.prepare('SELECT rowid AS id, api_id, target, paid_at FROM fix_purchases WHERE email = ? AND paid_at IS NOT NULL ORDER BY paid_at DESC LIMIT 20').bind(String(email || '').toLowerCase()).all()).results;
 }
 
 /** Opens one of them again: a new address of the paid page, only its hash is kept. The first address goes on working. */
 export async function fixLink(ctx, email, id) {
-  const row = Number.isInteger(id) ? await ctx.db.prepare('SELECT session_id FROM fix_purchases WHERE rowid = ? AND email = ? AND paid_at IS NOT NULL').bind(id, String(email || '').toLowerCase()).first() : null;
+  const row = Number.isInteger(id) ? await ctx.db.prepare('SELECT session_id, api_id FROM fix_purchases WHERE rowid = ? AND email = ? AND paid_at IS NOT NULL').bind(id, String(email || '').toLowerCase()).first() : null;
   if (!row) return apiError(404, 'There is no paid fix like that on this account.');
   const day = new Date(ctx.now() - 86400000).toISOString();
   if (Number(await ctx.db.prepare('SELECT count(*) AS n FROM fix_links WHERE session_id = ? AND created_at > ?').bind(row.session_id, day).first('n')) >= LINKS_A_DAY) return apiError(429, 'This fix was opened many times today. Use an address you already have, or try again tomorrow.');
   const token = randomToken();
   await ctx.db.prepare('INSERT INTO fix_links (token_hash, session_id, created_at) VALUES (?, ?, ?)').bind(await sha256Hex(token), row.session_id, nowIso(ctx)).run();
-  return json({ url: `${PATH}/fix/${token}` });
+  return json({ url: `/${row.api_id}/fix/${token}` });
 }
 
 const masked = (email) => (email ? String(email).replace(/^(.)[^@]*/, '$1...') : null);
@@ -121,7 +123,7 @@ export async function fixPurchase(ctx, request) {
 export async function fixPage(ctx, request, token) {
   if (!TOKEN_RE.test(token) || !ctx.env.ASSETS) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
   const u = new URL(request.url);
-  u.pathname = `${PATH}/whole-fix`;
+  u.pathname = `/${pageOf(request)}/whole-fix`;
   u.search = '';
   const asset = await ctx.env.ASSETS.fetch(new Request(u.toString(), { method: 'GET', headers: request.headers }));
   if (!asset.ok) return asset;

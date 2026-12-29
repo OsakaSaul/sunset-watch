@@ -15,6 +15,7 @@ import { searchWords } from '../src/lib/service-does.js';
 import { buildPages, sitemapXml, INDEXNOW_KEY, graveyardOf, apiOnly } from './site-pages.mjs';
 import { homeAssets } from './home-page.mjs';
 import { helpersModule } from './custom-search-helpers.mjs';   // row 7292
+import { helpersModule as audioHelpers } from './openai-audio-helpers.mjs';   // row 7306
 import { withExample } from './scan-example.mjs';   // row 6846
 import { prescienceAssets } from './prescience-page.mjs';   // row 6067
 import { aftergameAssets } from './aftergame-page.mjs';     // row 6095
@@ -112,6 +113,9 @@ export function build() {
   write('public/google-custom-search/helpers.js', helpersModule());
   // The IndexNow key inside the folder: it covers the addresses under /google-custom-search/ on scriptsold.com only.
   write(`public/google-custom-search/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
+  // Row 7306: the same for scriptsold.com/openai-tts-whisper/ (recipes/openai-audio).
+  write('public/openai-tts-whisper/helpers.js', audioHelpers());
+  write(`public/openai-tts-whisper/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
   // Row 6137: scriptsold.com/exit-plan (the exit-plan evidence pack; its sample pack is written by buildAsync below).
   for (const [file, text] of Object.entries(exitPlanAssets())) write(`public/${file}`, text);
 }

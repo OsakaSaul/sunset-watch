@@ -23,8 +23,12 @@ export const PRICE_IDS = {
 };
 export const priceId = (env, key) => (env && env[`PRICE_${key.toUpperCase()}`]) || PRICE_IDS[key];
 
-// Row 7292: the replacements a whole-fix buyer can choose (public/google-custom-search/kit.js WAY_NAMES).
-export const FIX_WAYS = ['agent', 'brave', 'searxng', 'serpapi'];
+// Rows 7292 and 7306: what a whole fix is sold for, by the name of its page, and the ways out a buyer can choose (kit.js of that page).
+export const FIXES = {
+  __proto__: null,   // looked up with a piece of an address
+  'google-custom-search': { name: 'Google Custom Search', ways: ['agent', 'brave', 'searxng', 'serpapi'], choose: 'Choose where the search goes first.' },
+  'openai-tts-whisper': { name: 'OpenAI speech and transcription', ways: ['chat', 'realtime', 'elevenlabs', 'own'].flatMap((s) => ['openai', 'groq', 'own'].map((h) => `${s}.${h}`)), choose: 'Choose where speech and transcription go first.' },
+};
 
 /** The plan a Stripe price stands for, or null. */
 export function planForPrice(env, id) {

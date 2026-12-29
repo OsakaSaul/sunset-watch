@@ -3,10 +3,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { handle } from '../src/worker.js';
-import { yearOn } from '../src/api/whole-fix.js';
+import { fixesOf, fixLink, yearOn } from '../src/api/whole-fix.js';
 import { hmacHex } from '../src/lib/crypto.js';
-import { FIX_WAYS, PAID_SQL, PRICE_IDS, planOf } from '../src/lib/plan.js';
+import { FIXES, PAID_SQL, PRICE_IDS, planOf } from '../src/lib/plan.js';
 import { WAY_NAMES } from '../public/google-custom-search/kit.js';
+import { WAYS } from '../public/openai-tts-whisper/patch.js';
 import { makeTestCtx } from './helpers/ctx.js';
 
 const SITE = 'https://scriptsold.com';
@@ -57,7 +58,8 @@ test('the price comes from the payment service; the ways are the ones of the pag
   stub(t2, { active: false, type: 'one_time', currency: 'usd', unit_amount: 1900 });
   t2.ctx.env.PRICE_WHOLE_FIX = 'price_off';
   assert.deepEqual(await (await handle(t2.ctx, req(`${G}/api/price`, { method: 'GET' }))).json(), { price: null }, 'an inactive price is not on sale');
-  assert.deepEqual([...FIX_WAYS].sort(), Object.keys(WAY_NAMES).sort());
+  assert.deepEqual([...FIXES['google-custom-search'].ways].sort(), Object.keys(WAY_NAMES).sort());
+  assert.deepEqual([...FIXES['openai-tts-whisper'].ways].sort(), [...WAYS].sort());
 });
 
 test('checkout without an account: one payment, terms named, only a hash of the address kept', async () => {
@@ -137,4 +139,29 @@ test('the paid page is never kept, not indexed, sends no address on and counts n
   for (const m of html.slice(html.indexOf('<main')).matchAll(/<(a|button|input)\b[^>]*>/g)) assert.match(m[0], / title="/, m[0]);
   assert.equal((await handle(t.ctx, req(`${G}/fix/short`, { method: 'GET' }))).status, 404);
   assert.equal(yearOn('2028-02-29T10:00:00.000Z'), '2029-03-01T10:00:00.000Z');
+});
+
+test('row 7306: the same step for the OpenAI speech page: its own ways, its own addresses, the same price', async () => {
+  const O = '/openai-tts-whisper';
+  const t = await makeTestCtx();
+  const s = stub(t);
+  assert.deepEqual(await (await handle(t.ctx, req(`${O}/api/price`, { method: 'GET' }))).json(), { price: '$19' });
+  assert.equal((await handle(t.ctx, req(`${O}/api/checkout`, { body: { way: 'brave' } }))).status, 400, 'a way of the other page');
+  assert.equal((await handle(t.ctx, req(`${G}/api/checkout`, { body: { way: 'chat.openai' } }))).status, 400);
+  const r = await handle(t.ctx, req(`${O}/api/checkout`, { body: { way: 'chat.groq', target: 'https://github.com/a/b' } }));
+  assert.equal(r.status, 200);
+  const { body } = s.calls.at(-1);
+  assert.equal(body.get('line_items[0][price]'), PRICE_IDS.whole_fix);
+  assert.equal(body.get('metadata[api]'), 'openai-tts-whisper');
+  assert.match(body.get('success_url'), /^https:\/\/scriptsold\.com\/openai-tts-whisper\/fix\/[\w-]{43}$/);
+  assert.equal(body.get('cancel_url'), 'https://scriptsold.com/openai-tts-whisper/?repo=a%2Fb');
+  assert.match(body.get('payment_intent_data[description]'), /OpenAI speech and transcription in a\/b/);
+  Object.assign([...s.sessions.values()][0], { payment_status: 'paid', customer_details: { email: 'x@example.com' } });
+  const d = await (await handle(t.ctx, req(`${O}/api/purchase`, { body: { token: body.get('success_url').split('/').pop() } }))).json();
+  assert.deepEqual([d.paid, d.api, d.way, d.target], [true, 'openai-tts-whisper', 'chat.groq', 'a/b']);
+  assert.match((await (await fixLink(t.ctx, 'x@example.com', (await fixesOf(t.ctx, 'x@example.com'))[0].id)).json()).url, /^\/openai-tts-whisper\/fix\/[\w-]{43}$/);
+  const asked = [];
+  t.ctx.env = { ...t.ctx.env, ASSETS: { fetch: async (q) => { asked.push(new URL(q.url).pathname); return new Response('ok'); } } };
+  assert.equal((await handle(t.ctx, req(`${O}/fix/${'a'.repeat(43)}`, { method: 'GET' }))).status, 200);
+  assert.deepEqual(asked, ['/openai-tts-whisper/whole-fix']);
 });
