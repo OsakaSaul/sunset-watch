@@ -1,18 +1,12 @@
 // Row 7292: draws a result of makePatch. Shared by the free page (app.js) and the paid one (fix.js).
 import { callApi } from '/scan/lib/api.js';
-import { blobUrl } from '/scan/repo.js';
 import { fileFor, helperText, langOf, LANGS, makePatch } from '/google-custom-search/patch.js';
 import { boxCode, byHand, engineId, settings, steps, WAY_NAMES } from '/google-custom-search/kit.js';
 import { detect } from '/scan/engine/detect.js';
+import { copyButton, el, patchBlock, save } from '/scan/lib/fix-ui.js';   // row 7307
+export { copyButton, el, placeList, save, track } from '/scan/lib/fix-ui.js';
 
-export function el(tag, attrs = {}, ...kids) {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v === true ? '' : v);
-  for (const k of kids) if (k !== null && k !== undefined) n.append(k);
-  return n;
-}
 const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
-export const track = (name, props) => { try { if (window.scriptsoldTrack) window.scriptsoldTrack(name, props); } catch { /* counting never stops the page */ } };
 
 // The other languages (Java, Ruby and more): the Scan page's own detector says which lines call the service.
 let registry = null;
@@ -24,42 +18,6 @@ export async function loadRegistry() {
 }
 const also = (path, text) => (registry && registry.apis.length && /customsearch/i.test(text) ? detect(text, registry).map((m) => m.line) : []);
 export const patchOf = (files, way, only) => makePatch(files, way, { also, only });
-
-export function save(name, text, type = 'text/plain') {
-  const a = el('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-export function copyButton(get, words, tip, kind = '') {
-  const b = el('button', { type: 'button', class: `btn${kind}`, title: tip, 'aria-label': `${words}: ${tip}` }, words);
-  b.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(get()); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text and copy it'; }
-    track('fix_copied', { what: words });
-    setTimeout(() => { b.textContent = words; }, 2500);
-  });
-  return b;
-}
-
-const STATE = { patched: ['fixed', 'Change written'], draft: ['draft', 'Change written, not compiled by us'], hand: ['', 'Needs you'] };
-/** Every place: file, line, the code, what happens with it. repo: readRepo's answer, for links. */
-export function placeList(places, repo) {
-  const ul = el('ul', { class: 'places' });
-  for (const p of places) {
-    const [cls, word] = STATE[p.state];
-    const name = `${p.path}, line ${p.line}`;
-    ul.append(el('li', { class: cls },
-      repo ? el('a', { class: 'where', href: blobUrl(repo, p.path, p.line), target: '_blank', rel: 'noopener', title: 'Open this line in the repository, in a new tab' }, name) : el('span', { class: 'where' }, name),
-      ` ${word}`, el('code', {}, p.text), p.why ? el('p', { class: 'why' }, p.why) : null));
-  }
-  return ul;
-}
-
-const patchBlock = (text, file, lead) => el('div', {}, el('p', {}, lead),
-  el('div', { class: 'acts' }, copyButton(() => text, 'Copy the patch', 'the whole change as text, for git apply'),
-    (() => { const b = el('button', { type: 'button', class: 'btn-quiet', title: `Save the change as ${file}`, 'aria-label': `Download: save the change as ${file}` }, 'Download'); b.addEventListener('click', () => { save(file, text); track('fix_copied', { what: 'download' }); }); return b; })()),
-  el('pre', { class: 'patch', tabindex: '0', 'aria-label': `The patch, ${file}` }, text));
 
 /** What a person needs for the lines marked "Needs you": the stand-in files that no patch brings, the new request, the fields. */
 function handView(r, way) {
