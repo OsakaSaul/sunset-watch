@@ -70,7 +70,7 @@ function handView(S, r, way) {
   const has = new Set(r.added.map((x) => x.name || LANGS[x.lang].name));
   for (const lang of new Set(hand.map((p) => langOf(p.path)).filter(Boolean))) {
     if (has.has(LANGS[lang].name)) continue;
-    const name = S.fileFor(lang);
+    const name = S.fileFor(lang, hand);
     if (!name) continue;
     const b = el('button', { type: 'button', class: 'btn-quiet', title: `Save ${name}, the stand-in file for ${LANGS[lang].name}. Its first lines show how to use it.`, 'aria-label': `Download ${name}: the stand-in file for ${LANGS[lang].name}` }, `Download ${name}`);
     b.addEventListener('click', () => save(name, S.helperText(lang, way)));

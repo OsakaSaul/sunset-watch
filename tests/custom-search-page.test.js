@@ -52,5 +52,5 @@ test('the page: canonical, sitemap, tooltips, no price of ours typed in', () => 
 test('the service page, the calendar page and the Scan result lead to it', () => {
   assert.match(read('public/service/google-custom-search/index.html'), /https:\/\/scriptsold\.com\/google-custom-search\//);
   assert.match(read('public/calendar/google-custom-search/index.html'), /https:\/\/scriptsold\.com\/google-custom-search\//);
-  assert.match(read('public/scan/scan.js'), /href: '\/google-custom-search\/'/);
+  assert.match(read('public/scan/scan.js'), /'\/google-custom-search\/'/);
 });

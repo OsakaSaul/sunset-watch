@@ -60,6 +60,7 @@ test('the price comes from the payment service; the ways are the ones of the pag
   assert.deepEqual(await (await handle(t2.ctx, req(`${G}/api/price`, { method: 'GET' }))).json(), { price: null }, 'an inactive price is not on sale');
   assert.deepEqual([...FIXES['google-custom-search'].ways].sort(), Object.keys(WAY_NAMES).sort());
   assert.deepEqual([...FIXES['openai-tts-whisper'].ways].sort(), [...WAYS].sort());
+  assert.deepEqual(FIXES['firebase-dynamic-links'].ways, ['own']);
 });
 
 test('checkout without an account: one payment, terms named, only a hash of the address kept', async () => {

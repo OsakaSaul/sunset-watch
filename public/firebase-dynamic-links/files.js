@@ -27,7 +27,7 @@ export function readForm(f = {}) {
 
 /** What the project itself says, to fill the form. */
 export function guessForm(files) {
-  const all = (...res) => { for (const re of res) for (const f of files) { const m = re.exec(f.text); if (m && !/example|[${]/.test(m[1])) return m[1]; } return ''; };
+  const all = (...res) => { for (const re of res) for (const f of files) { const m = re.exec(f.text); if (m && !/[${]/.test(m[1])) return m[1]; } return ''; };
   return {
     pkg: all(/\bapplicationId\s*=?\s*["']([\w.]+)["']/, /[?&](?:amp;)?apn=([\w.]+)/, /\b(?:packageName|androidPackageName)['"]?\s*[:=]\s*['"]([A-Za-z]\w*(?:\.\w+)+)['"]/, /AndroidParameters\.Builder\(\s*"([\w.]+)"/),
     bundle: all(/[?&](?:amp;)?ibi=([\w.-]+)/, /\b(?:bundleId|bundleID|iosBundleId)['"]?\s*[:=]\s*['"]([\w-]+(?:\.[\w-]+)+)['"]/, /IosParameters\.Builder\(\s*"([\w.-]+)"/),
@@ -48,7 +48,7 @@ export function appFiles(v) {
     text: HELPERS.open.replace('__ANDROID_PACKAGE__', v.pkg).replace('__APP_STORE_ID__', v.store).replace('__WEBSITE__', v.website) });
   if (out.length) out.push({ name: 'firebase.json', put: 'firebase.json', type: 'application/json', why: 'For Firebase Hosting, in the top folder of the project; the other files lie in "public". If you have this file already, take over the headers and rewrites.',
     text: json({ hosting: { public: 'public', appAssociation: 'NONE',
-      headers: ['assetlinks.json', 'apple-app-site-association'].filter(has).map((n) => ({ source: `/.well-known/${n}`, headers: [{ key: 'Content-Type', value: 'application/json' }] })),
+      ...(has('assetlinks.json') || has('apple-app-site-association') ? { headers: ['assetlinks.json', 'apple-app-site-association'].filter(has).map((n) => ({ source: `/.well-known/${n}`, headers: [{ key: 'Content-Type', value: 'application/json' }] })) } : {}),
       ...(has('open.html') ? { rewrites: [{ source: '**', destination: '/open.html' }] } : {}) } }) });
   return out;
 }

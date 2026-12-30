@@ -79,7 +79,8 @@ function readFile(f, { targets, domain }) {
   for (const x of linksIn(text)) {
     const row = lineAt(starts, x.at);
     if (comment(row)) continue;
-    if (x.kind === 'made') { place(row, 'hand', WHY.made); if (/long_?dynamic_?link/i.test(lines[row])) out.long.push(row); continue; }
+    const whole = /long_?dynamic_?link/i.test(lines[row]) && x.kind !== 'host' && x.kind !== 'short';   // handed to the old call as it is
+    if (x.kind === 'made' || whole) { place(row, 'hand', WHY.made); if (whole) out.long.push(row); continue; }
     if (x.kind === 'host') {
       if (domain) edit(x.hostAt, x.hostAt + x.host.length, domain); else place(row, 'hand', WHY.domain);
       continue;
@@ -164,7 +165,7 @@ function readFile(f, { targets, domain }) {
 
 const FILES = { js: 'dynamic-links-adapter.mjs', py: 'dynamic_links_adapter.py', php: 'dynamic_links_adapter.php' };
 /** The name of the stand-in file for code a person changes. */
-export const fileFor = (lang) => FILES[lang];
+export const fileFor = (lang, hand) => (!hand || hand.some((p) => p.why === WHY.elsewhere) ? FILES[lang] : undefined);
 const TYPES = "\nexport namespace FirebaseDynamicLinksTypes {\n  export type DynamicLink = { url: string; minimumAppVersion: string | null; utmParameters: Record<string, string> };\n  export type DynamicLinkParameters = any;\n  export type ShortLinkType = 'SHORT' | 'UNGUESSABLE' | 'DEFAULT';\n  export type Module = any;\n}\n";
 /** A stand-in as text. */
 export function helperText(key, way = 'own', { domain = '', old = false, firebase = 'com.google.firebase.ktx.Firebase' } = {}) {

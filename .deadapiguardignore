@@ -34,3 +34,6 @@ recipes/
 src/generated/fix-recipes.js
 # what each listed service does and the words to search for, in plain words (row 7189); holds no call to any API
 src/lib/service-does.js
+# the page for the end of that link service (row 7308): its address check and the file names in its generator
+src/api/dynamic-links.js
+scripts/dynamic-links-helpers.mjs

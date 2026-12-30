@@ -109,7 +109,8 @@ export const S = {
   prepare: lookUp,
   asCode: (address) => /^(https?:\/\/)?[a-z0-9-]+\.page\.link([/?#]|$)/i.test(address),
   alone: (files) => { const t = tableView(files); return t ? [el('h2', { id: 'found', tabindex: '-1' }, 'Your links and where they lead'), t] : null; },
-  extra: (files, redraw) => [tableView(files), filesView(files, redraw)].filter(Boolean),
+  // A list of links alone needs the table, not the files for an app.
+  extra: (files, redraw) => [tableView(files), files.length === 1 && files[0].path === 'links.txt' && linksIn(files[0].text).every((x) => x.kind === 'short' || x.kind === 'long') ? null : filesView(files, redraw)].filter(Boolean),
   start: () => 'own',
   special: () => null,
   example: { path: 'src/links.js', text: EXAMPLE },

@@ -47,7 +47,7 @@
 /* Row 7308: the box that writes the files for a new link domain, and the table of links. */
 .gcs .app-form { display: grid; gap: 0.7rem 1.4rem; margin: 1rem 0; }
 @media (min-width: 760px) { .gcs .app-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.gcs .app-form input { width: 100%; box-sizing: border-box; }
+.gcs .app-form input { width: 100%; box-sizing: border-box; font: inherit; padding: 0.45rem 0.6rem; border: 1px solid #8a8f98; border-radius: 6px; background: transparent; color: inherit; }
 .gcs .app-form .go { align-self: end; }
 .gcs .links { max-height: 26rem; overflow: auto; }
 .gcs .links td { overflow-wrap: anywhere; }
