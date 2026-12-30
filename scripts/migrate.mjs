@@ -14,7 +14,8 @@ export const migrations = () => (cache ||= JSON.parse(readFileSync(join(root, 'd
 export const guideFile = (g) => `migrate/${g.slug}/index.html`;
 export const guideHref = (g) => `/migrate/${g.slug}/`;
 // Row 7292: pages that show the line in the visitor's own code and write the change.
-const PATCH_PAGES = { 'google-custom-search': 'https://scriptsold.com/google-custom-search/' };
+const AUDIO = ['openai-tts-1', 'openai-tts-1-hd', 'openai-gpt-4o-mini-tts', 'openai-whisper-1', 'openai-gpt-4o-transcribe', 'openai-gpt-4o-mini-transcribe', 'openai-gpt-4o-mini-transcribe-2025-03-20', 'openai-gpt-4o-transcribe-diarize'];   // row 7306
+const PATCH_PAGES = { 'google-custom-search': 'https://scriptsold.com/google-custom-search/', ...Object.fromEntries(AUDIO.map((id) => [id, 'https://scriptsold.com/openai-tts-whisper/'])) };
 export const patchPageFor = (id) => PATCH_PAGES[id] || null;
 export const guideFor = (id) => migrations().guides.find((g) => g.id === id) || null;
 const apiOf = (reg, g) => {

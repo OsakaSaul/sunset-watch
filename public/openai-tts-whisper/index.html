@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAI tts-1 and whisper-1 shutdown: the line and the change | Scriptsold</title>
+<meta name="description" content="OpenAI ends tts-1 and gpt-4o-mini-tts on January 6, 2027, whisper-1 on February 26. Paste code or a repository: see the line that breaks and copy a finished patch.">
+<link rel="canonical" href="https://scriptsold.com/openai-tts-whisper/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="tts-1 stops on January 6, whisper-1 on February 26. Here is the line and the change.">
+<meta property="og:description" content="Paste code, a repository or a website. See the exact line that breaks and copy a finished patch. Free, no account.">
+<meta property="og:url" content="https://scriptsold.com/openai-tts-whisper/">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/scan/scan.css">
+<link rel="stylesheet" href="/google-custom-search/page.css">
+<script src="/scan/ph.js" defer></script>
+</head>
+<body class="gcs">
+<a class="skip" href="#main-content" title="Skip to the page content">Skip to the page content</a>
+<header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/projects/" title="Your saved projects, what each depends on, moves and client sites">Projects</a></li><li><a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/notices" title="Shutdown and change notices posted by the vendors themselves">Vendor notices</a></li><li><a href="/pricing" title="Free, Pro and Team, and the one-off exit-plan pack">Pricing</a></li></ul></nav></div></header>
+<main id="main-content">
+<h1 id="top-h">tts-1 stops on January 6, whisper-1 on February 26. Here is the line and the change.</h1>
+<p class="lede" id="lede">OpenAI switches off tts-1, tts-1-hd and gpt-4o-mini-tts on January 6, 2027, and whisper-1 with the gpt-4o-transcribe family on February 26. For most transcriptions a new name is enough. For speech it is not. Paste your code, a public repository or a website: you see the exact line, and a finished change to copy.</p>
+
+<form id="f" class="scan" data-ph-box="openai-tts-whisper" novalidate>
+<label for="box" class="field-label">Your code, a repository address or a website</label>
+<div class="onebox">
+<textarea id="box" class="jump" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="github.com/owner/repository, example.com, or the code that calls OpenAI" title="Paste the code that calls OpenAI for speech or transcription, the address of a public repository, or a website address" aria-describedby="box-note read-as"></textarea>
+<button type="submit" class="btn" id="go" title="Find every line that uses an ending speech or transcription model and write the change" aria-label="Find the line: look for calls to OpenAI's ending speech and transcription models">Find the line</button>
+</div>
+<p id="read-as" class="box-read" role="status" hidden></p>
+<p class="box-more"><label for="files" class="linkish" title="Choose code files from your computer. They are read in this page and never sent.">Choose files</label><input type="file" id="files" class="visually-hidden" multiple title="Choose code files from your computer. They are read in this page and never sent.">
+<button type="button" class="linkish" id="try" title="Fill the box with a small Python example and run it" aria-label="Try an example: a small Python program">Try an example</button> <span id="chosen" role="status"></span></p>
+<p id="box-note" class="muted small">Your code stays in this page. A public repository is read straight from its host. For a website only the address is sent to us.</p>
+</form>
+
+<p id="status" class="muted" role="status" hidden></p>
+<section id="out" aria-live="polite" hidden></section>
+
+<section aria-labelledby="see-h">
+<h2 id="see-h">What ends, and is a new name enough?</h2>
+<p>From OpenAI's own list, read on 29 December 2026. <a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener" title="OpenAI's list of ending models, opens in a new tab">The list</a></p>
+<div class="table-wrap"><table class="answers">
+<thead><tr><th scope="col">Your code says</th><th scope="col">What to do</th></tr></thead>
+<tbody>
+<tr><td data-l="Your code says"><code>tts-1</code> <code>tts-1-hd</code> <code>gpt-4o-mini-tts</code><br>Ends January 6, 2027</td><td data-l="What to do"><strong>A new name is not enough.</strong> The successor OpenAI names, <code>gpt-realtime-2.1-mini</code>, does not answer at <code>/v1/audio/speech</code>. The call itself has to change.</td></tr>
+<tr><td data-l="Your code says"><code>whisper-1</code> <code>gpt-4o-transcribe</code> <code>gpt-4o-mini-transcribe</code><br>Ends February 26, 2027</td><td data-l="What to do"><strong>Often enough:</strong> <code>gpt-transcribe</code> at the same address. Not when you set <code>language</code> (now a list, <code>languages</code>), or ask for plain text, times or subtitles.</td></tr>
+<tr><td data-l="Your code says"><code>gpt-4o-mini-transcribe-2025-03-20</code><br>Ends January 20, 2027</td><td data-l="What to do">The same change, five weeks sooner.</td></tr>
+<tr><td data-l="Your code says"><code>/v1/audio/translations</code><br>Ends February 26, 2027</td><td data-l="What to do">The whole address goes. <code>gpt-transcribe</code> does not translate. Whisper at another service still does.</td></tr>
+<tr><td data-l="Your code says"><code>gpt-4o-transcribe-diarize</code><br>Ends February 26, 2027</td><td data-l="What to do">It says who speaks when. <code>gpt-transcribe</code> does not. You need a service made for speaker labels.</td></tr>
+</tbody>
+</table></div>
+<p id="jan6">After the day, OpenAI answers a call to a withdrawn model with an error such as <code>model_not_found</code>. A misspelt name gives the same error, so check the list before you change anything.</p>
+</section>
+
+<section aria-labelledby="ways-h">
+<h2 id="ways-h">The ways out</h2>
+<div class="ways-text">
+<div><h3>Speech, staying with OpenAI</h3>
+<p><strong>gpt-audio-1.5</strong> takes one ordinary request, gives MP3 like before and knows the voices fable, nova and onyx. <strong>gpt-realtime-2.1-mini</strong>, the named successor, needs an open connection, sends only raw sound and lacks those three voices.</p>
+<p>Both are made to talk with people. Asked to read a question, they may answer it. The change tells them to read word for word and compares what was said with your text.</p>
+<p class="muted">Cost: both are dearer than tts-1. By our sum from OpenAI's list, a minute of speech costs roughly one and a half times as much with the realtime model and roughly five times with gpt-audio-1.5. <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener" title="OpenAI's price page, opens in a new tab">OpenAI's prices</a></p></div>
+<div><h3>Speech, somewhere else</h3>
+<ul>
+<li><strong>ElevenLabs</strong>: made for reading aloud, so it does not answer your text. Other voices, its own key. <a href="https://elevenlabs.io/pricing/api" target="_blank" rel="noopener" title="ElevenLabs' price page for programs, opens in a new tab">Prices</a></li>
+<li><strong>Your own server</strong>: free software such as Kokoro-FastAPI takes the same request as tts-1. No fee per word, but the server and its care are yours. <a href="https://github.com/remsky/Kokoro-FastAPI" target="_blank" rel="noopener" title="The Kokoro-FastAPI project, opens in a new tab">Project page</a></li>
+</ul></div>
+<div><h3>Transcription</h3>
+<ul>
+<li><strong>gpt-transcribe</strong> at OpenAI: the smallest change. Text only. It costs less than whisper-1 and more than gpt-4o-mini-transcribe. <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener" title="OpenAI's price page, opens in a new tab">Prices</a></li>
+<li><strong>Groq</strong>: runs Whisper large v3, with times, and translates into English. Subtitles are made from the times. Its own key. <a href="https://console.groq.com/docs/model/whisper-large-v3" target="_blank" rel="noopener" title="Groq's page for Whisper large v3, opens in a new tab">Description and price</a></li>
+<li><strong>Your own server</strong>: free software such as Speaches runs Whisper behind the same request. <a href="https://github.com/speaches-ai/speaches" target="_blank" rel="noopener" title="The Speaches project, opens in a new tab">Project page</a></li>
+</ul></div>
+</div>
+<p class="muted small">None of them pays us to be named, and we sell no speech or transcription ourselves.</p>
+</section>
+
+<section aria-labelledby="how-h">
+<h2 id="how-h">How the change works</h2>
+<p>Where a new name is enough, only the name changes. Everywhere else the change adds one file to your project and swaps the function that makes the call. The new file takes the old request, asks the service you choose and hands back the old kind of answer: a sound file, a text, or subtitles. The rest of your program stays as it is.</p>
+<p>The JavaScript, Python and PHP files run in our tests, and so does code changed with them. The tests use answers built from each service's own description, not paid live calls: we have not heard your text in the new voice, so listen before customers do. In Go and C# we change plain transcriptions, not compiled by us, and show the new request for the rest.</p>
+<p>What does not carry over: sound that arrives bit by bit while it is made now comes in one piece at the end. Very long texts can be cut off, and then you get an error and not half a recording. PHP cannot use the realtime model; its file uses gpt-audio-1.5.</p>
+</section>
+
+<section aria-labelledby="ask-h">
+<h2 id="ask-h">Questions</h2>
+<h3>Can I just write gpt-realtime-2.1-mini where tts-1 stands?</h3>
+<p>No. The speech address does not take that model. It answers only over the realtime connection, and what comes back is raw sound without a file format.</p>
+<h3>Does my key have to change?</h3>
+<p>Not if you stay with OpenAI. ElevenLabs and Groq have their own keys.</p>
+<h3>Will the voice sound the same?</h3>
+<p>No. A voice with the same name is spoken by another model. Compare it with an old recording.</p>
+<h3>I run Whisper on my own computer. Does that end?</h3>
+<p>No. Only OpenAI's paid service under the name whisper-1 ends. The free Whisper program goes on working.</p>
+<h3>Is my code sent to you?</h3>
+<p>No. Code you paste or choose is read in this page. We count that a check was made, never what was in it.</p>
+<p>More of what you use may be ending: <a href="/scan/" title="Scan code, dependency files, a repository or a website for everything that is ending">scan everything</a> or <a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first">see the calendar</a>. Google's search service ends days earlier: <a href="/google-custom-search/" title="Find the line that calls Google's Custom Search and copy the change">the line and the change for Google Custom Search</a>.</p>
+</section>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+</main>
+<script type="module" src="/openai-tts-whisper/app.js"></script>
+</body>
+</html>
