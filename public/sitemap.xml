@@ -11,10 +11,12 @@
   <url><loc>https://watch.scriptsold.com/calendar/openai-tts-1/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-tts-1-hd/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/firebase-dynamic-links/</loc></url>
+  <url><loc>https://watch.scriptsold.com/calendar/leancloud/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-4-1/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-4-1-mini/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-4o/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-4o-mini/</loc></url>
+  <url><loc>https://watch.scriptsold.com/calendar/zendesk-incremental-third-party/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-4o-audio/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-audio/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-realtime/</loc></url>
@@ -30,13 +32,20 @@
   <url><loc>https://watch.scriptsold.com/calendar/vertex-gemini-3-7-flash/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/drift-api/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/sheerid-static-tokens/</loc></url>
+  <url><loc>https://watch.scriptsold.com/calendar/tomtom-notifications-api/</loc></url>
+  <url><loc>https://watch.scriptsold.com/calendar/buffer-rest-api-v1/</loc></url>
+  <url><loc>https://watch.scriptsold.com/calendar/circleci-api-v1-triggers/</loc></url>
+  <url><loc>https://watch.scriptsold.com/calendar/hubspot-hcms-serverless/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-5-5-cyber-preview/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-image-2/</loc></url>
+  <url><loc>https://watch.scriptsold.com/calendar/hubspot-oauth-v1/</loc></url>
+  <url><loc>https://watch.scriptsold.com/calendar/salesforce-username-password-flow/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/usgs-waterservices/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-4o-mini-transcribe/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-4o-transcribe/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-gpt-4o-transcribe-diarize/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/openai-whisper-1/</loc></url>
+  <url><loc>https://watch.scriptsold.com/calendar/contentful-periodic-usages/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/shopify-script-tags/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/azure-content-moderator/</loc></url>
   <url><loc>https://watch.scriptsold.com/calendar/vertex-gemini-2-5-flash-image/</loc></url>
@@ -195,6 +204,15 @@
   <url><loc>https://watch.scriptsold.com/service/r-rgdal-rgeos-maptools/</loc></url>
   <url><loc>https://watch.scriptsold.com/service/copernicus-open-access-hub/</loc></url>
   <url><loc>https://watch.scriptsold.com/service/noaa-integrated-surface-data-download/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/hubspot-oauth-v1/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/salesforce-username-password-flow/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/circleci-api-v1-triggers/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/buffer-rest-api-v1/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/tomtom-notifications-api/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/leancloud/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/hubspot-hcms-serverless/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/zendesk-incremental-third-party/</loc></url>
+  <url><loc>https://watch.scriptsold.com/service/contentful-periodic-usages/</loc></url>
   <url><loc>https://watch.scriptsold.com/migrate/</loc></url>
   <url><loc>https://watch.scriptsold.com/migrate/circleci-graphql-unstable-to-circleci-v3-rest/</loc></url>
   <url><loc>https://watch.scriptsold.com/migrate/google-custom-search-to-agent-search/</loc></url>

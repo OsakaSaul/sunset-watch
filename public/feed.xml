@@ -5,7 +5,7 @@
     <link>https://watch.scriptsold.com/calendar/</link>
     <description>Announced API shutdown dates, soonest first, sourced from official notices.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 24 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://watch.scriptsold.com/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>Changebot (changelog, widget and API) shuts down on December 31, 2026</title>
@@ -64,6 +64,13 @@
       <description>Google says Firebase Dynamic Links will shut down on 11 January 2027. Until then, existing links and the Short Links and Analytics APIs keep working.</description>
     </item>
     <item>
+      <title>LeanCloud shuts down on January 12, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/leancloud/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/leancloud/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+      <description>LeanCloud ends its whole service on January 12, 2027: application access, reading and writing data, API calls and the console. Data left there is destroyed afterwards.</description>
+    </item>
+    <item>
       <title>OpenAI gpt-4.1 retires on January 14, 2027</title>
       <link>https://watch.scriptsold.com/calendar/openai-gpt-4-1/</link>
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4-1/</guid>
@@ -90,6 +97,13 @@
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-4o-mini/</guid>
       <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
       <description>OpenAI lists gpt-4o-mini (also gpt-4o-mini-2024-07-18) on its deprecations page: it retires on January 14, 2027. The replacement it names is gpt-6-luna.</description>
+    </item>
+    <item>
+      <title>Zendesk third-party Incremental API shuts down on January 19, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/zendesk-incremental-third-party/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/zendesk-incremental-third-party/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Zendesk closes its Incremental APIs to apps and integrations made by third parties; the change is to be complete on January 19, 2027. A company's own internal use may go on.</description>
     </item>
     <item>
       <title>OpenAI gpt-4o-audio retires on January 20, 2027</title>
@@ -197,6 +211,34 @@
       <description>SheerID's migration guide says static API access tokens are retired on 31 January 2027 and replaced by Applications, which issue dynamically generated OAuth 2.0 tokens (Client Credentials grant).</description>
     </item>
     <item>
+      <title>TomTom Notifications API shuts down on January 31, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/tomtom-notifications-api/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/tomtom-notifications-api/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+      <description>TomTom's release notes say the Notifications API is decommissioned on January 31, 2027, that all its endpoints are withdrawn and that there is no recommended migration path.</description>
+    </item>
+    <item>
+      <title>Buffer legacy REST API shuts down on February 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/buffer-rest-api-v1/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/buffer-rest-api-v1/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Buffer retires its legacy REST API on February 1, 2027. After that date requests to it no longer return data. The GraphQL Public API takes its place.</description>
+    </item>
+    <item>
+      <title>CircleCI v1 and v1.1 trigger API shuts down on February 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/circleci-api-v1-triggers/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/circleci-api-v1-triggers/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+      <description>CircleCI removes nine API v1 and v1.1 endpoints on February 1, 2027: the POST calls that trigger a build, run one again, or run one again with SSH. Calls that only read (GET) are not among them.</description>
+    </item>
+    <item>
+      <title>HubSpot design manager serverless functions shuts down on February 1, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/hubspot-hcms-serverless/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/hubspot-hcms-serverless/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+      <description>HubSpot ends serverless functions made in the design manager on February 1, 2027: they stop running and requests to them fail. Functions in a developer project take their place.</description>
+    </item>
+    <item>
       <title>OpenAI gpt-5.5-cyber-preview retires on February 1, 2027</title>
       <link>https://watch.scriptsold.com/calendar/openai-gpt-5-5-cyber-preview/</link>
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-5-5-cyber-preview/</guid>
@@ -209,6 +251,20 @@
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-gpt-image-2/</guid>
       <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
       <description>OpenAI lists gpt-image-2 (also gpt-image-2-2026-04-21) on its deprecations page: it retires on February 10, 2027. The replacement it names is gpt-image-2.6-sunburst or gpt-image-2.6-flare.</description>
+    </item>
+    <item>
+      <title>HubSpot v1 OAuth API shuts down on February 16, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/hubspot-oauth-v1/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/hubspot-oauth-v1/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+      <description>HubSpot's changelog says the v1 OAuth API is fully deprecated on February 16, 2027 and stays accessible until that day. Apps get and check their tokens at /oauth/2026-03/token instead.</description>
+    </item>
+    <item>
+      <title>Salesforce OAuth username-password flow shuts down on February 20, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/salesforce-username-password-flow/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/salesforce-username-password-flow/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Salesforce says the OAuth username-password flow for connected apps stops working on February 20, 2027. It is already blocked in orgs created from Summer '26.</description>
     </item>
     <item>
       <title>USGS WaterServices shuts down on February 22, 2027</title>
@@ -244,6 +300,13 @@
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/openai-whisper-1/</guid>
       <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
       <description>OpenAI lists whisper-1 on its deprecations page: it retires on February 26, 2027. The replacement it names is gpt-live-transcribe or gpt-transcribe.</description>
+    </item>
+    <item>
+      <title>Contentful periodic usage API shuts down on February 28, 2027</title>
+      <link>https://watch.scriptsold.com/calendar/contentful-periodic-usages/</link>
+      <guid isPermaLink="true">https://watch.scriptsold.com/calendar/contentful-periodic-usages/</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Contentful removes two endpoints of its Content Management API on February 28, 2027: the monthly usage of an organization and of its spaces. After that they answer 410 Gone. A new Usage API replaces them.</description>
     </item>
     <item>
       <title>Shopify script tags shuts down on March 1, 2027</title>

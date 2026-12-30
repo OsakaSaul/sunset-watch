@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Buffer legacy REST API shutdown
+BEGIN:VEVENT
+UID:buffer-rest-api-v1@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Buffer legacy REST API shuts down
+DESCRIPTION:Official notice: https://buffer.com/resources/legacy-rest-api-r
+ etired/ (read 2026-12-30)\nReplacement: Buffer GraphQL Public API\, https:
+ //buffer.com/resources/legacy-rest-api-retired/\nDetails: https://watch.sc
+ riptsold.com/calendar/buffer-rest-api-v1/
+URL:https://watch.scriptsold.com/calendar/buffer-rest-api-v1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Buffer legacy REST API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1130,5 +1130,63 @@ export const EFFORT = {
       "effort_why": "the vendor's own next version; its guide maps the old calls",
       "missing": []
     }
+  ],
+  "hubspot-oauth-v1": [
+    {
+      "name": "HubSpot OAuth API 2026-03",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "salesforce-username-password-flow": [
+    {
+      "name": "Salesforce client credentials flow",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "circleci-api-v1-triggers": [
+    {
+      "name": "CircleCI API v3 or v2",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "buffer-rest-api-v1": [
+    {
+      "name": "Buffer GraphQL Public API",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "tomtom-notifications-api": [],
+  "leancloud": [],
+  "hubspot-hcms-serverless": [
+    {
+      "name": "Serverless functions in a HubSpot developer project",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "zendesk-incremental-third-party": [
+    {
+      "name": "Zendesk list and search endpoints",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
+  ],
+  "contentful-periodic-usages": [
+    {
+      "name": "Contentful Usage API",
+      "effort": "small change",
+      "effort_why": "the vendor's own next version; its guide maps the old calls",
+      "missing": []
+    }
   ]
 };

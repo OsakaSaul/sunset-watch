@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:TomTom Notifications API shutdown
+BEGIN:VEVENT
+UID:tomtom-notifications-api@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:TomTom Notifications API shuts down
+DESCRIPTION:Official notice: https://docs.tomtom.com/notifications-api/docu
+ mentation/product-information/release-notes (read 2026-12-30)\nDetails: ht
+ tps://watch.scriptsold.com/calendar/tomtom-notifications-api/
+URL:https://watch.scriptsold.com/calendar/tomtom-notifications-api/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:TomTom Notifications API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

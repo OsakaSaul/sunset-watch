@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:CircleCI v1 and v1.1 trigger API shutdown
+BEGIN:VEVENT
+UID:circleci-api-v1-triggers@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:CircleCI v1 and v1.1 trigger API shuts down
+DESCRIPTION:Official notice: https://circleci.com/docs/guides/toolkit/api-v
+ 1-migration-guide/ (read 2026-12-30)\nReplacement: CircleCI API v3 or v2\,
+  https://circleci.com/docs/guides/toolkit/api-v1-migration-guide/\nDetails
+ : https://watch.scriptsold.com/calendar/circleci-api-v1-triggers/
+URL:https://watch.scriptsold.com/calendar/circleci-api-v1-triggers/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:CircleCI v1 and v1.1 trigger API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

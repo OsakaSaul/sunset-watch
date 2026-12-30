@@ -67,7 +67,7 @@ export function whyDead(api, statusLine) {
   box.append(p);
   if (api.breaks?.length) {
     const ul = el('ul', { class: 'compact' });
-    for (const b of api.breaks.slice(0, 3)) ul.append(el('li', {}, b));
+    for (const b of api.breaks.slice(0, 3)) { const li = el('li'); b.split('`').forEach((part, i) => { if (part) li.append(i % 2 ? el('code', {}, part) : document.createTextNode(part)); }); ul.append(li); }
     box.append(ul);
   }
   return box;

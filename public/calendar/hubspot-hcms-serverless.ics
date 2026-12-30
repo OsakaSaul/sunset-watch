@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:HubSpot design manager serverless functions shutdown
+BEGIN:VEVENT
+UID:hubspot-hcms-serverless@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:HubSpot design manager serverless functions shuts down
+DESCRIPTION:Official notice: https://developers.hubspot.com/changelog/sunse
+ tting-design-manager-serverless-functions-and-older-node.js-runtimes-for-c
+ ustom-code-actions (read 2026-12-30)\nReplacement: Serverless functions in
+  a HubSpot developer project\, https://developers.hubspot.com/changelog/su
+ nsetting-design-manager-serverless-functions-and-older-node.js-runtimes-fo
+ r-custom-code-actions\nDetails: https://watch.scriptsold.com/calendar/hubs
+ pot-hcms-serverless/
+URL:https://watch.scriptsold.com/calendar/hubspot-hcms-serverless/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HubSpot design manager serverless functions shuts down in 7 day
+ s
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

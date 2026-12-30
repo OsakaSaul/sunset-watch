@@ -5559,6 +5559,488 @@
           "noEquivalentReason": "There is no matching endpoint in the FoxAPIs catalog. Nothing is mapped."
         }
       ]
+    },
+    {
+      "id": "hubspot-oauth-v1",
+      "name": "HubSpot v1 OAuth API",
+      "status": "scheduled",
+      "date": "2027-02-16",
+      "summary": "HubSpot's changelog says the v1 OAuth API is fully deprecated on February 16, 2027 and stays accessible until that day. Apps get and check their tokens at /oauth/2026-03/token instead.",
+      "source": {
+        "url": "https://developers.hubspot.com/changelog/v1-oauth-api-deprecation",
+        "read_on": "2026-12-30",
+        "official": true
+      },
+      "quote": "the v1 API will be fully deprecated on February 16th, 2027",
+      "breaks": [
+        "The calls that fetch a token (POST /oauth/v1/token) and read or delete one (/oauth/v1/access-tokens, /oauth/v1/refresh-tokens) stay accessible only until February 16, 2027. An app that cannot renew its token loses access to HubSpot.",
+        "The current versions of HubSpot's own libraries still call the old address in their token functions (Node 14.1.3 and Python 13.0.0, read on December 30, 2026)."
+      ],
+      "steps": [
+        "Search your code for `/oauth/v1/` and for `oauth.tokensApi` (Node) or `oauth.tokens_api` (Python).",
+        "Send token requests to `POST /oauth/2026-03/token`.",
+        "Check a token with `POST /oauth/2026-03/token/introspect` and give one back with `POST /oauth/2026-03/token/revoke`.",
+        "If you use HubSpot's library for this, update it once it uses the new address, or make these three calls yourself.",
+        "The sign-in page `app.hubspot.com/oauth/authorize` is not named in the notice."
+      ],
+      "successor": {
+        "name": "HubSpot OAuth API 2026-03",
+        "url": "https://developers.hubspot.com/changelog/v1-oauth-api-deprecation",
+        "note": "Named in the notice: token, introspect and revoke under /oauth/2026-03/token."
+      },
+      "aliases": [
+        "HubSpot OAuth v1",
+        "oauth/v1/token"
+      ],
+      "hosts": [
+        "api.hubapi.com"
+      ],
+      "requirePath": true,
+      "signs": [
+        {
+          "pattern": "\\boauth\\.(access_?|refresh_?)?tokens_?api\\b",
+          "near": "hubspot"
+        },
+        {
+          "pattern": "['\"`}/]oauth/v1/(token|access-tokens|refresh-tokens)\\b",
+          "near": "hubspot|hubapi"
+        }
+      ],
+      "replacement_url": "https://developers.hubspot.com/changelog/v1-oauth-api-deprecation",
+      "replacement_note": "Use /oauth/2026-03/token, /introspect and /revoke.",
+      "endpoints": [
+        {
+          "id": "token",
+          "name": "Get a token",
+          "method": "POST",
+          "oldPath": "/oauth/v1/token",
+          "pathPattern": "^/oauth/v1/token/?$",
+          "oldPathStatus": "printed in the vendor notice or its documentation",
+          "mapping": null,
+          "noEquivalentReason": "FoxAPIs has no endpoint for this. Follow the vendor notice."
+        },
+        {
+          "id": "access-tokens",
+          "name": "Read an access token",
+          "method": "GET",
+          "oldPath": "/oauth/v1/access-tokens/{token}",
+          "pathPattern": "^/oauth/v1/access-tokens(/|$)",
+          "oldPathStatus": "printed in the vendor notice or its documentation",
+          "mapping": null,
+          "noEquivalentReason": "FoxAPIs has no endpoint for this. Follow the vendor notice."
+        },
+        {
+          "id": "refresh-tokens",
+          "name": "Read or delete a refresh token",
+          "method": "GET",
+          "oldPath": "/oauth/v1/refresh-tokens/{token}",
+          "pathPattern": "^/oauth/v1/refresh-tokens(/|$)",
+          "oldPathStatus": "printed in the vendor notice or its documentation",
+          "mapping": null,
+          "noEquivalentReason": "FoxAPIs has no endpoint for this. Follow the vendor notice."
+        }
+      ]
+    },
+    {
+      "id": "salesforce-username-password-flow",
+      "name": "Salesforce OAuth username-password flow",
+      "status": "scheduled",
+      "date": "2027-02-20",
+      "summary": "Salesforce says the OAuth username-password flow for connected apps stops working on February 20, 2027. It is already blocked in orgs created from Summer '26.",
+      "source": {
+        "url": "https://trailhead.salesforce.com/content/learn/modules/salesforce-architect-certification-maintenance-winter-27/discover-whats-new-with-platform-identity-and-access-management-for-winter-27",
+        "read_on": "2026-12-30",
+        "official": true
+      },
+      "quote": "stops working on February 20, 2027, and is already blocked in orgs created from Summer",
+      "breaks": [
+        "A program that signs in at `/services/oauth2/token` with `grant_type=password` gets no token from February 20, 2027.",
+        "Orgs created from Summer '26 block it already."
+      ],
+      "steps": [
+        "Search your code for `grant_type` with the value `password` next to `/services/oauth2/token`.",
+        "For a program without a person at the screen, Salesforce recommends the client credentials flow: `grant_type=client_credentials` with a run-as user set in the app.",
+        "For people who sign in, Salesforce recommends the web-server flow with PKCE.",
+        "Try it in a sandbox first: the run-as user decides what the program may see."
+      ],
+      "successor": {
+        "name": "Salesforce client credentials flow",
+        "url": "https://trailhead.salesforce.com/content/learn/modules/salesforce-architect-certification-maintenance-winter-27/discover-whats-new-with-platform-identity-and-access-management-for-winter-27",
+        "note": "Recommended by Salesforce for one server talking to another; web-server flow with PKCE for people."
+      },
+      "aliases": [
+        "Salesforce username-password flow",
+        "Salesforce password grant"
+      ],
+      "hosts": [],
+      "requirePath": true,
+      "signs": [
+        {
+          "pattern": "grant_?type['\"\\]]*\\s*(=>|[:=,])\\s*[\\[{(]?\\s*['\"]?password\\b",
+          "near": "services/oauth2/token"
+        },
+        {
+          "pattern": "['\"]grant_type['\"]\\s*,\\s*['\"]contents['\"]\\s*=>\\s*['\"]password['\"]",
+          "near": "services/oauth2/token"
+        }
+      ],
+      "replacement_url": "https://trailhead.salesforce.com/content/learn/modules/salesforce-architect-certification-maintenance-winter-27/discover-whats-new-with-platform-identity-and-access-management-for-winter-27",
+      "replacement_note": "Client credentials for servers, web-server flow with PKCE for people.",
+      "endpoints": []
+    },
+    {
+      "id": "circleci-api-v1-triggers",
+      "name": "CircleCI v1 and v1.1 trigger API",
+      "status": "scheduled",
+      "date": "2027-02-01",
+      "summary": "CircleCI removes nine API v1 and v1.1 endpoints on February 1, 2027: the POST calls that trigger a build, run one again, or run one again with SSH. Calls that only read (GET) are not among them.",
+      "source": {
+        "url": "https://circleci.com/docs/guides/toolkit/api-v1-migration-guide/",
+        "read_on": "2026-12-30",
+        "official": true
+      },
+      "quote": "On 1 February 2027, CircleCI removes nine API v1 and API v1.1 endpoints. These endpoints trigger and rerun builds.",
+      "breaks": [
+        "POST calls to `/api/v1.1/project/...` and `/api/v1/project/...` that start a build (also ending in `/tree/<branch>` or `/build`) stop working on February 1, 2027.",
+        "The same goes for `/<build-num>/retry` and `/<build-num>/ssh`.",
+        "GET calls of v1.1 are not on the list. The change applies to CircleCI Cloud and Server."
+      ],
+      "steps": [
+        "Search scripts and tools for `circleci.com/api/v1` and look which calls are a POST.",
+        "Start builds with `POST /api/v3/runs`, or `POST /api/v2/project/<provider>/<organization>/<project>/pipeline/run`.",
+        "Run a workflow again with `POST /api/v3/workflows/<workflow-id>/rerun`, or the v2 call `POST /api/v2/workflow/<workflow-id>/rerun`.",
+        "The answer has other fields than before: change the code that reads it, too."
+      ],
+      "successor": {
+        "name": "CircleCI API v3 or v2",
+        "url": "https://circleci.com/docs/guides/toolkit/api-v1-migration-guide/",
+        "note": "CircleCI's guide shows each old call beside the new one."
+      },
+      "aliases": [
+        "CircleCI API v1.1",
+        "circleci.com/api/v1.1"
+      ],
+      "hosts": [],
+      "requirePath": true,
+      "signs": [
+        {
+          "pattern": "circleci\\.com/api/v1(\\.1)?/project/\\S+/(retry|ssh)\\b"
+        },
+        {
+          "pattern": "circleci\\.com/api/v1(\\.1)?/project\\b(?!\\S*(/(artifacts|tests|cancel|envvar|checkout-key|follow|build-cache|settings|enable)\\b|[?&\\\\]+(filter|limit|offset)\\b))",
+          "near": "\\bPOST\\b|\\.post\\s*\\(|\\bcurl\\b.*\\s(-d|--data(-\\w+)?|--form)\\s|^\\s*(-d|--data(-\\w+)?|--form)\\s|build_parameters(\\[|['\"]?\\s*[:=])",
+          "lines": 12
+        }
+      ],
+      "replacement_url": "https://circleci.com/docs/guides/toolkit/api-v1-migration-guide/",
+      "replacement_note": "CircleCI's guide shows each old call beside the new one in v3 and v2.",
+      "endpoints": []
+    },
+    {
+      "id": "buffer-rest-api-v1",
+      "name": "Buffer legacy REST API",
+      "status": "scheduled",
+      "date": "2027-02-01",
+      "summary": "Buffer retires its legacy REST API on February 1, 2027. After that date requests to it no longer return data. The GraphQL Public API takes its place.",
+      "source": {
+        "url": "https://buffer.com/resources/legacy-rest-api-retired/",
+        "read_on": "2026-12-30",
+        "official": true
+      },
+      "quote": "We're retiring Buffer's legacy REST API on February 1, 2027. After that date, requests to legacy endpoints will no longer return data",
+      "breaks": [
+        "Requests to the legacy REST API (`api.bufferapp.com/1/...`) no longer return data after February 1, 2027.",
+        "New clients can no longer be created for the old API."
+      ],
+      "steps": [
+        "Search your code for `api.bufferapp.com`.",
+        "Move to Buffer's GraphQL Public API; the notice links the migration guide.",
+        "Test posting and reading profiles against the new API before February 1."
+      ],
+      "successor": {
+        "name": "Buffer GraphQL Public API",
+        "url": "https://buffer.com/resources/legacy-rest-api-retired/",
+        "note": "Named in the notice, with a migration guide."
+      },
+      "aliases": [
+        "Buffer REST API",
+        "api.bufferapp.com"
+      ],
+      "hosts": [
+        "api.bufferapp.com"
+      ],
+      "requirePath": false,
+      "replacement_url": "https://buffer.com/resources/legacy-rest-api-retired/",
+      "replacement_note": "Buffer's GraphQL Public API; the notice links the migration guide.",
+      "endpoints": []
+    },
+    {
+      "id": "tomtom-notifications-api",
+      "name": "TomTom Notifications API",
+      "status": "scheduled",
+      "date": "2027-01-31",
+      "summary": "TomTom's release notes say the Notifications API is decommissioned on January 31, 2027, that all its endpoints are withdrawn and that there is no recommended migration path.",
+      "source": {
+        "url": "https://docs.tomtom.com/notifications-api/documentation/product-information/release-notes",
+        "read_on": "2026-12-30",
+        "official": true
+      },
+      "quote": "The Notifications API will be decommissioned on January 31, 2027.",
+      "breaks": [
+        "Every endpoint under `api.tomtom.com/notifications/` is withdrawn on January 31, 2027. Other TomTom services are not named in the notice."
+      ],
+      "steps": [
+        "Search your code for `api.tomtom.com/notifications`.",
+        "TomTom names no replacement: send the messages from your own server, or through a mail or webhook service."
+      ],
+      "aliases": [
+        "TomTom Notifications"
+      ],
+      "hosts": [
+        "api.tomtom.com"
+      ],
+      "requirePath": true,
+      "replacement_note": "TomTom names no replacement.",
+      "endpoints": [
+        {
+          "id": "notifications",
+          "name": "Notifications",
+          "method": "GET",
+          "oldPath": "/notifications/1/...",
+          "pathPattern": "^/notifications/\\d+(/|$)",
+          "oldPathStatus": "printed in the vendor notice or its documentation",
+          "mapping": null,
+          "noEquivalentReason": "FoxAPIs has no endpoint for this. Follow the vendor notice."
+        }
+      ]
+    },
+    {
+      "id": "leancloud",
+      "name": "LeanCloud",
+      "status": "scheduled",
+      "date": "2027-01-12",
+      "summary": "LeanCloud ends its whole service on January 12, 2027: application access, reading and writing data, API calls and the console. Data left there is destroyed afterwards.",
+      "source": {
+        "url": "https://docs.leancloud.cn/en/sdk/announcements/sunset-announcement",
+        "read_on": "2026-12-30",
+        "official": true
+      },
+      "quote": "the platform will officially shut down all public-facing services, including application access, data read/write, API calls, and console usage.",
+      "breaks": [
+        "From January 12, 2027 no app can read or write data at LeanCloud, and no API call is answered.",
+        "Data still there is destroyed or made anonymous after the end and cannot be recovered."
+      ],
+      "steps": [
+        "Export your data now: LeanCloud links a guide for export and migration in its notice.",
+        "Choose a new home for the data and move each call of the LeanCloud library to it.",
+        "Ask for the refund of what is left on your account after the move."
+      ],
+      "aliases": [
+        "LeanCloud storage",
+        "leancloud-storage"
+      ],
+      "hosts": [
+        "leancloud.cn",
+        "lncldapi.com",
+        "lncldglobal.com",
+        "lc-cn-n1-shared.com",
+        "lc-cn-e1-shared.com"
+      ],
+      "requirePath": true,
+      "sdk": [
+        "['\"](leancloud-storage|leanengine|leancloud-realtime)(/[\\w./-]+)?['\"]",
+        "^\\s*(import|from)\\s+(leancloud|leanengine)\\b",
+        "cn\\.leancloud\\b",
+        "com\\.avos\\.avoscloud\\b"
+      ],
+      "packages": {
+        "npm": [
+          "leancloud-storage",
+          "leanengine",
+          "leancloud-realtime"
+        ],
+        "pypi": [
+          "leancloud"
+        ]
+      },
+      "replacement_note": "LeanCloud names no replacement; its notice links an export guide.",
+      "endpoints": [
+        {
+          "id": "rest",
+          "name": "REST API",
+          "method": "GET",
+          "oldPath": "/1.1/...",
+          "pathPattern": "^/1(\\.1)?/(classes|users|functions|call|batch|files|login|push|installations|roles|cloudQuery)\\b",
+          "oldPathStatus": "printed in the vendor notice or its documentation",
+          "mapping": null,
+          "noEquivalentReason": "FoxAPIs has no endpoint for this. Follow the vendor notice."
+        }
+      ]
+    },
+    {
+      "id": "hubspot-hcms-serverless",
+      "name": "HubSpot design manager serverless functions",
+      "status": "scheduled",
+      "date": "2027-02-01",
+      "summary": "HubSpot ends serverless functions made in the design manager on February 1, 2027: they stop running and requests to them fail. Functions in a developer project take their place.",
+      "source": {
+        "url": "https://developers.hubspot.com/changelog/sunsetting-design-manager-serverless-functions-and-older-node.js-runtimes-for-custom-code-actions",
+        "read_on": "2026-12-30",
+        "official": true
+      },
+      "quote": "design manager serverless functions stop running",
+      "breaks": [
+        "Forms and scripts on your website that call `/_hcms/api/...` get no answer from February 1, 2027.",
+        "You can no longer create or edit such functions."
+      ],
+      "steps": [
+        "Search your theme and scripts for `/_hcms/api/`.",
+        "Move each function to a HubSpot developer project, as the migration guide linked in the notice shows.",
+        "Change the address in your pages to `/hs/serverless/`."
+      ],
+      "successor": {
+        "name": "Serverless functions in a HubSpot developer project",
+        "url": "https://developers.hubspot.com/changelog/sunsetting-design-manager-serverless-functions-and-older-node.js-runtimes-for-custom-code-actions",
+        "note": "Served under /hs/serverless/, named in the notice."
+      },
+      "aliases": [
+        "HubSpot serverless functions",
+        "design manager functions"
+      ],
+      "hosts": [],
+      "requirePath": true,
+      "signs": [
+        {
+          "pattern": "/_hcms/api/[\\w$\\{'\"`-]"
+        }
+      ],
+      "replacement_url": "https://developers.hubspot.com/changelog/sunsetting-design-manager-serverless-functions-and-older-node.js-runtimes-for-custom-code-actions",
+      "replacement_note": "Functions in a developer project, served under /hs/serverless/.",
+      "endpoints": []
+    },
+    {
+      "id": "zendesk-incremental-third-party",
+      "name": "Zendesk third-party Incremental API",
+      "status": "scheduled",
+      "date": "2027-01-19",
+      "summary": "Zendesk closes its Incremental APIs to apps and integrations made by third parties; the change is to be complete on January 19, 2027. A company's own internal use may go on.",
+      "source": {
+        "url": "https://support.zendesk.com/hc/en-us/articles/11275429993498",
+        "read_on": "2026-12-30",
+        "official": true,
+        "override_reason": "Zendesk's help centre answers this tool with 403. The notice was opened and read in a browser on 2026-12-30; the quoted sentence is on that page."
+      },
+      "quote": "Zendesk will no longer make Incremental APIs available to third-party developers.",
+      "breaks": [
+        "Only for apps and integrations made by others for Zendesk customers, whether or not they are in the Zendesk Marketplace: `/api/v2/incremental/...` and its sisters for chat, voice and the help center stop answering them.",
+        "Not for a company's own internal integrations: the notice says they may continue.",
+        "The rollout began on December 2, 2026, pauses from December 17 to January 4, and is to be complete on January 19, 2027."
+      ],
+      "steps": [
+        "Decide who made the integration. If your company uses it only for its own Zendesk, the notice asks for no action.",
+        "If you offer it to other companies, move to the endpoints the notice names: `/api/v2/tickets/`, `/api/v2/users/`, `/api/v2/organizations`, `/api/v2/ticket_audits`.",
+        "No replacement is named for the voice exports and most chat exports.",
+        "If you need more time, ask your customer's Zendesk admin to request the 60-day extension in Admin Center."
+      ],
+      "successor": {
+        "name": "Zendesk list and search endpoints",
+        "url": "https://support.zendesk.com/hc/en-us/articles/11275429993498",
+        "note": "The notice has a table with the alternative for each incremental endpoint."
+      },
+      "aliases": [
+        "Zendesk incremental export",
+        "api/v2/incremental"
+      ],
+      "hosts": [
+        "zendesk.com"
+      ],
+      "requirePath": true,
+      "signs": [
+        {
+          "pattern": "/api/v2/(channels/voice/stats/|help_center/|chat/)?incremental/(tickets?|ticket_events|ticket_metric_events|users|organizations|chats|routing|custom_objects|calls|legs|articles|agent_timeline|agent_events|conversions|department_events)\\b"
+        },
+        {
+          "pattern": "['\"`/]incremental/(tickets|ticket_events|ticket_metric_events|users|organizations)\\b",
+          "near": "zendesk"
+        },
+        {
+          "pattern": "\\.(tickets|users|organizations|chats)\\.incremental\\(",
+          "near": "zenpy"
+        },
+        {
+          "pattern": "\\.incremental_export\\(",
+          "near": "zendesk"
+        }
+      ],
+      "replacement_url": "https://support.zendesk.com/hc/en-us/articles/11275429993498",
+      "replacement_note": "The notice lists the alternative endpoint for each one.",
+      "endpoints": [
+        {
+          "id": "incremental",
+          "name": "Incremental export",
+          "method": "GET",
+          "oldPath": "/api/v2/incremental/...",
+          "pathPattern": "^/api/v2/(channels/voice/stats/|help_center/|chat/)?incremental(/|$)",
+          "oldPathStatus": "printed in the vendor notice or its documentation",
+          "mapping": null,
+          "noEquivalentReason": "FoxAPIs has no endpoint for this. Follow the vendor notice."
+        }
+      ]
+    },
+    {
+      "id": "contentful-periodic-usages",
+      "name": "Contentful periodic usage API",
+      "status": "scheduled",
+      "date": "2027-02-28",
+      "summary": "Contentful removes two endpoints of its Content Management API on February 28, 2027: the monthly usage of an organization and of its spaces. After that they answer 410 Gone. A new Usage API replaces them.",
+      "source": {
+        "url": "https://www.contentful.com/developers/api-changes/usage-api-legacy-endpoints-will-be-removed-on-february-28-2027/",
+        "read_on": "2026-12-28",
+        "official": true,
+        "override_reason": "Contentful's site asked this tool to slow down (429). The notice was read on 2026-12-28; the quoted words are its title and its key dates."
+      },
+      "quote": "will be removed on February 28, 2027",
+      "breaks": [
+        "`GET /organizations/:organization_id/organization_periodic_usages` answers 410 Gone after February 28, 2027.",
+        "`GET /organizations/:organization_id/space_periodic_usages` does the same. Other Contentful calls are not named in the notice."
+      ],
+      "steps": [
+        "Search your code for `periodic_usages`.",
+        "Use `GET /metric` of the new Usage API for totals over time.",
+        "Use `GET /usages-detailed` for the bandwidth of single files."
+      ],
+      "successor": {
+        "name": "Contentful Usage API",
+        "url": "https://www.contentful.com/developers/api-changes/usage-api-legacy-endpoints-will-be-removed-on-february-28-2027/",
+        "note": "Named in the notice, available now."
+      },
+      "aliases": [
+        "Contentful periodic usages",
+        "Contentful legacy usage API"
+      ],
+      "hosts": [
+        "api.contentful.com"
+      ],
+      "requirePath": true,
+      "signs": [
+        {
+          "pattern": "/(organization|space)_periodic_usages\\b"
+        }
+      ],
+      "replacement_url": "https://www.contentful.com/developers/api-changes/usage-api-legacy-endpoints-will-be-removed-on-february-28-2027/",
+      "replacement_note": "The new Usage API: /metric and /usages-detailed.",
+      "endpoints": [
+        {
+          "id": "periodic-usages",
+          "name": "Periodic usages",
+          "method": "GET",
+          "oldPath": "/organizations/{id}/organization_periodic_usages",
+          "pathPattern": "^/organizations/[^/]+/(organization|space)_periodic_usages/?$",
+          "oldPathStatus": "printed in the vendor notice or its documentation",
+          "mapping": null,
+          "noEquivalentReason": "FoxAPIs has no endpoint for this. Follow the vendor notice."
+        }
+      ]
     }
   ]
 }

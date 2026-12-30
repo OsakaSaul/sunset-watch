@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:HubSpot v1 OAuth API shutdown
+BEGIN:VEVENT
+UID:hubspot-oauth-v1@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270217
+SUMMARY:HubSpot v1 OAuth API shuts down
+DESCRIPTION:Official notice: https://developers.hubspot.com/changelog/v1-oa
+ uth-api-deprecation (read 2026-12-30)\nReplacement: HubSpot OAuth API 2026
+ -03\, https://developers.hubspot.com/changelog/v1-oauth-api-deprecation\nD
+ etails: https://watch.scriptsold.com/calendar/hubspot-oauth-v1/
+URL:https://watch.scriptsold.com/calendar/hubspot-oauth-v1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HubSpot v1 OAuth API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

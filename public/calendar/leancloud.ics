@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:LeanCloud shutdown
+BEGIN:VEVENT
+UID:leancloud@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:LeanCloud shuts down
+DESCRIPTION:Official notice: https://docs.leancloud.cn/en/sdk/announcements
+ /sunset-announcement (read 2026-12-30)\nDetails: https://watch.scriptsold.
+ com/calendar/leancloud/
+URL:https://watch.scriptsold.com/calendar/leancloud/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:LeanCloud shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

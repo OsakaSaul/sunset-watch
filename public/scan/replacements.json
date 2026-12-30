@@ -3720,6 +3720,176 @@
      "Official successor"
     ]
    }
+  ],
+  "hubspot-oauth-v1": [
+   {
+    "kind": "successor",
+    "name": "HubSpot OAuth API 2026-03",
+    "url": "https://developers.hubspot.com/changelog/v1-oauth-api-deprecation",
+    "covers": "Named in the notice: token, introspect and revoke under /oauth/2026-03/token.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "salesforce-username-password-flow": [
+   {
+    "kind": "successor",
+    "name": "Salesforce client credentials flow",
+    "url": "https://trailhead.salesforce.com/content/learn/modules/salesforce-architect-certification-maintenance-winter-27/discover-whats-new-with-platform-identity-and-access-management-for-winter-27",
+    "covers": "Recommended by Salesforce for one server talking to another; web-server flow with PKCE for people.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "circleci-api-v1-triggers": [
+   {
+    "kind": "successor",
+    "name": "CircleCI API v3 or v2",
+    "url": "https://circleci.com/docs/guides/toolkit/api-v1-migration-guide/",
+    "covers": "CircleCI's guide shows each old call beside the new one.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "buffer-rest-api-v1": [
+   {
+    "kind": "successor",
+    "name": "Buffer GraphQL Public API",
+    "url": "https://buffer.com/resources/legacy-rest-api-retired/",
+    "covers": "Named in the notice, with a migration guide.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "tomtom-notifications-api": [],
+  "leancloud": [],
+  "hubspot-hcms-serverless": [
+   {
+    "kind": "successor",
+    "name": "Serverless functions in a HubSpot developer project",
+    "url": "https://developers.hubspot.com/changelog/sunsetting-design-manager-serverless-functions-and-older-node.js-runtimes-for-custom-code-actions",
+    "covers": "Served under /hs/serverless/, named in the notice.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "zendesk-incremental-third-party": [
+   {
+    "kind": "successor",
+    "name": "Zendesk list and search endpoints",
+    "url": "https://support.zendesk.com/hc/en-us/articles/11275429993498",
+    "covers": "The notice has a table with the alternative for each incremental endpoint.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
+  ],
+  "contentful-periodic-usages": [
+   {
+    "kind": "successor",
+    "name": "Contentful Usage API",
+    "url": "https://www.contentful.com/developers/api-changes/usage-api-legacy-endpoints-will-be-removed-on-february-28-2027/",
+    "covers": "Named in the notice, available now.",
+    "input": "",
+    "fields": [],
+    "missing": [],
+    "compared": false,
+    "effort": "small change",
+    "effort_why": "the vendor's own next version; its guide maps the old calls",
+    "checked": null,
+    "roles": [],
+    "role_why": "",
+    "size": "M",
+    "pricing_url": null,
+    "migration_url": null,
+    "warning": "",
+    "labels": [
+     "Official successor"
+    ]
+   }
   ]
  }
 }

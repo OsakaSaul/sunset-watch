@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Zendesk third-party Incremental API shutdown
+BEGIN:VEVENT
+UID:zendesk-incremental-third-party@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:Zendesk third-party Incremental API shuts down
+DESCRIPTION:Official notice: https://support.zendesk.com/hc/en-us/articles/
+ 11275429993498 (read 2026-12-30)\nReplacement: Zendesk list and search end
+ points\, https://support.zendesk.com/hc/en-us/articles/11275429993498\nDet
+ ails: https://watch.scriptsold.com/calendar/zendesk-incremental-third-part
+ y/
+URL:https://watch.scriptsold.com/calendar/zendesk-incremental-third-party/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Zendesk third-party Incremental API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

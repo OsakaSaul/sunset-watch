@@ -811,5 +811,49 @@ export const REPLACEMENT_OPTIONS = {
    "name": "GHCN-hourly, or the same ISD files at NOAA Open Data Dissemination",
    "url": "https://www.nesdis.noaa.gov/news/service-location-change-integrated-surface-data-global-hourly"
   }
+ ],
+ "hubspot-oauth-v1": [
+  {
+   "name": "HubSpot OAuth API 2026-03",
+   "url": "https://developers.hubspot.com/changelog/v1-oauth-api-deprecation"
+  }
+ ],
+ "salesforce-username-password-flow": [
+  {
+   "name": "Salesforce client credentials flow",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/salesforce-architect-certification-maintenance-winter-27/discover-whats-new-with-platform-identity-and-access-management-for-winter-27"
+  }
+ ],
+ "circleci-api-v1-triggers": [
+  {
+   "name": "CircleCI API v3 or v2",
+   "url": "https://circleci.com/docs/guides/toolkit/api-v1-migration-guide/"
+  }
+ ],
+ "buffer-rest-api-v1": [
+  {
+   "name": "Buffer GraphQL Public API",
+   "url": "https://buffer.com/resources/legacy-rest-api-retired/"
+  }
+ ],
+ "tomtom-notifications-api": [],
+ "leancloud": [],
+ "hubspot-hcms-serverless": [
+  {
+   "name": "Serverless functions in a HubSpot developer project",
+   "url": "https://developers.hubspot.com/changelog/sunsetting-design-manager-serverless-functions-and-older-node.js-runtimes-for-custom-code-actions"
+  }
+ ],
+ "zendesk-incremental-third-party": [
+  {
+   "name": "Zendesk list and search endpoints",
+   "url": "https://support.zendesk.com/hc/en-us/articles/11275429993498"
+  }
+ ],
+ "contentful-periodic-usages": [
+  {
+   "name": "Contentful Usage API",
+   "url": "https://www.contentful.com/developers/api-changes/usage-api-legacy-endpoints-will-be-removed-on-february-28-2027/"
+  }
  ]
 };

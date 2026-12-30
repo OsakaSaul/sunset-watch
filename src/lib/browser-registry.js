@@ -27,6 +27,7 @@ export function browserRegistry(registry) {
         hostPathHint: a.hostPathHint,
         authHeaders: a.authHeaders,
         sdk: a.sdk,
+        ...(a.signs ? { signs: a.signs } : {}),   // row 7162
         packages: a.packages || null,
         endpoints: (a.endpoints || []).map((e) => ({ id: e.id, name: e.name, method: e.method, oldPath: e.oldPath, pathPattern: e.pathPattern })),
         replacement: { state: r.state, url: r.url, note: r.note, hasPage: r.hasPage },

@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scriptsold//API Sunset Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Contentful periodic usage API shutdown
+BEGIN:VEVENT
+UID:contentful-periodic-usages@watch.scriptsold.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:Contentful periodic usage API shuts down
+DESCRIPTION:Official notice: https://www.contentful.com/developers/api-chan
+ ges/usage-api-legacy-endpoints-will-be-removed-on-february-28-2027/ (read 
+ 2026-12-28)\nReplacement: Contentful Usage API\, https://www.contentful.co
+ m/developers/api-changes/usage-api-legacy-endpoints-will-be-removed-on-feb
+ ruary-28-2027/\nDetails: https://watch.scriptsold.com/calendar/contentful-
+ periodic-usages/
+URL:https://watch.scriptsold.com/calendar/contentful-periodic-usages/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Contentful periodic usage API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

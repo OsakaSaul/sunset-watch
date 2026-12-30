@@ -168,6 +168,7 @@ export function validateRegistry(registry, { today = new Date().toISOString().sl
     }
     if (e.quote !== undefined && e.quote !== null && (typeof e.quote !== 'string' || e.quote.length < 10 || e.quote.length > 600)) bad(id, 'quote must be 10 to 600 characters');
     if (e.replacement_url !== undefined && e.replacement_url !== null && !isHttps(e.replacement_url)) bad(id, 'replacement_url must be an https address');
+    if (e.signs !== undefined && (!Array.isArray(e.signs) || e.signs.some((s) => { try { return !s.pattern || !new RegExp(s.pattern) || (s.near !== undefined && !new RegExp(s.near)) || (s.lines !== undefined && !(s.lines > 0)); } catch { return true; } }))) bad(id, 'signs must be a list of { pattern, near, lines }');   // row 7162
     if (e.packages !== undefined) {
       for (const eco of ['npm', 'pypi']) {
         for (const name of (e.packages && e.packages[eco]) || []) {

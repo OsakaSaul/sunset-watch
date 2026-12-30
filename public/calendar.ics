@@ -145,6 +145,23 @@ TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:leancloud@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:LeanCloud shuts down
+DESCRIPTION:Official notice: https://docs.leancloud.cn/en/sdk/announcements
+ /sunset-announcement (read 2026-12-30)\nDetails: https://watch.scriptsold.
+ com/calendar/leancloud/
+URL:https://watch.scriptsold.com/calendar/leancloud/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:LeanCloud shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:openai-gpt-4-1@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20270114
@@ -213,6 +230,25 @@ TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:OpenAI gpt-4o-mini retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:zendesk-incremental-third-party@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:Zendesk third-party Incremental API shuts down
+DESCRIPTION:Official notice: https://support.zendesk.com/hc/en-us/articles/
+ 11275429993498 (read 2026-12-30)\nReplacement: Zendesk list and search end
+ points\, https://support.zendesk.com/hc/en-us/articles/11275429993498\nDet
+ ails: https://watch.scriptsold.com/calendar/zendesk-incremental-third-part
+ y/
+URL:https://watch.scriptsold.com/calendar/zendesk-incremental-third-party/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Zendesk third-party Incremental API shuts down in 7 days
 TRIGGER:-P7D
 END:VALARM
 END:VEVENT
@@ -491,6 +527,81 @@ TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:tomtom-notifications-api@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:TomTom Notifications API shuts down
+DESCRIPTION:Official notice: https://docs.tomtom.com/notifications-api/docu
+ mentation/product-information/release-notes (read 2026-12-30)\nDetails: ht
+ tps://watch.scriptsold.com/calendar/tomtom-notifications-api/
+URL:https://watch.scriptsold.com/calendar/tomtom-notifications-api/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:TomTom Notifications API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:buffer-rest-api-v1@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Buffer legacy REST API shuts down
+DESCRIPTION:Official notice: https://buffer.com/resources/legacy-rest-api-r
+ etired/ (read 2026-12-30)\nReplacement: Buffer GraphQL Public API\, https:
+ //buffer.com/resources/legacy-rest-api-retired/\nDetails: https://watch.sc
+ riptsold.com/calendar/buffer-rest-api-v1/
+URL:https://watch.scriptsold.com/calendar/buffer-rest-api-v1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Buffer legacy REST API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:circleci-api-v1-triggers@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:CircleCI v1 and v1.1 trigger API shuts down
+DESCRIPTION:Official notice: https://circleci.com/docs/guides/toolkit/api-v
+ 1-migration-guide/ (read 2026-12-30)\nReplacement: CircleCI API v3 or v2\,
+  https://circleci.com/docs/guides/toolkit/api-v1-migration-guide/\nDetails
+ : https://watch.scriptsold.com/calendar/circleci-api-v1-triggers/
+URL:https://watch.scriptsold.com/calendar/circleci-api-v1-triggers/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:CircleCI v1 and v1.1 trigger API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hubspot-hcms-serverless@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:HubSpot design manager serverless functions shuts down
+DESCRIPTION:Official notice: https://developers.hubspot.com/changelog/sunse
+ tting-design-manager-serverless-functions-and-older-node.js-runtimes-for-c
+ ustom-code-actions (read 2026-12-30)\nReplacement: Serverless functions in
+  a HubSpot developer project\, https://developers.hubspot.com/changelog/su
+ nsetting-design-manager-serverless-functions-and-older-node.js-runtimes-fo
+ r-custom-code-actions\nDetails: https://watch.scriptsold.com/calendar/hubs
+ pot-hcms-serverless/
+URL:https://watch.scriptsold.com/calendar/hubspot-hcms-serverless/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HubSpot design manager serverless functions shuts down in 7 day
+ s
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:openai-gpt-5-5-cyber-preview@watch.scriptsold.com
 DTSTAMP:20261220T000000Z
 DTSTART;VALUE=DATE:20270201
@@ -522,6 +633,47 @@ TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:OpenAI gpt-image-2 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hubspot-oauth-v1@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270217
+SUMMARY:HubSpot v1 OAuth API shuts down
+DESCRIPTION:Official notice: https://developers.hubspot.com/changelog/v1-oa
+ uth-api-deprecation (read 2026-12-30)\nReplacement: HubSpot OAuth API 2026
+ -03\, https://developers.hubspot.com/changelog/v1-oauth-api-deprecation\nD
+ etails: https://watch.scriptsold.com/calendar/hubspot-oauth-v1/
+URL:https://watch.scriptsold.com/calendar/hubspot-oauth-v1/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HubSpot v1 OAuth API shuts down in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:salesforce-username-password-flow@watch.scriptsold.com
+DTSTAMP:20261230T000000Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+SUMMARY:Salesforce OAuth username-password flow shuts down
+DESCRIPTION:Official notice: https://trailhead.salesforce.com/content/learn
+ /modules/salesforce-architect-certification-maintenance-winter-27/discover
+ -whats-new-with-platform-identity-and-access-management-for-winter-27 (rea
+ d 2026-12-30)\nReplacement: Salesforce client credentials flow\, https://t
+ railhead.salesforce.com/content/learn/modules/salesforce-architect-certifi
+ cation-maintenance-winter-27/discover-whats-new-with-platform-identity-and
+ -access-management-for-winter-27\nDetails: https://watch.scriptsold.com/ca
+ lendar/salesforce-username-password-flow/
+URL:https://watch.scriptsold.com/calendar/salesforce-username-password-flow
+ /
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Salesforce OAuth username-password flow shuts down in 7 days
 TRIGGER:-P7D
 END:VALARM
 END:VEVENT
@@ -611,6 +763,26 @@ TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:OpenAI whisper-1 retires in 7 days
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:contentful-periodic-usages@watch.scriptsold.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:Contentful periodic usage API shuts down
+DESCRIPTION:Official notice: https://www.contentful.com/developers/api-chan
+ ges/usage-api-legacy-endpoints-will-be-removed-on-february-28-2027/ (read 
+ 2026-12-28)\nReplacement: Contentful Usage API\, https://www.contentful.co
+ m/developers/api-changes/usage-api-legacy-endpoints-will-be-removed-on-feb
+ ruary-28-2027/\nDetails: https://watch.scriptsold.com/calendar/contentful-
+ periodic-usages/
+URL:https://watch.scriptsold.com/calendar/contentful-periodic-usages/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Contentful periodic usage API shuts down in 7 days
 TRIGGER:-P7D
 END:VALARM
 END:VEVENT
