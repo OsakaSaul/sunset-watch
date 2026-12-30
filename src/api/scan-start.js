@@ -4,8 +4,8 @@
 import { apiError, readJson, sameOrigin } from '../lib/http.js';
 import { createLimiter } from '../lib/limits.js';
 
-// Row 6067: /prescience/ counts its starts too. Row 6103: so does /how-to-escape-a-dead-api/. Row 7292: and /google-custom-search/. Row 7306: and /openai-tts-whisper/. Row 7308: and /firebase-dynamic-links/. Row 7309: and /gemini-flash-vertex/.
-const SOURCE_RE = /^\/(?:scan\/|home\/|prescience\/|how-to-escape-a-dead-api\/|google-custom-search\/|openai-tts-whisper\/|firebase-dynamic-links\/|gemini-flash-vertex\/|package\/(?:npm|pypi)\/(?:(?:@|%40)[a-z0-9._-]+\/)?[A-Za-z0-9._-]{1,120}\/)$/;
+// Row 6067: /prescience/ counts its starts too. Row 6103: so does /how-to-escape-a-dead-api/. Row 7292: and /google-custom-search/. Row 7306: and /openai-tts-whisper/. Row 7308: and /firebase-dynamic-links/. Row 7309: and /gemini-flash-vertex/. Row 7310: and /openai-gpt-image-2/.
+const SOURCE_RE = /^\/(?:scan\/|home\/|prescience\/|how-to-escape-a-dead-api\/|google-custom-search\/|openai-tts-whisper\/|firebase-dynamic-links\/|gemini-flash-vertex\/|openai-gpt-image-2\/|package\/(?:npm|pypi)\/(?:(?:@|%40)[a-z0-9._-]+\/)?[A-Za-z0-9._-]{1,120}\/)$/;
 // Row 6846: one scan sends up to three counts (page opened, started, finished), so the limit is three times the old one.
 export const startLimiter = createLimiter({ max: 360, windowMs: 3600 * 1000 });
 const KINDS = new Set(['code', 'repository', 'website', 'example']);

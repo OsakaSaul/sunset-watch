@@ -211,7 +211,7 @@ export async function handle(ctx, request) {
       if (!domain) return apiError(400, 'Send a vendor domain, for example /api/vendors/stripe.com/timeline.');
       return new Response(JSON.stringify(await vendorTimeline(ctx, domain, { max: 100 })), { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=3600', 'access-control-allow-origin': '*' } });
     }
-    if (path.startsWith('/api/') || path.startsWith('/scan/api/') || FIXES[/^\/([a-z-]+)\/api\//.exec(path)?.[1]]) return apiError(404, 'There is no such address.');
+    if (path.startsWith('/api/') || path.startsWith('/scan/api/') || FIXES[/^\/([a-z0-9-]+)\/api\//.exec(path)?.[1]]) return apiError(404, 'There is no such address.');
     // Row 6225: the browser scans read the registry file; published vendor notices are added to it as it is served.
     if ((path === '/scan/registry.json' || path === '/registry.json') && ctx.env.ASSETS && request.method === 'GET' && ctx.registry.apis.some((a) => a.source && a.source.vendor_posted)) {
       const u2 = new URL(request.url);
@@ -229,7 +229,7 @@ export async function handle(ctx, request) {
     const card = /^\/report\/([^/]+)(?:\/(badge\.svg))?\/?$/.exec(path);   // row 6588
     if (card && (request.method === 'GET' || request.method === 'HEAD')) return await cardPage(ctx, request, decodeURIComponent(card[1]), card[2]);
     if (REPO_PATH.test(path) && ctx.env.ASSETS && (request.method === 'GET' || request.method === 'HEAD')) return await repoPage(ctx, request);
-    const fix = /^\/([a-z-]+)\/fix\/([^/]+)\/?$/.exec(path);   // rows 7292 and 7306
+    const fix = /^\/([a-z0-9-]+)\/fix\/([^/]+)\/?$/.exec(path);   // rows 7292 and 7306
     if (fix && FIXES[fix[1]] && (request.method === 'GET' || request.method === 'HEAD')) return await fixPage(ctx, request, fix[2]);
     if (path.startsWith('/repo/')) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
     const b = /^\/badge\/([^/]+)\/([^/]+)\.svg$/.exec(path);

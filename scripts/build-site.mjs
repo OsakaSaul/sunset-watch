@@ -117,6 +117,7 @@ export function build() {
   // Row 7306: the same for scriptsold.com/openai-tts-whisper/ (recipes/openai-audio).
   write('public/openai-tts-whisper/helpers.js', audioHelpers());
   write(`public/openai-tts-whisper/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
+  write(`public/openai-gpt-image-2/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);   // row 7310
   // Row 7308: the same for scriptsold.com/firebase-dynamic-links/ (recipes/dynamic-links).
   write('public/firebase-dynamic-links/helpers.js', linkHelpers());
   write(`public/firebase-dynamic-links/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
