@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Action that fails on retired AI models, free | Scriptsold</title>
+<meta name="description" content="A free GitHub Action that turns a pull request red when your code calls a retired AI model or one that ends within 90 days. Copy the workflow.">
+<link rel="canonical" href="https://scriptsold.com/ci/retired-ai-model-check/">
+<link rel="stylesheet" href="/package/styles.css">
+<link rel="stylesheet" href="/package/package.css">
+<link rel="stylesheet" href="/ci/ci.css">
+</head>
+<body class="pkg">
+<a class="skip" href="#main-content" title="Skip to the page content" aria-label="Skip to the page content: jump past the menu">Skip to the page content</a>
+<header class="bar">
+<div class="bar-in">
+<p class="brand"><a href="/scan/" title="Scriptsold: scan your code for dead APIs and deprecated packages" aria-label="Scriptsold: scan your code">Scriptsold</a></p>
+<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/projects/" title="Your saved projects, what each depends on, moves and client sites">Projects</a></li><li><a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/notices" title="Shutdown and change notices posted by the vendors themselves">Vendor notices</a></li><li><a href="/pricing" title="Free, Pro and Team, and the one-off exit-plan pack">Pricing</a></li></ul></nav>
+</div>
+</header>
+<main id="main-content">
+<h1>A GitHub Action that fails when your code calls a retired AI model</h1>
+<p class="sub">Add <code>OsakaSaul/scriptsold-action</code> to a workflow: Scriptsold reads the model names in your code and turns the pull request red when one is already retired or ends within 90 days. It is free, needs no account and no key, and names the file, the line, the end date, the maker's notice and what to use instead.</p>
+<p class="muted">Checked on a real pull request on 30 December 2026. Model dates read on 2026-12-20.</p>
+<h2>The whole set-up</h2>
+<div class="snip"><button type="button" class="copy" data-copy="code-models" title="Copy this workflow to the clipboard" aria-label="Copy: copy this workflow to the clipboard">Copy</button>
+<pre><code id="code-models"># .github/workflows/ai-models.yml
+name: Retired AI models
+on:
+  pull_request:
+  schedule:
+    - cron: '0 7 * * 1'   # every Monday too: a model can end while nobody changes the code
+permissions:
+  contents: read
+  pull-requests: write
+  security-events: write
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: OsakaSaul/scriptsold-action@v0.1.8
+        with:
+          fail-on: scheduled   # &quot;ended&quot; fails only on models that are already gone
+          days: 90</code></pre></div>
+<h2>What you see when it fails</h2>
+<p>This is what it wrote for a test change with two calls. You can open <a href="https://github.com/OsakaSaul/scriptsold-action-test/pull/3" title="The test pull request on GitHub, with the failed check and the comment">the pull request itself</a>.</p>
+<pre><code>FAIL  Ended      gpt-4-turbo retired 2026-10-23 (OpenAI notice). Replace with gpt-5.6-sol.   src/summary.js:6
+FAIL  Scheduled  gpt-4o-mini retires 2027-01-14 (OpenAI notice). Replace with gpt-6-luna.    src/ask.js:1</code></pre>
+<h2>Try it first, without a workflow</h2>
+<p>In the folder of your project (Node 20 or later):</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-try" title="Copy this command to the clipboard" aria-label="Copy: copy this command to the clipboard">Copy</button>
+<pre><code id="code-try">npx scriptsold scan .</code></pre></div>
+<h2>What is free</h2>
+<ul class="compact">
+<li>The action, the command, the pull request comment and the alerts on the lines: free, as often as you like.</li>
+<li>Paid plans are for watching saved projects between your own runs. This check does not need one. <a href="/pricing" title="What is free and what the paid plans add">See the plans</a></li>
+</ul>
+<h2>Compared with others that do this</h2>
+<div class="cmp-wrap"><table class="cmp"><thead><tr><th scope="col">Action</th><th scope="col">Retired models</th><th scope="col">What else it checks</th><th scope="col">Good to know</th></tr></thead><tbody>
+<tr><td>Scriptsold</td><td>Yes, also ones that end soon</td><td>Other APIs that shut down, runtimes past their end, deprecated packages</td><td>Also for GitLab, Bitbucket, Azure, Jenkins and before a commit. No Amazon Bedrock dates.</td></tr>
+<tr><td><a href="https://github.com/versyka/versyka-action" rel="nofollow" title="Versyka on GitHub">Versyka</a></td><td>Yes, also ones that end soon</td><td>API kits that are major versions behind</td><td>Knows the separate dates of Amazon Bedrock: take it if you call models there.</td></tr>
+<tr><td><a href="https://github.com/joelp22-maker/model-retirement-check" rel="nofollow" title="model-retirement-check on GitHub">model-retirement-check</a></td><td>Yes, also ones that end soon</td><td>Model names in the instruction files of coding agents</td><td>Models only, small and simple.</td></tr>
+</tbody></table></div>
+<p class="muted">From each project's own page, read on 30 December 2026. All three are free.</p>
+<h2>Models that end in the next 90 days</h2>
+<div class="cmp-wrap"><table class="cmp"><thead><tr><th scope="col">Model</th><th scope="col">Maker</th><th scope="col">Ends</th><th scope="col">The maker suggests</th><th scope="col">Source</th></tr></thead><tbody>
+<tr><td><code>codestral-2508</code></td><td>Mistral AI</td><td class="day">2026-12-31</td><td>See the notice</td><td><a href="https://docs.mistral.ai/models" rel="nofollow" title="Mistral AI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-4o-mini-tts</code></td><td>OpenAI</td><td class="day">2027-01-06</td><td><code>gpt-realtime-2.1-mini</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>tts-1</code></td><td>OpenAI</td><td class="day">2027-01-06</td><td><code>gpt-realtime-2.1-mini</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>tts-1-hd</code></td><td>OpenAI</td><td class="day">2027-01-06</td><td><code>gpt-realtime-2.1-mini</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-4.1</code></td><td>OpenAI</td><td class="day">2027-01-14</td><td><code>gpt-6-luna</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-4.1-mini</code></td><td>OpenAI</td><td class="day">2027-01-14</td><td><code>gpt-6-luna</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-4o</code></td><td>OpenAI</td><td class="day">2027-01-14</td><td><code>gpt-6-luna</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-4o-mini</code></td><td>OpenAI</td><td class="day">2027-01-14</td><td><code>gpt-6-luna</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-4o-audio</code></td><td>OpenAI</td><td class="day">2027-01-20</td><td><code>gpt-audio-1.5</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-4o-mini-audio</code></td><td>OpenAI</td><td class="day">2027-01-20</td><td><code>gpt-audio-1.5</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-4o-mini-realtime</code></td><td>OpenAI</td><td class="day">2027-01-20</td><td><code>gpt-realtime-2.1-mini</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-4o-mini-transcribe-2025-03-20</code></td><td>OpenAI</td><td class="day">2027-01-20</td><td>See the notice</td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-4o-realtime</code></td><td>OpenAI</td><td class="day">2027-01-20</td><td><code>gpt-realtime-2.1</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-audio</code></td><td>OpenAI</td><td class="day">2027-01-20</td><td><code>gpt-audio-1.5</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-audio-mini</code></td><td>OpenAI</td><td class="day">2027-01-20</td><td><code>gpt-audio-1.5</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-realtime</code></td><td>OpenAI</td><td class="day">2027-01-20</td><td><code>gpt-realtime-2.1</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-realtime-mini</code></td><td>OpenAI</td><td class="day">2027-01-20</td><td><code>gpt-realtime-2.1-mini</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>claude-opus-4-5-20251101</code></td><td>Anthropic</td><td class="day">2027-01-22</td><td><code>claude-opus-5-5</code></td><td><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" rel="nofollow" title="Anthropic: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gemini-3.6-flash</code></td><td>Google Vertex AI</td><td class="day">2027-01-28</td><td><code>gemini-4-hydrogen</code></td><td><a href="https://docs.cloud.google.com/gemini/platform/models/model-versions" rel="nofollow" title="Google Vertex AI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gemini-3.7-flash</code></td><td>Google Vertex AI</td><td class="day">2027-01-28</td><td><code>gemini-4-hydrogen</code></td><td><a href="https://docs.cloud.google.com/gemini/platform/models/model-versions" rel="nofollow" title="Google Vertex AI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-5.5-cyber-preview</code></td><td>OpenAI</td><td class="day">2027-02-01</td><td>See the notice</td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-image-2</code></td><td>OpenAI</td><td class="day">2027-02-10</td><td><code>gpt-image-2.6-sunburst</code>, <code>gpt-image-2.6-flare</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-4o-mini-transcribe</code></td><td>OpenAI</td><td class="day">2027-02-26</td><td><code>gpt-live-transcribe</code>, <code>gpt-transcribe</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-4o-transcribe</code></td><td>OpenAI</td><td class="day">2027-02-26</td><td><code>gpt-live-transcribe</code>, <code>gpt-transcribe</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gpt-4o-transcribe-diarize</code></td><td>OpenAI</td><td class="day">2027-02-26</td><td><code>gpt-live-transcribe</code>, <code>gpt-transcribe</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>whisper-1</code></td><td>OpenAI</td><td class="day">2027-02-26</td><td><code>gpt-live-transcribe</code>, <code>gpt-transcribe</code></td><td><a href="https://developers.openai.com/api/docs/deprecations" rel="nofollow" title="OpenAI: the notice this date comes from">Notice</a></td></tr>
+<tr><td><code>gemini-2.5-flash-image</code></td><td>Google Vertex AI</td><td class="day">2027-03-15</td><td><code>gemini-3.1-flash-lite-image</code></td><td><a href="https://docs.cloud.google.com/gemini/platform/models/model-versions" rel="nofollow" title="Google Vertex AI: the notice this date comes from">Notice</a></td></tr>
+</tbody></table></div>
+<p class="muted">90 days from 2026-12-20. A suggested model that ends soon itself is left out.</p>
+<h2>Questions</h2>
+<h3>Does it cost anything?</h3>
+<p>No. The action and the command are free and open source (MIT), for public and private repositories. No account and no key are needed. GitHub counts the run against your own Actions minutes.</p>
+<h3>Does my code leave GitHub?</h3>
+<p>No. The code is read on the runner. For the end-of-life check of packages and runtimes, only their names and versions are sent. With the command, --offline sends nothing at all.</p>
+<h3>Which models does it know?</h3>
+<p>232 model names of OpenAI, Anthropic, Mistral AI, Cohere, Google Vertex AI, each with the date on the maker's own page. A model without a firm date is left out instead of guessed.</p>
+<h3>What does it miss?</h3>
+<p>A model name that your program puts together while it runs, or reads from a database, is not in the code and cannot be found. Models on Amazon Bedrock and Gemini API models without a firm date are not covered.</p>
+<p>Not on GitHub? <a href="/ci/" title="The same check in GitLab, Bitbucket, Azure, Jenkins and before every commit">Set it up in GitLab, Bitbucket, Azure, Jenkins or before every commit</a>.</p>
+</main>
+<footer class="ci-foot"><p><a href="/bot" title="What ScriptsoldBot reads and how to keep it out" aria-label="ScriptsoldBot: what it reads and how to keep it out">ScriptsoldBot</a> · <a href="https://watch.scriptsold.com/privacy" title="What Scriptsold stores and for how long" aria-label="Privacy: what Scriptsold stores and for how long">Privacy</a> · <a href="https://scriptsold.com/terms" title="The terms for using Scriptsold and its paid plans">Terms</a></p></footer>
+<script type="module" src="/ci/ci.js"></script>
+</body>
+</html>

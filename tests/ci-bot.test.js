@@ -44,3 +44,16 @@ test('the /bot page names the exact user agent, the robots opt-out and the numbe
   assert.match(html, /200 KB/);
   assert.match(html, /10 second/);
 });
+
+// Row 7514
+test('the retired-AI-model page answers in its first two sentences, shows the workflow and only dated models', () => {
+  const html = ciAssets()['ci/retired-ai-model-check/index.html'];
+  assert.match(html, /<h1>A GitHub Action that fails when your code calls a retired AI model<\/h1>\n<p class="sub">Add <code>OsakaSaul\/scriptsold-action<\/code>/);
+  assert.match(html, /It is free, needs no account/);
+  assert.match(html, /fail-on: scheduled/);
+  const dates = [...html.matchAll(/<td class="day">(\d{4}-\d{2}-\d{2})<\/td>/g)].map((m) => m[1]);
+  assert.ok(dates.length > 5);
+  assert.deepEqual(dates, [...dates].sort());
+  assert.doesNotMatch(html, /undefined|NaN|\$\d/, 'no gap and no typed price');
+  for (const m of html.matchAll(/<a [^>]*>/g)) assert.match(m[0], / title="/, m[0]);
+});

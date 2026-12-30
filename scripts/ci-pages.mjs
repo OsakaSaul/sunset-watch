@@ -85,7 +85,7 @@ ${s[h].note ? `<p>${noteHtml(s[h].note)}</p>` : ''}
 <div class="tabs" role="tablist" aria-label="Where to run the check">${tabs}</div>
 ${panels}
 <h2>GitHub</h2>
-<p>The <a href="https://github.com/OsakaSaul/scriptsold-action" title="The Scriptsold GitHub Action: pull request comment, job summary and code scanning alerts" aria-label="GitHub Action: pull request comment, job summary and code scanning alerts">Scriptsold GitHub Action</a> adds a pull request comment, a job summary and code scanning alerts on the lines.</p>
+<p>The <a href="https://github.com/OsakaSaul/scriptsold-action" title="The Scriptsold GitHub Action: pull request comment, job summary and code scanning alerts" aria-label="GitHub Action: pull request comment, job summary and code scanning alerts">Scriptsold GitHub Action</a> adds a pull request comment, a job summary and code scanning alerts on the lines. Only here for AI models? <a href="/ci/retired-ai-model-check/" title="The workflow that fails when code calls a retired AI model">The check for retired AI models</a>.</p>
 <h2>Options</h2>
 <ul class="compact">
 <li><code>--fail-on ended</code>: fail only on APIs and runtimes that already ended. <code>scheduled</code> (the default) also fails on ones ending within <code>--days</code> (90). <code>deprecated</code> also fails on deprecated packages.</li>
@@ -222,13 +222,92 @@ export const CI_CSS = `/* scriptsold.com/ci/ and /bot (row 5970), on top of /pac
 .snip pre,main pre{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
 .copy{position:absolute;top:8px;right:8px;font:inherit;font-size:12px;padding:4px 10px;border:1px solid #d0d7de;border-radius:6px;background:#fff;cursor:pointer}
 .muted{color:#57606a}
+.cmp-wrap{overflow-x:auto}
+.cmp{border-collapse:collapse;width:100%;font-size:14px}
+.cmp th,.cmp td{border:1px solid #d0d7de;padding:8px 10px;text-align:left;vertical-align:top}
+.cmp td code,.cmp td.day{white-space:nowrap}
 .ci-foot{max-width:860px;margin:40px auto 24px;padding:0 20px;font-size:13px;color:#57606a}
 `;
+
+// Row 7514: scriptsold.com/ci/retired-ai-model-check/, one page for one question ("a GitHub Action that fails when my code
+// calls a retired AI model"). The model table comes from data/retirements.json, the day it was read stands on the page.
+const MODEL_YML = `# .github/workflows/ai-models.yml
+name: Retired AI models
+on:
+  pull_request:
+  schedule:
+    - cron: '0 7 * * 1'   # every Monday too: a model can end while nobody changes the code
+permissions:
+  contents: read
+  pull-requests: write
+  security-events: write
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: OsakaSaul/scriptsold-action@v0.1.8
+        with:
+          fail-on: scheduled   # "ended" fails only on models that are already gone
+          days: 90`;
+const MODEL_CHECKED = '30 December 2026';
+const addDays = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
+export function modelCheckPage(data) {
+  const models = data.items.filter((x) => x.kind === 'model');
+  const readOn = data.vendors.map((v) => v.read_on).sort()[0];
+  const near = models.filter((x) => x.date >= readOn && x.date <= addDays(readOn, 90)).sort((a, b) => a.date.localeCompare(b.date) || a.ids[0].localeCompare(b.ids[0]));
+  const ends = new Map(models.flatMap((x) => x.ids.map((i) => [i, x.date])));
+  const instead = (x) => x.replacement.filter((r) => !(ends.get(r) <= addDays(readOn, 180)));
+  const row = (x) => `<tr><td><code>${esc(x.ids[0])}</code></td><td>${esc(x.vendorName)}</td><td class="day">${x.date}</td><td>${instead(x).length ? instead(x).map((r) => `<code>${esc(r)}</code>`).join(', ') : 'See the notice'}</td><td><a href="${esc(x.source.url)}" rel="nofollow" title="${esc(x.vendorName)}: the notice this date comes from">Notice</a></td></tr>`;
+  const makers = data.vendors.map((v) => esc(v.name)).join(', ');
+  const faq = [
+    ['Does it cost anything?', 'No. The action and the command are free and open source (MIT), for public and private repositories. No account and no key are needed. GitHub counts the run against your own Actions minutes.'],
+    ['Does my code leave GitHub?', 'No. The code is read on the runner. For the end-of-life check of packages and runtimes, only their names and versions are sent. With the command, --offline sends nothing at all.'],
+    ['Which models does it know?', `${models.length} model names of ${makers}, each with the date on the maker's own page. A model without a firm date is left out instead of guessed.`],
+    ['What does it miss?', 'A model name that your program puts together while it runs, or reads from a database, is not in the code and cannot be found. Models on Amazon Bedrock and Gemini API models without a firm date are not covered.'],
+  ];
+  const body = `<h1>A GitHub Action that fails when your code calls a retired AI model</h1>
+<p class="sub">Add <code>OsakaSaul/scriptsold-action</code> to a workflow: Scriptsold reads the model names in your code and turns the pull request red when one is already retired or ends within 90 days. It is free, needs no account and no key, and names the file, the line, the end date, the maker's notice and what to use instead.</p>
+<p class="muted">Checked on a real pull request on ${MODEL_CHECKED}. Model dates read on ${readOn}.</p>
+<h2>The whole set-up</h2>
+<div class="snip"><button type="button" class="copy" data-copy="code-models" title="Copy this workflow to the clipboard" aria-label="Copy: copy this workflow to the clipboard">Copy</button>
+<pre><code id="code-models">${esc(MODEL_YML)}</code></pre></div>
+<h2>What you see when it fails</h2>
+<p>This is what it wrote for a test change with two calls. You can open <a href="https://github.com/OsakaSaul/scriptsold-action-test/pull/3" title="The test pull request on GitHub, with the failed check and the comment">the pull request itself</a>.</p>
+<pre><code>FAIL  Ended      gpt-4-turbo retired 2026-10-23 (OpenAI notice). Replace with gpt-5.6-sol.   src/summary.js:6
+FAIL  Scheduled  gpt-4o-mini retires 2027-01-14 (OpenAI notice). Replace with gpt-6-luna.    src/ask.js:1</code></pre>
+<h2>Try it first, without a workflow</h2>
+<p>In the folder of your project (Node 20 or later):</p>
+<div class="snip"><button type="button" class="copy" data-copy="code-try" title="Copy this command to the clipboard" aria-label="Copy: copy this command to the clipboard">Copy</button>
+<pre><code id="code-try">npx scriptsold scan .</code></pre></div>
+<h2>What is free</h2>
+<ul class="compact">
+<li>The action, the command, the pull request comment and the alerts on the lines: free, as often as you like.</li>
+<li>Paid plans are for watching saved projects between your own runs. This check does not need one. <a href="/pricing" title="What is free and what the paid plans add">See the plans</a></li>
+</ul>
+<h2>Compared with others that do this</h2>
+<div class="cmp-wrap"><table class="cmp"><thead><tr><th scope="col">Action</th><th scope="col">Retired models</th><th scope="col">What else it checks</th><th scope="col">Good to know</th></tr></thead><tbody>
+<tr><td>Scriptsold</td><td>Yes, also ones that end soon</td><td>Other APIs that shut down, runtimes past their end, deprecated packages</td><td>Also for GitLab, Bitbucket, Azure, Jenkins and before a commit. No Amazon Bedrock dates.</td></tr>
+<tr><td><a href="https://github.com/versyka/versyka-action" rel="nofollow" title="Versyka on GitHub">Versyka</a></td><td>Yes, also ones that end soon</td><td>API kits that are major versions behind</td><td>Knows the separate dates of Amazon Bedrock: take it if you call models there.</td></tr>
+<tr><td><a href="https://github.com/joelp22-maker/model-retirement-check" rel="nofollow" title="model-retirement-check on GitHub">model-retirement-check</a></td><td>Yes, also ones that end soon</td><td>Model names in the instruction files of coding agents</td><td>Models only, small and simple.</td></tr>
+</tbody></table></div>
+<p class="muted">From each project's own page, read on ${MODEL_CHECKED}. All three are free.</p>
+<h2>Models that end in the next 90 days</h2>
+<div class="cmp-wrap"><table class="cmp"><thead><tr><th scope="col">Model</th><th scope="col">Maker</th><th scope="col">Ends</th><th scope="col">The maker suggests</th><th scope="col">Source</th></tr></thead><tbody>
+${near.map(row).join('\n')}
+</tbody></table></div>
+<p class="muted">90 days from ${readOn}. A suggested model that ends soon itself is left out.</p>
+<h2>Questions</h2>
+${faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')}
+<p>Not on GitHub? <a href="/ci/" title="The same check in GitLab, Bitbucket, Azure, Jenkins and before every commit">Set it up in GitLab, Bitbucket, Azure, Jenkins or before every commit</a>.</p>`;
+  return frame({ title: 'GitHub Action that fails on retired AI models, free | Scriptsold', description: 'A free GitHub Action that turns a pull request red when your code calls a retired AI model or one that ends within 90 days. Copy the workflow.', path: '/ci/retired-ai-model-check/', body, scripts: '<script type="module" src="/ci/ci.js"></script>\n' });
+}
 
 export function ciAssets() {
   const reg = JSON.parse(read('data', 'registry.json'));
   return {
     'ci/index.html': ciPage(read('cli', 'action', 'docs', 'ci.md')),
+    'ci/retired-ai-model-check/index.html': modelCheckPage(JSON.parse(read('data', 'retirements.json'))),
     'ci/ci.js': CI_JS,
     'ci/ci.css': CI_CSS,
     'bot.html': botPage(reg.apis.length),
