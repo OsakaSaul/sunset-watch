@@ -122,6 +122,7 @@ export function build() {
   write('public/firebase-dynamic-links/helpers.js', linkHelpers());
   write(`public/firebase-dynamic-links/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
   write(`public/gemini-flash-vertex/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);   // row 7309
+  write(`public/gpt-4o/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);   // row 7307
   // Row 6137: scriptsold.com/exit-plan (the exit-plan evidence pack; its sample pack is written by buildAsync below).
   for (const [file, text] of Object.entries(exitPlanAssets())) write(`public/${file}`, text);
 }

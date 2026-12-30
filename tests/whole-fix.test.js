@@ -184,3 +184,19 @@ test('row 7310: the same step for the image model page, whose address holds a di
   assert.equal((await handle(t.ctx, req(`${O}/fix/${'a'.repeat(43)}`, { method: 'GET' }))).status, 200);
   assert.deepEqual(asked, ['/openai-gpt-image-2/whole-fix']);
 });
+
+test('row 7307: the same step for the gpt-4o page', async () => {
+  const O = '/gpt-4o';
+  const t = await makeTestCtx();
+  const s = stub(t);
+  assert.deepEqual(await (await handle(t.ctx, req(`${O}/api/price`, { method: 'GET' }))).json(), { price: '$19' });
+  assert.equal((await handle(t.ctx, req(`${O}/api/checkout`, { body: { way: 'chat.openai' } }))).status, 400);
+  assert.equal((await handle(t.ctx, req(`${O}/api/nothing`, { method: 'GET' }))).status, 404);
+  assert.equal((await handle(t.ctx, req(`${O}/api/checkout`, { body: { way: 'luna' } }))).status, 200);
+  const { body } = s.calls.at(-1);
+  assert.match(body.get('success_url'), /^https:\/\/scriptsold\.com\/gpt-4o\/fix\/[\w-]{43}$/);
+  const asked = [];
+  t.ctx.env = { ...t.ctx.env, ASSETS: { fetch: async (q) => { asked.push(new URL(q.url).pathname); return new Response('ok'); } } };
+  assert.equal((await handle(t.ctx, req(`${O}/fix/${'a'.repeat(43)}`, { method: 'GET' }))).status, 200);
+  assert.deepEqual(asked, ['/gpt-4o/whole-fix']);
+});

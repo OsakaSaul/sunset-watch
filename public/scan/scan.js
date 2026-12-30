@@ -160,7 +160,7 @@ function card(g, repo = null) {
   const gap = unfillable(epFox);
   if (gap) box.append(gap);
   // Row 7292: the page that writes the change for this one.
-  const patchPage = api.id === 'google-custom-search' ? '/google-custom-search/' : /^openai-(tts-1|whisper-1|gpt-4o-(mini-)?(tts|transcribe))/.test(api.id) ? '/openai-tts-whisper/' : /^openai-(gpt-image-(1|2)(-|$)|chatgpt-image)/.test(api.id) && !/2-[56]/.test(api.id) ? '/openai-gpt-image-2/' : api.id === 'firebase-dynamic-links' ? '/firebase-dynamic-links/' : /^vertex-gemini-3-[67]-flash$/.test(api.id) ? '/gemini-flash-vertex/' : '';   // the second one: row 7306
+  const patchPage = api.id === 'google-custom-search' ? '/google-custom-search/' : /^openai-(tts-1|whisper-1|gpt-4o-(mini-)?(tts|transcribe))/.test(api.id) ? '/openai-tts-whisper/' : /^openai-(gpt-image-(1|2)(-|$)|chatgpt-image)/.test(api.id) && !/2-[56]/.test(api.id) ? '/openai-gpt-image-2/' : /^openai-gpt-4(o|-1)(-mini)?$/.test(api.id) ? '/gpt-4o/' : api.id === 'firebase-dynamic-links' ? '/firebase-dynamic-links/' : /^vertex-gemini-3-[67]-flash$/.test(api.id) ? '/gemini-flash-vertex/' : '';   // the second one: row 7306
   if (patchPage === '/gemini-flash-vertex/') box.append(el('p', {}, 'Only on Google Cloud (Vertex AI). With an API key this name goes on.'));   // row 7309
   if (patchPage) {
     const go = el('p');

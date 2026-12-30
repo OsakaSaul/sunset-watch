@@ -50,11 +50,13 @@ export function startPaid(S) {
   }
 
   let running = false;
+  let next = null;   // row 7307: a folder chosen while the bought repository is still being read was ignored without a word
   async function run(job) {
-    if (running) return;
+    if (running) { next = job; return; }
     running = true;
     $('out').hidden = true;
     try { await loadRegistry(S); await job(); status(''); } catch (e) { status(e.message || 'That did not work. Try again in a minute.', true); } finally { running = false; }
+    if (next) { const later = next; next = null; await run(later); }
   }
 
   const readRepository = (address) => run(async () => {

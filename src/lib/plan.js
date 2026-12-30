@@ -31,6 +31,7 @@ export const FIXES = {
   'firebase-dynamic-links': { name: 'Firebase Dynamic Links', ways: ['own'], choose: 'Open the page again and press the button there.' },   // row 7308
   'gemini-flash-vertex': { name: 'Gemini on Google Cloud', ways: ['hydrogen', 'flash38', 'hydrogen.sure', 'flash38.sure'], choose: 'Choose the next model first.' },   // row 7309
   'openai-gpt-image-2': { name: 'OpenAI image models', ways: ['flare', 'sunburst'], choose: 'Choose one of the two new models first.' },   // row 7310
+  'gpt-4o': { name: 'OpenAI gpt-4o and gpt-4.1', ways: ['luna', 'sol'], choose: 'Choose the next model first.' },   // row 7307
 };
 
 /** The plan a Stripe price stands for, or null. */

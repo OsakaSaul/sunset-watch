@@ -77,7 +77,9 @@ function handView(S, r, way) {
     acts.append(b);
   }
   const box = el('div', { class: 'byhand' }, el('h3', {}, 'Lines that need you'), acts.children.length ? el('p', {}, 'The stand-in file takes the old parameters and gives the old answer. Put it in the project and hand it your call:') : null, acts.children.length ? acts : null);
-  for (const h of S.byHand(way, hand)) box.append(el('p', {}, `${acts.children.length ? 'Without that file, the' : 'The'} new request to ${h.name}:`), el('pre', { class: 'patch letter' }, h.request), table('Old parameter', 'New', h.params), table('Old field', `In the answer of ${h.name}`, h.answer));
+  const asks = S.byHand(way, hand);
+  if (!asks.length && !acts.children.length) return null;   // row 7307: a heading with nothing under it
+  for (const h of asks) box.append(el('p', {}, `${acts.children.length ? 'Without that file, the' : 'The'} new request to ${h.name}:`), el('pre', { class: 'patch letter' }, h.request), table('Old parameter', 'New', h.params), table('Old field', `In the answer of ${h.name}`, h.answer));
   return box;
 }
 

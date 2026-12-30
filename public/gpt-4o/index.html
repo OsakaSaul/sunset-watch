@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gpt-4o and gpt-4.1 end on January 14, 2027: the line and the change | Scriptsold</title>
+<meta name="description" content="OpenAI switches off gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini on January 14, 2027. Often a new name alone fails. See the exact line and copy the change.">
+<link rel="canonical" href="https://scriptsold.com/gpt-4o/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="gpt-4o, gpt-4o-mini and gpt-4.1 stop on January 14. Here is the line and the change.">
+<meta property="og:description" content="Paste code, a repository or a website. See every line that breaks, and a finished patch. Free, no account.">
+<meta property="og:url" content="https://scriptsold.com/gpt-4o/">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/scan/scan.css">
+<link rel="stylesheet" href="/google-custom-search/page.css">
+<script src="/scan/ph.js" defer></script>
+</head>
+<body class="gcs">
+<a class="skip" href="#main-content" title="Skip to the page content">Skip to the page content</a>
+<header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/projects/" title="Your saved projects, what each depends on, moves and client sites">Projects</a></li><li><a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/notices" title="Shutdown and change notices posted by the vendors themselves">Vendor notices</a></li><li><a href="/pricing" title="Free, Pro and Team, and the one-off exit-plan pack">Pricing</a></li></ul></nav></div></header>
+<main id="main-content">
+<h1 id="top-h">gpt-4o, gpt-4o-mini and gpt-4.1 stop on January 14. Here is the line and the change.</h1>
+<p class="lede" id="lede">OpenAI switches off gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini on January 14, 2027, short names too. A new name alone is often not enough. Paste your code, a public repository or a website: you see the exact line, and a finished change to copy.</p>
+
+<form id="f" class="scan" data-ph-box="gpt-4o" novalidate>
+<label for="box" class="field-label">Your code, a repository address or a website</label>
+<div class="onebox">
+<textarea id="box" class="jump" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="github.com/owner/repository, or the code that asks gpt-4o" title="Paste the code or settings file that names the model, the address of a public repository, or a website" aria-describedby="box-note read-as"></textarea>
+<button type="submit" class="btn" id="go" title="Find every line that asks one of the ending models, and write the change for it" aria-label="Find the line: look for OpenAI models that end in January">Find the line</button>
+</div>
+<p id="read-as" class="box-read" role="status" hidden></p>
+<p class="box-more"><label for="files" class="linkish" title="Choose code files from your computer. They are read in this page and never sent.">Choose files</label><input type="file" id="files" class="visually-hidden" multiple title="Choose code files from your computer. They are read in this page and never sent.">
+<button type="button" class="linkish" id="try" title="Fill the box with a small Python example and run it" aria-label="Try an example: a small Python program">Try an example</button> <span id="chosen" role="status"></span></p>
+<p id="box-note" class="muted small">Your code stays in this page. A public repository is read straight from its host. For a website only the address is sent to us.</p>
+</form>
+
+<p id="status" class="muted" role="status" hidden></p>
+<section id="out" aria-live="polite" hidden></section>
+
+<section aria-labelledby="see-h">
+<h2 id="see-h">What ends, and when?</h2>
+<p>From <a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener" title="OpenAI's list of ending models, opens in a new tab">OpenAI's own list</a>, read on 30 December 2026.</p>
+<div class="table-wrap"><table class="answers">
+<thead><tr><th scope="col">Your code says</th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td data-l="Your code says"><code>gpt-4o</code> <code>gpt-4o-mini</code> <code>gpt-4.1</code> <code>gpt-4.1-mini</code></td><td data-l="What happens"><strong>Ends January 14, 2027.</strong> OpenAI names <code>gpt-6-luna</code> as the successor of all four. The short names do not move on by themselves.</td></tr>
+<tr><td data-l="Your code says"><code>gpt-4o-2024-08-06</code> <code>gpt-4o-2024-11-20</code> <code>gpt-4o-mini-2024-07-18</code> <code>gpt-4.1-2025-04-14</code> <code>gpt-4.1-mini-2025-04-14</code></td><td data-l="What happens"><strong>Ends the same day.</strong></td></tr>
+<tr><td data-l="Your code says"><code>gpt-realtime</code> <code>gpt-realtime-mini</code> <code>gpt-4o-realtime</code> <code>gpt-4o-mini-realtime</code></td><td data-l="What happens"><strong>Ends January 20, 2027.</strong> Successors: <code>gpt-realtime-2.1</code> and <code>gpt-realtime-2.1-mini</code>. We show the line; the sound is yours to test.</td></tr>
+<tr><td data-l="Your code says"><code>gpt-audio</code> <code>gpt-audio-mini</code> <code>gpt-4o-audio</code> <code>gpt-4o-mini-audio</code></td><td data-l="What happens"><strong>Ends January 20, 2027.</strong> Successor: <code>gpt-audio-1.5</code>.</td></tr>
+<tr><td data-l="Your code says"><code>gpt-4o-transcribe</code> <code>gpt-4o-mini-tts</code></td><td data-l="What happens">Other dates. See <a href="/openai-tts-whisper/" title="The page for OpenAI's ending speech and transcription models">speech and transcription</a>.</td></tr>
+<tr><td data-l="Your code says"><code>gpt-4o-2024-05-13</code> <code>gpt-4.1-nano</code> <code>chatgpt-4o-latest</code></td><td data-l="What happens">Ended already in 2026.</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section aria-labelledby="ways-h">
+<h2 id="ways-h">Is a new name enough?</h2>
+<p>Often not. <code>gpt-6-luna</code> thinks before it answers unless you tell it not to, and then it refuses settings the old models took:</p>
+<ul>
+<li><code>temperature</code>, <code>top_p</code> and <code>logprobs</code></li>
+<li>functions the model can call, in Chat Completions</li>
+<li><code>max_tokens</code>: the new name is <code>max_completion_tokens</code></li>
+<li><code>prediction</code>: gone, it worked only with the models that end</li>
+</ul>
+<p>With the reasoning effort <code>none</code> the first two work again, and the answer starts at once, as before. So the change writes three things: the new name, <code>reasoning_effort: "none"</code>, and <code>max_completion_tokens</code>. Later you can raise the effort for hard questions; take the settings above out first. <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener" title="OpenAI's price list, opens in a new tab">OpenAI's prices</a></p>
+</section>
+
+<section aria-labelledby="how-h">
+<h2 id="how-h">What the change does</h2>
+<p>It covers code and settings files: JavaScript, TypeScript, Python, PHP, Ruby, shell, JSON, YAML, Dockerfiles and <code>.env.example</code>. It also writes Go, Java, C# and other compiled languages, but we do not compile those. A real <code>.env</code> file is not read, because it holds keys: change the name there yourself.</p>
+<p>Lines that only name a model (a price table, a list to choose from, a test, a comment) are listed apart and left alone.</p>
+<p>We tried it on 360 public files. It wrote a change for 267, and all 213 of them that we could check are still valid code. We did not send paid requests to the new model, so run it once with your own key before it goes live.</p>
+</section>
+
+<section aria-labelledby="ask-h">
+<h2 id="ask-h">Questions</h2>
+<h3>I use Azure or a service like OpenRouter. Does it end there too?</h3>
+<p>They have their own names and their own dates. We mark such lines, and you look in their list.</p>
+<h3>I trained my own model on gpt-4o or gpt-4.1. What now?</h3>
+<p>It ends on the same day as the model it was trained on. We mark names that start with <code>ft:</code> for you. <code>gpt-6-luna</code> cannot be trained, so the way on is your old instructions with the new model, and a careful test.</p>
+<h3>Does ChatGPT stop too?</h3>
+<p>This page is about programs that ask OpenAI's API. The ChatGPT app is another matter.</p>
+<h3>Is my code sent to you?</h3>
+<p>No. Code you paste or choose is read in this page. We count that a check was made, never what was in it.</p>
+<p>More of what you use may be ending: <a href="/scan/" title="Scan code, dependency files, a repository or a website for everything that is ending">scan everything</a> or <a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first">see the calendar</a>.</p>
+</section>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+</main>
+<script type="module" src="/gpt-4o/app.js"></script>
+</body>
+</html>
