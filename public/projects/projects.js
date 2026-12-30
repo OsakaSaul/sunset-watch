@@ -548,7 +548,7 @@ function planLine(data) {
     } else if (d.plan === 'free') line.append(el('a', { href: '/pricing', target: '_blank', rel: 'noopener', title: 'What Free, Pro and Team include (opens in a new tab)' }, 'Compare plans'));
     // Row 7315: a paid whole fix opens again from here, also for somebody who closed the window right after paying.
     for (const f of d.fixes || []) {
-      const what = `${{ 'google-custom-search': 'Google search', 'openai-tts-whisper': 'OpenAI speech', 'firebase-dynamic-links': 'Firebase links' }[f.api_id] || 'code'}, ${f.target || `bought ${f.paid_at.slice(0, 10)}`}`;
+      const what = `${{ 'google-custom-search': 'Google search', 'openai-tts-whisper': 'OpenAI speech', 'firebase-dynamic-links': 'Firebase links', 'gemini-flash-vertex': 'Gemini on Google Cloud' }[f.api_id] || 'code'}, ${f.target || `bought ${f.paid_at.slice(0, 10)}`}`;
       const go = el('button', { type: 'button', class: 'btn-quiet', title: 'Opens the page with the whole change you paid for (new tab)', 'aria-label': `Open your whole fix, ${what}` }, `Open your whole fix (${what})`);
       go.addEventListener('click', async () => {
         const tab = window.open('', '_blank');

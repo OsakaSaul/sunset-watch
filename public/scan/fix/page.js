@@ -19,7 +19,7 @@ export function startPage(S) {
 
   // The whole job in one payment: only shown when the payment step is on and the price could be read.
   function offer(r, repo, way) {
-    if (!price || S.special(way, []) || !r.changed.length || example) return null;
+    if (!price || !r.changed.length || example) return null;
     const b = el('button', { type: 'button', class: 'btn', title: `One payment of ${price}, on the Stripe payment page. No renewal.`, 'aria-label': `Get the whole fix for ${price}: opens the Stripe payment page` }, `Get the whole fix, ${price}`);
     const msg = el('p', { role: 'status' });
     b.addEventListener('click', async () => {
@@ -34,6 +34,7 @@ export function startPage(S) {
     return el('div', { class: 'buy' }, el('h3', {}, 'The whole job in one go'),
       el('p', {}, `One payment, no renewal. ${files > 1 ? `All ${files} files` : 'Every file'} of the repository, also a private one from your own computer:`),
       el('ul', {}, el('li', {}, 'every place, and one patch file for all of them'), el('li', {}, 'a list of what to test'), el('li', {}, 'a note for your customer or your boss'), el('li', {}, 'a year of Pro: we watch everything else you use and write before it ends')),
+      r.unsure ? el('p', {}, S.unsureOffer) : '',   // row 7309: not everyone needs the change
       b, msg, el('p', { class: 'muted small' }, `Lines marked "Needs you" are listed with the reason, but their change is yours to write.${r.draftDiff ? S.draftWarning || ' Go and C# changes are not compiled by us.' : ''} No refunds.`));
   }
 
@@ -58,13 +59,13 @@ export function startPage(S) {
       const special = S.special(way, files);
       const r = special ? first : patchOf(S, files, way);
       const others = r.changed.length - 1;
-      head.textContent = summary(S, r);
-      list.replaceChildren(placeList(r.places, repo));
+      head.textContent = (special && special.head) || summary(S, r);
+      list.replaceChildren(...(special && special.head ? [] : [placeList(r.places, repo)]));   // row 7309: a choice that says nothing has to change
       if (special) change.replaceChildren(special);
       else if (others > 0) change.replaceChildren(el('p', {}, `Here is the finished change for ${r.changed[0].path}. The other ${others === 1 ? 'file works' : `${others} files work`} the same way.`), changeView(S, patchOf(S, files, way, r.changed[0].path), way));
       else if (!others) change.replaceChildren(changeView(S, r, way));
       else change.replaceChildren(el('p', {}, 'No line here can be changed by a patch. The reason stands at each line above.'), changeView(S, r, way));
-      const o = offer(r, repo, way);
+      const o = special ? null : offer(r, repo, way);
       pay.replaceChildren(...(o ? [o] : []));
     };
     fill();

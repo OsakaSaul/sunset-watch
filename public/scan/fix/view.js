@@ -89,7 +89,7 @@ export function changeView(S, r, way) {
     for (const x of c.rows) d.append(el('pre', { class: 'old', title: `Line ${x.line} before` }, x.before), el('pre', { class: 'new', title: `Line ${x.line} after` }, x.after));
     box.append(d);
   }
-  if (r.diff) box.append(patchBlock(r.diff, 'fix.patch', `The change with its new file${r.added.length > 1 ? 's' : ''}, ready for git:`));
+  if (r.diff) box.append(patchBlock(r.diff, 'fix.patch', r.added.length ? `The change with its new file${r.added.length > 1 ? 's' : ''}, ready for git:` : 'The change, ready for git:'));
   if (r.draftDiff) box.append(patchBlock(r.draftDiff, 'fix-draft.patch', S.draftLead || 'Go and C#: written to the same descriptions, not compiled by us. Build before you use it:'));
   const hand = handView(S, r, way);
   const own = el('ul', { class: 'settings' });
@@ -131,5 +131,5 @@ export function wayPicker(S, way, r, onPick, { paid = false } = {}) {
 export function summary(S, r) {
   const hand = r.places.filter((p) => p.state === 'hand').length;
   const files = new Set(r.places.map((p) => p.path)).size;
-  return `${many(r.places.length, 'line')} in ${many(files, 'file')} ${r.places.length === 1 ? 'uses' : 'use'} ${S.what}. ${hand === r.places.length ? `${hand === 1 ? 'It needs' : 'They need'} you.` : hand ? `The change is written for ${r.places.length - hand}, ${many(hand, 'needs', 'need')} you.` : 'The change is written.'}`;
+  return `${many(r.places.length, 'line')} in ${many(files, 'file')} ${r.places.length === 1 ? 'uses' : 'use'} ${(r.open && S.whatOpen) || S.what}. ${hand === r.places.length ? `${hand === 1 ? 'It needs' : 'They need'} you.` : hand ? `The change is written for ${r.places.length - hand}, ${many(hand, 'needs', 'need')} you.` : 'The change is written.'}`;
 }

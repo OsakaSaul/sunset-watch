@@ -92,6 +92,7 @@ export function shutdownPage(a) {
   parts.push(`<h2>Summary</h2>\n<p>${rich(a.summary)}</p>`);
   if (a.breaks) parts.push(`<h2>What stops working</h2>\n<ul>\n${a.breaks.map((s) => `<li>${rich(s)}</li>`).join('\n')}\n</ul>`);
   if (rep.length) parts.push(`<h2>Replacement</h2>\n<ul>\n${rep.map((s) => `<li>${s}</li>`).join('\n')}\n</ul>`);
+  if (/^vertex-gemini-3-[67]-flash$/.test(a.id)) parts.push('<p>This is about Google Cloud only. Requests with an API key from Google AI Studio are not affected.</p>');   // row 7309
   if (patchPageFor(a.id)) parts.push(`<p>${link(patchPageFor(a.id), 'Find the line in your code and copy the change', `Paste code or a repository: the line that calls ${a.name}, and a finished change to copy`)}</p>`);
   const guide = guideFor(a.id);
   if (guide) parts.push(`<p>${link(guideHref(guide), `Migration guide: ${a.name} to ${guide.to}`, `The code before and after, and the gotchas, for moving off ${a.name}`)}</p>`);

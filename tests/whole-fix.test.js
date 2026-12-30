@@ -8,6 +8,7 @@ import { hmacHex } from '../src/lib/crypto.js';
 import { FIXES, PAID_SQL, PRICE_IDS, planOf } from '../src/lib/plan.js';
 import { WAY_NAMES } from '../public/google-custom-search/kit.js';
 import { WAYS } from '../public/openai-tts-whisper/patch.js';
+import { WAYS as GEMINI_WAYS } from '../public/gemini-flash-vertex/patch.js';
 import { makeTestCtx } from './helpers/ctx.js';
 
 const SITE = 'https://scriptsold.com';
@@ -61,6 +62,7 @@ test('the price comes from the payment service; the ways are the ones of the pag
   assert.deepEqual([...FIXES['google-custom-search'].ways].sort(), Object.keys(WAY_NAMES).sort());
   assert.deepEqual([...FIXES['openai-tts-whisper'].ways].sort(), [...WAYS].sort());
   assert.deepEqual(FIXES['firebase-dynamic-links'].ways, ['own']);
+  assert.deepEqual(FIXES['gemini-flash-vertex'].ways, GEMINI_WAYS);
 });
 
 test('checkout without an account: one payment, terms named, only a hash of the address kept', async () => {

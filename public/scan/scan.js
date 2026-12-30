@@ -160,7 +160,8 @@ function card(g, repo = null) {
   const gap = unfillable(epFox);
   if (gap) box.append(gap);
   // Row 7292: the page that writes the change for this one.
-  const patchPage = api.id === 'google-custom-search' ? '/google-custom-search/' : /^openai-(tts-1|whisper-1|gpt-4o-(mini-)?(tts|transcribe))/.test(api.id) ? '/openai-tts-whisper/' : api.id === 'firebase-dynamic-links' ? '/firebase-dynamic-links/' : '';   // the second one: row 7306
+  const patchPage = api.id === 'google-custom-search' ? '/google-custom-search/' : /^openai-(tts-1|whisper-1|gpt-4o-(mini-)?(tts|transcribe))/.test(api.id) ? '/openai-tts-whisper/' : api.id === 'firebase-dynamic-links' ? '/firebase-dynamic-links/' : /^vertex-gemini-3-[67]-flash$/.test(api.id) ? '/gemini-flash-vertex/' : '';   // the second one: row 7306
+  if (patchPage === '/gemini-flash-vertex/') box.append(el('p', {}, 'Only on Google Cloud (Vertex AI). With an API key this name goes on.'));   // row 7309
   if (patchPage) box.append(el('p', {}, el('a', { href: patchPage, title: 'Every line that calls it, and a finished change to copy for your language' }, 'Get the finished change for your code')));
   const opts = optionsList(options, api.name);
   if (opts) box.append(opts);

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gemini-3.6-flash ends on Vertex AI on January 28: the line and the change | Scriptsold</title>
+<meta name="description" content="gemini-3.6-flash and gemini-3.7-flash end on Google Cloud (Vertex AI) on January 28, 2027. With an API key they go on. See which one you use and copy the change.">
+<link rel="canonical" href="https://scriptsold.com/gemini-flash-vertex/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="gemini-3.6-flash ends on Google Cloud on January 28. With an API key it goes on.">
+<meta property="og:description" content="Paste code or a repository. See whether you are affected, the exact line, and a finished patch. Free, no account.">
+<meta property="og:url" content="https://scriptsold.com/gemini-flash-vertex/">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/scan/scan.css">
+<link rel="stylesheet" href="/google-custom-search/page.css">
+<script src="/scan/ph.js" defer></script>
+</head>
+<body class="gcs">
+<a class="skip" href="#main-content" title="Skip to the page content">Skip to the page content</a>
+<header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/projects/" title="Your saved projects, what each depends on, moves and client sites">Projects</a></li><li><a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/notices" title="Shutdown and change notices posted by the vendors themselves">Vendor notices</a></li><li><a href="/pricing" title="Free, Pro and Team, and the one-off exit-plan pack">Pricing</a></li></ul></nav></div></header>
+<main id="main-content">
+<h1 id="top-h">gemini-3.6-flash and gemini-3.7-flash end on Google Cloud on January 28. With an API key they go on.</h1>
+<p class="lede" id="lede">Google ends both names on Vertex AI on January 28, 2027. Requests with an API key are not affected. Paste your code or a public repository: you see which of the two you use, the exact line, and a finished change to copy.</p>
+
+<form id="f" class="scan" data-ph-box="gemini-flash-vertex" novalidate>
+<label for="box" class="field-label">Your code or a repository address</label>
+<div class="onebox">
+<textarea id="box" class="jump" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="github.com/owner/repository, or the code that calls Gemini" title="Paste the code or settings file that names the Gemini model, or the address of a public repository" aria-describedby="box-note read-as"></textarea>
+<button type="submit" class="btn" id="go" title="Find out whether you are affected, and write the change for every line that is" aria-label="Find the line: look for Gemini models that end on Google Cloud">Find the line</button>
+</div>
+<p id="read-as" class="box-read" role="status" hidden></p>
+<p class="box-more"><label for="files" class="linkish" title="Choose code files from your computer. They are read in this page and never sent.">Choose files</label><input type="file" id="files" class="visually-hidden" multiple title="Choose code files from your computer. They are read in this page and never sent.">
+<button type="button" class="linkish" id="try" title="Fill the box with a small Python example and run it" aria-label="Try an example: a small Python program">Try an example</button> <span id="chosen" role="status"></span></p>
+<p id="box-note" class="muted small">Your code stays in this page. A public repository is read straight from its host.</p>
+</form>
+
+<p id="status" class="muted" role="status" hidden></p>
+<section id="out" aria-live="polite" hidden></section>
+
+<section aria-labelledby="see-h">
+<h2 id="see-h">Are you affected?</h2>
+<p>From Google's two lists, read on 30 December 2026: <a href="https://docs.cloud.google.com/gemini/platform/models/model-versions" target="_blank" rel="noopener" title="Google's list of model dates for Google Cloud, opens in a new tab">Google Cloud</a> and <a href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener" title="Google's list of ending models for requests with an API key, opens in a new tab">API keys</a>.</p>
+<div class="table-wrap"><table class="answers">
+<thead><tr><th scope="col">Your code has</th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td data-l="Your code has"><code>vertexai=True</code> <code>enterprise=True</code> <code>aiplatform.googleapis.com</code> <code>ChatVertexAI</code> <code>@ai-sdk/google-vertex</code> <code>vertex_ai/</code></td><td data-l="What happens"><strong>Affected.</strong> Both names stop on January 28, 2027. Google names <code>gemini-4-hydrogen</code> as the successor.</td></tr>
+<tr><td data-l="Your code has"><code>GEMINI_API_KEY</code> <code>GOOGLE_API_KEY</code> <code>generativelanguage.googleapis.com</code></td><td data-l="What happens"><strong>Not affected.</strong> No end is announced for <code>gemini-3.6-flash</code>. <code>gemini-3.7-flash</code> is answered by <code>gemini-3.8-flash</code> without a change.</td></tr>
+<tr><td data-l="Your code has">OpenRouter or another service in between</td><td data-l="What happens">That service decides. Look at its own list of models.</td></tr>
+</tbody>
+</table></div>
+<p>Google may move the day later, never earlier, says its page.</p>
+</section>
+
+<section aria-labelledby="ways-h">
+<h2 id="ways-h">Is a new name enough?</h2>
+<p>Often, but not always. <code>gemini-4-hydrogen</code> on Google Cloud refuses settings that the old models took, with HTTP 400:</p>
+<ul>
+<li><code>thinking_budget</code>, and the thinking level <code>MINIMAL</code>. The change writes a level instead: up to 4,096 tokens becomes LOW, up to 16,384 MEDIUM, more HIGH. The steps are our own choice; Google gives no table.</li>
+<li><code>frequency_penalty</code>, <code>presence_penalty</code> and <code>candidate_count</code> above 1</li>
+<li><code>cached_content</code>: a cache you make yourself. Google caches the start of long prompts by itself.</li>
+<li>a function call whose <code>thought_signature</code> does not come back</li>
+</ul>
+<p>Without a level it thinks at HIGH; the old models at MEDIUM. That costs time and output tokens, so set MEDIUM if you want it as before.</p>
+<p><code>gemini-3.8-flash</code> is the smaller step: it still takes a cache of your own. Google promises it on Google Cloud until September 2, 2027 at least, so another move follows. <a href="https://cloud.google.com/model-garden/pricing" target="_blank" rel="noopener" title="Google Cloud's price list for its models, opens in a new tab">Google's prices</a></p>
+</section>
+
+<section aria-labelledby="how-h">
+<h2 id="how-h">What the change does</h2>
+<p>It changes the name in code and in settings files, and the thinking setting in Python, JavaScript, JSON and YAML. No file is added. Lines where only you can decide are listed with the reason: a table of models with their own limits, for example.</p>
+<p>We tried it on about 350 public files that name these models. We did not send paid requests to the new model, so run it once in your own project before it goes live.</p>
+</section>
+
+<section aria-labelledby="ask-h">
+<h2 id="ask-h">Questions</h2>
+<h3>Do the project, region and sign-in stay?</h3>
+<p>Yes. <code>gemini-4-hydrogen</code> is offered in the same places as the old two: global, us and eu.</p>
+<h3>I use the older Vertex AI library. Does it still work?</h3>
+<p>Google stopped <code>vertexai.generative_models</code>: versions after June 24, 2026 come without it. Move to the Google Gen AI library with this change.</p>
+<h3>Is my code sent to you?</h3>
+<p>No. Code you paste or choose is read in this page. We count that a check was made, never what was in it.</p>
+<p>More of what you use may be ending: <a href="/scan/" title="Scan code, dependency files, a repository or a website for everything that is ending">scan everything</a> or <a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first">see the calendar</a>.</p>
+</section>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+</main>
+<script type="module" src="/gemini-flash-vertex/app.js"></script>
+</body>
+</html>

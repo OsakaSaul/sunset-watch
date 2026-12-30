@@ -27,7 +27,8 @@ export function startPaid(S) {
     const fill = () => {
       const r = patchOf(S, files, way);
       if (!r.places.length) {
-        out.replaceChildren(el('h2', {}, `No call to ${S.what} here`), el('p', {}, `${files.length} files were read and none of them calls it. Is it another folder or repository? This page works for the right one too.`));
+        out.replaceChildren(el('h2', {}, `No call to ${S.what} here`), el('p', {}, `${files.length} files were read and none of them calls it. Is it another folder or repository? This page works for the right one too.`),
+          r.unsure ? wayPicker(S, way, r, (v) => { way = v; fill(); }, { paid: true }) : '');   // row 7309: lines the person called unaffected
         out.hidden = false;
         return;
       }
