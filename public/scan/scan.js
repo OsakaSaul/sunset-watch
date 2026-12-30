@@ -162,7 +162,11 @@ function card(g, repo = null) {
   // Row 7292: the page that writes the change for this one.
   const patchPage = api.id === 'google-custom-search' ? '/google-custom-search/' : /^openai-(tts-1|whisper-1|gpt-4o-(mini-)?(tts|transcribe))/.test(api.id) ? '/openai-tts-whisper/' : /^openai-(gpt-image-(1|2)(-|$)|chatgpt-image)/.test(api.id) && !/2-[56]/.test(api.id) ? '/openai-gpt-image-2/' : api.id === 'firebase-dynamic-links' ? '/firebase-dynamic-links/' : /^vertex-gemini-3-[67]-flash$/.test(api.id) ? '/gemini-flash-vertex/' : '';   // the second one: row 7306
   if (patchPage === '/gemini-flash-vertex/') box.append(el('p', {}, 'Only on Google Cloud (Vertex AI). With an API key this name goes on.'));   // row 7309
-  if (patchPage) box.append(el('p', {}, el('a', { href: patchPage, title: 'Every line that calls it, and a finished change to copy for your language' }, 'Get the finished change for your code')));
+  if (patchPage) {
+    const go = el('p');
+    go.append(el('a', { href: patchPage, title: 'Every line that calls it, and a finished change to copy for your language' }, 'Get the finished change for your code'));   // row 7310: el() takes text only; the link stood there as plain text
+    box.append(go);
+  }
   const opts = optionsList(options, api.name);
   if (opts) box.append(opts);
   const testOpt = fox && eps.length ? { ...fox, endpoint: { ...fox.endpoint, path: eps[0].mapping.foxapis.path, method: eps[0].mapping.foxapis.method, async: Boolean(eps[0].mapping.async || eps[0].mapping.result?.kind === 'snapshot'), sample: eps[0].mapping.foxapis.path === fox.endpoint.path ? fox.endpoint.sample : (optionTable?.samples?.[eps[0].mapping.foxapis.path] || null) } } : fox;

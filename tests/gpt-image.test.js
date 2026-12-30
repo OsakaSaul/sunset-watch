@@ -131,6 +131,7 @@ test('the page: the answer first, tooltips, no price of ours, and the numbers of
 test('every place that names the model leads to it', () => {
   assert.match(read('public/calendar/openai-gpt-image-2/index.html'), /https:\/\/scriptsold\.com\/openai-gpt-image-2\//);
   assert.match(read('public/scan/scan.js'), /'\/openai-gpt-image-2\/'/);
+  assert.doesNotMatch(read('public/scan/scan.js'), /el\('\w+', \{[^}]*\}, el\(/, 'a link given to el() as text is shown as an address');
   assert.match(read('public/pricing.html'), /href="\/openai-gpt-image-2\/"/);
   const toml = read('wrangler.toml');
   assert.match(toml, /scriptsold\.com\/openai-gpt-image-2\*/);
