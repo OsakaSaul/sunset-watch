@@ -17,7 +17,7 @@
   } catch (_) { return; }
   window.__foxPhLaunch = 1;
   var q = window.mfTrackQ = window.mfTrackQ || [];
-  var page = (location.pathname.match(/^\/(doomsday|prescience|aftergame|how-to-escape-a-dead-api|google-custom-search|openai-tts-whisper)/) || [])[0] || location.pathname;
+  var page = (location.pathname.match(/^\/(doomsday|prescience|aftergame|how-to-escape-a-dead-api|google-custom-search|openai-tts-whisper|firebase-dynamic-links)/) || [])[0] || location.pathname;
   var fromPH = false, ref = null;
   try {
     var sp = new URLSearchParams(location.search);

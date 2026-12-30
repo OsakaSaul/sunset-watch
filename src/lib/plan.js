@@ -28,6 +28,7 @@ export const FIXES = {
   __proto__: null,   // looked up with a piece of an address
   'google-custom-search': { name: 'Google Custom Search', ways: ['agent', 'brave', 'searxng', 'serpapi'], choose: 'Choose where the search goes first.' },
   'openai-tts-whisper': { name: 'OpenAI speech and transcription', ways: ['chat', 'realtime', 'elevenlabs', 'own'].flatMap((s) => ['openai', 'groq', 'own'].map((h) => `${s}.${h}`)), choose: 'Choose where speech and transcription go first.' },
+  'firebase-dynamic-links': { name: 'Firebase Dynamic Links', ways: ['own'], choose: 'Open the page again and press the button there.' },   // row 7308
 };
 
 /** The plan a Stripe price stands for, or null. */

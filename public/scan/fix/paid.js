@@ -20,8 +20,10 @@ export function startPaid(S) {
     return ol;
   }
 
-  function draw(files, repo, left) {
+  async function draw(files, repo, left) {
     const out = $('out');
+    if (S.prepare) await S.prepare(files, status);   // row 7308
+    let extra = null;
     const fill = () => {
       const r = patchOf(S, files, way);
       if (!r.places.length) {
@@ -35,7 +37,7 @@ export function startPaid(S) {
       out.replaceChildren(el('h2', { id: 'found', tabindex: '-1' }, `2. ${summary(S, r)}`),
         left ? el('p', { class: 'err' }, left) : '',
         wayPicker(S, way, r, (v, name) => { way = v; fill(); $('out').querySelector(`input[name=${name}]:checked`).focus(); }, { paid: true }),
-        el('details', { open: r.places.length <= 12 }, el('summary', { title: 'Every line that uses the ended service' }, `Every place (${r.places.length})`), placeList(r.places, repo)),
+        el('details', { open: r.places.length <= 12 }, el('summary', { title: 'Every line that uses the ended service' }, `Every place (${r.places.length})`), placeList(r.places, repo)), ...(extra ||= S.extra ? S.extra(files, fill) : []),
         el('h2', {}, '3. The whole change'), r.changed.length ? '' : el('p', {}, 'No line here can be changed by a patch. The reason stands at each line above.'), changeView(S, r, way),
         el('h2', {}, '4. Test it'), testList(r), el('div', { class: 'acts' }, dl('tests.txt', list, 'Download the test list', 'the list as a text file')),
         el('h2', {}, '5. The note for your customer or boss'), el('div', { class: 'acts' }, copyButton(() => letter, 'Copy the note', 'the whole text, ready to send'), dl('note.txt', letter, 'Download the note', 'the note as a text file')), el('pre', { class: 'patch letter' }, letter));
@@ -57,10 +59,10 @@ export function startPaid(S) {
   const readRepository = (address) => run(async () => {
     const t = parseRepoUrl(address);
     if (!t) throw new Error('That is not a repository address we can read. A private one: choose its folder on your computer.');
-    const repo = await readRepo(window, t, status);
+    const repo = await readRepo(window, t, status, { more: S.more, first: S.first });
     target = projectTarget(repo);
     const missed = (repo.skipped?.over || 0) + (repo.failed || 0);
-    draw([...repo.code, ...repo.manifests], repo, missed || repo.truncated ? `${missed ? `${missed} files` : 'Some files'} of this repository were not read: it is too large to read from its host in one go. Choose its folder on your computer to have all of them read.` : '');
+    await draw([...repo.code, ...repo.manifests], repo, missed || repo.truncated ? `${missed ? `${missed} files` : 'Some files'} of this repository were not read: it is too large to read from its host in one go. Choose its folder on your computer to have all of them read.` : '');
   });
 
   $('repo-form').addEventListener('submit', (e) => { e.preventDefault(); readRepository($('repo').value); });
@@ -71,7 +73,7 @@ export function startPaid(S) {
       const parts = [];
       // pickFiles looks at 20,000 entries at a time; folders that are never read (node_modules and the like) go first.
       const kept = list.filter((x) => !/(^|\/)(node_modules|\.git|vendor|__pycache__|site-packages|dist|build|target|bin|obj)\//.test(x.path));
-      for (let i = 0; i < kept.length; i += 20000) parts.push(pickFiles(kept.slice(i, i + 20000), { codeFiles: 20000, totalBytes: 1e9 }));
+      for (let i = 0; i < kept.length; i += 20000) parts.push(pickFiles(kept.slice(i, i + 20000), { codeFiles: 20000, totalBytes: 1e9, more: S.more }));
       const picked = parts.flatMap((p) => [...p.code, ...p.manifests]);
       const big = parts.reduce((n, p) => n + p.skipped.big + p.skipped.over, 0);
       const files = [];
@@ -79,7 +81,7 @@ export function startPaid(S) {
         status(`Reading ${Math.min(i + 50, picked.length)} of ${picked.length} files...`);
         files.push(...await Promise.all(picked.slice(i, i + 50).map(async (x) => ({ path: x.path, text: await x.f.text() }))));
       }
-      draw(files, null, big ? `${big} very large ${big === 1 ? 'file was' : 'files were'} not read. If one of them calls ${S.what}, choose it on the free page.` : '');
+      await draw(files, null, big ? `${big} very large ${big === 1 ? 'file was' : 'files were'} not read. If one of them calls ${S.what}, choose it on the free page.` : '');
     });
   });
   $('watch').addEventListener('click', () => { if (target) keepWatch(window, { kind: 'repo', target }, `${S.path}/`); window.location.href = '/projects/'; });

@@ -44,3 +44,11 @@
 .gcs table.fields { margin: 0.8rem 0; }
 .gcs table.fields td { overflow-wrap: anywhere; vertical-align: top; }
 .gcs details > summary { cursor: pointer; padding: 0.3rem 0; font-weight: 600; }
+/* Row 7308: the box that writes the files for a new link domain, and the table of links. */
+.gcs .app-form { display: grid; gap: 0.7rem 1.4rem; margin: 1rem 0; }
+@media (min-width: 760px) { .gcs .app-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gcs .app-form input { width: 100%; box-sizing: border-box; }
+.gcs .app-form .go { align-self: end; }
+.gcs .links { max-height: 26rem; overflow: auto; }
+.gcs .links td { overflow-wrap: anywhere; }
+.gcs .links td:first-child { width: 34%; }

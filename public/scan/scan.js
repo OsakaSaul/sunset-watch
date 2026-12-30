@@ -160,7 +160,7 @@ function card(g, repo = null) {
   const gap = unfillable(epFox);
   if (gap) box.append(gap);
   // Row 7292: the page that writes the change for this one.
-  const patchPage = api.id === 'google-custom-search' ? '/google-custom-search/' : /^openai-(tts-1|whisper-1|gpt-4o-(mini-)?(tts|transcribe))/.test(api.id) ? '/openai-tts-whisper/' : '';   // the second one: row 7306
+  const patchPage = api.id === 'google-custom-search' ? '/google-custom-search/' : /^openai-(tts-1|whisper-1|gpt-4o-(mini-)?(tts|transcribe))/.test(api.id) ? '/openai-tts-whisper/' : api.id === 'firebase-dynamic-links' ? '/firebase-dynamic-links/' : '';   // the second one: row 7306
   if (patchPage) box.append(el('p', {}, el('a', { href: patchPage, title: 'Every line that calls it, and a finished change to copy for your language' }, 'Get the finished change for your code')));
   const opts = optionsList(options, api.name);
   if (opts) box.append(opts);

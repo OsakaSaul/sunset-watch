@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firebase Dynamic Links end: find every page.link and what replaces it | Scriptsold</title>
+<meta name="description" content="Firebase Dynamic Links stop on January 11, 2027. Paste code, a repository or a link: see every place that breaks, where each page.link leads, and copy the finished change and the files for your own domain. Free, no account.">
+<link rel="canonical" href="https://scriptsold.com/firebase-dynamic-links/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Firebase Dynamic Links stop on January 11. Here is every link and what replaces it.">
+<meta property="og:description" content="Paste code, a repository or a link. See every place that breaks, where each page.link leads, and copy the finished change. Free, no account.">
+<meta property="og:url" content="https://scriptsold.com/firebase-dynamic-links/">
+<link rel="stylesheet" href="/scan/styles.css">
+<link rel="stylesheet" href="/scan/scan.css">
+<link rel="stylesheet" href="/google-custom-search/page.css">
+<script src="/scan/ph.js" defer></script>
+</head>
+<body class="gcs">
+<a class="skip" href="#main-content" title="Skip to the page content">Skip to the page content</a>
+<header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
+<nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/projects/" title="Your saved projects, what each depends on, moves and client sites">Projects</a></li><li><a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/notices" title="Shutdown and change notices posted by the vendors themselves">Vendor notices</a></li><li><a href="/pricing" title="Free, Pro and Team, and the one-off exit-plan pack">Pricing</a></li></ul></nav></div></header>
+<main id="main-content">
+<h1 id="top-h">Firebase Dynamic Links stop on January 11. Here is every link and what replaces it.</h1>
+<p class="lede" id="lede">Google switches off Firebase Dynamic Links on January 11, 2027. Links on page.link and on your own domain stop, also the ones you have already sent. Paste your code, a public repository or a link: you see every place that breaks, and a finished change to copy.</p>
+
+<form id="f" class="scan" data-ph-box="firebase-dynamic-links" novalidate>
+<label for="box" class="field-label">Your code, a repository address, a website or page.link addresses</label>
+<div class="onebox">
+<textarea id="box" class="jump" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="github.com/owner/repository, https://yourapp.page.link/abc, or the code that makes or opens links" title="Paste code, a list of page.link addresses, the address of a public repository, or a website address" aria-describedby="box-note read-as"></textarea>
+<button type="submit" class="btn" id="go" title="Find every Dynamic Link and write the change" aria-label="Find the links: look for everything that uses Firebase Dynamic Links">Find the links</button>
+</div>
+<p id="read-as" class="box-read" role="status" hidden></p>
+<p class="box-more"><label for="files" class="linkish" title="Choose code files or Google's export (CSV) from your computer. They are read in this page and never sent.">Choose files or Google's export</label><input type="file" id="files" class="visually-hidden" multiple title="Choose code files or Google's export (CSV) from your computer. They are read in this page and never sent.">
+<button type="button" class="linkish" id="try" title="Fill the box with a small React Native example and run it" aria-label="Try an example: a small React Native program">Try an example</button> <span id="chosen" role="status"></span></p>
+<p id="box-note" class="muted small">Your code stays in this page. A public repository is read straight from its host. To see where a page.link address leads, only that address goes through our server to Google; we do not keep it.</p>
+</form>
+
+<p id="status" class="muted" role="status" hidden></p>
+<section id="out" aria-live="polite" hidden></section>
+
+<section aria-labelledby="list-h">
+<h2 id="list-h">Get your list from Google before January 11</h2>
+<p>Nobody but Google knows every link you ever made, and Google deletes the list after that day. The export has each short link with the page it leads to.</p>
+<ol>
+<li>Sign in with a Google account that owns the Firebase project and open <a href="https://takeout.google.com/takeout/custom/firebase_dynamic_links" target="_blank" rel="noopener" title="Google's export page for Dynamic Links, opens in a new tab">Google's export page</a>.</li>
+<li>Under Advanced, also choose the links made by your app or by a program. Without it you only get the ones made by hand.</li>
+<li>Create the export. Google says it can take up to a day.</li>
+<li>Choose the CSV files in the box above. You get the table of old and new addresses, and for links on your own domain the redirects that keep them alive.</li>
+</ol>
+</section>
+
+<section aria-labelledby="see-h">
+<h2 id="see-h">What stops</h2>
+<div class="table-wrap"><table class="answers">
+<thead><tr><th scope="col">You have</th><th scope="col">From January 11, 2027</th></tr></thead>
+<tbody>
+<tr><td data-l="You have">A link on page.link, in a mail, a post or a printed code</td><td data-l="From January 11, 2027">It answers <code>404</code>, not found. The domain belongs to Google and cannot be moved, so no change brings these back. Replace the ones you can reach.</td></tr>
+<tr><td data-l="You have">A Dynamic Link on a domain of your own</td><td data-l="From January 11, 2027">It stops too, unless your own hosting answers that address. The export and our redirects do that.</td></tr>
+<tr><td data-l="You have">A program that makes short links (<code>firebasedynamiclinks.googleapis.com</code>)</td><td data-l="From January 11, 2027">It gets <code>400</code> or <code>403</code> and no link.</td></tr>
+<tr><td data-l="You have">An iPhone or Android app with the library</td><td data-l="From January 11, 2027">It does not crash. Making a link fails, and opening the app through a link gives an empty answer.</td></tr>
+<tr><td data-l="You have">Sign-in by email link in an app</td><td data-l="From January 11, 2027">It needs the newest Firebase Authentication library. Old versions of the app lose it. <a href="https://firebase.google.com/support/dynamic-links-faq" target="_blank" rel="noopener" title="Google's questions and answers about the end of Dynamic Links, opens in a new tab">Google's guides</a></td></tr>
+</tbody>
+</table></div>
+<p class="muted">Google says the errors begin on January 11 and reach everybody step by step.</p>
+</section>
+
+<section aria-labelledby="ways-h">
+<h2 id="ways-h">What replaces it, and what does not</h2>
+<div class="ways-text">
+<div><h3>Your own domain</h3>
+<p>Google's own advice: App Links on Android and Universal Links on iPhone. An ordinary address of yours opens the app when it is there. This is what our change writes.</p>
+<p class="muted">Cost: none beyond the domain. A free one from Firebase Hosting will do.</p></div>
+<div><h3>Not replaced by it</h3>
+<ul>
+<li>Opening the right page after a first installation. On Android the page we write hands the link to Google Play, and your app can read it there; on iPhone there is no such way.</li>
+<li>Short addresses.</li>
+<li>Counting clicks.</li>
+</ul></div>
+<div><h3>If you need those</h3>
+<p>Google names these services, in alphabetical order, and says it has not checked them: Adjust, Airbridge, AppsFlyer, Bitly, Branch, Kochava, Singular.</p>
+<p class="muted">None of them pays us to be named. Look at the prices first: most are made for large apps.</p></div>
+</div>
+</section>
+
+<section aria-labelledby="how-h">
+<h2 id="how-h">How the change works</h2>
+<p>An old address in your files becomes the address it leads to. Settings such as <code>AndroidManifest.xml</code> and the Associated Domains get your new domain. Code that makes or opens links keeps its calls: a new file with the same names stands in for the library. A new link is then the deep link itself, on your domain.</p>
+<p>The JavaScript, React Native, Python and PHP files run in our tests, and so do the changed addresses and settings. The files for Flutter, Kotlin, Java and Swift follow the libraries' descriptions, but we have not compiled them: build before you publish.</p>
+<p>The app itself needs a new version. People with an old version cannot open the new links in the app, so publish it early.</p>
+</section>
+
+<section aria-labelledby="ask-h">
+<h2 id="ask-h">Questions</h2>
+<h3>Can I keep my page.link address?</h3>
+<p>No. Google says these domains cannot be kept or handed over. A domain of your own can stay.</p>
+<h3>Do I need Firebase Hosting?</h3>
+<p>No. Any web server will do that can show two small files under <code>/.well-known/</code> without a redirect.</p>
+<h3>Is my code sent to you?</h3>
+<p>No. Code you paste or choose is read in this page. We count that a check was made, never what was in it. Only page.link addresses are looked up through our server, because a browser may not do that itself.</p>
+<p>More of what you use may be ending: <a href="/scan/" title="Scan code, dependency files, a repository or a website for everything that is ending">scan everything</a> or <a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first">see the calendar</a>. Google's own guide: <a href="https://firebase.google.com/support/guides/app-links-universal-links" target="_blank" rel="noopener" title="Google's guide to App Links and Universal Links, opens in a new tab">App Links and Universal Links</a>.</p>
+</section>
+<p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
+</main>
+<script type="module" src="/firebase-dynamic-links/app.js"></script>
+</body>
+</html>

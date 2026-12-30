@@ -39,6 +39,7 @@ import { runTick } from './jobs/tick.js';
 import { feedWithNotices, routeAnnounce, routeNotices, withVendorNotices } from './api/announce.js';   // row 6225
 import { repoFiles } from './api/repo-files.js';   // row 6046
 import { fixCheckout, fixPage, fixPrice, fixPurchase } from './api/whole-fix.js';   // row 7292
+import { resolveLinks } from './api/dynamic-links.js';   // row 7308
 import { FIXES } from './lib/plan.js';   // row 7306
 import { upgradeImpactApi } from './api/upgrade-impact.js';   // row 6257
 import { logInsertErrors } from './lib/db-log.js';
@@ -52,6 +53,7 @@ const routes = {
   'GET /price-changes': priceChangesPage,
   'GET /price-changes.xml': priceChangesRss,
   'POST /api/subscribe': subscribe,
+  'POST /firebase-dynamic-links/api/resolve': resolveLinks,   // row 7308
   // Rows 7292 and 7306: the payment step of scriptsold.com/google-custom-search and /openai-tts-whisper.
   ...Object.fromEntries(Object.keys(FIXES).flatMap((p) => [[`GET /${p}/api/price`, fixPrice], [`POST /${p}/api/checkout`, fixCheckout], [`POST /${p}/api/purchase`, fixPurchase]])),
   'POST /api/signin': signin,

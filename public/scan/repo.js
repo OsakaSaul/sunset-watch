@@ -162,7 +162,8 @@ export function readRank(path) {
 }
 
 // Which files of the tree are read, and why the others are not. Pure (tested).
-export function pickFiles(tree, { codeFiles = LIMITS.codeFiles, totalBytes = LIMITS.totalBytes } = {}) {
+// Row 7308: more: names read on top of the code (settings, texts); first: names that come before all others when there are too many files.
+export function pickFiles(tree, { codeFiles = LIMITS.codeFiles, totalBytes = LIMITS.totalBytes, more = null, first = null } = {}) {
   const manifests = [];
   const code = [];
   let found = [];
@@ -184,13 +185,14 @@ export function pickFiles(tree, { codeFiles = LIMITS.codeFiles, totalBytes = LIM
     }
     // Row 6228: a JSON file (config, n8n workflow) is read too, after the code and only in the room code leaves; the Scan
     // page matches it for AI model ids only.
-    if (/\.json$/i.test(base) && !SKIP_FILE.test(base)) { if ((t.size || 0) <= LIMITS.codeBytes) json.push(t); continue; }
-    if (!CODE_EXT.test(base) || SKIP_FILE.test(base)) continue;
+    const extra = more && more.test(t.path);
+    if (/\.json$/i.test(base) && !SKIP_FILE.test(base) && !extra) { if ((t.size || 0) <= LIMITS.codeBytes) json.push(t); continue; }
+    if ((!CODE_EXT.test(base) && !extra) || SKIP_FILE.test(base)) continue;
     if ((t.size || 0) > LIMITS.codeBytes) { skipped.big += 1; continue; }
     found.push(t);
   }
   if (found.length > codeFiles) {   // row 7124
-    const all = found.map((t, i) => ({ t, i, r: readRank(t.path) })).sort((a, b) => a.r - b.r || a.i - b.i);
+    const all = found.map((t, i) => ({ t, i, r: first && first.test(t.path) && readRank(t.path) < 3 ? 0 : readRank(t.path) })).sort((a, b) => a.r - b.r || a.i - b.i);
     // Names are a hint, no proof: at least a quarter of the room is for the ordinary files, in the order of the list.
     const likely = all.filter((x) => x.r < 2);
     const room = Math.max(codeFiles - all.filter((x) => x.r === 2).length, Math.ceil(codeFiles * 0.75));
@@ -283,7 +285,7 @@ async function glRaw(win, id, sha, path) {
     return null;
   }
 }
-async function readGitLab(win, target, onStatus) {
+async function readGitLab(win, target, onStatus, wants) {
   onStatus(`Reading ${target.path} on GitLab...`);
   const id = encodeURIComponent(target.path);
   const meta = await (await gl(win, `/projects/${id}`)).json();
@@ -294,7 +296,7 @@ async function readGitLab(win, target, onStatus) {
   const path = meta.path_with_namespace || target.path;
   const r = { host: 'gitlab', path, owner: path.split('/')[0], repo: path.split('/').pop(), sha: commit.id, ref, archived: Boolean(meta.archived), pushedAt: String(commit.committed_date || meta.last_activity_at || '').slice(0, 10) };
   const { tree, truncated } = await glTree(win, id, r.sha, onStatus, path);
-  const pick = pickFiles(tree, { codeFiles: GITLAB_CODE_FILES });
+  const pick = pickFiles(tree, { codeFiles: GITLAB_CODE_FILES, ...wants });
   return { r, pick, truncated, read: (p) => glRaw(win, id, r.sha, p), concurrency: 8 };
 }
 
@@ -335,7 +337,7 @@ async function azRaw(win, t, sha, path) {
     return null;
   }
 }
-async function readAzure(win, target, onStatus) {
+async function readAzure(win, target, onStatus, wants) {
   onStatus(`Reading ${target.path} on Azure DevOps...`);
   const meta = await az(win, `${azBase(target)}?api-version=${AZ_API}`);
   if (meta.project && meta.project.visibility && meta.project.visibility !== 'public') throw new Error('That repository is not public. Only public repositories can be scanned here.');
@@ -349,7 +351,7 @@ async function readAzure(win, target, onStatus) {
   const r = { host: 'azure', org: t.org, project: t.project, repo: t.repo, owner: t.org, path: `${t.org}/${t.project}/${t.repo}`, sha: c.commitId, ref, archived: false, pushedAt: String(c.committer?.date || '').slice(0, 10) };
   const list = await az(win, `${azBase(t)}/items?scopePath=%2F&recursionLevel=Full&versionDescriptor.version=${c.commitId}&versionDescriptor.versionType=commit&api-version=${AZ_API}`);
   const tree = (list.value || []).filter((x) => x.gitObjectType === 'blob' && typeof x.path === 'string').map((x) => ({ type: 'blob', path: x.path.replace(/^\//, '') }));
-  const pick = pickFiles(tree, { codeFiles: AZURE_CODE_FILES });
+  const pick = pickFiles(tree, { codeFiles: AZURE_CODE_FILES, ...wants });
   return { r, pick, truncated: tree.length > LIMITS.entries, read: (p) => azRaw(win, t, c.commitId, p), concurrency: 6 };
 }
 
@@ -368,9 +370,9 @@ async function readBitbucket(win, target) {
 }
 
 // -> { host, owner, repo, path?, sha, ref, archived, pushedAt, truncated, manifests: [{path, text}], code: [{path, text}], skipped, failed }
-export async function readRepo(win, target, onStatus = () => {}) {
+export async function readRepo(win, target, onStatus = () => {}, wants = {}) {
   if (target.host === 'bitbucket') { onStatus(`Reading ${target.path} on Bitbucket (through scriptsold.com; nothing is kept)...`); return readBitbucket(win, target); }
-  const src = target.host === 'gitlab' ? await readGitLab(win, target, onStatus) : target.host === 'azure' ? await readAzure(win, target, onStatus) : await readGitHub(win, target, onStatus);
+  const src = target.host === 'gitlab' ? await readGitLab(win, target, onStatus, wants) : target.host === 'azure' ? await readAzure(win, target, onStatus, wants) : await readGitHub(win, target, onStatus, wants);
   const { r, pick } = src;
   const jobs = [...pick.manifests.map((t) => ({ t, kind: 'manifests' })), ...pick.code.map((t) => ({ t, kind: 'code' }))];
   const out = { ...r, truncated: src.truncated, manifests: [], code: [], skipped: pick.skipped, locks: pick.locks || [], failed: 0, files: jobs.length };
@@ -392,7 +394,7 @@ export async function readRepo(win, target, onStatus = () => {}) {
   return out;
 }
 
-async function readGitHub(win, target, onStatus) {
+async function readGitHub(win, target, onStatus, wants) {
   onStatus(`Reading ${target.owner}/${target.repo} on GitHub...`);
   const meta = await gh(win, `/repos/${target.owner}/${target.repo}`);
   if (meta.private) throw new Error('That repository is private. Only public repositories can be scanned here.');
@@ -400,6 +402,6 @@ async function readGitHub(win, target, onStatus) {
   const commit = await gh(win, `/repos/${meta.owner.login}/${meta.name}/commits/${encodeURIComponent(ref)}`);
   const r = { host: 'github', owner: meta.owner.login, repo: meta.name, sha: commit.sha, ref, archived: Boolean(meta.archived), pushedAt: String(commit.commit?.committer?.date || meta.pushed_at || '').slice(0, 10) };
   const tree = await gh(win, `/repos/${r.owner}/${r.repo}/git/trees/${commit.sha}?recursive=1`);
-  const pick = pickFiles(tree.tree || []);
+  const pick = pickFiles(tree.tree || [], wants);
   return { r, pick, truncated: Boolean(tree.truncated) || (tree.tree || []).length > LIMITS.entries, read: (p) => raw(win, r, p), concurrency: 12 };
 }

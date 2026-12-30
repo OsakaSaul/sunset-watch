@@ -34,12 +34,14 @@ export function startPage(S) {
     return el('div', { class: 'buy' }, el('h3', {}, 'The whole job in one go'),
       el('p', {}, `One payment, no renewal. ${files > 1 ? `All ${files} files` : 'Every file'} of the repository, also a private one from your own computer:`),
       el('ul', {}, el('li', {}, 'every place, and one patch file for all of them'), el('li', {}, 'a list of what to test'), el('li', {}, 'a note for your customer or your boss'), el('li', {}, 'a year of Pro: we watch everything else you use and write before it ends')),
-      b, msg, el('p', { class: 'muted small' }, `Lines marked "Needs you" are listed with the reason, but their change is yours to write.${r.draftDiff ? ' Go and C# changes are not compiled by us.' : ''} No refunds.`));
+      b, msg, el('p', { class: 'muted small' }, `Lines marked "Needs you" are listed with the reason, but their change is yours to write.${r.draftDiff ? S.draftWarning || ' Go and C# changes are not compiled by us.' : ''} No refunds.`));
   }
 
   function draw(files, repo) {
     let way = S.start((w) => patchOf(S, files, w));
     const first = patchOf(S, files, way);
+    const alone = !first.places.length && S.alone && S.alone(files);   // row 7308: a list of links without code
+    if (alone) { show(...alone); return 1; }
     if (!first.places.length) {
       show(el('h2', {}, `No call to ${S.what} here`), el('p', {}, repo
         ? `We read ${repo.code.length} code files of ${repoLabel(repo)}${repo.skipped && repo.skipped.over ? ` and left out ${repo.skipped.over} more` : ''}. None of them calls it.`
@@ -66,9 +68,12 @@ export function startPage(S) {
       pay.replaceChildren(...(o ? [o] : []));
     };
     fill();
-    show(head, el('p', {}, S.ends(first)), list, wayPicker(S, way, first, (v) => { way = v; track('fix_way', { way: v }); fill(); }), el('h2', {}, 'The finished change'), change, pay);
+    show(head, el('p', {}, S.ends(first)), list, wayPicker(S, way, first, (v) => { way = v; track('fix_way', { way: v }); fill(); }), ...(S.extra ? S.extra(files, fill) : []), el('h2', {}, 'The finished change'), change, pay);
     return first.places.length;
   }
+
+  // Row 7308: what a service needs to know before the change is written (S.prepare), such as where its short links lead.
+  const look = async (files, repo) => { if (S.prepare) await S.prepare(files, status); return draw(files, repo); };
 
   async function website(address) {
     const r = await callApi(window, 'POST', '/scan/api/site', { url: address });
@@ -109,29 +114,31 @@ export function startPage(S) {
   }
 
   const box = $('box');
+  // An address of the service itself is something to check, not a website to visit (row 7308).
+  const read = (text) => { const r = readInput(text); return r.kind === 'website' && S.asCode && S.asCode(r.value) ? { ...r, kind: 'code' } : r; };
   box.addEventListener('input', () => {
-    const r = readInput(box.value);
+    const r = read(box.value);
     const line = $('read-as');
     line.hidden = r.kind === 'empty';
     line.textContent = { repository: 'Reading this as a public repository.', website: 'Reading this as a website.', code: 'Reading this as code.' }[r.kind] || '';
   });
-  const asCode = (text) => run(async () => draw([{ path: S.nameFor(S.guessLang(text)), text }], null), 'code');
+  const asCode = (text) => run(() => look([{ path: S.nameFor(S.guessLang(text)), text }], null), 'code');
   $('f').addEventListener('submit', (e) => {
     e.preventDefault();
-    const r = readInput(box.value);
+    const r = read(box.value);
     if (r.kind === 'empty') { status('Paste some code, a repository address or a website first.', true); box.focus(); return; }
     if (r.kind === 'code') { asCode(box.value); return; }
     if (r.kind === 'website') { status('Reading the page and its scripts (up to 30 seconds)...'); run(() => website(r.value), 'website'); return; }
     const target = parseRepoUrl(r.value);
     if (!target) { status('That is not a repository address we can read.', true); return; }
-    run(async () => { const repo = await readRepo(window, target, status); return draw([...repo.code, ...repo.manifests], repo); }, 'repository');
+    run(async () => { const repo = await readRepo(window, target, status, { more: S.more, first: S.first }); return look([...repo.code, ...repo.manifests], repo); }, 'repository');
   });
-  $('try').addEventListener('click', () => { box.value = S.example.text; box.dispatchEvent(new Event('input')); run(async () => draw([S.example], null), 'example'); });
+  $('try').addEventListener('click', () => { box.value = S.example.text; box.dispatchEvent(new Event('input')); run(() => look([S.example], null), 'example'); });
   $('files').addEventListener('change', async (e) => {
     const list = [...e.target.files].filter((f) => f.size <= 2e6).slice(0, 200);
     $('chosen').textContent = `${list.length} file${list.length === 1 ? '' : 's'} chosen`;
     const files = await Promise.all(list.map(async (f) => ({ path: f.name, text: await f.text() })));
-    if (files.length) run(async () => draw(files, null), 'code');
+    if (files.length) run(() => look(files, null), 'code');
   });
   callApi(window, 'GET', `${S.path}/api/price`).then((r) => { if (r.ok && r.data && r.data.price) price = r.data.price; });
   // A link can bring the address along: ?repo=owner/name

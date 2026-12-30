@@ -1,0 +1,1 @@
+  Stream<PendingDynamicLinkData> get onLink => _arriving;

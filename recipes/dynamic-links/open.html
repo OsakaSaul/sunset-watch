@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Opening...</title>
+<style>
+body { font: 17px/1.5 system-ui, sans-serif; margin: 0; padding: 3rem 1.2rem; text-align: center; }
+a.go { display: inline-block; margin: 0.6rem; padding: 0.8rem 1.4rem; border-radius: 8px; background: #1a56db; color: #fff; text-decoration: none; }
+a.go[hidden] { display: none; }
+</style>
+</head>
+<body>
+<p id="say">One moment.</p>
+<p><a class="go" id="store" hidden>Get the app</a> <a class="go" id="web" hidden>Open the website</a></p>
+<script>
+// What a Dynamic Link did when the app was not there: to the store of this device, everybody else to the website.
+// Put this file where every address of your link domain that is no file of its own ends up (in firebase.json: a rewrite to /open.html).
+var ANDROID = '__ANDROID_PACKAGE__';    // com.example.app
+var APPLE = '__APP_STORE_ID__';         // the digits of the App Store address
+var WEBSITE = '__WEBSITE__';            // https://example.com
+var path = location.pathname + location.search + location.hash;
+var agent = navigator.userAgent;
+var apple = /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
+var android = /Android/.test(agent);
+var web = WEBSITE && WEBSITE.split('/')[2] !== location.host ? WEBSITE.replace(/\/$/, '') + path : '';
+var store = '';
+// Google Play hands "referrer" to the app after the installation (Install Referrer library), so an Android app can still open the right screen.
+if (android && ANDROID) store = 'https://play.google.com/store/apps/details?id=' + encodeURIComponent(ANDROID) + '&referrer=' + encodeURIComponent('link=' + location.href);
+if (apple && APPLE) store = 'https://apps.apple.com/app/id' + APPLE;
+function show(id, address) { var a = document.getElementById(id); a.href = address; a.hidden = false; }
+if (apple && APPLE) {
+  // Safari shows its own bar: "Open" with this address when the app is there, otherwise the store.
+  var bar = document.createElement('meta');
+  bar.name = 'apple-itunes-app';
+  bar.content = 'app-id=' + APPLE + ', app-argument=' + location.href;
+  document.head.appendChild(bar);
+}
+if (store) show('store', store);
+if (web) show('web', web);
+document.getElementById('say').textContent = store ? 'This opens in the app.' : web ? 'Going to the website.' : 'This link opens in an app on a phone.';
+if (android && store) location.replace(store);
+else if (!store && web) location.replace(web);
+</script>
+</body>
+</html>

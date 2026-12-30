@@ -1,0 +1,4 @@
+  // Your code calls it the old way, with onSuccess and onError.
+  void onLink({Future<dynamic> Function(PendingDynamicLinkData)? onSuccess, Future<dynamic> Function(OnLinkErrorException)? onError}) {
+    _arriving.listen((data) => onSuccess?.call(data), onError: (Object e) => onError?.call(OnLinkErrorException('unknown', '$e', null)));
+  }

@@ -101,20 +101,20 @@ export function heldNames(lines, lang, address, seeds = []) {
 export function lineStarts(text) { const s = [0]; for (let i = text.indexOf('\n'); i !== -1; i = text.indexOf('\n', i + 1)) s.push(i + 1); return s; }
 export const lineAt = (starts, pos) => { let a = 0; let b = starts.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (starts[m] <= pos) a = m; else b = m - 1; } return a; };
 
-const dirOf = (p) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '');
-const join = (d, f) => (d ? `${d}/${f}` : f);
-function relative(fromDir, to) {
+export const dirOf = (p) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '');
+export const join = (d, f) => (d ? `${d}/${f}` : f);
+export function relative(fromDir, to) {
   const a = fromDir ? fromDir.split('/') : [];
   const b = to.split('/');
   while (a.length && b.length > 1 && a[0] === b[0]) { a.shift(); b.shift(); }
   return `${a.length ? '../'.repeat(a.length) : './'}${b.join('/')}`;
 }
-const commonDir = (dirs) => dirs.map((d) => (d ? d.split('/') : [])).reduce((a, b) => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i += 1; return a.slice(0, i); }).join('/');
-const isTs = (p) => /\.[mc]?tsx?$/i.test(p);
-const isCjs = (f) => /\.c[jt]s$/i.test(f.path) || (!/\.m[jt]s$/i.test(f.path) && /\brequire\s*\(|module\.exports/.test(f.text) && !/^\s*(import\s[\s\S]*?from\s|import\s*['"]|export\s)/m.test(f.text));
+export const commonDir = (dirs) => dirs.map((d) => (d ? d.split('/') : [])).reduce((a, b) => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i += 1; return a.slice(0, i); }).join('/');
+export const isTs = (p) => /\.[mc]?tsx?$/i.test(p);
+export const isCjs = (f) => /\.c[jt]s$/i.test(f.path) || (!/\.m[jt]s$/i.test(f.path) && /\brequire\s*\(|module\.exports/.test(f.text) && !/^\s*(import\s[\s\S]*?from\s|import\s*['"]|export\s)/m.test(f.text));
 
 // Where the import goes: the line before which it is inserted.
-function importRow(lines, lang) {
+export function importRow(lines, lang) {
   if (lang === 'php') {
     let at = lines.findIndex((l) => /<\?php/.test(l)) + 1;
     if (!at) return -1;

@@ -67,7 +67,7 @@ function handView(S, r, way) {
   if (!hand.length) return null;
   const table = (a, b, rows) => el('div', { class: 'table-wrap' }, el('table', { class: 'fields' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, a), el('th', { scope: 'col' }, b))), el('tbody', {}, ...rows.map(([x, y]) => el('tr', {}, el('td', {}, el('code', {}, x)), el('td', {}, y))))));
   const acts = el('div', { class: 'acts' });
-  const has = new Set(r.added.map((x) => LANGS[x.lang].name));
+  const has = new Set(r.added.map((x) => x.name || LANGS[x.lang].name));
   for (const lang of new Set(hand.map((p) => langOf(p.path)).filter(Boolean))) {
     if (has.has(LANGS[lang].name)) continue;
     const name = S.fileFor(lang);
@@ -85,12 +85,12 @@ function handView(S, r, way) {
 export function changeView(S, r, way) {
   const box = el('div', {});
   for (const c of r.changed) {
-    const d = el('div', { class: 'change' }, el('p', {}, el('strong', {}, c.path), ` (${LANGS[c.lang].name})`));
+    const d = el('div', { class: 'change' }, el('p', {}, el('strong', {}, c.path), ` (${c.name || LANGS[c.lang].name})`));
     for (const x of c.rows) d.append(el('pre', { class: 'old', title: `Line ${x.line} before` }, x.before), el('pre', { class: 'new', title: `Line ${x.line} after` }, x.after));
     box.append(d);
   }
   if (r.diff) box.append(patchBlock(r.diff, 'fix.patch', `The change with its new file${r.added.length > 1 ? 's' : ''}, ready for git:`));
-  if (r.draftDiff) box.append(patchBlock(r.draftDiff, 'fix-draft.patch', 'Go and C#: written to the same descriptions, not compiled by us. Build before you use it:'));
+  if (r.draftDiff) box.append(patchBlock(r.draftDiff, 'fix-draft.patch', S.draftLead || 'Go and C#: written to the same descriptions, not compiled by us. Build before you use it:'));
   const hand = handView(S, r, way);
   const own = el('ul', { class: 'settings' });
   for (const [n, t] of S.settings(way, r)) own.append(el('li', {}, el('code', {}, n), ` ${t}`));

@@ -15,6 +15,7 @@ import { searchWords } from '../src/lib/service-does.js';
 import { buildPages, sitemapXml, INDEXNOW_KEY, graveyardOf, apiOnly } from './site-pages.mjs';
 import { homeAssets } from './home-page.mjs';
 import { helpersModule } from './custom-search-helpers.mjs';   // row 7292
+import { helpersModule as linkHelpers } from './dynamic-links-helpers.mjs';   // row 7308
 import { helpersModule as audioHelpers } from './openai-audio-helpers.mjs';   // row 7306
 import { withExample } from './scan-example.mjs';   // row 6846
 import { prescienceAssets } from './prescience-page.mjs';   // row 6067
@@ -116,6 +117,9 @@ export function build() {
   // Row 7306: the same for scriptsold.com/openai-tts-whisper/ (recipes/openai-audio).
   write('public/openai-tts-whisper/helpers.js', audioHelpers());
   write(`public/openai-tts-whisper/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
+  // Row 7308: the same for scriptsold.com/firebase-dynamic-links/ (recipes/dynamic-links).
+  write('public/firebase-dynamic-links/helpers.js', linkHelpers());
+  write(`public/firebase-dynamic-links/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
   // Row 6137: scriptsold.com/exit-plan (the exit-plan evidence pack; its sample pack is written by buildAsync below).
   for (const [file, text] of Object.entries(exitPlanAssets())) write(`public/${file}`, text);
 }
