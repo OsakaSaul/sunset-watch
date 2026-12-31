@@ -6621,7 +6621,7 @@
    "name": "OpenAI code-cushman-001",
    "status": "ended",
    "date": "2023-03-23",
-   "summary": "OpenAI lists `code-cushman-001` on its deprecations page: it was retired on March 23, 2023. The replacement it names is `gpt-4o`.",
+   "summary": "OpenAI lists `code-cushman-001` on its deprecations page: it was retired on March 23, 2023. Use `gpt-6-luna` now. The maker first named gpt-4o, which ends on January 14, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -6632,13 +6632,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `code-cushman-001`.",
-    "Change the model id to `gpt-4o`, the replacement OpenAI names.",
+    "Change the model id to `gpt-6-luna`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-4o",
+    "name": "gpt-6-luna",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-4o, which ends on January 14, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -6665,9 +6665,13 @@
      "code-cushman-001"
     ],
     "replacement": [
+     "gpt-6-luna"
+    ],
+    "replacementText": "gpt-6-luna",
+    "firstNamed": "The maker first named gpt-4o, which ends on January 14, 2027.",
+    "named": [
      "gpt-4o"
     ],
-    "replacementText": "gpt-4o",
     "noticeDate": "2023-03-20",
     "call": "body",
     "indexable": true
@@ -6678,7 +6682,7 @@
    "name": "OpenAI code-cushman-002",
    "status": "ended",
    "date": "2023-03-23",
-   "summary": "OpenAI lists `code-cushman-002` on its deprecations page: it was retired on March 23, 2023. The replacement it names is `gpt-4o`.",
+   "summary": "OpenAI lists `code-cushman-002` on its deprecations page: it was retired on March 23, 2023. Use `gpt-6-luna` now. The maker first named gpt-4o, which ends on January 14, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -6689,13 +6693,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `code-cushman-002`.",
-    "Change the model id to `gpt-4o`, the replacement OpenAI names.",
+    "Change the model id to `gpt-6-luna`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-4o",
+    "name": "gpt-6-luna",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-4o, which ends on January 14, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -6722,9 +6726,13 @@
      "code-cushman-002"
     ],
     "replacement": [
+     "gpt-6-luna"
+    ],
+    "replacementText": "gpt-6-luna",
+    "firstNamed": "The maker first named gpt-4o, which ends on January 14, 2027.",
+    "named": [
      "gpt-4o"
     ],
-    "replacementText": "gpt-4o",
     "noticeDate": "2023-03-20",
     "call": "body",
     "indexable": true
@@ -6735,7 +6743,7 @@
    "name": "OpenAI code-davinci-001",
    "status": "ended",
    "date": "2023-03-23",
-   "summary": "OpenAI lists `code-davinci-001` on its deprecations page: it was retired on March 23, 2023. The replacement it names is `gpt-4o`.",
+   "summary": "OpenAI lists `code-davinci-001` on its deprecations page: it was retired on March 23, 2023. Use `gpt-6-luna` now. The maker first named gpt-4o, which ends on January 14, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -6746,13 +6754,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `code-davinci-001`.",
-    "Change the model id to `gpt-4o`, the replacement OpenAI names.",
+    "Change the model id to `gpt-6-luna`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-4o",
+    "name": "gpt-6-luna",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-4o, which ends on January 14, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -6779,9 +6787,13 @@
      "code-davinci-001"
     ],
     "replacement": [
+     "gpt-6-luna"
+    ],
+    "replacementText": "gpt-6-luna",
+    "firstNamed": "The maker first named gpt-4o, which ends on January 14, 2027.",
+    "named": [
      "gpt-4o"
     ],
-    "replacementText": "gpt-4o",
     "noticeDate": "2023-03-20",
     "call": "body",
     "indexable": true
@@ -6792,7 +6804,7 @@
    "name": "OpenAI code-davinci-002",
    "status": "ended",
    "date": "2024-01-04",
-   "summary": "OpenAI lists `code-davinci-002` on its deprecations page: it was retired on January 4, 2024. The replacement it names is `gpt-3.5-turbo-instruct`.",
+   "summary": "OpenAI lists `code-davinci-002` on its deprecations page: it was retired on January 4, 2024. Use `gpt-5.6-terra` now. The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -6803,13 +6815,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `code-davinci-002`.",
-    "Change the model id to `gpt-3.5-turbo-instruct`, the replacement OpenAI names.",
+    "Change the model id to `gpt-5.6-terra`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-3.5-turbo-instruct",
+    "name": "gpt-5.6-terra",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -6836,9 +6848,13 @@
      "code-davinci-002"
     ],
     "replacement": [
+     "gpt-5.6-terra"
+    ],
+    "replacementText": "gpt-5.6-terra",
+    "firstNamed": "The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026.",
+    "named": [
      "gpt-3.5-turbo-instruct"
     ],
-    "replacementText": "gpt-3.5-turbo-instruct",
     "noticeDate": "2023-07-06",
     "call": "body",
     "indexable": true
@@ -6849,7 +6865,7 @@
    "name": "OpenAI code-davinci-edit-001",
    "status": "ended",
    "date": "2024-01-04",
-   "summary": "OpenAI lists `code-davinci-edit-001` on its deprecations page: it was retired on January 4, 2024. The replacement it names is `gpt-4o`.",
+   "summary": "OpenAI lists `code-davinci-edit-001` on its deprecations page: it was retired on January 4, 2024. Use `gpt-6-luna` now. The maker first named gpt-4o, which ends on January 14, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -6860,13 +6876,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `code-davinci-edit-001`.",
-    "Change the model id to `gpt-4o`, the replacement OpenAI names.",
+    "Change the model id to `gpt-6-luna`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-4o",
+    "name": "gpt-6-luna",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-4o, which ends on January 14, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -6893,9 +6909,13 @@
      "code-davinci-edit-001"
     ],
     "replacement": [
+     "gpt-6-luna"
+    ],
+    "replacementText": "gpt-6-luna",
+    "firstNamed": "The maker first named gpt-4o, which ends on January 14, 2027.",
+    "named": [
      "gpt-4o"
     ],
-    "replacementText": "gpt-4o",
     "noticeDate": "2023-07-06",
     "call": "body",
     "indexable": true
@@ -7134,7 +7154,7 @@
    "name": "OpenAI text-ada-001",
    "status": "ended",
    "date": "2024-01-04",
-   "summary": "OpenAI lists `text-ada-001` on its deprecations page: it was retired on January 4, 2024. The replacement it names is `gpt-3.5-turbo-instruct`.",
+   "summary": "OpenAI lists `text-ada-001` on its deprecations page: it was retired on January 4, 2024. Use `gpt-5.6-terra` now. The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -7145,13 +7165,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `text-ada-001`.",
-    "Change the model id to `gpt-3.5-turbo-instruct`, the replacement OpenAI names.",
+    "Change the model id to `gpt-5.6-terra`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-3.5-turbo-instruct",
+    "name": "gpt-5.6-terra",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -7178,9 +7198,13 @@
      "text-ada-001"
     ],
     "replacement": [
+     "gpt-5.6-terra"
+    ],
+    "replacementText": "gpt-5.6-terra",
+    "firstNamed": "The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026.",
+    "named": [
      "gpt-3.5-turbo-instruct"
     ],
-    "replacementText": "gpt-3.5-turbo-instruct",
     "noticeDate": "2023-07-06",
     "call": "body",
     "indexable": true
@@ -7191,7 +7215,7 @@
    "name": "OpenAI text-babbage-001",
    "status": "ended",
    "date": "2024-01-04",
-   "summary": "OpenAI lists `text-babbage-001` on its deprecations page: it was retired on January 4, 2024. The replacement it names is `gpt-3.5-turbo-instruct`.",
+   "summary": "OpenAI lists `text-babbage-001` on its deprecations page: it was retired on January 4, 2024. Use `gpt-5.6-terra` now. The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -7202,13 +7226,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `text-babbage-001`.",
-    "Change the model id to `gpt-3.5-turbo-instruct`, the replacement OpenAI names.",
+    "Change the model id to `gpt-5.6-terra`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-3.5-turbo-instruct",
+    "name": "gpt-5.6-terra",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -7235,9 +7259,13 @@
      "text-babbage-001"
     ],
     "replacement": [
+     "gpt-5.6-terra"
+    ],
+    "replacementText": "gpt-5.6-terra",
+    "firstNamed": "The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026.",
+    "named": [
      "gpt-3.5-turbo-instruct"
     ],
-    "replacementText": "gpt-3.5-turbo-instruct",
     "noticeDate": "2023-07-06",
     "call": "body",
     "indexable": true
@@ -7248,7 +7276,7 @@
    "name": "OpenAI text-curie-001",
    "status": "ended",
    "date": "2024-01-04",
-   "summary": "OpenAI lists `text-curie-001` on its deprecations page: it was retired on January 4, 2024. The replacement it names is `gpt-3.5-turbo-instruct`.",
+   "summary": "OpenAI lists `text-curie-001` on its deprecations page: it was retired on January 4, 2024. Use `gpt-5.6-terra` now. The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -7259,13 +7287,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `text-curie-001`.",
-    "Change the model id to `gpt-3.5-turbo-instruct`, the replacement OpenAI names.",
+    "Change the model id to `gpt-5.6-terra`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-3.5-turbo-instruct",
+    "name": "gpt-5.6-terra",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -7292,9 +7320,13 @@
      "text-curie-001"
     ],
     "replacement": [
+     "gpt-5.6-terra"
+    ],
+    "replacementText": "gpt-5.6-terra",
+    "firstNamed": "The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026.",
+    "named": [
      "gpt-3.5-turbo-instruct"
     ],
-    "replacementText": "gpt-3.5-turbo-instruct",
     "noticeDate": "2023-07-06",
     "call": "body",
     "indexable": true
@@ -7305,7 +7337,7 @@
    "name": "OpenAI text-davinci-001",
    "status": "ended",
    "date": "2024-01-04",
-   "summary": "OpenAI lists `text-davinci-001` on its deprecations page: it was retired on January 4, 2024. The replacement it names is `gpt-3.5-turbo-instruct`.",
+   "summary": "OpenAI lists `text-davinci-001` on its deprecations page: it was retired on January 4, 2024. Use `gpt-5.6-terra` now. The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -7316,13 +7348,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `text-davinci-001`.",
-    "Change the model id to `gpt-3.5-turbo-instruct`, the replacement OpenAI names.",
+    "Change the model id to `gpt-5.6-terra`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-3.5-turbo-instruct",
+    "name": "gpt-5.6-terra",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -7349,9 +7381,13 @@
      "text-davinci-001"
     ],
     "replacement": [
+     "gpt-5.6-terra"
+    ],
+    "replacementText": "gpt-5.6-terra",
+    "firstNamed": "The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026.",
+    "named": [
      "gpt-3.5-turbo-instruct"
     ],
-    "replacementText": "gpt-3.5-turbo-instruct",
     "noticeDate": "2023-07-06",
     "call": "body",
     "indexable": true
@@ -7362,7 +7398,7 @@
    "name": "OpenAI text-davinci-002",
    "status": "ended",
    "date": "2024-01-04",
-   "summary": "OpenAI lists `text-davinci-002` on its deprecations page: it was retired on January 4, 2024. The replacement it names is `gpt-3.5-turbo-instruct`.",
+   "summary": "OpenAI lists `text-davinci-002` on its deprecations page: it was retired on January 4, 2024. Use `gpt-5.6-terra` now. The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -7373,13 +7409,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `text-davinci-002`.",
-    "Change the model id to `gpt-3.5-turbo-instruct`, the replacement OpenAI names.",
+    "Change the model id to `gpt-5.6-terra`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-3.5-turbo-instruct",
+    "name": "gpt-5.6-terra",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -7406,9 +7442,13 @@
      "text-davinci-002"
     ],
     "replacement": [
+     "gpt-5.6-terra"
+    ],
+    "replacementText": "gpt-5.6-terra",
+    "firstNamed": "The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026.",
+    "named": [
      "gpt-3.5-turbo-instruct"
     ],
-    "replacementText": "gpt-3.5-turbo-instruct",
     "noticeDate": "2023-07-06",
     "call": "body",
     "indexable": true
@@ -7419,7 +7459,7 @@
    "name": "OpenAI text-davinci-003",
    "status": "ended",
    "date": "2024-01-04",
-   "summary": "OpenAI lists `text-davinci-003` on its deprecations page: it was retired on January 4, 2024. The replacement it names is `gpt-3.5-turbo-instruct`.",
+   "summary": "OpenAI lists `text-davinci-003` on its deprecations page: it was retired on January 4, 2024. Use `gpt-5.6-terra` now. The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -7430,13 +7470,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `text-davinci-003`.",
-    "Change the model id to `gpt-3.5-turbo-instruct`, the replacement OpenAI names.",
+    "Change the model id to `gpt-5.6-terra`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-3.5-turbo-instruct",
+    "name": "gpt-5.6-terra",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -7463,9 +7503,13 @@
      "text-davinci-003"
     ],
     "replacement": [
+     "gpt-5.6-terra"
+    ],
+    "replacementText": "gpt-5.6-terra",
+    "firstNamed": "The maker first named gpt-3.5-turbo-instruct, which ended on September 28, 2026.",
+    "named": [
      "gpt-3.5-turbo-instruct"
     ],
-    "replacementText": "gpt-3.5-turbo-instruct",
     "noticeDate": "2023-07-06",
     "call": "body",
     "indexable": true
@@ -7476,7 +7520,7 @@
    "name": "OpenAI text-davinci-edit-001",
    "status": "ended",
    "date": "2024-01-04",
-   "summary": "OpenAI lists `text-davinci-edit-001` on its deprecations page: it was retired on January 4, 2024. The replacement it names is `gpt-4o`.",
+   "summary": "OpenAI lists `text-davinci-edit-001` on its deprecations page: it was retired on January 4, 2024. Use `gpt-6-luna` now. The maker first named gpt-4o, which ends on January 14, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -7487,13 +7531,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `text-davinci-edit-001`.",
-    "Change the model id to `gpt-4o`, the replacement OpenAI names.",
+    "Change the model id to `gpt-6-luna`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-4o",
+    "name": "gpt-6-luna",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-4o, which ends on January 14, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -7520,9 +7564,13 @@
      "text-davinci-edit-001"
     ],
     "replacement": [
+     "gpt-6-luna"
+    ],
+    "replacementText": "gpt-6-luna",
+    "firstNamed": "The maker first named gpt-4o, which ends on January 14, 2027.",
+    "named": [
      "gpt-4o"
     ],
-    "replacementText": "gpt-4o",
     "noticeDate": "2023-07-06",
     "call": "body",
     "indexable": true
@@ -8217,7 +8265,7 @@
    "name": "OpenAI gpt-3.5-turbo-0301",
    "status": "ended",
    "date": "2024-09-13",
-   "summary": "OpenAI lists `gpt-3.5-turbo-0301` on its deprecations page: it was retired on September 13, 2024. The replacement it names is `gpt-3.5-turbo`.",
+   "summary": "OpenAI lists `gpt-3.5-turbo-0301` on its deprecations page: it was retired on September 13, 2024. Use `gpt-5.6-terra` now. The maker first named gpt-3.5-turbo, which ended on October 23, 2026.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -8228,13 +8276,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gpt-3.5-turbo-0301`.",
-    "Change the model id to `gpt-3.5-turbo`, the replacement OpenAI names.",
+    "Change the model id to `gpt-5.6-terra`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-3.5-turbo",
+    "name": "gpt-5.6-terra",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-3.5-turbo, which ended on October 23, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -8261,9 +8309,13 @@
      "gpt-3.5-turbo-0301"
     ],
     "replacement": [
+     "gpt-5.6-terra"
+    ],
+    "replacementText": "gpt-5.6-terra",
+    "firstNamed": "The maker first named gpt-3.5-turbo, which ended on October 23, 2026.",
+    "named": [
      "gpt-3.5-turbo"
     ],
-    "replacementText": "gpt-3.5-turbo",
     "noticeDate": "2023-06-13",
     "call": "body",
     "indexable": true
@@ -8274,7 +8326,7 @@
    "name": "OpenAI gpt-3.5-turbo-0613",
    "status": "ended",
    "date": "2024-09-13",
-   "summary": "OpenAI lists `gpt-3.5-turbo-0613` on its deprecations page: it was retired on September 13, 2024. The replacement it names is `gpt-3.5-turbo`.",
+   "summary": "OpenAI lists `gpt-3.5-turbo-0613` on its deprecations page: it was retired on September 13, 2024. Use `gpt-5.6-terra` now. The maker first named gpt-3.5-turbo, which ended on October 23, 2026.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -8285,13 +8337,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gpt-3.5-turbo-0613`.",
-    "Change the model id to `gpt-3.5-turbo`, the replacement OpenAI names.",
+    "Change the model id to `gpt-5.6-terra`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-3.5-turbo",
+    "name": "gpt-5.6-terra",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-3.5-turbo, which ended on October 23, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -8318,9 +8370,13 @@
      "gpt-3.5-turbo-0613"
     ],
     "replacement": [
+     "gpt-5.6-terra"
+    ],
+    "replacementText": "gpt-5.6-terra",
+    "firstNamed": "The maker first named gpt-3.5-turbo, which ended on October 23, 2026.",
+    "named": [
      "gpt-3.5-turbo"
     ],
-    "replacementText": "gpt-3.5-turbo",
     "noticeDate": "2023-11-06",
     "call": "body",
     "indexable": true
@@ -8331,7 +8387,7 @@
    "name": "OpenAI gpt-3.5-turbo-16k-0613",
    "status": "ended",
    "date": "2024-09-13",
-   "summary": "OpenAI lists `gpt-3.5-turbo-16k-0613` on its deprecations page: it was retired on September 13, 2024. The replacement it names is `gpt-3.5-turbo`.",
+   "summary": "OpenAI lists `gpt-3.5-turbo-16k-0613` on its deprecations page: it was retired on September 13, 2024. Use `gpt-5.6-terra` now. The maker first named gpt-3.5-turbo, which ended on October 23, 2026.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -8342,13 +8398,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gpt-3.5-turbo-16k-0613`.",
-    "Change the model id to `gpt-3.5-turbo`, the replacement OpenAI names.",
+    "Change the model id to `gpt-5.6-terra`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-3.5-turbo",
+    "name": "gpt-5.6-terra",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-3.5-turbo, which ended on October 23, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -8375,9 +8431,13 @@
      "gpt-3.5-turbo-16k-0613"
     ],
     "replacement": [
+     "gpt-5.6-terra"
+    ],
+    "replacementText": "gpt-5.6-terra",
+    "firstNamed": "The maker first named gpt-3.5-turbo, which ended on October 23, 2026.",
+    "named": [
      "gpt-3.5-turbo"
     ],
-    "replacementText": "gpt-3.5-turbo",
     "noticeDate": "2023-11-06",
     "call": "body",
     "indexable": true
@@ -8791,7 +8851,7 @@
    "name": "OpenAI gpt-4-1106-vision-preview",
    "status": "ended",
    "date": "2024-12-06",
-   "summary": "OpenAI lists `gpt-4-1106-vision-preview` on its deprecations page: it was retired on December 6, 2024. The replacement it names is `gpt-4o`.",
+   "summary": "OpenAI lists `gpt-4-1106-vision-preview` on its deprecations page: it was retired on December 6, 2024. Use `gpt-6-luna` now. The maker first named gpt-4o, which ends on January 14, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -8802,13 +8862,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gpt-4-1106-vision-preview`.",
-    "Change the model id to `gpt-4o`, the replacement OpenAI names.",
+    "Change the model id to `gpt-6-luna`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-4o",
+    "name": "gpt-6-luna",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-4o, which ends on January 14, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -8835,9 +8895,13 @@
      "gpt-4-1106-vision-preview"
     ],
     "replacement": [
+     "gpt-6-luna"
+    ],
+    "replacementText": "gpt-6-luna",
+    "firstNamed": "The maker first named gpt-4o, which ends on January 14, 2027.",
+    "named": [
      "gpt-4o"
     ],
-    "replacementText": "gpt-4o",
     "noticeDate": "2024-06-06",
     "call": "body",
     "indexable": true
@@ -8848,7 +8912,7 @@
    "name": "OpenAI gpt-4-vision-preview",
    "status": "ended",
    "date": "2024-12-06",
-   "summary": "OpenAI lists `gpt-4-vision-preview` on its deprecations page: it was retired on December 6, 2024. The replacement it names is `gpt-4o`.",
+   "summary": "OpenAI lists `gpt-4-vision-preview` on its deprecations page: it was retired on December 6, 2024. Use `gpt-6-luna` now. The maker first named gpt-4o, which ends on January 14, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -8859,13 +8923,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gpt-4-vision-preview`.",
-    "Change the model id to `gpt-4o`, the replacement OpenAI names.",
+    "Change the model id to `gpt-6-luna`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-4o",
+    "name": "gpt-6-luna",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-4o, which ends on January 14, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -8892,9 +8956,13 @@
      "gpt-4-vision-preview"
     ],
     "replacement": [
+     "gpt-6-luna"
+    ],
+    "replacementText": "gpt-6-luna",
+    "firstNamed": "The maker first named gpt-4o, which ends on January 14, 2027.",
+    "named": [
      "gpt-4o"
     ],
-    "replacementText": "gpt-4o",
     "noticeDate": "2024-06-06",
     "call": "body",
     "indexable": true
@@ -9109,7 +9177,7 @@
    "name": "Google Vertex AI chat-bison",
    "status": "ended",
    "date": "2025-04-21",
-   "summary": "Google Vertex AI lists `chat-bison` on its deprecations page: it was retired on April 21, 2025. The replacement it names is `gemini-2.5-flash-lite`.",
+   "summary": "Google Vertex AI lists `chat-bison` on its deprecations page: it was retired on April 21, 2025. Use `gemini-3.8-flash` or `gemini-3.5-flash-lite` now. The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026.",
    "source": {
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
     "read_on": "2026-12-20",
@@ -9120,13 +9188,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `chat-bison`.",
-    "Change the model id to `gemini-2.5-flash-lite`, the replacement Google Vertex AI names.",
+    "Change the model id to `gemini-3.8-flash` or `gemini-3.5-flash-lite`, the replacement Google Vertex AI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gemini-2.5-flash-lite",
+    "name": "gemini-3.8-flash",
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
-    "note": "Named in Google Vertex AI's notice as the replacement."
+    "note": "The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -9153,9 +9221,14 @@
      "chat-bison"
     ],
     "replacement": [
+     "gemini-3.8-flash",
+     "gemini-3.5-flash-lite"
+    ],
+    "replacementText": "gemini-3.8-flash or gemini-3.5-flash-lite",
+    "firstNamed": "The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026.",
+    "named": [
      "gemini-2.5-flash-lite"
     ],
-    "replacementText": "gemini-2.5-flash-lite",
     "noticeDate": null,
     "call": "path",
     "indexable": true
@@ -9166,7 +9239,7 @@
    "name": "Google Vertex AI code-gecko",
    "status": "ended",
    "date": "2025-04-21",
-   "summary": "Google Vertex AI lists `code-gecko` on its deprecations page: it was retired on April 21, 2025. The replacement it names is `gemini-2.5-flash-lite`.",
+   "summary": "Google Vertex AI lists `code-gecko` on its deprecations page: it was retired on April 21, 2025. Use `gemini-3.8-flash` or `gemini-3.5-flash-lite` now. The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026.",
    "source": {
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
     "read_on": "2026-12-20",
@@ -9177,13 +9250,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `code-gecko`.",
-    "Change the model id to `gemini-2.5-flash-lite`, the replacement Google Vertex AI names.",
+    "Change the model id to `gemini-3.8-flash` or `gemini-3.5-flash-lite`, the replacement Google Vertex AI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gemini-2.5-flash-lite",
+    "name": "gemini-3.8-flash",
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
-    "note": "Named in Google Vertex AI's notice as the replacement."
+    "note": "The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -9210,9 +9283,14 @@
      "code-gecko"
     ],
     "replacement": [
+     "gemini-3.8-flash",
+     "gemini-3.5-flash-lite"
+    ],
+    "replacementText": "gemini-3.8-flash or gemini-3.5-flash-lite",
+    "firstNamed": "The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026.",
+    "named": [
      "gemini-2.5-flash-lite"
     ],
-    "replacementText": "gemini-2.5-flash-lite",
     "noticeDate": null,
     "call": "path",
     "indexable": true
@@ -9223,7 +9301,7 @@
    "name": "Google Vertex AI gemini-1.0-pro-001",
    "status": "ended",
    "date": "2025-04-21",
-   "summary": "Google Vertex AI lists `gemini-1.0-pro-001` on its deprecations page: it was retired on April 21, 2025. The replacement it names is `gemini-2.5-flash`.",
+   "summary": "Google Vertex AI lists `gemini-1.0-pro-001` on its deprecations page: it was retired on April 21, 2025. Use `gemini-3.8-flash` or `gemini-3.5-flash-lite` now. The maker first named gemini-2.5-flash, which ended on October 20, 2026.",
    "source": {
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
     "read_on": "2026-12-20",
@@ -9234,13 +9312,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gemini-1.0-pro-001`.",
-    "Change the model id to `gemini-2.5-flash`, the replacement Google Vertex AI names.",
+    "Change the model id to `gemini-3.8-flash` or `gemini-3.5-flash-lite`, the replacement Google Vertex AI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gemini-2.5-flash",
+    "name": "gemini-3.8-flash",
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
-    "note": "Named in Google Vertex AI's notice as the replacement."
+    "note": "The maker first named gemini-2.5-flash, which ended on October 20, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -9267,9 +9345,14 @@
      "gemini-1.0-pro-001"
     ],
     "replacement": [
+     "gemini-3.8-flash",
+     "gemini-3.5-flash-lite"
+    ],
+    "replacementText": "gemini-3.8-flash or gemini-3.5-flash-lite",
+    "firstNamed": "The maker first named gemini-2.5-flash, which ended on October 20, 2026.",
+    "named": [
      "gemini-2.5-flash"
     ],
-    "replacementText": "gemini-2.5-flash",
     "noticeDate": null,
     "call": "path",
     "indexable": true
@@ -9280,7 +9363,7 @@
    "name": "Google Vertex AI gemini-1.0-pro-002",
    "status": "ended",
    "date": "2025-04-21",
-   "summary": "Google Vertex AI lists `gemini-1.0-pro-002` on its deprecations page: it was retired on April 21, 2025. The replacement it names is `gemini-2.5-flash`.",
+   "summary": "Google Vertex AI lists `gemini-1.0-pro-002` on its deprecations page: it was retired on April 21, 2025. Use `gemini-3.8-flash` or `gemini-3.5-flash-lite` now. The maker first named gemini-2.5-flash, which ended on October 20, 2026.",
    "source": {
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
     "read_on": "2026-12-20",
@@ -9291,13 +9374,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gemini-1.0-pro-002`.",
-    "Change the model id to `gemini-2.5-flash`, the replacement Google Vertex AI names.",
+    "Change the model id to `gemini-3.8-flash` or `gemini-3.5-flash-lite`, the replacement Google Vertex AI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gemini-2.5-flash",
+    "name": "gemini-3.8-flash",
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
-    "note": "Named in Google Vertex AI's notice as the replacement."
+    "note": "The maker first named gemini-2.5-flash, which ended on October 20, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -9324,9 +9407,14 @@
      "gemini-1.0-pro-002"
     ],
     "replacement": [
+     "gemini-3.8-flash",
+     "gemini-3.5-flash-lite"
+    ],
+    "replacementText": "gemini-3.8-flash or gemini-3.5-flash-lite",
+    "firstNamed": "The maker first named gemini-2.5-flash, which ended on October 20, 2026.",
+    "named": [
      "gemini-2.5-flash"
     ],
-    "replacementText": "gemini-2.5-flash",
     "noticeDate": null,
     "call": "path",
     "indexable": true
@@ -9337,7 +9425,7 @@
    "name": "Google Vertex AI gemini-1.0-pro-vision-001",
    "status": "ended",
    "date": "2025-04-21",
-   "summary": "Google Vertex AI lists `gemini-1.0-pro-vision-001` on its deprecations page: it was retired on April 21, 2025. The replacement it names is `gemini-2.5-flash`.",
+   "summary": "Google Vertex AI lists `gemini-1.0-pro-vision-001` on its deprecations page: it was retired on April 21, 2025. Use `gemini-3.8-flash` or `gemini-3.5-flash-lite` now. The maker first named gemini-2.5-flash, which ended on October 20, 2026.",
    "source": {
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
     "read_on": "2026-12-20",
@@ -9348,13 +9436,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gemini-1.0-pro-vision-001`.",
-    "Change the model id to `gemini-2.5-flash`, the replacement Google Vertex AI names.",
+    "Change the model id to `gemini-3.8-flash` or `gemini-3.5-flash-lite`, the replacement Google Vertex AI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gemini-2.5-flash",
+    "name": "gemini-3.8-flash",
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
-    "note": "Named in Google Vertex AI's notice as the replacement."
+    "note": "The maker first named gemini-2.5-flash, which ended on October 20, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -9381,9 +9469,14 @@
      "gemini-1.0-pro-vision-001"
     ],
     "replacement": [
+     "gemini-3.8-flash",
+     "gemini-3.5-flash-lite"
+    ],
+    "replacementText": "gemini-3.8-flash or gemini-3.5-flash-lite",
+    "firstNamed": "The maker first named gemini-2.5-flash, which ended on October 20, 2026.",
+    "named": [
      "gemini-2.5-flash"
     ],
-    "replacementText": "gemini-2.5-flash",
     "noticeDate": null,
     "call": "path",
     "indexable": true
@@ -9394,7 +9487,7 @@
    "name": "Google Vertex AI text-bison",
    "status": "ended",
    "date": "2025-04-21",
-   "summary": "Google Vertex AI lists `text-bison` on its deprecations page: it was retired on April 21, 2025. The replacement it names is `gemini-2.5-flash-lite`.",
+   "summary": "Google Vertex AI lists `text-bison` on its deprecations page: it was retired on April 21, 2025. Use `gemini-3.8-flash` or `gemini-3.5-flash-lite` now. The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026.",
    "source": {
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
     "read_on": "2026-12-20",
@@ -9405,13 +9498,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `text-bison`.",
-    "Change the model id to `gemini-2.5-flash-lite`, the replacement Google Vertex AI names.",
+    "Change the model id to `gemini-3.8-flash` or `gemini-3.5-flash-lite`, the replacement Google Vertex AI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gemini-2.5-flash-lite",
+    "name": "gemini-3.8-flash",
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
-    "note": "Named in Google Vertex AI's notice as the replacement."
+    "note": "The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -9438,9 +9531,14 @@
      "text-bison"
     ],
     "replacement": [
+     "gemini-3.8-flash",
+     "gemini-3.5-flash-lite"
+    ],
+    "replacementText": "gemini-3.8-flash or gemini-3.5-flash-lite",
+    "firstNamed": "The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026.",
+    "named": [
      "gemini-2.5-flash-lite"
     ],
-    "replacementText": "gemini-2.5-flash-lite",
     "noticeDate": null,
     "call": "path",
     "indexable": true
@@ -9565,7 +9663,7 @@
    "name": "Google Vertex AI gemini-1.5-flash-001",
    "status": "ended",
    "date": "2025-05-24",
-   "summary": "Google Vertex AI lists `gemini-1.5-flash-001` on its deprecations page: it was retired on May 24, 2025. The replacement it names is `gemini-2.5-flash-lite`.",
+   "summary": "Google Vertex AI lists `gemini-1.5-flash-001` on its deprecations page: it was retired on May 24, 2025. Use `gemini-3.8-flash` or `gemini-3.5-flash-lite` now. The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026.",
    "source": {
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
     "read_on": "2026-12-20",
@@ -9576,13 +9674,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gemini-1.5-flash-001`.",
-    "Change the model id to `gemini-2.5-flash-lite`, the replacement Google Vertex AI names.",
+    "Change the model id to `gemini-3.8-flash` or `gemini-3.5-flash-lite`, the replacement Google Vertex AI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gemini-2.5-flash-lite",
+    "name": "gemini-3.8-flash",
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
-    "note": "Named in Google Vertex AI's notice as the replacement."
+    "note": "The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -9609,9 +9707,14 @@
      "gemini-1.5-flash-001"
     ],
     "replacement": [
+     "gemini-3.8-flash",
+     "gemini-3.5-flash-lite"
+    ],
+    "replacementText": "gemini-3.8-flash or gemini-3.5-flash-lite",
+    "firstNamed": "The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026.",
+    "named": [
      "gemini-2.5-flash-lite"
     ],
-    "replacementText": "gemini-2.5-flash-lite",
     "noticeDate": null,
     "call": "path",
     "indexable": true
@@ -9622,7 +9725,7 @@
    "name": "Google Vertex AI gemini-1.5-pro-001",
    "status": "ended",
    "date": "2025-05-24",
-   "summary": "Google Vertex AI lists `gemini-1.5-pro-001` on its deprecations page: it was retired on May 24, 2025. The replacement it names is `gemini-2.5-flash`.",
+   "summary": "Google Vertex AI lists `gemini-1.5-pro-001` on its deprecations page: it was retired on May 24, 2025. Use `gemini-3.8-flash` or `gemini-3.5-flash-lite` now. The maker first named gemini-2.5-flash, which ended on October 20, 2026.",
    "source": {
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
     "read_on": "2026-12-20",
@@ -9633,13 +9736,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gemini-1.5-pro-001`.",
-    "Change the model id to `gemini-2.5-flash`, the replacement Google Vertex AI names.",
+    "Change the model id to `gemini-3.8-flash` or `gemini-3.5-flash-lite`, the replacement Google Vertex AI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gemini-2.5-flash",
+    "name": "gemini-3.8-flash",
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
-    "note": "Named in Google Vertex AI's notice as the replacement."
+    "note": "The maker first named gemini-2.5-flash, which ended on October 20, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -9666,9 +9769,14 @@
      "gemini-1.5-pro-001"
     ],
     "replacement": [
+     "gemini-3.8-flash",
+     "gemini-3.5-flash-lite"
+    ],
+    "replacementText": "gemini-3.8-flash or gemini-3.5-flash-lite",
+    "firstNamed": "The maker first named gemini-2.5-flash, which ended on October 20, 2026.",
+    "named": [
      "gemini-2.5-flash"
     ],
-    "replacementText": "gemini-2.5-flash",
     "noticeDate": null,
     "call": "path",
     "indexable": true
@@ -9730,7 +9838,7 @@
    "name": "OpenAI gpt-4-32k",
    "status": "ended",
    "date": "2025-06-06",
-   "summary": "OpenAI lists `gpt-4-32k` on its deprecations page: it was retired on June 6, 2025. The replacement it names is `gpt-4o`.",
+   "summary": "OpenAI lists `gpt-4-32k` on its deprecations page: it was retired on June 6, 2025. Use `gpt-6-luna` now. The maker first named gpt-4o, which ends on January 14, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -9741,13 +9849,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gpt-4-32k`.",
-    "Change the model id to `gpt-4o`, the replacement OpenAI names.",
+    "Change the model id to `gpt-6-luna`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-4o",
+    "name": "gpt-6-luna",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-4o, which ends on January 14, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -9774,9 +9882,13 @@
      "gpt-4-32k"
     ],
     "replacement": [
+     "gpt-6-luna"
+    ],
+    "replacementText": "gpt-6-luna",
+    "firstNamed": "The maker first named gpt-4o, which ends on January 14, 2027.",
+    "named": [
      "gpt-4o"
     ],
-    "replacementText": "gpt-4o",
     "noticeDate": "2024-06-06",
     "call": "body",
     "indexable": true
@@ -9787,7 +9899,7 @@
    "name": "OpenAI gpt-4-32k-0314",
    "status": "ended",
    "date": "2025-06-06",
-   "summary": "OpenAI lists `gpt-4-32k-0314` on its deprecations page: it was retired on June 6, 2025. The replacement it names is `gpt-4o`.",
+   "summary": "OpenAI lists `gpt-4-32k-0314` on its deprecations page: it was retired on June 6, 2025. Use `gpt-6-luna` now. The maker first named gpt-4o, which ends on January 14, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -9798,13 +9910,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gpt-4-32k-0314`.",
-    "Change the model id to `gpt-4o`, the replacement OpenAI names.",
+    "Change the model id to `gpt-6-luna`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-4o",
+    "name": "gpt-6-luna",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-4o, which ends on January 14, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -9831,9 +9943,13 @@
      "gpt-4-32k-0314"
     ],
     "replacement": [
+     "gpt-6-luna"
+    ],
+    "replacementText": "gpt-6-luna",
+    "firstNamed": "The maker first named gpt-4o, which ends on January 14, 2027.",
+    "named": [
      "gpt-4o"
     ],
-    "replacementText": "gpt-4o",
     "noticeDate": "2023-06-13",
     "call": "body",
     "indexable": true
@@ -9844,7 +9960,7 @@
    "name": "OpenAI gpt-4-32k-0613",
    "status": "ended",
    "date": "2025-06-06",
-   "summary": "OpenAI lists `gpt-4-32k-0613` on its deprecations page: it was retired on June 6, 2025. The replacement it names is `gpt-4o`.",
+   "summary": "OpenAI lists `gpt-4-32k-0613` on its deprecations page: it was retired on June 6, 2025. Use `gpt-6-luna` now. The maker first named gpt-4o, which ends on January 14, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -9855,13 +9971,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gpt-4-32k-0613`.",
-    "Change the model id to `gpt-4o`, the replacement OpenAI names.",
+    "Change the model id to `gpt-6-luna`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-4o",
+    "name": "gpt-6-luna",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-4o, which ends on January 14, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -9888,9 +10004,13 @@
      "gpt-4-32k-0613"
     ],
     "replacement": [
+     "gpt-6-luna"
+    ],
+    "replacementText": "gpt-6-luna",
+    "firstNamed": "The maker first named gpt-4o, which ends on January 14, 2027.",
+    "named": [
      "gpt-4o"
     ],
-    "replacementText": "gpt-4o",
     "noticeDate": "2024-06-06",
     "call": "body",
     "indexable": true
@@ -10105,7 +10225,7 @@
    "name": "OpenAI gpt-4.5-preview",
    "status": "ended",
    "date": "2025-07-14",
-   "summary": "OpenAI lists `gpt-4.5-preview` on its deprecations page: it was retired on July 14, 2025. The replacement it names is `gpt-4.1`.",
+   "summary": "OpenAI lists `gpt-4.5-preview` on its deprecations page: it was retired on July 14, 2025. Use `gpt-6-luna` now. The maker first named gpt-4.1, which ends on January 14, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -10116,13 +10236,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gpt-4.5-preview`.",
-    "Change the model id to `gpt-4.1`, the replacement OpenAI names.",
+    "Change the model id to `gpt-6-luna`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-4.1",
+    "name": "gpt-6-luna",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-4.1, which ends on January 14, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -10149,9 +10269,13 @@
      "gpt-4.5-preview"
     ],
     "replacement": [
+     "gpt-6-luna"
+    ],
+    "replacementText": "gpt-6-luna",
+    "firstNamed": "The maker first named gpt-4.1, which ends on January 14, 2027.",
+    "named": [
      "gpt-4.1"
     ],
-    "replacementText": "gpt-4.1",
     "noticeDate": "2025-04-14",
     "call": "body",
     "indexable": true
@@ -10334,7 +10458,7 @@
    "name": "OpenAI o1-preview",
    "status": "ended",
    "date": "2025-07-28",
-   "summary": "OpenAI lists `o1-preview` on its deprecations page: it was retired on July 28, 2025. The replacement it names is `o3`.",
+   "summary": "OpenAI lists `o1-preview` on its deprecations page: it was retired on July 28, 2025. Use `gpt-6.2-sol` now. The maker first named o3, which ended on December 11, 2026.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -10345,13 +10469,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `o1-preview`.",
-    "Change the model id to `o3`, the replacement OpenAI names.",
+    "Change the model id to `gpt-6.2-sol`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "o3",
+    "name": "gpt-6.2-sol",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named o3, which ended on December 11, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -10378,9 +10502,13 @@
      "o1-preview"
     ],
     "replacement": [
+     "gpt-6.2-sol"
+    ],
+    "replacementText": "gpt-6.2-sol",
+    "firstNamed": "The maker first named o3, which ended on December 11, 2026.",
+    "named": [
      "o3"
     ],
-    "replacementText": "o3",
     "noticeDate": "2025-04-28",
     "call": "body",
     "indexable": true
@@ -10391,7 +10519,7 @@
    "name": "Google Vertex AI gemini-1.5-flash-002",
    "status": "ended",
    "date": "2025-09-24",
-   "summary": "Google Vertex AI lists `gemini-1.5-flash-002` on its deprecations page: it was retired on September 24, 2025. The replacement it names is `gemini-2.5-flash-lite`.",
+   "summary": "Google Vertex AI lists `gemini-1.5-flash-002` on its deprecations page: it was retired on September 24, 2025. Use `gemini-3.8-flash` or `gemini-3.5-flash-lite` now. The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026.",
    "source": {
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
     "read_on": "2026-12-20",
@@ -10402,13 +10530,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gemini-1.5-flash-002`.",
-    "Change the model id to `gemini-2.5-flash-lite`, the replacement Google Vertex AI names.",
+    "Change the model id to `gemini-3.8-flash` or `gemini-3.5-flash-lite`, the replacement Google Vertex AI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gemini-2.5-flash-lite",
+    "name": "gemini-3.8-flash",
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
-    "note": "Named in Google Vertex AI's notice as the replacement."
+    "note": "The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -10435,9 +10563,14 @@
      "gemini-1.5-flash-002"
     ],
     "replacement": [
+     "gemini-3.8-flash",
+     "gemini-3.5-flash-lite"
+    ],
+    "replacementText": "gemini-3.8-flash or gemini-3.5-flash-lite",
+    "firstNamed": "The maker first named gemini-2.5-flash-lite, which ended on October 20, 2026.",
+    "named": [
      "gemini-2.5-flash-lite"
     ],
-    "replacementText": "gemini-2.5-flash-lite",
     "noticeDate": null,
     "call": "path",
     "indexable": true
@@ -10448,7 +10581,7 @@
    "name": "Google Vertex AI gemini-1.5-pro-002",
    "status": "ended",
    "date": "2025-09-24",
-   "summary": "Google Vertex AI lists `gemini-1.5-pro-002` on its deprecations page: it was retired on September 24, 2025. The replacement it names is `gemini-2.5-flash`.",
+   "summary": "Google Vertex AI lists `gemini-1.5-pro-002` on its deprecations page: it was retired on September 24, 2025. Use `gemini-3.8-flash` or `gemini-3.5-flash-lite` now. The maker first named gemini-2.5-flash, which ended on October 20, 2026.",
    "source": {
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
     "read_on": "2026-12-20",
@@ -10459,13 +10592,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gemini-1.5-pro-002`.",
-    "Change the model id to `gemini-2.5-flash`, the replacement Google Vertex AI names.",
+    "Change the model id to `gemini-3.8-flash` or `gemini-3.5-flash-lite`, the replacement Google Vertex AI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gemini-2.5-flash",
+    "name": "gemini-3.8-flash",
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
-    "note": "Named in Google Vertex AI's notice as the replacement."
+    "note": "The maker first named gemini-2.5-flash, which ended on October 20, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -10492,9 +10625,14 @@
      "gemini-1.5-pro-002"
     ],
     "replacement": [
+     "gemini-3.8-flash",
+     "gemini-3.5-flash-lite"
+    ],
+    "replacementText": "gemini-3.8-flash or gemini-3.5-flash-lite",
+    "firstNamed": "The maker first named gemini-2.5-flash, which ended on October 20, 2026.",
+    "named": [
      "gemini-2.5-flash"
     ],
-    "replacementText": "gemini-2.5-flash",
     "noticeDate": null,
     "call": "path",
     "indexable": true
@@ -10670,7 +10808,7 @@
    "name": "OpenAI o1-mini",
    "status": "ended",
    "date": "2025-10-27",
-   "summary": "OpenAI lists `o1-mini` on its deprecations page: it was retired on October 27, 2025. The replacement it names is `o4-mini`.",
+   "summary": "OpenAI lists `o1-mini` on its deprecations page: it was retired on October 27, 2025. Use `gpt-5.6-terra` now. The maker first named o4-mini, which ended on October 23, 2026.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -10681,13 +10819,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `o1-mini`.",
-    "Change the model id to `o4-mini`, the replacement OpenAI names.",
+    "Change the model id to `gpt-5.6-terra`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "o4-mini",
+    "name": "gpt-5.6-terra",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named o4-mini, which ended on October 23, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -10714,9 +10852,13 @@
      "o1-mini"
     ],
     "replacement": [
+     "gpt-5.6-terra"
+    ],
+    "replacementText": "gpt-5.6-terra",
+    "firstNamed": "The maker first named o4-mini, which ended on October 23, 2026.",
+    "named": [
      "o4-mini"
     ],
-    "replacementText": "o4-mini",
     "noticeDate": "2025-04-28",
     "call": "body",
     "indexable": true
@@ -11789,7 +11931,7 @@
    "name": "OpenAI chatgpt-4o-latest",
    "status": "ended",
    "date": "2026-02-17",
-   "summary": "OpenAI lists `chatgpt-4o-latest` on its deprecations page: it was retired on February 17, 2026. The replacement it names is `gpt-5.1-chat-latest`.",
+   "summary": "OpenAI lists `chatgpt-4o-latest` on its deprecations page: it was retired on February 17, 2026. Use `gpt-5.6-sol` now. The maker first named gpt-5.1-chat-latest, which ended on July 23, 2026.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -11800,13 +11942,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `chatgpt-4o-latest`.",
-    "Change the model id to `gpt-5.1-chat-latest`, the replacement OpenAI names.",
+    "Change the model id to `gpt-5.6-sol`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-5.1-chat-latest",
+    "name": "gpt-5.6-sol",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-5.1-chat-latest, which ended on July 23, 2026."
    },
    "aliases": null,
    "status_note": null,
@@ -11833,9 +11975,13 @@
      "chatgpt-4o-latest"
     ],
     "replacement": [
+     "gpt-5.6-sol"
+    ],
+    "replacementText": "gpt-5.6-sol",
+    "firstNamed": "The maker first named gpt-5.1-chat-latest, which ended on July 23, 2026.",
+    "named": [
      "gpt-5.1-chat-latest"
     ],
-    "replacementText": "gpt-5.1-chat-latest",
     "noticeDate": "2025-11-18",
     "call": "body",
     "indexable": true
@@ -11960,7 +12106,7 @@
    "name": "OpenAI gpt-4-0125-preview",
    "status": "ended",
    "date": "2026-03-26",
-   "summary": "OpenAI lists `gpt-4-0125-preview` (also `gpt-4-turbo-preview`, `gpt-4-turbo-preview-completions`) on its deprecations page: it was retired on March 26, 2026. The replacement it names is `gpt-5` or `gpt-4.1`.",
+   "summary": "OpenAI lists `gpt-4-0125-preview` (also `gpt-4-turbo-preview`, `gpt-4-turbo-preview-completions`) on its deprecations page: it was retired on March 26, 2026. Use `gpt-6.2-sol` or `gpt-6-luna` now. The maker first named gpt-5, which ended on December 11, 2026; and gpt-4.1, which ends on January 14, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -11971,13 +12117,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gpt-4-0125-preview`, `gpt-4-turbo-preview` or `gpt-4-turbo-preview-completions`.",
-    "Change the model id to `gpt-5` or `gpt-4.1`, the replacement OpenAI names.",
+    "Change the model id to `gpt-6.2-sol` or `gpt-6-luna`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-5",
+    "name": "gpt-6.2-sol",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-5, which ended on December 11, 2026; and gpt-4.1, which ends on January 14, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -12008,10 +12154,15 @@
      "gpt-4-turbo-preview-completions"
     ],
     "replacement": [
+     "gpt-6.2-sol",
+     "gpt-6-luna"
+    ],
+    "replacementText": "gpt-6.2-sol or gpt-6-luna",
+    "firstNamed": "The maker first named gpt-5, which ended on December 11, 2026; and gpt-4.1, which ends on January 14, 2027.",
+    "named": [
      "gpt-5",
      "gpt-4.1"
     ],
-    "replacementText": "gpt-5 , or gpt-4.1 for latency-sensitive tasks that don’t require reasoning",
     "noticeDate": "2025-09-26",
     "call": "body",
     "indexable": true
@@ -12022,7 +12173,7 @@
    "name": "OpenAI gpt-4-0314",
    "status": "ended",
    "date": "2026-03-26",
-   "summary": "OpenAI lists `gpt-4-0314` on its deprecations page: it was retired on March 26, 2026. The replacement it names is `gpt-5` or `gpt-4.1`.",
+   "summary": "OpenAI lists `gpt-4-0314` on its deprecations page: it was retired on March 26, 2026. Use `gpt-6.2-sol` or `gpt-6-luna` now. The maker first named gpt-5, which ended on December 11, 2026; and gpt-4.1, which ends on January 14, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -12033,13 +12184,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gpt-4-0314`.",
-    "Change the model id to `gpt-5` or `gpt-4.1`, the replacement OpenAI names.",
+    "Change the model id to `gpt-6.2-sol` or `gpt-6-luna`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-5",
+    "name": "gpt-6.2-sol",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-5, which ended on December 11, 2026; and gpt-4.1, which ends on January 14, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -12066,10 +12217,15 @@
      "gpt-4-0314"
     ],
     "replacement": [
+     "gpt-6.2-sol",
+     "gpt-6-luna"
+    ],
+    "replacementText": "gpt-6.2-sol or gpt-6-luna",
+    "firstNamed": "The maker first named gpt-5, which ended on December 11, 2026; and gpt-4.1, which ends on January 14, 2027.",
+    "named": [
      "gpt-5",
      "gpt-4.1"
     ],
-    "replacementText": "gpt-5 , or gpt-4.1 for latency-sensitive tasks that don’t require reasoning",
     "noticeDate": "2025-09-26",
     "call": "body",
     "indexable": true
@@ -12296,7 +12452,7 @@
    "name": "OpenAI gpt-4o-mini-audio-preview",
    "status": "ended",
    "date": "2026-05-07",
-   "summary": "OpenAI lists `gpt-4o-mini-audio-preview` on its deprecations page: it was retired on May 7, 2026. The replacement it names is `gpt-audio-mini`.",
+   "summary": "OpenAI lists `gpt-4o-mini-audio-preview` on its deprecations page: it was retired on May 7, 2026. Use `gpt-audio-1.5` now. The maker first named gpt-audio-mini, which ends on January 20, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -12307,13 +12463,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gpt-4o-mini-audio-preview`.",
-    "Change the model id to `gpt-audio-mini`, the replacement OpenAI names.",
+    "Change the model id to `gpt-audio-1.5`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-audio-mini",
+    "name": "gpt-audio-1.5",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-audio-mini, which ends on January 20, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -12340,9 +12496,13 @@
      "gpt-4o-mini-audio-preview"
     ],
     "replacement": [
+     "gpt-audio-1.5"
+    ],
+    "replacementText": "gpt-audio-1.5",
+    "firstNamed": "The maker first named gpt-audio-mini, which ends on January 20, 2027.",
+    "named": [
      "gpt-audio-mini"
     ],
-    "replacementText": "gpt-audio-mini",
     "noticeDate": "2025-09-15",
     "call": "body",
     "indexable": true
@@ -12353,7 +12513,7 @@
    "name": "OpenAI gpt-4o-mini-realtime-preview",
    "status": "ended",
    "date": "2026-05-07",
-   "summary": "OpenAI lists `gpt-4o-mini-realtime-preview` on its deprecations page: it was retired on May 7, 2026. The replacement it names is `gpt-realtime-mini`.",
+   "summary": "OpenAI lists `gpt-4o-mini-realtime-preview` on its deprecations page: it was retired on May 7, 2026. Use `gpt-realtime-2.1-mini` now. The maker first named gpt-realtime-mini, which ends on January 20, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -12364,13 +12524,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gpt-4o-mini-realtime-preview`.",
-    "Change the model id to `gpt-realtime-mini`, the replacement OpenAI names.",
+    "Change the model id to `gpt-realtime-2.1-mini`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-realtime-mini",
+    "name": "gpt-realtime-2.1-mini",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-realtime-mini, which ends on January 20, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -12397,9 +12557,13 @@
      "gpt-4o-mini-realtime-preview"
     ],
     "replacement": [
+     "gpt-realtime-2.1-mini"
+    ],
+    "replacementText": "gpt-realtime-2.1-mini",
+    "firstNamed": "The maker first named gpt-realtime-mini, which ends on January 20, 2027.",
+    "named": [
      "gpt-realtime-mini"
     ],
-    "replacementText": "gpt-realtime-mini",
     "noticeDate": "2025-09-15",
     "call": "body",
     "indexable": true
@@ -13319,7 +13483,7 @@
    "name": "Google Vertex AI imagen-3.0-generate-001",
    "status": "ended",
    "date": "2026-06-30",
-   "summary": "Google Vertex AI lists `imagen-3.0-generate-001` on its deprecations page: it was retired on June 30, 2026. The replacement it names is `gemini-2.5-flash-image`.",
+   "summary": "Google Vertex AI lists `imagen-3.0-generate-001` on its deprecations page: it was retired on June 30, 2026. Use `gemini-3.1-flash-lite-image` now. The maker first named gemini-2.5-flash-image, which ends on March 15, 2027.",
    "source": {
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
     "read_on": "2026-12-20",
@@ -13330,13 +13494,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `imagen-3.0-generate-001`.",
-    "Change the model id to `gemini-2.5-flash-image`, the replacement Google Vertex AI names.",
+    "Change the model id to `gemini-3.1-flash-lite-image`, the replacement Google Vertex AI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gemini-2.5-flash-image",
+    "name": "gemini-3.1-flash-lite-image",
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
-    "note": "Named in Google Vertex AI's notice as the replacement."
+    "note": "The maker first named gemini-2.5-flash-image, which ends on March 15, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -13363,9 +13527,13 @@
      "imagen-3.0-generate-001"
     ],
     "replacement": [
+     "gemini-3.1-flash-lite-image"
+    ],
+    "replacementText": "gemini-3.1-flash-lite-image",
+    "firstNamed": "The maker first named gemini-2.5-flash-image, which ends on March 15, 2027.",
+    "named": [
      "gemini-2.5-flash-image"
     ],
-    "replacementText": "gemini-2.5-flash-image",
     "noticeDate": null,
     "call": "path",
     "indexable": true
@@ -13376,7 +13544,7 @@
    "name": "Google Vertex AI imagen-3.0-generate-002",
    "status": "ended",
    "date": "2026-06-30",
-   "summary": "Google Vertex AI lists `imagen-3.0-generate-002` on its deprecations page: it was retired on June 30, 2026. The replacement it names is `gemini-2.5-flash-image`.",
+   "summary": "Google Vertex AI lists `imagen-3.0-generate-002` on its deprecations page: it was retired on June 30, 2026. Use `gemini-3.1-flash-lite-image` now. The maker first named gemini-2.5-flash-image, which ends on March 15, 2027.",
    "source": {
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
     "read_on": "2026-12-20",
@@ -13387,13 +13555,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `imagen-3.0-generate-002`.",
-    "Change the model id to `gemini-2.5-flash-image`, the replacement Google Vertex AI names.",
+    "Change the model id to `gemini-3.1-flash-lite-image`, the replacement Google Vertex AI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gemini-2.5-flash-image",
+    "name": "gemini-3.1-flash-lite-image",
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
-    "note": "Named in Google Vertex AI's notice as the replacement."
+    "note": "The maker first named gemini-2.5-flash-image, which ends on March 15, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -13420,9 +13588,13 @@
      "imagen-3.0-generate-002"
     ],
     "replacement": [
+     "gemini-3.1-flash-lite-image"
+    ],
+    "replacementText": "gemini-3.1-flash-lite-image",
+    "firstNamed": "The maker first named gemini-2.5-flash-image, which ends on March 15, 2027.",
+    "named": [
      "gemini-2.5-flash-image"
     ],
-    "replacementText": "gemini-2.5-flash-image",
     "noticeDate": null,
     "call": "path",
     "indexable": true
@@ -13433,7 +13605,7 @@
    "name": "Google Vertex AI imagen-4.0-generate-001",
    "status": "ended",
    "date": "2026-06-30",
-   "summary": "Google Vertex AI lists `imagen-4.0-generate-001` on its deprecations page: it was retired on June 30, 2026. The replacement it names is `gemini-2.5-flash-image`.",
+   "summary": "Google Vertex AI lists `imagen-4.0-generate-001` on its deprecations page: it was retired on June 30, 2026. Use `gemini-3.1-flash-lite-image` now. The maker first named gemini-2.5-flash-image, which ends on March 15, 2027.",
    "source": {
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
     "read_on": "2026-12-20",
@@ -13444,13 +13616,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `imagen-4.0-generate-001`.",
-    "Change the model id to `gemini-2.5-flash-image`, the replacement Google Vertex AI names.",
+    "Change the model id to `gemini-3.1-flash-lite-image`, the replacement Google Vertex AI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gemini-2.5-flash-image",
+    "name": "gemini-3.1-flash-lite-image",
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
-    "note": "Named in Google Vertex AI's notice as the replacement."
+    "note": "The maker first named gemini-2.5-flash-image, which ends on March 15, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -13477,9 +13649,13 @@
      "imagen-4.0-generate-001"
     ],
     "replacement": [
+     "gemini-3.1-flash-lite-image"
+    ],
+    "replacementText": "gemini-3.1-flash-lite-image",
+    "firstNamed": "The maker first named gemini-2.5-flash-image, which ends on March 15, 2027.",
+    "named": [
      "gemini-2.5-flash-image"
     ],
-    "replacementText": "gemini-2.5-flash-image",
     "noticeDate": null,
     "call": "path",
     "indexable": true
@@ -13490,7 +13666,7 @@
    "name": "Google Vertex AI imagen-4.0-ultra-generate-001",
    "status": "ended",
    "date": "2026-06-30",
-   "summary": "Google Vertex AI lists `imagen-4.0-ultra-generate-001` on its deprecations page: it was retired on June 30, 2026. The replacement it names is `gemini-2.5-flash-image`.",
+   "summary": "Google Vertex AI lists `imagen-4.0-ultra-generate-001` on its deprecations page: it was retired on June 30, 2026. Use `gemini-3.1-flash-lite-image` now. The maker first named gemini-2.5-flash-image, which ends on March 15, 2027.",
    "source": {
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
     "read_on": "2026-12-20",
@@ -13501,13 +13677,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `imagen-4.0-ultra-generate-001`.",
-    "Change the model id to `gemini-2.5-flash-image`, the replacement Google Vertex AI names.",
+    "Change the model id to `gemini-3.1-flash-lite-image`, the replacement Google Vertex AI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gemini-2.5-flash-image",
+    "name": "gemini-3.1-flash-lite-image",
     "url": "https://docs.cloud.google.com/gemini/platform/models/model-versions",
-    "note": "Named in Google Vertex AI's notice as the replacement."
+    "note": "The maker first named gemini-2.5-flash-image, which ends on March 15, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -13534,9 +13710,13 @@
      "imagen-4.0-ultra-generate-001"
     ],
     "replacement": [
+     "gemini-3.1-flash-lite-image"
+    ],
+    "replacementText": "gemini-3.1-flash-lite-image",
+    "firstNamed": "The maker first named gemini-2.5-flash-image, which ends on March 15, 2027.",
+    "named": [
      "gemini-2.5-flash-image"
     ],
-    "replacementText": "gemini-2.5-flash-image",
     "noticeDate": null,
     "call": "path",
     "indexable": true
@@ -17929,7 +18109,7 @@
    "name": "OpenAI gpt-4o-mini-transcribe-2025-03-20",
    "status": "scheduled",
    "date": "2027-01-20",
-   "summary": "OpenAI lists `gpt-4o-mini-transcribe-2025-03-20` on its deprecations page: it retires on January 20, 2027. The replacement it names is `gpt-4o-mini-transcribe-2025-12-15`.",
+   "summary": "OpenAI lists `gpt-4o-mini-transcribe-2025-03-20` on its deprecations page: it retires on January 20, 2027. Use `gpt-live-transcribe` or `gpt-transcribe` now. The maker first named gpt-4o-mini-transcribe-2025-12-15, which ends on February 26, 2027.",
    "source": {
     "url": "https://developers.openai.com/api/docs/deprecations",
     "read_on": "2026-12-20",
@@ -17940,13 +18120,13 @@
    ],
    "steps": [
     "Search your code, config and environment variables for `gpt-4o-mini-transcribe-2025-03-20`.",
-    "Change the model id to `gpt-4o-mini-transcribe-2025-12-15`, the replacement OpenAI names.",
+    "Change the model id to `gpt-live-transcribe` or `gpt-transcribe`, the replacement OpenAI names today.",
     "Run your tests and compare answers before the date: a newer model can answer differently."
    ],
    "successor": {
-    "name": "gpt-4o-mini-transcribe-2025-12-15",
+    "name": "gpt-live-transcribe",
     "url": "https://developers.openai.com/api/docs/deprecations",
-    "note": "Named in OpenAI's notice as the replacement."
+    "note": "The maker first named gpt-4o-mini-transcribe-2025-12-15, which ends on February 26, 2027."
    },
    "aliases": null,
    "status_note": null,
@@ -17973,9 +18153,14 @@
      "gpt-4o-mini-transcribe-2025-03-20"
     ],
     "replacement": [
+     "gpt-live-transcribe",
+     "gpt-transcribe"
+    ],
+    "replacementText": "gpt-live-transcribe or gpt-transcribe",
+    "firstNamed": "The maker first named gpt-4o-mini-transcribe-2025-12-15, which ends on February 26, 2027.",
+    "named": [
      "gpt-4o-mini-transcribe-2025-12-15"
     ],
-    "replacementText": "gpt-4o-mini-transcribe-2025-12-15",
     "noticeDate": "2026-07-20",
     "call": "body",
     "indexable": true

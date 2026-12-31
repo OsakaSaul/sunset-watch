@@ -7,11 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { REGISTRY } from '../src/generated/registry.js';
 import { RETIREMENTS } from '../src/generated/retirements.js';
 import { detect } from '../public/scan/engine/detect.js';
-import { apiFindings } from '../cli/core.js';
+import { apiFindings, markdownReport, sarif, textReport } from '../cli/core.js';
 import { VENDORS, parseVendor, isoDate, itemsOf } from '../scripts/retirements.mjs';
 import { browserCopy, generatedRetirementsModule } from '../scripts/build-site.mjs';
 import { buildPages, publicFiles } from '../scripts/site-pages.mjs';
-import { factCount, toEntry } from '../src/lib/retirements.js';
+import { factCount, followReplacement, toEntry, withRetirements } from '../src/lib/retirements.js';
 
 const root = join(fileURLToPath(import.meta.url), '..', '..');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
@@ -127,4 +127,49 @@ test('api_status by model name: the exact model comes first', async () => {
   assert.equal(found[0].api.id, 'openai-gpt-4o');
   assert.equal(found[0].api.date, '2027-01-14');
   assert.equal(found[0].api.source.url, 'https://developers.openai.com/api/docs/deprecations');
+});
+
+// Row 7532
+test('no model is sent to a replacement that is on the list of endings itself, and the sentence names the first one', () => {
+  const ending = new Map(data.items.flatMap((i) => i.ids.map((id) => [`${i.vendor}:${id}`, i])));
+  let followed = 0;
+  for (const it of data.items) {
+    const a = browser.apis.find((x) => x.id === it.id);
+    const r = a.retirement;
+    for (const id of r.replacement) assert.ok(!ending.has(`${it.vendor}:${id}`), `${it.id} -> ${id}`);
+    const dying = it.replacement.filter((id) => ending.has(`${it.vendor}:${id}`));
+    assert.equal(Boolean(r.firstNamed), dying.length > 0, it.id);
+    if (!dying.length) { assert.deepEqual(r.replacement, it.replacement, it.id); continue; }
+    followed += 1;
+    for (const id of dying) assert.ok(r.firstNamed.includes(id), it.id);
+    assert.ok(r.replacement.length, `${it.id}: the notices lead to a model without an end date`);
+    assert.ok(a.summary.includes(r.firstNamed) && a.successor.note === r.firstNamed && a.successor.name === r.replacement[0], it.id);
+  }
+  assert.ok(followed > 0);
+});
+
+test('the same words in the scan, the command and Action, and the pull request comment', () => {
+  const says = 'Replace with gpt-6-luna. The maker first named gpt-4.1, which ends on January 14, 2027.';
+  const text = 'const model = "gpt-4.5-preview";\n';
+  assert.ok(detect(text, browser)[0].finding.endsWith(says));
+  const f = apiFindings([{ path: 'a.js', text }], browser);
+  const o = { failing: new Set(f), todayIso: '2026-12-31', scanned: { code: 1, manifests: 0 }, failOn: 'ended', days: 90 };
+  for (const out of [textReport(f, o), markdownReport(f, o), JSON.stringify(sarif(f, o))]) assert.ok(out.includes(says), out);
+});
+
+test('a chain over several notices is followed to its end; without an end the sentence says so and nothing is guessed', () => {
+  const m = (id, replacement, status = 'ended', date = '2026-01-02') => ({ id: `v-${id}`, vendor: 'v', vendorName: 'V', ids: [id], date, status, replacement, replacementText: replacement.join(' or '), source: { url: 'https://v.example/' }, quote: 'q', call: 'body' });
+  const items = [m('a-1', ['b-1']), m('b-1', ['c-1']), m('c-1', ['d-1', 'e-1'], 'scheduled', '2027-02-03'), m('x-1', ['y-1']), m('y-1', []), m('p-1', ['q-1']), m('q-1', ['p-1'])];
+  const a = followReplacement(items[0], items);
+  assert.deepEqual(a.replacement, ['d-1', 'e-1']);
+  assert.equal(a.firstNamed, 'The maker first named b-1, which ended on January 2, 2026; and then c-1, which ends on February 3, 2027.');
+  for (const i of [3, 5]) {
+    const r = followReplacement(items[i], items);
+    assert.deepEqual(r.replacement, []);
+    assert.match(r.firstNamed, /name no later model/);
+  }
+  const reg = withRetirements({ apis: [] }, { items }, 'all');
+  const hit = detect('m = "x-1"', reg)[0];
+  assert.match(hit.finding, /The maker first named y-1, which ended on January 2, 2026\. Its notices name no later model/);
+  assert.doesNotMatch(hit.finding, /Replace with|Replacement named/);
 });

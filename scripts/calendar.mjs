@@ -81,7 +81,7 @@ export function shutdownPage(a) {
   const facts = [
     [ret ? 'Retirement date' : 'Shutdown date', timeTag(a.date)],
     ...(ret ? [['Affected model ids', ret.ids.map(code).join(', ')]] : []),
-    ...(ret && (ret.replacement.length || ret.replacementText) ? [['Replacement named in the notice', ret.replacement.length ? ret.replacement.map(code).join(' or ') : esc(ret.replacementText)]] : []),
+    ...(ret && (ret.replacement.length || ret.replacementText) ? [[ret.firstNamed ? 'Replacement to use now' : 'Replacement named in the notice', ret.replacement.length ? ret.replacement.map(code).join(' or ') : esc(ret.replacementText)]] : []),
     ...(ret && ret.noticeDate ? [['Notice date', timeTag(ret.noticeDate)]] : []),
     [noticeLabel(a), link(a.source.url, new URL(a.source.url).host, `${noticeLabel(a)} for ${a.name}`, 'rel="noopener"')],
     ['Notice read on', timeTag(a.source.read_on)],

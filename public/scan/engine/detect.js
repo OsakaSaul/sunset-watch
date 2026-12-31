@@ -137,7 +137,7 @@ export function detect(code, registry, { plain = false } = {}) {
         seen.add(key);
         const r = api.retirement || {};
         const rep = r.replacement && r.replacement[0];
-        const finding = `${tok} ${api.status === 'ended' ? 'retired' : 'retires'} ${api.date} (${r.vendorName || 'vendor'} notice).${rep ? ` Replace with ${rep}.` : r.replacementText ? ` Replacement named: ${r.replacementText}.` : ''}`;
+        const finding = `${tok} ${api.status === 'ended' ? 'retired' : 'retires'} ${api.date} (${r.vendorName || 'vendor'} notice).${rep ? ` Replace with ${rep}.` : r.replacementText ? ` Replacement named: ${r.replacementText}.` : ''}${r.firstNamed ? ` ${r.firstNamed}` : ''}`;   // row 7532
         matches.push({ kind: 'model', apiId: api.id, endpointId: null, line: i, urlText: tok, finding, evidence: [`model id ${tok}`, ...(rep ? [`replace with ${rep}`] : [])] });
       }
     }

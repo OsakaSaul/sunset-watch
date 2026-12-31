@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { USER_AGENT, MAX_BODY_BYTES, MAX_REDIRECTS, TIMEOUT_MS } from '../src/jobs/recheck.js';
 import { mainNav } from '../src/lib/main-nav.js';   // release 12-23: one menu
+import { followReplacement } from '../src/lib/retirements.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
@@ -256,8 +257,7 @@ export function modelCheckPage(data) {
   const models = data.items.filter((x) => x.kind === 'model');
   const readOn = data.vendors.map((v) => v.read_on).sort()[0];
   const near = models.filter((x) => x.date >= readOn && x.date <= addDays(readOn, 90)).sort((a, b) => a.date.localeCompare(b.date) || a.ids[0].localeCompare(b.ids[0]));
-  const ends = new Map(models.flatMap((x) => x.ids.map((i) => [i, x.date])));
-  const instead = (x) => x.replacement.filter((r) => !(ends.get(r) <= addDays(readOn, 180)));
+  const instead = (x) => followReplacement(x, data.items).replacement;   // row 7532: never one that ends itself
   const row = (x) => `<tr><td><code>${esc(x.ids[0])}</code></td><td>${esc(x.vendorName)}</td><td class="day">${x.date}</td><td>${instead(x).length ? instead(x).map((r) => `<code>${esc(r)}</code>`).join(', ') : 'See the notice'}</td><td><a href="${esc(x.source.url)}" rel="nofollow" title="${esc(x.vendorName)}: the notice this date comes from">Notice</a></td></tr>`;
   const makers = data.vendors.map((v) => esc(v.name)).join(', ');
   const faq = [

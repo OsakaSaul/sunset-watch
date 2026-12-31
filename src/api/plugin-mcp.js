@@ -67,29 +67,16 @@ function exactNames(api) {
 }
 const packagesOf = (api, eco) => (api.packages?.[eco] || []).map(norm);
 
-/** The model to use now: the vendor's named replacement, followed on when that one is itself ending or ended. */
-export function modelReplacement(api, reg, today) {
-  const path = [];
-  const seen = new Set([api.id]);
-  let ids = api.retirement?.replacement || [];
-  let source = httpsOnly(api.source?.url);
-  for (let step = 0; step < 6 && ids.length; step += 1) {
-    const checked = ids.map((id) => ({ id, entry: reg.apis.find((a) => a.retirement && (a.retirement.ids || []).map(norm).includes(norm(id))) }));
-    const good = checked.filter((c) => !c.entry);
-    if (good.length) return { use: good.map((c) => c.id), source, ...(path.length ? { note: `The vendor's notice names ${path.join(', then ')}, which ${path.length > 1 ? 'are' : 'is'} itself ended or ending.` } : {}) };
-    const next = checked[0].entry;
-    path.push(`${checked[0].id} (${verdictOf(next, today) === 'DEAD' ? 'ended' : 'ends'} ${next.date})`);
-    if (seen.has(next.id)) break;
-    seen.add(next.id);
-    ids = next.retirement?.replacement || [];
-    source = httpsOnly(next.source?.url) || source;
-  }
-  return path.length ? { use: [], source, note: `The vendor's notice names ${path.join(', then ')}, and we know of no newer one. Look at the vendor's current model list.` } : null;
+/** The model to use now. The list has already followed a replacement that ends itself (src/lib/retirements.js, row 7532); the note says which one the maker named first. */
+export function modelReplacement(api) {
+  const r = api.retirement;
+  if (!r || !(r.replacement?.length || r.firstNamed)) return null;
+  return { use: r.replacement || [], source: httpsOnly(api.source?.url), ...(r.firstNamed ? { note: r.firstNamed } : {}) };
 }
 
 function replacementsOf(api, lst, today) {
   if (api.retirement) {
-    const m = modelReplacement(api, lst.reg, today);
+    const m = modelReplacement(api);
     if (m) return { use_instead: m.use.map((name) => ({ name, url: m.source })), ...(m.note ? { replacement_note: m.note } : {}) };
     return api.retirement.replacementText ? { use_instead: [], replacement_note: api.retirement.replacementText } : { use_instead: [] };
   }

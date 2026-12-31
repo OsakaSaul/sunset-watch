@@ -125,7 +125,8 @@ const hasCalendar = (api) => api.status === 'scheduled' && api.date;
 export function apiAdvice(api, options) {
   if (api.retirement) {
     const to = (api.retirement.replacement || [])[0];
-    const text = to ? `Change the model name to ${to}.` : 'No replacement is recorded yet.';
+    const first = api.retirement.firstNamed;   // row 7532
+    const text = to ? `Change the model name to ${to}.${first ? ` ${first}` : ''}` : first || 'No replacement is recorded yet.';
     return hasCalendar(api) ? { text, href: `${WATCH}/calendar/${api.id}/`, label: 'What to do before the date', recorded: Boolean(to) } : { text, href: api.source.url, label: 'Read the official notice', recorded: Boolean(to) };
   }
   if (options?.length) return { text: '', href: `${WATCH}/service/${api.id}/#${ADVICE_ANCHOR}`, label: `See what to use instead of ${api.name}`, recorded: true };

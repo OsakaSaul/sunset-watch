@@ -152,7 +152,7 @@ function card(g, repo = null) {
   box.append(estimateBlock(node.estimate));
   const newCode = el('div', {});
   if (eps.length) for (const ep of eps) newCode.append(codeTabs(fixApi, ep));
-  else if (api.retirement) newCode.append(el('p', { class: 'muted' }, api.retirement.replacement.length ? `Change the model id to ${api.retirement.replacement.join(' or ')}, the replacement the notice names, and run your tests before the date.` : 'The notice names no replacement model id: pick a current model from the vendor list.'));
+  else if (api.retirement) newCode.append(el('p', { class: 'muted' }, api.retirement.replacement.length ? `Change the model id to ${api.retirement.replacement.join(' or ')}${api.retirement.firstNamed ? '' : ', the replacement the notice names'}, and run your tests before the date.${api.retirement.firstNamed ? ` ${api.retirement.firstNamed}` : ''}` : api.retirement.firstNamed || 'The notice names no replacement model id: pick a current model from the vendor list.'));
   else newCode.append(el('p', { class: 'muted' }, options.length ? 'No drop-in code for this one yet: the options below say what replaces it.' : 'No drop-in replacement yet. The vendor notice names the official way forward.'));
   box.append(sideBySide(found, newCode));
   // The fields that cannot be filled: from the endpoint the code calls when it has a table, else from the best FoxAPIs match.

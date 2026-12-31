@@ -12,6 +12,36 @@ const orList = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join('
 // The replacement the notice names, as a model id when it gives one, else its words.
 export const replacementOf = (it) => (it.replacement && it.replacement.length ? orList(it.replacement.map(code)) : (it.replacementText || null));
 
+// Row 7532: a replacement that is on the maker's own list of endings is followed, notice by notice, to a model that has no end date
+// there. Nothing is guessed: where the notices give no such model, replacement stays empty and the sentence says so.
+// items: every retirement of data/retirements.json, the past ones too. -> { replacement, firstNamed }; firstNamed is null when the
+// notice's own replacement stands. The same sentence goes into the scan, the command, the Action and the pull request comment.
+export function followReplacement(it, items) {
+  const entryOf = (id) => (items || []).find((x) => x.vendor === it.vendor && x.ids.includes(id));
+  const good = [];
+  const passed = [];
+  const seen = new Set([it.id]);
+  const walk = (ids, deep) => {
+    for (const id of ids || []) {
+      const e = entryOf(id);
+      if (!e) { if (!good.includes(id)) good.push(id); continue; }
+      if (seen.has(e.id)) continue;
+      seen.add(e.id);
+      passed.push(`${deep ? 'then ' : ''}${id}, which ${e.status === 'ended' ? 'ended' : 'ends'} on ${longDate(e.date)}`);
+      walk(e.replacement, true);
+    }
+  };
+  walk(it.replacement, false);
+  if (!passed.length) return { replacement: good, firstNamed: null };
+  const list = passed.length === 1 ? passed[0] : `${passed.slice(0, -1).join('; ')}; and ${passed[passed.length - 1]}`;
+  return { replacement: good, firstNamed: `The maker first named ${list}.${good.length ? '' : ' Its notices name no later model: pick a current one from the maker\'s model list.'}` };
+}
+// The item with the replacement to use now. named = what the notice itself says, kept beside it.
+export function withFollowed(it, items) {
+  const f = followReplacement(it, items);
+  return f.firstNamed ? { ...it, replacement: f.replacement, replacementText: f.replacement.length ? f.replacement.join(' or ') : null, named: [...it.replacement], firstNamed: f.firstNamed } : it;
+}
+
 // The request before and after, in the form this vendor's API takes the model id.
 export function callExample(it) {
   const old = it.ids[0];
@@ -62,7 +92,7 @@ export function toEntry(it, aliases = []) {
   const rep = replacementOf(it);
   const word = it.status === 'ended' ? 'was retired on' : 'retires on';
   const others = it.ids.slice(1);
-  const summary = `${it.vendorName} lists ${code(it.ids[0])}${others.length ? ` (also ${others.map(code).join(', ')})` : ''} on its deprecations page: it ${word} ${longDate(it.date)}.${rep ? ` The replacement it names is ${rep}.` : ''}`;
+  const summary = `${it.vendorName} lists ${code(it.ids[0])}${others.length ? ` (also ${others.map(code).join(', ')})` : ''} on its deprecations page: it ${word} ${longDate(it.date)}.${rep ? (it.firstNamed ? ` Use ${rep} now. ${it.firstNamed}` : ` The replacement it names is ${rep}.`) : it.firstNamed ? ` ${it.firstNamed}` : ''}`;
   const entry = {
     id: it.id,
     name: `${it.vendorName} ${it.ids[0]}`,
@@ -77,23 +107,23 @@ export function toEntry(it, aliases = []) {
     breaks: [`After ${longDate(it.date)}, requests that name ${orList(it.ids.map(code))} are no longer served by ${it.vendorName}.`],
     steps: [
       `Search your code, config and environment variables for ${orList(it.ids.map(code))}.`,
-      rep ? `Change the model id to ${rep}, the replacement ${it.vendorName} names.` : `Pick a current model from ${it.vendorName}'s model list; the notice names no replacement.`,
+      rep ? `Change the model id to ${rep}, the replacement ${it.vendorName} names${it.firstNamed ? ' today' : ''}.` : it.firstNamed ? `Pick a current model from ${it.vendorName}'s model list; its notices name none without an end date.` : `Pick a current model from ${it.vendorName}'s model list; the notice names no replacement.`,
       'Run your tests and compare answers before the date: a newer model can answer differently.',
     ],
     quote: it.quote,
     ...(aliases.length ? { familyAliases: [...aliases] } : {}),
-    retirement: { vendor: it.vendor, vendorName: it.vendorName, kind: it.kind, ids: [...it.ids], replacement: [...(it.replacement || [])], replacementText: it.replacementText || null, noticeDate: it.noticeDate || null, call: it.call, indexable: indexable(it) },
+    retirement: { vendor: it.vendor, vendorName: it.vendorName, kind: it.kind, ids: [...it.ids], replacement: [...(it.replacement || [])], replacementText: it.replacementText || null, ...(it.firstNamed ? { firstNamed: it.firstNamed, named: it.named } : {}), noticeDate: it.noticeDate || null, call: it.call, indexable: indexable(it) },
   };
-  if (it.replacement && it.replacement.length) entry.successor = { name: it.replacement[0], url: it.source.url, note: `Named in ${it.vendorName}'s notice as the replacement.` };
+  if (it.replacement && it.replacement.length) entry.successor = { name: it.replacement[0], url: it.source.url, note: it.firstNamed || `Named in ${it.vendorName}'s notice as the replacement.` };
   return entry;
 }
 
-// The registry with retirement entries added. which: 'scheduled' (the Worker: Watch, server scans, MCP) or 'all'
+// The registry with retirement entries added. which: 'scheduled' (the Worker: Watch, server scans, MCP), 'past' or 'all'
 // (the browser copy the scan page, CLI, Action and VS Code read; past retirements are found too).
 export function withRetirements(registry, data, which = 'all') {
   const known = new Set(registry.apis.map((a) => a.id));
   const all = data && data.items || [];
   const aliases = familyAliases(all);
-  const items = all.filter((it) => (which === 'all' || it.status === 'scheduled') && !known.has(it.id));
-  return { ...registry, apis: [...registry.apis, ...items.map((it) => toEntry(it, aliases.get(it.id) || []))] };
+  const items = all.filter((it) => (which === 'all' || (it.status === 'scheduled') === (which === 'scheduled')) && !known.has(it.id));
+  return { ...registry, apis: [...registry.apis, ...items.map((it) => toEntry(withFollowed(it, all), aliases.get(it.id) || []))] };
 }
