@@ -247,7 +247,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: OsakaSaul/scriptsold-action@v0.1.8
+      - uses: OsakaSaul/scriptsold-action@v0.1.9
         with:
           fail-on: scheduled   # "ended" fails only on models that are already gone
           days: 90`;

@@ -46,7 +46,7 @@ Every staged file can go to it: it reads only code files and package manifests a
 
 ### GitHub Actions
 
-See the [README](../README.md): `uses: OsakaSaul/scriptsold-action@v0.1.5` adds a pull request comment, a job summary and code scanning alerts.
+See the [README](../README.md): `uses: OsakaSaul/scriptsold-action@v0.1.9` adds a pull request comment, a job summary and code scanning alerts.
 
 ### GitLab CI/CD
 
