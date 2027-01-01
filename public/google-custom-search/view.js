@@ -11,7 +11,7 @@ def search(words, key, engine):
     answer.raise_for_status()
     return [(item["title"], item["link"]) for item in answer.json().get("items", [])]
 `;
-// From January 1 (midnight in California) the page speaks of the past.
+// From January 1 (midnight in California) the page says that the date has come. It does not say that every call fails: nobody has shown that yet (row 7305).
 const PAST = Date.now() >= Date.UTC(2027, 0, 1, 8);
 
 export function boxView(files) {
@@ -33,11 +33,11 @@ export const S = {
   nothing: 'Nothing in this code calls it. Paste the part with googleapis.com/customsearch, or give the whole repository.',
   inPage: 'This call runs in the visitor\'s browser, so its key is readable by everyone. If it only fills a search box, use the box below. Otherwise move the call to your server and paste that code here.',
   afterSite: () => [el('h2', {}, 'The search box'), boxView([])],
-  ends: (r) => `${!r ? 'This' : r.places.length === 1 ? 'It' : 'They'} ${PAST ? 'stopped' : !r || r.places.length === 1 ? 'stops' : 'stop'} getting results on January 1, 2027.`,
+  ends: (r) => (PAST ? 'Google\'s end date for this service was January 1, 2027.' : `${!r ? 'This' : r.places.length === 1 ? 'It' : 'They'} ${!r || r.places.length === 1 ? 'stops' : 'stop'} getting results on January 1, 2027.`),
   words: ($) => {
     if (!PAST) return;
-    $('top-h').textContent = 'Your Google search stopped on January 1. Here is the line and the change.';
-    $('lede').textContent = 'Google switched off the Custom Search JSON API on January 1, 2027. Paste your code, a public repository or a website: you see the exact line, and a finished change to copy.';
+    $('top-h').textContent = 'Google\'s Custom Search reached its end date on January 1. Here is the line and the change.';
+    $('lede').textContent = 'Google gave customers of the Custom Search JSON API until January 1, 2027. Paste your code, a public repository or a website: you see the exact line, and a finished change to copy.';
   },
   questions: (way, r, { paid }) => [{ name: 'way', legend: 'What did your search look through?', value: way, pick: (v) => v,
     options: [['agent', 'My own sites, up to 50 domains: Agent Search'], ...(paid ? [] : [['box', 'My own sites, and only as a box on a page: Search Element']]), ['brave', 'The whole web: Brave Search'], ['searxng', 'The whole web: SearXNG on my own server'], ['serpapi', 'The whole web: SerpApi']] }],

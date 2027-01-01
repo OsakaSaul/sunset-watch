@@ -62,9 +62,9 @@ export function note(result, way, { what = '', now = Date.now() } = {}) {
   const hand = result.places.length - patched;
   const files = new Set(result.places.map((p) => p.path)).size;
   return [
-    `Google Custom Search ${past ? 'was switched off' : 'will be switched off'} on January 1, 2027`,
+    `Google Custom Search ${past ? 'reached its end date' : 'will be switched off'} on January 1, 2027`,
     '',
-    `Google ${past ? 'has ended' : 'is ending'} the search service (Custom Search JSON API) that ${what || 'our program'} uses. ${past ? 'Without a change the search gives no results.' : 'After that day the search gives no results unless we change it.'} Google's notice: https://developers.google.com/custom-search/v1/overview`,
+    `Google ${past ? 'set January 1, 2027 as the end of' : 'is ending'} the search service (Custom Search JSON API) that ${what || 'our program'} uses. ${past ? 'Without a change the search stops giving results, if it has not stopped already.' : 'After that day the search gives no results unless we change it.'} Google's notice: https://developers.google.com/custom-search/v1/overview`,
     '',
     `We found ${many(result.places.length, 'place')} in ${many(files, 'file')} that use it. ${patched ? `A change is written for ${patched} of them.` : ''}${hand ? ` ${many(hand, 'place needs', 'places need')} a person.` : ''}`.trim(),
     '',

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Google Custom Search JSON API stopped working? The line and the change | Scriptsold</title>
-<meta name="description" content="Google switches off the Custom Search JSON API on January 1, 2027. Paste code, a repository or a website: see the exact line that breaks and copy a finished patch for Python, JavaScript, PHP, Go or C#. Free, no account.">
+<meta name="description" content="Google's end date for the Custom Search JSON API was January 1, 2027. Paste code, a repository or a website: see the exact line that breaks and copy a finished patch for Python, JavaScript, PHP, Go or C#. Free, no account.">
 <link rel="canonical" href="https://scriptsold.com/google-custom-search/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Your Google search stops on January 1. Here is the line and the change.">
+<meta property="og:title" content="Google's Custom Search reached its end date on January 1. Here is the line and the change.">
 <meta property="og:description" content="Paste code, a repository or a website. See the exact line that breaks and copy a finished patch. Free, no account.">
 <meta property="og:url" content="https://scriptsold.com/google-custom-search/">
 <link rel="stylesheet" href="/scan/styles.css">
@@ -20,8 +20,8 @@
 <header class="bar"><div class="bar-in"><p class="brand"><a href="https://scriptsold.com/" title="Scriptsold home page">Scriptsold</a></p>
 <nav aria-label="Main"><ul><li><a href="/scan/" title="Scan code, dependency files, a repository or a website">Scan</a></li><li><a href="/projects/" title="Your saved projects, what each depends on, moves and client sites">Projects</a></li><li><a href="https://watch.scriptsold.com/calendar/" title="Every announced API shutdown date, soonest first">Calendar</a></li><li><a href="/notices" title="Shutdown and change notices posted by the vendors themselves">Vendor notices</a></li><li><a href="/pricing" title="Free, Pro and Team, and the one-off exit-plan pack">Pricing</a></li></ul></nav></div></header>
 <main id="main-content">
-<h1 id="top-h">Your Google search stops on January 1. Here is the line and the change.</h1>
-<p class="lede" id="lede">Google switches off the Custom Search JSON API on January 1, 2027. Every program that still calls it stops getting results. Paste your code, a public repository or a website: you see the exact line, and a finished change to copy.</p>
+<h1 id="top-h">Google's Custom Search reached its end date on January 1. Here is the line and the change.</h1>
+<p class="lede" id="lede">Google gave customers of the Custom Search JSON API until January 1, 2027. Paste your code, a public repository or a website: you see the exact line, and a finished change to copy.</p>
 
 <form id="f" class="scan" data-ph-box="google-custom-search" novalidate>
 <label for="box" class="field-label">Your code, a repository address or a website</label>
@@ -40,7 +40,7 @@
 
 <section aria-labelledby="see-h">
 <h2 id="see-h">What the address answers</h2>
-<p>These are Google's own answers, read on 29 December 2026 from the live address and from Google's developer forum.</p>
+<p>These are Google's own answers, read on 29 December 2026 from the live address and from Google's developer forum. The last three were the same on 1 January 2027.</p>
 <div class="table-wrap"><table class="answers">
 <thead><tr><th scope="col">You see</th><th scope="col">What it means</th></tr></thead>
 <tbody>
@@ -50,7 +50,7 @@
 <tr><td data-l="You see"><code>403</code> <code>PERMISSION_DENIED</code><br>Permission denied on the service.</td><td data-l="What it means">The call carried no key at all.</td></tr>
 </tbody>
 </table></div>
-<p id="jan1">Google has not published which answer it gives from January 1. We will read it that morning and add it here.</p>
+<p id="jan1">Read again on 1 January 2027, 12:54 in the afternoon in California: the address still stands, and a call with no key or with a wrong key gets the same answer as in December. We have no customer key, so we cannot see what a customer gets, and we found no report from one yet. Google's own page still says that customers have until January 1, 2027. If your key still works, it is past the date Google set: move before it stops.</p>
 </section>
 
 <section aria-labelledby="ways-h">
@@ -60,7 +60,7 @@
 <p>Google names its Agent Search for this (it was called Vertex AI Search). It searches only the sites you give it, and it answers a program, like the old one did. You need a Google Cloud project with billing and you prove that the sites are yours.</p>
 <p class="muted">Cost: paid per search, and searching websites needs the dearer Enterprise edition. There is a free trial amount each month. <a href="https://cloud.google.com/generative-ai-app-builder/pricing" target="_blank" rel="noopener" title="Google's price page for Agent Search, opens in a new tab">Google's prices</a></p></div>
 <div><h3>A search box on a page</h3>
-<p>If people only type into a box on your site, Google's Search Element stays, as long as your engine searches 50 domains or fewer. It is a box with results on the page; a program cannot read it. A box set to search the entire web ends on January 1 too.</p>
+<p>If people only type into a box on your site, Google's Search Element stays, as long as your engine searches 50 domains or fewer. It is a box with results on the page; a program cannot read it. For a box set to search the entire web the end date was January 1 too.</p>
 <p class="muted">Cost: free. <a href="https://developers.google.com/custom-search/docs/element" target="_blank" rel="noopener" title="Google's description of the Search Element, opens in a new tab">Google's description</a></p></div>
 <div><h3>The whole web</h3>
 <p>Google sells no open replacement here; it asks you to contact it. In alphabetical order, three that a program can call:</p>
@@ -83,7 +83,7 @@
 <section aria-labelledby="ask-h">
 <h2 id="ask-h">Questions</h2>
 <h3>Can I still get a new key?</h3>
-<p>No. The service is closed to new customers. Customers who already had it keep it until January 1, 2027. <a href="https://developers.google.com/custom-search/v1/overview" target="_blank" rel="noopener" title="Google's notice about the Custom Search JSON API, opens in a new tab">Google's notice</a></p>
+<p>No. The service is closed to new customers. Google gave customers who already had it until January 1, 2027. <a href="https://developers.google.com/custom-search/v1/overview" target="_blank" rel="noopener" title="Google's notice about the Custom Search JSON API, opens in a new tab">Google's notice</a></p>
 <h3>Does my key have to change?</h3>
 <p>Yes. Each way out has its own key. Leave the old settings in place until the new search works, then take them out.</p>
 <h3>Is my code sent to you?</h3>

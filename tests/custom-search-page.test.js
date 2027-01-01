@@ -17,7 +17,7 @@ test('settings, steps, test list and note for every way', () => {
     assert.ok(list.length >= 5 && list.every((x) => x.length === 2 && x[1].length > 10), way);
     assert.match(list.map((x) => x[1]).join(' '), /a\.py, b\.js/);
     assert.match(note(r, way, { now: Date.UTC(2026, 11, 29) }), /will be switched off/);
-    assert.match(note(r, way, { now: Date.UTC(2027, 0, 2) }), /was switched off/);
+    assert.match(note(r, way, { now: Date.UTC(2027, 0, 2) }), /reached its end date/);
   }
   assert.match(note(r, 'brave'), /2 places in 2 files/);
 });
