@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Resurrect by Scriptsold: the site's own tombstone (hero .stone), its green resurrection crack and orange moon,
+       on the site background. Colours from public/styles.css (background #140a24, orange #ff8a1f, green #7dff8f,
+       stone #c4bfd4 to #9a95ae with #5d5870 rim, glyph #3b3550). Original mark, T4014, 2026-12-07. -->
+  <defs>
+    <clipPath id="tile"><rect width="512" height="512" rx="104"/></clipPath>
+    <linearGradient id="stone" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#c4bfd4"/><stop offset="1" stop-color="#9a95ae"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="0.35" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffc27a"/><stop offset="1" stop-color="#ff8a1f"/>
+    </radialGradient>
+    <radialGradient id="moonglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff8a1f" stop-opacity="0.45"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a1748"/><stop offset="1" stop-color="#0f0720"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="#140a24"/>
+    <circle cx="402" cy="110" r="92" fill="url(#moonglow)"/>
+    <circle cx="402" cy="110" r="46" fill="url(#moon)"/>
+    <path d="M0 452 Q256 392 512 452 V512 H0 Z" fill="url(#ground)"/>
+    <path d="M150 446 V214 A106 106 0 0 1 362 214 V446 Z" fill="url(#stone)" stroke="#5d5870" stroke-width="10" stroke-linejoin="round"/>
+    <g fill="none" stroke="#3b3550" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M204 262 L178 292 L204 322"/>
+      <path d="M308 262 L334 292 L308 322"/>
+      <path d="M270 250 L242 334"/>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M300 122 L286 162 L302 186 L290 224" stroke="#7dff8f" stroke-width="16" filter="url(#glow)" opacity="0.8"/>
+      <path d="M300 122 L286 162 L302 186 L290 224" stroke="#7dff8f" stroke-width="8"/>
+    </g>
+  </g>
+</svg>

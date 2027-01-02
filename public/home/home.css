@@ -29,7 +29,11 @@
   background: linear-gradient(135deg, #6d28d9 0%, #c026d3 45%, #e0245e 75%, #f26b1d 100%);
   border-radius: 0 0 28px 28px;
 }
-.home .hero h1 { font-size: clamp(34px, 7vw, 64px); line-height: 1.04; letter-spacing: -0.02em; margin: 0; max-width: 21ch; }
+.home .hero h1 { font-size: clamp(29px, 5.4vw, 50px); line-height: 1.08; letter-spacing: -0.02em; margin: 0; max-width: 26ch; }
+/* Row 7880: the motto over the headline that says what it does and for whom; the demo and the account under the box. */
+.home .hero .motto { font-size: clamp(16px, 2.2vw, 20px); font-weight: 600; margin: 0 0 10px; color: #fff; }
+.home .next { margin: 20px 0 0; font-size: 16px; line-height: 1.6; }
+.home .next .cta { margin: 0 10px 8px 0; }
 /* Row 6846: the box stands directly under the headline; what you get comes after it. */
 .home .why { margin-top: 44px; }
 .home .why .lede { font-size: clamp(17px, 2.4vw, 21px); line-height: 1.5; max-width: 60ch; margin: 0 0 20px; }

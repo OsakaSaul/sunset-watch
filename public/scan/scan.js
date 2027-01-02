@@ -589,4 +589,6 @@ async function lookFor(id) {
   // to search for, and marks the box as the first thing to do.
   const service = new URLSearchParams(location.search).get('service');
   if (!m && !rq && !site && /^[a-z0-9][a-z0-9._-]{1,80}$/i.test(service || '')) lookFor(service);
+  // Row 7880: /scan/?example=1 (the demo link of the home page) runs the example on the page, as its button does.
+  if (!m && !rq && !site && !service && new URLSearchParams(location.search).get('example') === '1') $('example-btn')?.click();
 }

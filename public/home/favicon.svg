@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Small-size version of the Scriptsold mark (16 to 192 px): bigger stone, thicker strokes, no moon or ground. T4014. -->
+  <defs>
+    <linearGradient id="stone" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#c4bfd4"/><stop offset="1" stop-color="#9a95ae"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#140a24"/>
+  <path d="M100 462 V238 A156 156 0 0 1 412 238 V462 Z" fill="url(#stone)" stroke="#5d5870" stroke-width="16" stroke-linejoin="round"/>
+  <g fill="none" stroke="#3b3550" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M196 270 L150 324 L196 378"/>
+    <path d="M316 270 L362 324 L316 378"/>
+  </g>
+  <path d="M322 100 L298 168 L326 206 L304 262" fill="none" stroke="#7dff8f" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -82,9 +82,19 @@ export function homePage(scanHtml, registry) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scriptsold: your APIs die, your code doesn't have to</title>
-<meta name="description" content="Find the dead and dying APIs, end-of-life runtimes and deprecated packages in your code, with the vendor's dated notice, what replaces each one and the rewritten call. Free scan in your browser.">
+<meta name="description" content="Find the dead and dying APIs in your code, with the vendor's dated notice and the call that replaces each one. Free scan for developers, in your browser.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://scriptsold.com/">
+<link rel="icon" href="/home/favicon.ico" sizes="32x32">
+<link rel="icon" href="/home/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/home/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Scriptsold: find the dead APIs in your code">
+<meta property="og:description" content="The vendor's dated notice and the call that replaces each one. Free scan for developers.">
+<meta property="og:url" content="https://scriptsold.com/">
+<meta property="og:image" content="https://scriptsold.com/home/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Scriptsold: a gravestone with a code sign and a green crack. Find the dead APIs in your code. Get the call that replaces them.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/scan/styles.css">
 <link rel="stylesheet" href="/scan/scan.css">
 <link rel="stylesheet" href="/home/home.css">
@@ -99,12 +109,14 @@ ${mainNav('')}
 </header>
 <main id="main-content">
 <section class="hero" aria-labelledby="hero-h">
-<h1 id="hero-h">Your APIs die. Your code doesn't have to.</h1>
+<p class="motto">Your APIs die. Your code doesn't have to.</p>
+<h1 id="hero-h">For developers: find the dead APIs in your code and get the call that replaces them</h1>
 </section>
 
 <section class="scanbox" aria-label="Scan now, free">
 ${scanBlock(scanHtml)}
 </section>
+<p class="next"><a class="cta" href="/scan/?example=1" title="Opens the Scan page and runs a real scan of a short example, so you see a whole result">See the demo: a real scan of an example</a> <a href="/projects/" title="Sign in with your email: no card, no password. One watched project is free">Create a free account</a> to keep a scan and be told when something changes.</p>
 
 <section class="why" aria-labelledby="why-h">
 <h2 id="why-h">What you get</h2>
@@ -157,7 +169,7 @@ ${examples(registry).map(card).join('\n')}
 </ul>
 </section>
 <p class="disclaimer">Not affiliated with, endorsed by or sponsored by the services named here.</p>
-<p class="muted small">Scriptsold's MCP server is <a href="https://glama.ai/mcp/connectors/io.github.OsakaSaul/scriptsold" target="_blank" rel="noopener" title="The Scriptsold MCP server on Glama, the directory of MCP servers">listed on Glama</a>.</p>
+<p class="muted small">Scriptsold's MCP server is <a href="https://glama.ai/mcp/connectors/io.github.OsakaSaul/scriptsold" target="_blank" rel="noopener" title="The Scriptsold MCP server on Glama, the directory of MCP servers">listed on Glama</a>. What is new: <a href="/changelog" title="What changed in Scriptsold, by date">Changelog</a>.</p>
 </main>
 <script type="module" src="/scan/scan.js"></script>
 <script type="module" src="/home/home.js"></script>

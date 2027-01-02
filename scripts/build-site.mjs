@@ -14,6 +14,7 @@ import { replacementTable } from '../src/lib/replacements.js';
 import { searchWords } from '../src/lib/service-does.js';
 import { buildPages, sitemapXml, INDEXNOW_KEY, graveyardOf, apiOnly } from './site-pages.mjs';
 import { homeAssets } from './home-page.mjs';
+import { changelogAssets } from './changelog-page.mjs';   // row 7880
 import { helpersModule } from './custom-search-helpers.mjs';   // row 7292
 import { helpersModule as linkHelpers } from './dynamic-links-helpers.mjs';   // row 7308
 import { helpersModule as audioHelpers } from './openai-audio-helpers.mjs';   // row 7306
@@ -99,6 +100,8 @@ export function build() {
   write('public/scan/index.html', withExample(read('public', 'scan', 'index.html'), registry));
   // Row 5920: the suite home at scriptsold.com/home/ (noindex until the swap; not in the sitemap).
   for (const [file, html] of Object.entries(homeAssets())) write(`public/${file}`, html);
+  // Row 7880: scriptsold.com/changelog, the dated list of changes.
+  for (const [file, html] of Object.entries(changelogAssets())) write(`public/${file}`, html);
   write(`public/${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
   // Row 5929: the package pages pilot at scriptsold.com/package/ (refuses to build a page that lacks its facts).
   for (const [file, text] of Object.entries(packageAssets())) write(`public/${file}`, text);

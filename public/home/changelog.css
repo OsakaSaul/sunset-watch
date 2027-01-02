@@ -1,0 +1,9 @@
+/* Row 7880: scriptsold.com/changelog, on top of /scan/styles.css. */
+.changelog main { max-width: 760px; margin: 0 auto; padding: 16px 20px 48px; font-size: 16px; line-height: 1.55; }
+.changelog h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.15; margin: 12px 0 6px; }
+.changelog .lede { color: var(--muted); margin: 0 0 20px; }
+.changelog section { border-top: 1px solid var(--line); padding: 14px 0 4px; }
+.changelog h2 { font-size: 18px; margin: 0 0 6px; }
+.changelog ul { margin: 0; padding-left: 20px; }
+.changelog li { margin: 0 0 8px; }
+.changelog .foot { text-align: center; padding: 16px; }

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homeAssets, scanBlock } from '../scripts/home-page.mjs';
+import { CHANGES, changelogPage } from '../scripts/changelog-page.mjs';
 
 const root = join(fileURLToPath(import.meta.url), '..', '..');
 const html = homeAssets()['home/index.html'];
@@ -20,6 +21,25 @@ test('the home carries the Scan page form unchanged (same ids, same script) and 
   const b = scanHtml.slice(scanHtml.indexOf('<form id="scan-form"'), scanHtml.indexOf('</template>') + 11).replace(note, '$1');
   assert.equal(a, b);
   assert.ok(html.indexOf('<h1') < html.indexOf('id="scan-btn"') && html.indexOf('id="scan-btn"') < html.indexOf('class="lede"'), 'the box stands directly under the headline');
+});
+
+test('the home has what the launch check asks for, and its files are there (row 7880)', () => {
+  const d = /<meta name="description" content="([^"]+)"/.exec(html)[1];
+  assert.ok(d.length >= 70 && d.length <= 160, String(d.length));
+  assert.ok(html.includes('<meta property="og:image" content="https://scriptsold.com/home/og.png">'));
+  const png = readFileSync(join(root, 'public', 'home', 'og.png'));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  for (const f of ['favicon.ico', 'favicon.svg', 'icon-192.png']) { assert.ok(html.includes(`/home/${f}`), f); assert.ok(readFileSync(join(root, 'public', 'home', f)).length > 500, f); }
+  for (const href of ['/scan/?example=1', '/projects/', '/changelog']) assert.ok(html.includes(`href="${href}"`), href);
+  assert.match(readFileSync(join(root, 'public', 'scan', 'scan.js'), 'utf8'), /get\('example'\) === '1'/);
+});
+
+test('the changelog is newest first, with real dates, and no dash or price (row 7880)', () => {
+  const days = CHANGES.map((c) => c.on);
+  assert.deepEqual(days, [...new Set(days)].sort().reverse());
+  const page = changelogPage();
+  assert.ok(!/[\u2013\u2014$]/.test(page));
+  for (const m of page.matchAll(/<a\b[^>]*>/g)) assert.ok(/\btitle="[^"]+"/.test(m[0]), m[0]);
 });
 
 test('every button and link on the home has a tooltip; no outside data source, model or price is named', () => {
