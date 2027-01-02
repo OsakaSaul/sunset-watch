@@ -42,6 +42,7 @@ import { fixCheckout, fixPage, fixPrice, fixPurchase } from './api/whole-fix.js'
 import { resolveLinks } from './api/dynamic-links.js';   // row 7308
 import { FIXES } from './lib/plan.js';   // row 7306
 import { upgradeImpactApi } from './api/upgrade-impact.js';   // row 6257
+import { numbersPage } from './api/numbers.js';   // row 7768
 import { logInsertErrors } from './lib/db-log.js';
 
 export function makeCtx(env, execCtx) {
@@ -60,6 +61,7 @@ const routes = {
   'POST /api/confirm': confirm,
   'POST /api/session': createSessionFromLink,
   'GET /api/me': me,
+  'GET /numbers': numbersPage,   // row 7768: the owner's numbers, a plain 404 for everybody else
   'GET /api/whoami': whoami,
   'GET /api/rechecks': rechecks,
   'DELETE /api/me': deleteAccount,
