@@ -1136,10 +1136,10 @@ export const REGISTRY = {
       "name": "Google Custom Search JSON API",
       "status": "scheduled",
       "date": "2027-01-01",
-      "summary": "Google's overview page says the API is closed to new customers and that existing customers have until 1 January 2027 to move to another solution. It still answers today.",
+      "summary": "Google's overview page says the API is closed to new customers and that existing customers have until 1 January 2027 to move to another solution. On 2 January 2027 its address was still there. We have no customer key, so we cannot see whether the calls of existing customers still work.",
       "source": {
         "url": "https://developers.google.com/custom-search/v1/overview",
-        "read_on": "2026-11-23",
+        "read_on": "2027-01-02",
         "official": true
       },
       "breaks": [
@@ -6045,4 +6045,4 @@ export const REGISTRY = {
     }
   ]
 };
-export const REGISTRY_REV = "7fb7e8278d3c9c68eb1147b3de663445dad1a7951cab5f2f693e415313b57382";
+export const REGISTRY_REV = "4be2ce45203e1b5c83f4d8bff74465faf0f40c357984248cbd7bebd3e0b82b98";

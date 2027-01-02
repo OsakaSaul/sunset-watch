@@ -214,7 +214,7 @@ test('feed.xml is well-formed RSS 2.0 with one item per announced shutdown, soon
     assert.match(/<pubDate>([^<]+)<\/pubDate>/.exec(i)[1], /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} 00:00:00 GMT$/);
   }
   assert.equal(rfc822('2026-12-01'), 'Tue, 01 Dec 2026 00:00:00 GMT');
-  assert.match(x, /<lastBuildDate>Wed, 30 Dec 2026 00:00:00 GMT<\/lastBuildDate>/); // newest notice read (row 5994; row 6144: CQA and CLU read 2026-12-21)
+  assert.match(x, /<lastBuildDate>Sat, 02 Jan 2027 00:00:00 GMT<\/lastBuildDate>/); // newest notice read (row 7730; row 5994; row 6144: CQA and CLU read 2026-12-21)
   assert.equal(rss(reg), x, 'deterministic');
   const esc = rss({ apis: [{ id: 'a', name: 'A & B <C>', status: 'scheduled', date: '2027-01-01', summary: 'x < y & "z"', source: { url: 'https://example.com', read_on: '2026-12-01', official: true } }] });
   checkXml(esc);

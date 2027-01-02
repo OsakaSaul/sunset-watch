@@ -1135,10 +1135,10 @@
       "name": "Google Custom Search JSON API",
       "status": "scheduled",
       "date": "2027-01-01",
-      "summary": "Google's overview page says the API is closed to new customers and that existing customers have until 1 January 2027 to move to another solution. It still answers today.",
+      "summary": "Google's overview page says the API is closed to new customers and that existing customers have until 1 January 2027 to move to another solution. On 2 January 2027 its address was still there. We have no customer key, so we cannot see whether the calls of existing customers still work.",
       "source": {
         "url": "https://developers.google.com/custom-search/v1/overview",
-        "read_on": "2026-11-23",
+        "read_on": "2027-01-02",
         "official": true
       },
       "breaks": [

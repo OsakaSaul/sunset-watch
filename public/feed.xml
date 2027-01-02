@@ -5,7 +5,7 @@
     <link>https://watch.scriptsold.com/calendar/</link>
     <description>Announced API shutdown dates, soonest first, sourced from official notices.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 30 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://watch.scriptsold.com/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>Changebot (changelog, widget and API) shuts down on December 31, 2026</title>
@@ -32,8 +32,8 @@
       <title>Google Custom Search JSON API shuts down on January 1, 2027</title>
       <link>https://watch.scriptsold.com/calendar/google-custom-search/</link>
       <guid isPermaLink="true">https://watch.scriptsold.com/calendar/google-custom-search/</guid>
-      <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Google's overview page says the API is closed to new customers and that existing customers have until 1 January 2027 to move to another solution. It still answers today.</description>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 GMT</pubDate>
+      <description>Google's overview page says the API is closed to new customers and that existing customers have until 1 January 2027 to move to another solution. On 2 January 2027 its address was still there. We have no customer key, so we cannot see whether the calls of existing customers still work.</description>
     </item>
     <item>
       <title>OpenAI gpt-4o-mini-tts retires on January 6, 2027</title>
